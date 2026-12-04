@@ -38,7 +38,7 @@ $assertions = [
     'clean brand route and sitemap route' => str_contains($files['routing'], 'RewriteRule ^brands/')
         && str_contains($files['routing'], 'RewriteRule ^sitemap\\.xml$'),
     'brand pages included in sitemap' => str_contains($files['sitemap'], 'FROM brand_profiles'),
-    'product schema uses actual brand' => str_contains($files['product_schema'], "$product['brand']"),
+    'product schema uses actual brand' => str_contains($files['product_schema'], "product['brand']"),
 ];
 $failed = [];
 foreach ($assertions as $label => $ok) {
