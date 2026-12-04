@@ -27,8 +27,9 @@ if (!is_customer_logged_in()) {
 
 $db = db();
 $userId = (int)$_SESSION['customer_id'];
-$flashSuccess = '';
-$flashError = '';
+$flashSuccess = (string)($_SESSION['profile_flash_success'] ?? '');
+$flashError = (string)($_SESSION['profile_flash_error'] ?? '');
+unset($_SESSION['profile_flash_success'], $_SESSION['profile_flash_error']);
 
 $digitsToEnglish = static fn(string $value): string => strtr(trim($value), [
     '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
@@ -94,6 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('این کد ملی قبلاً در حساب دیگری ثبت شده است.');
             }
 
+            $db->beginTransaction();
             $db->prepare("
                 UPDATE users
                 SET full_name = ?, email = ?, birth_date = ?, national_code = ?,
@@ -114,6 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
                 VALUES (?, 'customer.profile.update', 'user', ?, ?)
             ")->execute([$userId, $userId, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0']);
+            $db->commit();
             $flashSuccess = 'مشخصات شخصی با موفقیت ذخیره شد.';
 
         } elseif ($action === 'save_business') {
@@ -338,7 +341,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $db->prepare('UPDATE users SET mobile = ?, mobile_verified_at = NOW() WHERE id = ?')
                 ->execute([$newMobile, $userId]);
-            $db->prepare('UPDATE password_resets SET used_at = NOW() WHERE id = ?')->execute([$resetId]);
+            // با تغییر شماره، همه کدهای قدیمی بازیابی/تأیید قبلی بی‌اعتبار می‌شوند.
+            $db->prepare("UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL")
+                ->execute([$userId]);
             $db->prepare("
                 INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
                 VALUES (?, 'customer.mobile.change', 'user', ?, ?)
@@ -371,6 +376,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
             $db->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([$newHash, $userId]);
+            $db->prepare("UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL")
+                ->execute([$userId]);
             $db->prepare("
                 INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
                 VALUES (?, 'customer.password.change', 'user', ?, ?)
@@ -424,6 +431,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ? $e->getMessage()
             : 'عملیات انجام نشد. لطفاً دوباره تلاش کنید.';
     }
+
+    $_SESSION['profile_flash_success'] = $flashSuccess;
+    $_SESSION['profile_flash_error'] = $flashError;
+    header('Location: /account/profile');
+    exit;
 }
 
 /* اطلاعات پروفایل متعلق به حساب واردشده */
