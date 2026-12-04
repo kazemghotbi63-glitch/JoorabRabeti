@@ -147,6 +147,7 @@ DirectoryIndex index.php index.html
 
 
     # Account
+    RewriteRule ^account/profile/?$  account-profile.php [L,QSA]
     RewriteRule ^account-orders/?$      account-orders.php [L,QSA]
     RewriteRule ^refund-request/?$      refund-request.php [L,QSA]
     RewriteRule ^custom-order-track/?$      custom-order-track.php [L,QSA]
