@@ -51,6 +51,24 @@ require_admin();
 
 $db = db();
 
+/* برندهای قابل انتخاب از پروفایل‌های مدیریتی؛ fallback برای نصب قبل از Migration 080 */
+$brandOptions = [
+    'Romeo' => 'ROMEO — رومئو',
+    'Aysel' => 'AYSEL — آیسل',
+    'Rafaella' => 'RAFAELLA — رافائلا',
+];
+try {
+    $brandRows = $db->query("SELECT name_en, name_fa FROM brand_profiles WHERE is_active = 1 ORDER BY sort_order, id")->fetchAll(PDO::FETCH_ASSOC);
+    if ($brandRows) {
+        $brandOptions = [];
+        foreach ($brandRows as $brandRow) {
+            $brandOptions[(string)$brandRow['name_en']] = strtoupper((string)$brandRow['name_en']) . ' — ' . (string)$brandRow['name_fa'];
+        }
+    }
+} catch (Throwable $e) {
+    // تا زمان اجرای Migration 080، گزینه‌های پیش‌فرض حفظ می‌شوند.
+}
+
 /* ─────────────────────────────────────────────────────────────────
    ثابت‌های فرم
    ───────────────────────────────────────────────────────────────── */
@@ -1080,10 +1098,22 @@ ob_start();
 
                 <div class="pf-field">
                     <label>برند</label>
-                    <input type="text" name="brand"
-                        value="<?= htmlspecialchars($product['brand'] ?? '') ?>"
-                        placeholder="مثلاً: Romeo">
-                    <span class="pf-field-hint">پیش‌فرض بر اساس دسته ریشه — قابل ویرایش</span>
+                    <select name="brand">
+                        <option value="">بدون برند</option>
+                        <?php
+                        $currentBrand = trim((string)($product['brand'] ?? ''));
+                        $currentBrandExists = false;
+                        foreach ($brandOptions as $brandValue => $brandLabel):
+                            $isSelected = strcasecmp($currentBrand, (string)$brandValue) === 0;
+                            if ($isSelected) $currentBrandExists = true;
+                        ?>
+                            <option value="<?= htmlspecialchars((string)$brandValue, ENT_QUOTES, 'UTF-8') ?>" <?= $isSelected ? 'selected' : '' ?>><?= htmlspecialchars((string)$brandLabel, ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                        <?php if ($currentBrand !== '' && !$currentBrandExists): ?>
+                            <option value="<?= htmlspecialchars($currentBrand, ENT_QUOTES, 'UTF-8') ?>" selected><?= htmlspecialchars($currentBrand, ENT_QUOTES, 'UTF-8') ?> — مقدار فعلی</option>
+                        <?php endif; ?>
+                    </select>
+                    <span class="pf-field-hint">برند را از فهرست انتخاب کنید تا محصول به صفحه اختصاصی همان برند متصل شود.</span>
                 </div>
 
                 <div class="pf-field">
