@@ -61,17 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $email = strtolower(trim((string)($_POST['email'] ?? '')));
             $birthDate = trim((string)($_POST['birth_date'] ?? ''));
             $nationalCode = $digitsToEnglish((string)($_POST['national_code'] ?? ''));
-            $economicCode = $digitsToEnglish((string)($_POST['economic_code'] ?? ''));
             $customerType = (string)($_POST['customer_type'] ?? 'real');
-            $companyName = trim((string)($_POST['company_name'] ?? ''));
-
-            $legalName = trim((string)($_POST['legal_name'] ?? ''));
-            $nationalId = $digitsToEnglish((string)($_POST['national_id'] ?? ''));
-            $registrationNo = trim((string)($_POST['registration_no'] ?? ''));
-            $businessProvince = trim((string)($_POST['business_province'] ?? ''));
-            $businessCity = trim((string)($_POST['business_city'] ?? ''));
-            $businessAddress = trim((string)($_POST['business_address'] ?? ''));
-            $businessPostalCode = $digitsToEnglish((string)($_POST['business_postal_code'] ?? ''));
 
             if ($fullName === '' || mb_strlen($fullName) > 100) {
                 throw new RuntimeException('نام و نام خانوادگی را به‌درستی وارد کنید.');
@@ -88,17 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($nationalCode !== '' && !$validNationalCode($nationalCode)) {
                 throw new RuntimeException('کد ملی واردشده معتبر نیست.');
             }
-            if ($economicCode !== '' && !preg_match('/^\d{8,20}$/', $economicCode)) {
-                throw new RuntimeException('کد اقتصادی باید فقط شامل ۸ تا ۲۰ رقم باشد.');
-            }
             if (!in_array($customerType, ['real', 'legal'], true)) {
                 throw new RuntimeException('نوع مشتری نامعتبر است.');
-            }
-            if ($nationalId !== '' && !preg_match('/^\d{10,20}$/', $nationalId)) {
-                throw new RuntimeException('شناسه ملی شرکت باید ۱۰ تا ۲۰ رقم باشد.');
-            }
-            if ($businessPostalCode !== '' && !preg_match('/^\d{10}$/', $businessPostalCode)) {
-                throw new RuntimeException('کد پستی محل کسب‌وکار باید ۱۰ رقم باشد.');
             }
 
             $duplicate = $db->prepare('SELECT id FROM users WHERE email = ? AND id <> ? LIMIT 1');
@@ -113,114 +94,147 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('این کد ملی قبلاً در حساب دیگری ثبت شده است.');
             }
 
-            $companyStmt = $db->prepare("
-                SELECT c.id
-                FROM companies c
-                INNER JOIN company_users cu ON cu.company_id = c.id
-                WHERE cu.user_id = ? AND cu.role = 'owner'
-                ORDER BY c.id DESC LIMIT 1
-            ");
-            $companyStmt->execute([$userId]);
-            $companyId = (int)($companyStmt->fetchColumn() ?: 0);
-
-            $db->beginTransaction();
             $db->prepare("
                 UPDATE users
                 SET full_name = ?, email = ?, birth_date = ?, national_code = ?,
-                    economic_code = ?, customer_type = ?, user_type = ?, company_name = ?
+                    customer_type = ?, user_type = ?
                 WHERE id = ? AND role = 'customer'
             ")->execute([
                 $fullName,
                 $email !== '' ? $email : null,
                 $birthDate !== '' ? $birthDate : null,
                 $nationalCode !== '' ? $nationalCode : null,
-                $economicCode !== '' ? $economicCode : null,
                 $customerType,
                 $customerType === 'legal' ? 'legal' : 'real',
-                $companyName !== '' ? $companyName : null,
                 $userId,
             ]);
 
-            if ($companyId > 0) {
-                $db->prepare("
-                    UPDATE companies
-                    SET name = ?, account_type = ?
-                    WHERE id = ?
-                ")->execute([
-                    $companyName !== '' ? $companyName : $fullName,
-                    $customerType === 'legal' ? 'legal_entity' : 'individual_business',
-                    $companyId,
-                ]);
-
-                $db->prepare("
-                    INSERT INTO company_tax_profiles
-                        (company_id, taxpayer_type, legal_name, national_code, economic_code,
-                         national_id, registration_no, verification_status)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, 'unverified')
-                    ON DUPLICATE KEY UPDATE
-                        taxpayer_type = VALUES(taxpayer_type),
-                        legal_name = VALUES(legal_name),
-                        national_code = VALUES(national_code),
-                        economic_code = VALUES(economic_code),
-                        national_id = VALUES(national_id),
-                        registration_no = VALUES(registration_no),
-                        verification_status = IF(verification_status = 'authority_verified', verification_status, 'unverified')
-                ")->execute([
-                    $companyId,
-                    $customerType === 'legal' ? 'legal' : 'individual',
-                    $legalName !== '' ? $legalName : null,
-                    $nationalCode !== '' ? $nationalCode : null,
-                    $economicCode !== '' ? $economicCode : null,
-                    $nationalId !== '' ? $nationalId : null,
-                    $registrationNo !== '' ? $registrationNo : null,
-                ]);
-
-                $location = $db->prepare("
-                    SELECT id FROM company_business_locations
-                    WHERE company_id = ? AND is_default = 1
-                    ORDER BY id DESC LIMIT 1
-                ");
-                $location->execute([$companyId]);
-                $locationId = (int)($location->fetchColumn() ?: 0);
-                $hasBusinessAddress = $businessProvince !== '' || $businessCity !== ''
-                    || $businessAddress !== '' || $businessPostalCode !== '';
-
-                if ($locationId > 0) {
-                    $db->prepare("
-                        UPDATE company_business_locations
-                        SET province = ?, city = ?, address = ?, postal_code = ?
-                        WHERE id = ? AND company_id = ?
-                    ")->execute([
-                        $businessProvince !== '' ? $businessProvince : null,
-                        $businessCity !== '' ? $businessCity : null,
-                        $businessAddress !== '' ? $businessAddress : null,
-                        $businessPostalCode !== '' ? $businessPostalCode : null,
-                        $locationId,
-                        $companyId,
-                    ]);
-                } elseif ($hasBusinessAddress) {
-                    $db->prepare("
-                        INSERT INTO company_business_locations
-                            (company_id, label, province, city, address, postal_code, is_default)
-                        VALUES (?, 'نشانی کسب‌وکار', ?, ?, ?, ?, 1)
-                    ")->execute([
-                        $companyId,
-                        $businessProvince !== '' ? $businessProvince : null,
-                        $businessCity !== '' ? $businessCity : null,
-                        $businessAddress !== '' ? $businessAddress : null,
-                        $businessPostalCode !== '' ? $businessPostalCode : null,
-                    ]);
-                }
-            }
-
+            $_SESSION['customer_name'] = $fullName;
             $db->prepare("
                 INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
                 VALUES (?, 'customer.profile.update', 'user', ?, ?)
             ")->execute([$userId, $userId, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0']);
-            $db->commit();
+            $flashSuccess = 'مشخصات شخصی با موفقیت ذخیره شد.';
 
-            $_SESSION['customer_name'] = $fullName;
-            $flashSuccess = 'مشخصات شما با موفقیت ذخیره شد.';
+        } elseif ($action === 'save_business') {
+            $companyName = trim((string)($_POST['company_name'] ?? ''));
+            $economicCode = $digitsToEnglish((string)($_POST['economic_code'] ?? ''));
+            $legalName = trim((string)($_POST['legal_name'] ?? ''));
+            $nationalId = $digitsToEnglish((string)($_POST['national_id'] ?? ''));
+            $registrationNo = trim((string)($_POST['registration_no'] ?? ''));
+            $businessProvince = trim((string)($_POST['business_province'] ?? ''));
+            $businessCity = trim((string)($_POST['business_city'] ?? ''));
+            $businessAddress = trim((string)($_POST['business_address'] ?? ''));
+            $businessPostalCode = $digitsToEnglish((string)($_POST['business_postal_code'] ?? ''));
+
+            if ($economicCode !== '' && !preg_match('/^\d{8,20}$/', $economicCode)) {
+                throw new RuntimeException('کد اقتصادی باید فقط شامل ۸ تا ۲۰ رقم باشد.');
+            }
+            if ($nationalId !== '' && !preg_match('/^\d{10,20}$/', $nationalId)) {
+                throw new RuntimeException('شناسه ملی شرکت باید ۱۰ تا ۲۰ رقم باشد.');
+            }
+            if ($businessPostalCode !== '' && !preg_match('/^\d{10}$/', $businessPostalCode)) {
+                throw new RuntimeException('کد پستی محل کسب‌وکار باید ۱۰ رقم باشد.');
+            }
+
+            $companyStmt = $db->prepare("
+                SELECT c.id, u.full_name, u.customer_type, u.national_code
+                FROM companies c
+                INNER JOIN company_users cu ON cu.company_id = c.id
+                INNER JOIN users u ON u.id = cu.user_id
+                WHERE cu.user_id = ? AND cu.role = 'owner' AND u.id = ?
+                ORDER BY c.id DESC LIMIT 1
+            ");
+            $companyStmt->execute([$userId, $userId]);
+            $company = $companyStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$company) {
+                throw new RuntimeException('پرونده کسب‌وکار حساب شما پیدا نشد.');
+            }
+            $companyId = (int)$company['id'];
+            $customerType = (string)$company['customer_type'];
+
+            $db->beginTransaction();
+            $db->prepare("UPDATE users SET company_name = ?, economic_code = ? WHERE id = ?")
+                ->execute([
+                    $companyName !== '' ? $companyName : null,
+                    $economicCode !== '' ? $economicCode : null,
+                    $userId,
+                ]);
+
+            $db->prepare("
+                UPDATE companies SET name = ?, account_type = ? WHERE id = ?
+            ")->execute([
+                $companyName !== '' ? $companyName : (string)$company['full_name'],
+                $customerType === 'legal' ? 'legal_entity' : 'individual_business',
+                $companyId,
+            ]);
+
+            $db->prepare("
+                INSERT INTO company_tax_profiles
+                    (company_id, taxpayer_type, legal_name, national_code, economic_code,
+                     national_id, registration_no, verification_status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'unverified')
+                ON DUPLICATE KEY UPDATE
+                    taxpayer_type = VALUES(taxpayer_type),
+                    legal_name = VALUES(legal_name),
+                    national_code = VALUES(national_code),
+                    economic_code = VALUES(economic_code),
+                    national_id = VALUES(national_id),
+                    registration_no = VALUES(registration_no),
+                    verification_status = IF(verification_status = 'authority_verified', verification_status, 'unverified')
+            ")->execute([
+                $companyId,
+                $customerType === 'legal' ? 'legal' : 'individual',
+                $legalName !== '' ? $legalName : null,
+                !empty($company['national_code']) ? $company['national_code'] : null,
+                $economicCode !== '' ? $economicCode : null,
+                $nationalId !== '' ? $nationalId : null,
+                $registrationNo !== '' ? $registrationNo : null,
+            ]);
+
+            $location = $db->prepare("
+                SELECT id FROM company_business_locations
+                WHERE company_id = ? AND is_default = 1
+                ORDER BY id DESC LIMIT 1
+            ");
+            $location->execute([$companyId]);
+            $locationId = (int)($location->fetchColumn() ?: 0);
+            $hasBusinessAddress = $businessProvince !== '' || $businessCity !== ''
+                || $businessAddress !== '' || $businessPostalCode !== '';
+
+            if ($locationId > 0) {
+                $db->prepare("
+                    UPDATE company_business_locations
+                    SET province = ?, city = ?, address = ?, postal_code = ?
+                    WHERE id = ? AND company_id = ?
+                ")->execute([
+                    $businessProvince !== '' ? $businessProvince : null,
+                    $businessCity !== '' ? $businessCity : null,
+                    $businessAddress !== '' ? $businessAddress : null,
+                    $businessPostalCode !== '' ? $businessPostalCode : null,
+                    $locationId,
+                    $companyId,
+                ]);
+            } elseif ($hasBusinessAddress) {
+                $db->prepare("
+                    INSERT INTO company_business_locations
+                        (company_id, label, province, city, address, postal_code, is_default)
+                    VALUES (?, 'نشانی کسب‌وکار', ?, ?, ?, ?, 1)
+                ")->execute([
+                    $companyId,
+                    $businessProvince !== '' ? $businessProvince : null,
+                    $businessCity !== '' ? $businessCity : null,
+                    $businessAddress !== '' ? $businessAddress : null,
+                    $businessPostalCode !== '' ? $businessPostalCode : null,
+                ]);
+            }
+
+            $db->prepare("
+                INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
+                VALUES (?, 'customer.business_profile.update', 'user', ?, ?)
+            ")->execute([$userId, $userId, client_ip()]);
+            $db->commit();
+            $flashSuccess = 'اطلاعات فروشگاه و شرکت ذخیره شد.';
         } elseif ($action === 'request_mobile_code') {
             $newMobile = $digitsToEnglish((string)($_POST['new_mobile'] ?? ''));
             if (!preg_match('/^09\d{9}$/', $newMobile)) {
