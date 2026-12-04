@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             UPDATE users u
             INNER JOIN company_users cu ON cu.user_id = u.id
             SET u.customer_group = ?, u.group_upgraded_at = NOW()
-            WHERE cu.company_id = ? AND cu.role = 'owner'
+            WHERE cu.company_id = ?
         ")->execute([$group, $id]);
 
         $db->prepare("
@@ -132,6 +132,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 WHERE cu.user_id = ? AND cu.role = 'owner'
             ")->execute([$group, $targetUserId]);
 
+            // سطح شرکت و همه حساب‌های وابسته باید با منبع قیمت‌گذاری همسان بمانند.
+            $db->prepare("
+                UPDATE users u
+                INNER JOIN company_users cu ON cu.user_id = u.id
+                INNER JOIN companies c ON c.id = cu.company_id
+                SET u.customer_group = ?, u.group_upgraded_at = NOW()
+                WHERE c.id IN (
+                    SELECT owned.company_id
+                    FROM company_users owned
+                    WHERE owned.user_id = ? AND owned.role = 'owner'
+                )
+            ")->execute([$group, $targetUserId]);
+
             $db->prepare("
                 INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
                 VALUES (?, ?, 'user', ?, ?)
@@ -163,6 +176,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'customer_group.silver_min_jin' => max(0, (int)($_POST['silver_min_jin'] ?? 500)),
             'customer_group.gold_min_jin'   => max(0, (int)($_POST['gold_min_jin']   ?? 1000)),
         ];
+        $discountsToSave = [
+            'bronze' => max(0, min(100, (float)($_POST['bronze_discount_percent'] ?? 0))),
+            'silver' => max(0, min(100, (float)($_POST['silver_discount_percent'] ?? 0))),
+            'gold'   => max(0, min(100, (float)($_POST['gold_discount_percent'] ?? 0))),
+        ];
 
         $stmt = $db->prepare("
         INSERT INTO settings (`key`, `value`) VALUES (?, ?)
@@ -179,6 +197,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ->execute([$thresholdsToSave['customer_group.silver_min_jin']]);
         $db->prepare("UPDATE customer_groups SET min_purchase_jin = ? WHERE code = 'gold'")
             ->execute([$thresholdsToSave['customer_group.gold_min_jin']]);
+
+        // درصد تخفیف هر سطح نیز از همین پنل قابل تنظیم است.
+        $discountStmt = $db->prepare("UPDATE customer_groups SET discount_percent = ? WHERE code = ?");
+        foreach ($discountsToSave as $code => $percent) {
+            $discountStmt->execute([number_format($percent, 2, '.', ''), $code]);
+        }
 
         $db->prepare("
         INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
@@ -401,6 +425,25 @@ ob_start();
                 <div>
                     <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:4px;">طلایی (جین)</label>
                     <input type="number" name="gold_min_jin" value="<?= $thresholds['gold'] ?>" min="0"
+                        style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+                </div>
+                <?php
+                    $discountByCode = [];
+                    foreach ($customerGroups as $cg) $discountByCode[$cg['code']] = (float)$cg['discount_percent'];
+                ?>
+                <div>
+                    <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:4px;">تخفیف برنزی (٪)</label>
+                    <input type="number" name="bronze_discount_percent" value="<?= htmlspecialchars((string)($discountByCode['bronze'] ?? 0)) ?>" min="0" max="100" step="0.01"
+                        style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+                </div>
+                <div>
+                    <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:4px;">تخفیف نقره‌ای (٪)</label>
+                    <input type="number" name="silver_discount_percent" value="<?= htmlspecialchars((string)($discountByCode['silver'] ?? 0)) ?>" min="0" max="100" step="0.01"
+                        style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+                </div>
+                <div>
+                    <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:4px;">تخفیف طلایی (٪)</label>
+                    <input type="number" name="gold_discount_percent" value="<?= htmlspecialchars((string)($discountByCode['gold'] ?? 0)) ?>" min="0" max="100" step="0.01"
                         style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
                 </div>
             </div>
