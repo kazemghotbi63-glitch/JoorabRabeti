@@ -620,9 +620,10 @@ final class OrderService
                 UPDATE users u
                 INNER JOIN company_users cu ON cu.user_id = u.id
                 SET u.customer_group = ?,
-                    u.group_upgraded_at = IF(? <> u.customer_group, NOW(), u.group_upgraded_at)
+                    u.group_upgraded_at = NOW()
                 WHERE cu.company_id = ?
-            ")->execute([$newGroup, $newGroup, $companyId]);
+                  AND u.customer_group <> ?
+            ")->execute([$newGroup, $companyId, $newGroup]);
         } catch (Throwable $e) {
             error_log('maybeUpgradeCompanyGroup failed: ' . $e->getMessage());
         }
