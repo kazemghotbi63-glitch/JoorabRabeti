@@ -605,7 +605,7 @@ ob_start();
                         <span class="rp-parent-arrow">‹</span>
                     </div>
                     <?php if ($brandProfileForParent): ?>
-                        <a href="/brands/<?= $h($brandProfileForParent['slug']) ?>" onclick="event.stopPropagation()" class="rp-brand-link" style="display:block;width:max-content;max-width:90%;margin:10px auto 0;padding:6px 12px;border:1px solid rgba(139,106,81,.24);border-radius:999px;color:#8b5e43;background:rgba(255,255,255,.82);font-size:.68rem;font-weight:600;text-decoration:none;text-align:center;line-height:1.6" aria-label="مشاهده همه محصولات برند <?= $h($brandProfileForParent['name_fa']) ?>">
+                        <a href="/brands/<?= $h($brandProfileForParent['slug']) ?>" onclick="event.stopPropagation()" class="rp-brand-link" style="display:block;width:max-content;max-width:90%;position:relative;z-index:2;margin:10px auto 0;padding:6px 12px;border:1px solid rgba(139,106,81,.24);border-radius:999px;color:#8b5e43;background:rgba(255,255,255,.82);font-size:.68rem;font-weight:600;text-decoration:none;text-align:center;line-height:1.6" aria-label="مشاهده همه محصولات برند <?= $h($brandProfileForParent['name_fa']) ?>">
                             مشاهده همه محصولات <?= $h($brandProfileForParent['name_fa']) ?> <span aria-hidden="true">←</span>
                         </a>
                     <?php endif; ?>
