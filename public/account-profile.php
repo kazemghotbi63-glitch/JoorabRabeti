@@ -648,7 +648,7 @@ ob_start();
 
     <form method="post" class="rbt-profile-card">
         <?= csrf_field() ?>
-        <input type="hidden" name="action" value="save_profile">
+        <input type="hidden" name="action" value="save_business">
         <h2>اطلاعات فروشگاه و شرکت <span class="rbt-profile-optional">اختیاری</span></h2>
         <p class="rbt-profile-help">اگر فروشگاه یا شخصیت حقوقی دارید، اطلاعات آن را وارد کنید. خالی‌بودن این بخش هیچ محدودیتی برای خرید ایجاد نمی‌کند.</p>
         <div class="rbt-profile-grid">
