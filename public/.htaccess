@@ -89,6 +89,9 @@ DirectoryIndex index.php index.html
     # ط§ط¬ط±ط§غŒ ط§ط³ع©ط±غŒظ¾طھ ط¯ط§ط®ظ„ uploads ظ…ظ…ظ†ظˆط¹
     RewriteRule ^uploads/.*\.(php[0-9]?|phtml|phar|phps|cgi|pl|py|sh)$ - [F,L,NC]
 
+    # Public XML sitemap
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
@@ -126,6 +129,9 @@ DirectoryIndex index.php index.html
     RewriteRule ^admin/shipping-settings/?$ admin/shipping-settings.php [L,QSA]
     RewriteRule ^admin/?$               admin/index.php [L,QSA]
     RewriteRule ^admin/([a-z\-]+)/?$    admin/$1.php [L,QSA]
+
+    # Brand landing pages (must be before the general product catalog route)
+    RewriteRule ^brands/([a-zA-Z0-9\-]+)/?$ products.php?brand=$1 [L,QSA]
 
     # Product
     RewriteRule ^product/([a-zA-Z0-9\-]+)/?$ product.php?slug=$1 [L,QSA]

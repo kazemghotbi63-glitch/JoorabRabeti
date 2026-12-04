@@ -18,9 +18,12 @@ require_once ROOT_PATH . '/app/services/PricingService.php';
 $h = static function ($v) {
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 };
-$catSlug     = trim($_GET['cat'] ?? '');
+$catSlug     = trim((string)($_GET['cat'] ?? ''));
 $searchQuery = trim((string)($_GET['q'] ?? ''));
+$brandSlug   = trim((string)($_GET['brand'] ?? ''));
 $activeCat   = null;
+$brandProfile = null;
+$brandAliases = [];
 
 $moneyFa = static function ($amount, int $decimals = 0): string {
     $formatted = number_format((float)$amount, $decimals, '.', ',');
@@ -58,6 +61,36 @@ $numFa = static function ($value, int $decimals = 0): string {
         '.' => '٫',
     ]);
 };
+
+/* ============================================================
+ * صفحه اختصاصی برند (همان کاتالوگ محصولات، با فیلتر برند)
+ * ============================================================ */
+if ($brandSlug !== '') {
+    try {
+        $stmt = db()->prepare("SELECT * FROM brand_profiles WHERE slug = ? AND is_active = 1 LIMIT 1");
+        $stmt->execute([$brandSlug]);
+        $brandProfile = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        if ($brandProfile) {
+            $aliasStmt = db()->prepare("SELECT alias_value FROM brand_profile_aliases WHERE brand_profile_id = ? ORDER BY id");
+            $aliasStmt->execute([(int)$brandProfile['id']]);
+            $brandAliases = $aliasStmt->fetchAll(PDO::FETCH_COLUMN);
+        }
+    } catch (Throwable $e) {
+        error_log('Rabeti brand landing page: ' . $e->getMessage());
+        $brandProfile = null;
+    }
+
+    if (!$brandProfile || !$brandAliases) {
+        http_response_code(404);
+        $pageTitle = 'صفحه برند پیدا نشد | رابطی';
+        $pageRobots = 'noindex,follow';
+        ob_start();
+        echo '<div class="empty-state"><h2>این صفحه برند در دسترس نیست</h2><a href="/products" class="btn btn-orange">مشاهده همه محصولات</a></div>';
+        $content = ob_get_clean();
+        require ROOT_PATH . '/views/layouts/main.php';
+        exit;
+    }
+}
 
 /* ============================================================
  * دسته فعال
@@ -138,6 +171,15 @@ $sql = "
 ";
 
 $params = [];
+if ($brandProfile) {
+    $brandPlaceholders = implode(',', array_fill(0, count($brandAliases), '?'));
+    $sql .= " AND EXISTS (
+        SELECT 1 FROM brand_profile_aliases bpa
+        WHERE bpa.brand_profile_id = ?
+          AND LOWER(TRIM(p.brand)) = LOWER(TRIM(bpa.alias_value))
+    ) ";
+    $params[] = (int)$brandProfile['id'];
+}
 if ($categoryIds) {
     $placeholders = implode(',', array_fill(0, count($categoryIds), '?'));
     $sql .= " AND p.category_id IN ($placeholders) ";
@@ -169,10 +211,32 @@ $products = $stmt->fetchAll();
  * عنوان صفحه
  * ============================================================ */
 $pageTitle = ($activeCat ? $activeCat['name'] . ' — ' : '') . 'کاتالوگ محصولات | رابطی';
-$pageDescription = 'خرید عمده جوراب مردانه، زنانه، بچگانه و اسپرت رابطی با تضمین کیفیت و اصالت کالا.';
+$pageDescription = 'خرید عمده جوراب مردانه، زنانه، بچگانه و اسپرت رابطی با مشاهده محصولات و ثبت سفارش مستقیم.';
 $canonicalPath = $activeCat ? '/products?cat=' . rawurlencode($activeCat['slug']) : '/products';
+$pageCanonical = 'https://joorabrabeti.ir' . $canonicalPath;
+if ($brandProfile) {
+    $pageTitle = trim((string)$brandProfile['meta_title']) ?: ('خرید عمده جوراب ' . $brandProfile['name_fa'] . ' (' . $brandProfile['name_en'] . ') | رابطی');
+    $pageDescription = trim((string)$brandProfile['meta_description']) ?: trim((string)$brandProfile['intro_text']);
+    $pageCanonical = 'https://joorabrabeti.ir/brands/' . rawurlencode($brandProfile['slug']);
+    if ($activeCat) $pageCanonical .= '?cat=' . rawurlencode($activeCat['slug']);
+    $pageOgImage = $brandProfile['og_image'] ?: ($brandProfile['hero_image'] ?: null);
+    $ogType = 'website';
+}
 if ($searchQuery !== '') {
-    $metaRobots = 'noindex, follow';
+    $pageRobots = 'noindex, follow';
+}
+
+$brandRootCategory = null;
+$brandSubcategories = [];
+if ($brandProfile) {
+    $stmt = db()->prepare("SELECT id, name, slug FROM categories WHERE parent_id IS NULL AND name = ? AND is_active = 1 LIMIT 1");
+    $stmt->execute([(string)$brandProfile['root_category_name']]);
+    $brandRootCategory = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    if ($brandRootCategory) {
+        $stmt = db()->prepare("SELECT id, name, slug, image_path, (SELECT COUNT(*) FROM products p WHERE p.category_id = categories.id AND p.is_active = 1) AS product_count FROM categories WHERE parent_id = ? AND is_active = 1 ORDER BY sort_order ASC, id ASC");
+        $stmt->execute([(int)$brandRootCategory['id']]);
+        $brandSubcategories = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
 
 /* ============================================================
@@ -187,20 +251,75 @@ ob_start();
 
 <!-- ═══ سربرگ ═══ -->
 <section class="page-head">
-    <h1 class="section-title"><?= $activeCat ? $h($activeCat['name']) : 'همه محصولات' ?></h1>
-    <p class="section-sub"><?= $numFa(count($products)) ?> محصول بدون واسطه - مستقیم از درب کارخانه </p>
+    <h1 class="section-title"><?= $brandProfile ? $h($brandProfile['intro_heading']) : ($activeCat ? $h($activeCat['name']) : 'همه محصولات') ?></h1>
+    <p class="section-sub"><?= $brandProfile ? $h($brandProfile['tagline']) : ($numFa(count($products)) . ' محصول بدون واسطه - مستقیم از درب کارخانه') ?></p>
 </section>
+
+<?php if ($brandProfile): ?>
+    <section class="brand-landing" aria-labelledby="brand-intro-title">
+        <style>
+            .brand-landing{margin:0 0 24px;padding:clamp(16px,3vw,30px);border:1px solid rgba(42,95,120,.12);border-radius:18px;background:linear-gradient(135deg,#fff 0%,#fbfaf7 100%);}
+            .brand-landing-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(220px,.85fr);gap:24px;align-items:center}
+            .brand-landing-copy{min-width:0}.brand-landing-kicker{display:inline-block;color:#9a6a43;font-size:.75rem;font-weight:700;letter-spacing:.04em;margin-bottom:8px}
+            .brand-landing h2{font-size:clamp(1.15rem,2.4vw,1.65rem);line-height:1.7;margin:0 0 9px;color:#253b42}
+            .brand-landing p{font-size:.9rem;line-height:2.1;color:#68777b;margin:0;white-space:pre-line}
+            .brand-landing-image{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:13px;background:#f2f0eb}
+            .brand-landing-story{border-top:1px solid rgba(42,95,120,.12);margin-top:22px;padding-top:18px}
+            .brand-landing-story h3{font-size:1rem;margin:0 0 8px;color:#344a50}.brand-landing-cats{display:flex;gap:8px;overflow-x:auto;padding:16px 0 2px;scrollbar-width:thin}
+            .brand-landing-cats a{flex:0 0 auto;padding:8px 13px;border:1px solid #e6e5df;border-radius:999px;background:#fff;color:#36585c;text-decoration:none;font-size:.78rem;white-space:nowrap}
+            .brand-landing-cats a.is-active{background:#eaf2ef;border-color:#bdd4cc}
+            @media(max-width:680px){.brand-landing-hero{grid-template-columns:1fr}.brand-landing-image{order:-1;aspect-ratio:16/8}}
+        </style>
+        <div class="brand-landing-hero">
+            <div class="brand-landing-copy">
+                <span class="brand-landing-kicker"><?= $h($brandProfile['name_en']) ?> · <?= $h($brandProfile['name_fa']) ?></span>
+                <h2 id="brand-intro-title"><?= $h($brandProfile['intro_heading']) ?></h2>
+                <p><?= $h($brandProfile['intro_text']) ?></p>
+            </div>
+            <?php if (!empty($brandProfile['hero_image'])): ?>
+                <img class="brand-landing-image" src="<?= $h($brandProfile['hero_image']) ?>" alt="مجموعه محصولات برند <?= $h($brandProfile['name_fa']) ?>" fetchpriority="high">
+            <?php endif; ?>
+        </div>
+        <?php if (trim((string)$brandProfile['story_text']) !== ''): ?>
+            <div class="brand-landing-story">
+                <?php if (trim((string)$brandProfile['story_heading']) !== ''): ?><h3><?= $h($brandProfile['story_heading']) ?></h3><?php endif; ?>
+                <p><?= $h($brandProfile['story_text']) ?></p>
+            </div>
+        <?php endif; ?>
+        <?php if ($brandSubcategories): ?>
+            <nav class="brand-landing-cats" aria-label="دسته‌بندی‌های <?= $h($brandProfile['name_fa']) ?>">
+                <a class="<?= !$activeCat ? 'is-active' : '' ?>" href="/brands/<?= $h($brandProfile['slug']) ?>">همه محصولات <?= $h($brandProfile['name_fa']) ?></a>
+                <?php foreach ($brandSubcategories as $brandSub): ?>
+                    <a class="<?= ($activeCat['slug'] ?? '') === $brandSub['slug'] ? 'is-active' : '' ?>" href="/brands/<?= $h($brandProfile['slug']) ?>?cat=<?= $h($brandSub['slug']) ?>"><?= $h($brandSub['name']) ?> <small>(<?= $numFa((int)$brandSub['product_count']) ?>)</small></a>
+                <?php endforeach; ?>
+            </nav>
+        <?php endif; ?>
+    </section>
+    <script type="application/ld+json"><?= json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        'name' => $pageTitle,
+        'description' => $pageDescription,
+        'url' => $pageCanonical,
+        'about' => ['@type' => 'Brand', 'name' => $brandProfile['name_en'], 'alternateName' => $brandProfile['name_fa']],
+        'isPartOf' => ['@type' => 'WebSite', 'name' => 'رابطی', 'url' => 'https://joorabrabeti.ir/']
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+<?php endif; ?>
 
 <!-- ═══ Breadcrumb ═══ -->
 <nav class="breadcrumb" aria-label="مسیر صفحه">
     <a href="/">خانه</a> ›
-    <a href="/products">محصولات</a>
+    <?php if ($brandProfile): ?>
+        <a href="/brands/<?= $h($brandProfile['slug']) ?>"><?= $h($brandProfile['name_fa']) ?> (<?= $h($brandProfile['name_en']) ?>)</a>
+    <?php else: ?>
+        <a href="/products">محصولات</a>
+    <?php endif; ?>
     <?php foreach ($activeCatPath as $pathItem): ?>
         ›
         <?php if ($pathItem['slug'] === ($activeCat['slug'] ?? '')): ?>
             <span aria-current="page"><?= $h($pathItem['name']) ?></span>
         <?php else: ?>
-            <a href="/products?cat=<?= $h($pathItem['slug']) ?>" data-scroll-preserve><?= $h($pathItem['name']) ?></a>
+            <a href="<?= $brandProfile ? '/brands/' . $h($brandProfile['slug']) . '?cat=' . $h($pathItem['slug']) : '/products?cat=' . $h($pathItem['slug']) ?>" data-scroll-preserve><?= $h($pathItem['name']) ?></a>
         <?php endif; ?>
     <?php endforeach; ?>
 </nav>

@@ -118,6 +118,17 @@ foreach ($parentCategories as $parent) {
     $parentProductCounts[$pid] = $total;
 }
 
+/* صفحات برند: اتصال هر دسته ریشه به پروفایل برند، بدون تغییر منطق تب‌ها */
+$brandProfilesByRoot = [];
+try {
+    $brandRows = db()->query("SELECT brand_key, slug, name_fa, name_en, root_category_name FROM brand_profiles WHERE is_active = 1 ORDER BY sort_order, id")->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($brandRows as $brandRow) {
+        $brandProfilesByRoot[trim((string)$brandRow['root_category_name'])] = $brandRow;
+    }
+} catch (Throwable $e) {
+    error_log('Rabeti homepage brand links: ' . $e->getMessage());
+}
+
 /* ═══════════════════════════════════════════════
    پرفروش‌ها — بر اساس تعداد واقعی فروش
    ══════════════════════════════════════════════ */
@@ -455,7 +466,6 @@ ob_start();
                         </div>
 
                     </div>
-
                 </article>
 
             <?php endforeach; ?>
@@ -567,6 +577,7 @@ ob_start();
                 $pid = (int)$parent['id'];
                 $hasImage = !empty($parent['image_path']);
                 $totalCount = $parentProductCounts[$pid] ?? 0;
+                $brandProfileForParent = $brandProfilesByRoot[trim((string)$parent['name'])] ?? null;
                 ?>
 
                 <article
@@ -587,9 +598,17 @@ ob_start();
                         <div>
                             <h3 class="rp-parent-title"><?= $h($parent['name']) ?></h3>
                             <span class="rp-parent-count"><?= number_format($totalCount) ?> محصول</span>
+                            <?php if ($brandProfileForParent): ?>
+                                <span class="rp-brand-name" style="display:block;margin-top:3px;font-size:.68rem;letter-spacing:.04em;color:#8b6a51;direction:ltr;text-align:right;font-weight:700;"><?= $h($brandProfileForParent['name_en']) ?> · <?= $h($brandProfileForParent['name_fa']) ?></span>
+                            <?php endif; ?>
                         </div>
                         <span class="rp-parent-arrow">‹</span>
                     </div>
+                    <?php if ($brandProfileForParent): ?>
+                        <a href="/brands/<?= $h($brandProfileForParent['slug']) ?>" onclick="event.stopPropagation()" class="rp-brand-link" style="display:block;width:max-content;max-width:90%;position:relative;z-index:2;margin:10px auto 0;padding:6px 12px;border:1px solid rgba(139,106,81,.24);border-radius:999px;color:#8b5e43;background:rgba(255,255,255,.82);font-size:.68rem;font-weight:600;text-decoration:none;text-align:center;line-height:1.6" aria-label="مشاهده همه محصولات برند <?= $h($brandProfileForParent['name_fa']) ?>">
+                            مشاهده همه محصولات <?= $h($brandProfileForParent['name_fa']) ?> <span aria-hidden="true">←</span>
+                        </a>
+                    <?php endif; ?>
 
                 </article>
 
