@@ -20,7 +20,12 @@ $db = db();
 $errors = [];
 $success = '';
 
-$profiles = $db->query("SELECT * FROM brand_profiles ORDER BY sort_order, id")->fetchAll(PDO::FETCH_ASSOC);
+$profiles = [];
+try {
+    $profiles = $db->query("SELECT * FROM brand_profiles ORDER BY sort_order, id")->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $e) {
+    error_log('Brand profiles table is unavailable: ' . $e->getMessage());
+}
 $selectedKey = trim((string)($_GET['brand'] ?? ($profiles[0]['brand_key'] ?? '')));
 $profile = null;
 foreach ($profiles as $row) {
