@@ -613,6 +613,16 @@ final class OrderService
                     group_upgraded_at = IF(? <> customer_group, NOW(), group_upgraded_at)
                 WHERE id = ?
             ")->execute([$newGroup, $totalQty, $newGroup, $companyId]);
+
+            // سطح شرکت در current_user_group از users.customer_group خوانده می‌شود؛
+            // بنابراین سطح حساب‌های متصل باید پس از ارتقای خودکار شرکت همگام شود.
+            $db->prepare("
+                UPDATE users u
+                INNER JOIN company_users cu ON cu.user_id = u.id
+                SET u.customer_group = ?,
+                    u.group_upgraded_at = IF(? <> u.customer_group, NOW(), u.group_upgraded_at)
+                WHERE cu.company_id = ?
+            ")->execute([$newGroup, $newGroup, $companyId]);
         } catch (Throwable $e) {
             error_log('maybeUpgradeCompanyGroup failed: ' . $e->getMessage());
         }
