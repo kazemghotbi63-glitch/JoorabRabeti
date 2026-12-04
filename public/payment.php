@@ -364,8 +364,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 '09121111111', // شماره موقت مدیر؛ قابل تغییر
                                 2966,
                                 [
-                                    'order' => (string)$lockedOrder['order_number'],
-                                    'payment' => number_format($claimedAmount, 0, '.', ','),
+                                    'order' => (string)$order['order_number'],
+                                    'payment' => number_format($invoiceTotal, 0, '.', ','),
                                 ],
                                 $userId,
                                 (int)$lockedOrder['id'],
