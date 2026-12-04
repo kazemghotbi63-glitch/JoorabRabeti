@@ -319,7 +319,7 @@ ob_start();
         <?php if ($pathItem['slug'] === ($activeCat['slug'] ?? '')): ?>
             <span aria-current="page"><?= $h($pathItem['name']) ?></span>
         <?php else: ?>
-            <a href="/products?cat=<?= $h($pathItem['slug']) ?>" data-scroll-preserve><?= $h($pathItem['name']) ?></a>
+            <a href="<?= $brandProfile ? '/brands/' . $h($brandProfile['slug']) . '?cat=' . $h($pathItem['slug']) : '/products?cat=' . $h($pathItem['slug']) ?>" data-scroll-preserve><?= $h($pathItem['name']) ?></a>
         <?php endif; ?>
     <?php endforeach; ?>
 </nav>
