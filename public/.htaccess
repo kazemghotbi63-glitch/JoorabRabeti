@@ -89,6 +89,9 @@ DirectoryIndex index.php index.html
     # ط§ط¬ط±ط§غŒ ط§ط³ع©ط±غŒظ¾طھ ط¯ط§ط®ظ„ uploads ظ…ظ…ظ†ظˆط¹
     RewriteRule ^uploads/.*\.(php[0-9]?|phtml|phar|phps|cgi|pl|py|sh)$ - [F,L,NC]
 
+    # Public XML sitemap
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
