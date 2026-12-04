@@ -123,8 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db->prepare("UPDATE users SET customer_group = ?, group_upgraded_at = NOW() WHERE id = ?")
                 ->execute([$group, $targetUserId]);
 
-            // اگر کاربر به شرکت متصل است، سطح شرکت را هم همگام می‌کنیم؛
-            // اما سطح کاربران دیگر شرکت را تغییر نمی‌دهیم.
+            // اگر کاربر مالک شرکت است، سطح شرکت و همه حساب‌های وابسته را همگام می‌کنیم.
             $db->prepare("
                 UPDATE companies c
                 INNER JOIN company_users cu ON cu.company_id = c.id
@@ -403,7 +402,7 @@ ob_start();
     </div>
 </section>
 
-<?php if ($companies): ?>
+<?php if ($companies || $customers): ?>
 
     <!-- تنظیمات آستانه ارتقا -->
     <details style="margin-bottom:16px;background:#f8fafc;border:1px solid var(--card-border);border-radius:12px;padding:14px;">
@@ -471,6 +470,10 @@ ob_start();
             </thead>
 
             <tbody>
+
+                <?php if (!$companies): ?>
+                    <tr><td colspan="8" style="text-align:center;color:var(--muted);">هنوز شرکت حقوقی ثبت نشده است.</td></tr>
+                <?php endif; ?>
 
                 <?php foreach ($companies as $c): ?>
 
