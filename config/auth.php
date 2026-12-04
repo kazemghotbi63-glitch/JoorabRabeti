@@ -474,6 +474,56 @@ function register_customer(
         return ['ok' => false, 'error' => 'ثبت‌نام انجام نشد. اطلاعات را بررسی و دوباره تلاش کنید.'];
     }
 
+    // ثبت‌نام موفق باید همان لحظه نشست ورود مشتری را ایجاد کند.
+    // شناسه نشست قبل از ثبت هویت جدید چرخانده می‌شود تا از session fixation جلوگیری شود.
+    session_regenerate_id(true);
+    unset($_SESSION['co_access']);
+    $_SESSION['customer_id'] = $customerId;
+    $_SESSION['customer_name'] = $fullName;
+    $_SESSION['pw_fp'] = session_password_fingerprint($passwordHash);
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    unset($_SESSION['admin_id'], $_SESSION['admin_name']);
+
+    try {
+        $pdo->prepare("UPDATE users SET last_login_at = NOW() WHERE id = ?")
+            ->execute([$customerId]);
+    } catch (Throwable $e) {
+        error_log('[register_customer] last_login_at update failed: ' . $e->getMessage());
+    }
+
+    // اگر مشتری پیش از ثبت‌نام سبد مهمان داشته، اقلام آن به حساب تازه منتقل شود.
+    if (!empty($_SESSION['guest_cart']) && is_array($_SESSION['guest_cart'])) {
+        try {
+            $stmt = $pdo->prepare("SELECT id FROM carts WHERE user_id = ? AND status = 'active' LIMIT 1");
+            $stmt->execute([$customerId]);
+            $cartId = (int)($stmt->fetchColumn() ?: 0);
+
+            if ($cartId === 0) {
+                $pdo->prepare("INSERT INTO carts (user_id) VALUES (?)")->execute([$customerId]);
+                $cartId = (int)$pdo->lastInsertId();
+            }
+
+            foreach ($_SESSION['guest_cart'] as $productId => $qty) {
+                $productId = (int)$productId;
+                $qty = (int)$qty;
+                if ($productId < 1 || $qty < 1) {
+                    continue;
+                }
+
+                $pdo->prepare("
+                    INSERT INTO cart_items (cart_id, product_id, qty)
+                    VALUES (?, ?, ?)
+                    ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty)
+                ")->execute([$cartId, $productId, $qty]);
+            }
+
+            unset($_SESSION['guest_cart']);
+        } catch (Throwable $e) {
+            // خطای ادغام سبد نباید ثبت‌نام و ورود موفق را باطل کند.
+            error_log('[register_customer] guest cart merge failed: ' . $e->getMessage());
+        }
+    }
+
     return ['ok' => true, 'id' => $customerId, 'company_id' => $companyId, 'name' => $fullName];
 }
 
