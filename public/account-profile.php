@@ -110,6 +110,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $customerType === 'legal' ? 'legal' : 'real',
                 $userId,
             ]);
+            $db->prepare("
+                UPDATE companies c
+                INNER JOIN company_users cu ON cu.company_id = c.id
+                SET c.account_type = ?
+                WHERE cu.user_id = ? AND cu.role = 'owner'
+            ")->execute([
+                $customerType === 'legal' ? 'legal_entity' : 'individual_business',
+                $userId,
+            ]);
+            $db->prepare("
+                UPDATE company_tax_profiles p
+                INNER JOIN company_users cu ON cu.company_id = p.company_id
+                SET p.taxpayer_type = ?
+                WHERE cu.user_id = ? AND cu.role = 'owner'
+            ")->execute([$customerType === 'legal' ? 'legal' : 'individual', $userId]);
 
             $_SESSION['customer_name'] = $fullName;
             $db->prepare("
@@ -409,11 +424,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     AddressService::update($userId, $addressId, $addressData);
                     if (!empty($_POST['is_default'])) {
                         AddressService::setDefault($userId, $addressId);
+                    } else {
+                        $db->prepare("UPDATE customer_addresses SET is_default = 0 WHERE id = ? AND user_id = ?")
+                            ->execute([$addressId, $userId]);
                     }
                     $flashSuccess = 'نشانی ویرایش شد.';
                 }
             } elseif ($action === 'delete_address') {
+                $wasDefault = AddressService::get($userId, $addressId);
                 AddressService::deactivate($userId, $addressId);
+                if ($wasDefault && (int)$wasDefault['is_default'] === 1) {
+                    $nextAddress = AddressService::list($userId);
+                    if ($nextAddress) {
+                        AddressService::setDefault($userId, (int)$nextAddress[0]['id']);
+                    }
+                }
                 $flashSuccess = 'نشانی حذف شد.';
             } else {
                 AddressService::setDefault($userId, $addressId);
