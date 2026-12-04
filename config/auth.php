@@ -400,7 +400,7 @@ function register_customer(
     if ($fullName === '') {
         return ['ok' => false, 'error' => 'نام و نام خانوادگی الزامی است.'];
     }
-    if ($companyName === '') $companyName = $fullName;
+    // نام فروشگاه اختیاری است؛ نام شرکت داخلی برای حفظ ارتباط حساب از نام مشتری استفاده می‌کند.
     if (!preg_match('/^09\d{9}$/', $mobile)) {
         return ['ok' => false, 'error' => 'شماره موبایل صحیح نیست.'];
     }
@@ -424,14 +424,14 @@ function register_customer(
              customer_type, user_type, role, is_active)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'customer', 1)");
         $stmt->execute([
-            $fullName, $companyName, $mobile, $passwordHash, null,
+            $fullName, $companyName !== '' ? $companyName : null, $mobile, $passwordHash, null,
             null, $userType, $userType,
         ]);
         $customerId = (int)$pdo->lastInsertId();
 
         $stmt = $pdo->prepare("INSERT INTO companies (name, status, account_type)
                                VALUES (?, 'pending', ?)");
-        $stmt->execute([$companyName, $accountType]);
+        $stmt->execute([$companyName !== '' ? $companyName : $fullName, $accountType]);
         $companyId = (int)$pdo->lastInsertId();
 
         $pdo->prepare("INSERT INTO company_users (company_id, user_id, role) VALUES (?, ?, 'owner')")
