@@ -15,6 +15,8 @@ foreach ($__bp as $__b) {
 unset($__bp, $__b);
 require_once ROOT_PATH . '/config/database.php';
 require_once ROOT_PATH . '/config/auth.php';
+require_once ROOT_PATH . '/config/settings.php';
+require_once ROOT_PATH . '/app/services/SmsService.php';
 require_once ROOT_PATH . '/app/services/OrderExpiryService.php';
 require_once ROOT_PATH . '/app/services/CustomerOrderCancellationService.php';
 require_once ROOT_PATH . '/app/services/InvoiceSnapshotService.php';
@@ -352,6 +354,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             ->execute([$userId, $subId, $_SERVER['REMOTE_ADDR'] ?? null]);
 
                         $db->commit();
+
+                        /*
+                         * اطلاع‌رسانی به مدیر پس از ثبت قطعی درخواست پرداخت.
+                         * خطای سرویس پیامک نباید ثبت درخواست مالی را ناموفق کند.
+                         */
+                        try {
+                            SmsService::sendPattern(
+                                '09121111111', // شماره موقت مدیر؛ قابل تغییر
+                                2966,
+                                [
+                                    'order' => (string)$lockedOrder['order_number'],
+                                    'payment' => number_format($claimedAmount, 0, '.', ','),
+                                ],
+                                $userId,
+                                (int)$lockedOrder['id'],
+                                'admin_payment_request_' . $subId
+                            );
+                        } catch (Throwable $smsError) {
+                            error_log(
+                                'ADMIN PAYMENT REQUEST SMS FAILED (submission '
+                                . $subId . '): ' . $smsError->getMessage()
+                            );
+                        }
 
                         header('Location: /payment?order=' . rawurlencode($orderNumber) . '&submitted=1');
                         exit;
