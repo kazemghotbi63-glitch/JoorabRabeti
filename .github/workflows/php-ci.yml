@@ -43,6 +43,9 @@ jobs:
             php -l "$file"
           done
 
+      - name: Test brand landing pages and admin integration
+        run: php tests/brand-pages-check.php
+
       - name: Test homepage story highlights
         run: php tests/story-highlights-check.php
 
@@ -51,9 +54,6 @@ jobs:
 
       - name: Test smart announcement bar
         run: php tests/smart-announcement-bar-check.php
-
-      - name: Test brand landing pages and admin integration
-        run: php tests/brand-pages-check.php
 
       - name: Test customer checkout, refund and authentication changes
         run: php tests/customer-checkout-refund-auth-check.php
