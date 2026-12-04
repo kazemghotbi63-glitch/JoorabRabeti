@@ -127,6 +127,9 @@ DirectoryIndex index.php index.html
     RewriteRule ^admin/?$               admin/index.php [L,QSA]
     RewriteRule ^admin/([a-z\-]+)/?$    admin/$1.php [L,QSA]
 
+    # Brand landing pages (must be before the general product catalog route)
+    RewriteRule ^brands/([a-zA-Z0-9\-]+)/?$ products.php?brand=$1 [L,QSA]
+
     # Product
     RewriteRule ^product/([a-zA-Z0-9\-]+)/?$ product.php?slug=$1 [L,QSA]
     RewriteRule ^products/?$            products.php [L,QSA]
