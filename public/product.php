@@ -229,7 +229,7 @@ $productLd = [
     'name'     => $product['name'],
     'sku'      => (string)($product['code'] ?? ''),
     'url'      => $productUrl,
-    'brand'    => ['@type' => 'Brand', 'name' => 'رابطی'],
+    'brand'    => ['@type' => 'Brand', 'name' => trim((string)($product['brand'] ?? '')) !== '' ? trim((string)$product['brand']) : 'رابطی'],
     'category' => $product['cat_name'],
 ];
 
