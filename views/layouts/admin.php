@@ -251,6 +251,7 @@ $menuGroups = [
             ['key' => 'products',               'label' => 'محصولات',          'url' => '/admin/products',           'icon' => 'products'],
             ['key' => 'categories',             'label' => 'دسته‌بندی‌ها',     'url' => '/admin/categories',         'icon' => 'categories'],
             ['key' => 'brand-settings',         'label' => 'تنظیمات برند',     'url' => '/admin/brand-settings',     'icon' => 'banner'],
+            ['key' => 'brand-pages',            'label' => 'صفحات اختصاصی برندها', 'url' => '/admin/brand-pages', 'icon' => 'banner'],
             ['key' => 'inventory-movements',     'label' => 'سود موجودی',        'url' => '/admin/inventory-movements', 'icon' => 'inventory'],
             ['key' => 'inventory-stock-in',      'label' => 'ورود کالا (رسید)', 'url' => '/admin/stock-in',            'icon' => 'inventory'],
             ['key' => 'inventory-stock-adjust',  'label' => 'اصلاح موجودی',     'url' => '/admin/stock-adjust',       'icon' => 'inventory'],
