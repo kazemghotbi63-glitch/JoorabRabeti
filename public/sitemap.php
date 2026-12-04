@@ -35,6 +35,19 @@ try {
         $urls[] = ['/products?cat=' . rawurlencode($slug), '0.8', 'weekly', null];
     }
 
+    $brandPages = db()->query("SELECT slug, updated_at FROM brand_profiles WHERE is_active = 1 ORDER BY sort_order, id")->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($brandPages as $brandPage) {
+        $brandSlug = (string)$brandPage['slug'];
+        if (preg_match('/^[a-zA-Z0-9\\-]+$/', $brandSlug)) {
+            $brandLastmod = null;
+            if (!empty($brandPage['updated_at'])) {
+                $brandTs = strtotime((string)$brandPage['updated_at']);
+                if ($brandTs !== false) $brandLastmod = date('c', $brandTs);
+            }
+            $urls[] = ['/brands/' . $brandSlug, '0.85', 'weekly', $brandLastmod];
+        }
+    }
+
     $products = db()->query("
         SELECT p.slug, p.updated_at
         FROM products p
