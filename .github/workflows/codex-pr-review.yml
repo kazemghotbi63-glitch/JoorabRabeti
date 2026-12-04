@@ -1,0 +1,107 @@
+name: Codex PR review
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codex-pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      vars.CODEX_AUTOMATION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      final_message: ${{ steps.codex.outputs.final-message }}
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v5
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch trusted base and pull request refs
+        shell: bash
+        env:
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$PR_BASE_REF" "+refs/pull/$PR_NUMBER/head"
+
+      - name: Checkout trusted review policy from the base commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .rabeti-trusted-policy
+          persist-credentials: false
+
+      - name: Build trusted review task
+        shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          {
+            cat .rabeti-trusted-policy/.github/codex/prompts/review.md
+            printf '\n\n--- REVIEW RANGE ---\n'
+            printf 'Base SHA: %s\n' "$PR_BASE_SHA"
+            printf 'Head SHA: %s\n' "$PR_HEAD_SHA"
+          } > .rabeti-trusted-policy/review-task.md
+
+      # Codex is deliberately the final step in this job. Posting feedback happens
+      # on a separate clean runner.
+      - name: Run read-only Codex review
+        id: codex
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.RABETI }}
+          permission-profile: ":read-only"
+          safety-strategy: drop-sudo
+          prompt-file: .rabeti-trusted-policy/review-task.md
+
+  post-review:
+    needs: review
+    if: needs.review.result == 'success' && needs.review.outputs.final_message != ''
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Post or update the Codex review comment
+        uses: actions/github-script@v7
+        env:
+          CODEX_REVIEW: ${{ needs.review.outputs.final_message }}
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const marker = '<!-- rabeti-codex-review -->';
+            const review = String(process.env.CODEX_REVIEW || '').slice(0, 30000);
+            const body = marker + '\n## Codex review\n\n' + review;
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100
+            });
+            const previous = comments.find(comment =>
+              comment.user?.login === 'github-actions[bot]' &&
+              String(comment.body || '').includes(marker)
+            );
+            if (previous) {
+              await github.rest.issues.updateComment({
+                owner, repo, comment_id: previous.id, body
+              });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }

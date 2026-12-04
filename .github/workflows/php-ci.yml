@@ -1,0 +1,62 @@
+name: PHP CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php-quality:
+    name: php-lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          tools: composer:v2
+          coverage: none
+
+      - name: Validate Composer manifest and lock file
+        run: composer validate --no-check-publish --no-interaction
+
+      - name: Lint tracked PHP files (excluding vendored dependencies)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' php_files < <(git ls-files -z -- '*.php' ':(exclude)vendor/**')
+          if (( ${#php_files[@]} == 0 )); then
+            echo "No tracked PHP files found."
+            exit 0
+          fi
+          for file in "${php_files[@]}"; do
+            php -l "$file"
+          done
+
+      - name: Test homepage story highlights
+        run: php tests/story-highlights-check.php
+
+      - name: Test admin refund, delivery and analytics integration
+        run: php tests/admin-refund-delivery-analytics-check.php
+
+      - name: Test smart announcement bar
+        run: php tests/smart-announcement-bar-check.php
+
+      - name: Test customer checkout, refund and authentication changes
+        run: php tests/customer-checkout-refund-auth-check.php
+
+      - name: Check storefront JavaScript syntax
+        run: |
+          node --check public/assets/js/app.js
+          node --check public/assets/js/story-highlights.js
+          node --check public/assets/js/search-autocomplete.js

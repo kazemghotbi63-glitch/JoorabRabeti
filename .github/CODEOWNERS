@@ -1,0 +1,3 @@
+# This owner review request becomes enforceable when main has a ruleset
+# requiring CODEOWNERS review.
+* @kazemghotbi63-glitch

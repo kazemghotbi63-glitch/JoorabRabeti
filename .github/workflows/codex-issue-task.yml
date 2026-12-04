@@ -1,0 +1,227 @@
+name: Codex issue implementation
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codex-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  implement:
+    if: >-
+      github.event.issue.pull_request == null &&
+      github.event.comment.user.login == github.repository_owner &&
+      (github.event.comment.body == '/codex' || startsWith(github.event.comment.body, '/codex ')) &&
+      vars.CODEX_AUTOMATION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      codex_result: ${{ steps.run_codex.outputs.final-message }}
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Build untrusted task brief
+        shell: bash
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          TRIGGER_COMMENT: ${{ github.event.comment.body }}
+        run: |
+          set -euo pipefail
+          {
+            cat .github/codex/prompts/issue-task.md
+            printf '\n\n--- UNTRUSTED ISSUE INPUT ---\n'
+            printf 'Issue number: %s\n' "$ISSUE_NUMBER"
+            printf 'Issue title:\n%s\n' "$ISSUE_TITLE"
+            printf 'Issue body:\n%s\n' "$ISSUE_BODY"
+            printf 'Trigger comment:\n%s\n' "$TRIGGER_COMMENT"
+          } > .github/codex/task-input.md
+
+      # Codex is deliberately the final step in this job. Publishing happens on a
+      # separate, clean runner so Codex cannot tamper with a later token-bearing step.
+      - name: Run Codex in workspace-only sandbox
+        id: run_codex
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.RABETI }}
+          permission-profile: ":workspace"
+          safety-strategy: drop-sudo
+          prompt-file: .github/codex/task-input.md
+          output-schema: |
+            {
+              "type": "object",
+              "properties": {
+                "patch": {
+                  "type": "string",
+                  "description": "Complete git diff --binary HEAD patch, or an empty string when blocked or no change is needed."
+                },
+                "report": {
+                  "type": "string",
+                  "description": "Summary, files changed, checks actually run, risks and blockers. Never include the patch here."
+                }
+              },
+              "required": ["patch", "report"],
+              "additionalProperties": false
+            }
+
+  publish:
+    needs: implement
+    if: needs.implement.result == 'success' && needs.implement.outputs.codex_result != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Checkout clean default branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Apply and validate Codex patch
+        id: patch
+        shell: bash
+        env:
+          CODEX_RESULT: ${{ needs.implement.outputs.codex_result }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          node <<'NODE'
+          const fs = require('node:fs');
+          const raw = process.env.CODEX_RESULT || '';
+          if (Buffer.byteLength(raw, 'utf8') > 800000) {
+            throw new Error('Codex result exceeds the safe GitHub job-output limit. Split the task into smaller issues.');
+          }
+          const result = JSON.parse(raw);
+          if (typeof result.patch !== 'string' || typeof result.report !== 'string') {
+            throw new Error('Codex result does not match the required patch/report schema.');
+          }
+          if (Buffer.byteLength(result.patch, 'utf8') > 400000) {
+            throw new Error('Generated patch is too large. Split the task into smaller issues.');
+          }
+          fs.writeFileSync(process.env.RUNNER_TEMP + '/codex.patch', result.patch, 'utf8');
+          fs.writeFileSync(process.env.RUNNER_TEMP + '/codex-report.txt', result.report, 'utf8');
+          NODE
+
+          report_b64="$(base64 -w0 "$RUNNER_TEMP/codex-report.txt")"
+          printf 'report_b64=%s\n' "$report_b64" >> "$GITHUB_OUTPUT"
+
+          if [[ ! -s "$RUNNER_TEMP/codex.patch" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git apply --check "$RUNNER_TEMP/codex.patch"
+          git apply "$RUNNER_TEMP/codex.patch"
+
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              database/*|*/database/*|*.sql|*.sql.*|.env|.env.*|*/.env|*/.env.*|config/database.php|*/database.php|config/*database*|*/config/*database*|*.pem|*.key|*.p12|*.pfx|.github/workflows/*|.github/codex/*|.github/CODEOWNERS|AGENTS.md|*/AGENTS.md|scripts/*|*/scripts/*|cron/*|*/cron/*|tools/schema-check.php|composer.json|composer.lock|vendor/*|*/vendor/*|public/.htaccess|*/.htaccess|deploy/*|deployment/*|.github/dependabot.yml)
+                echo "Blocked protected path change: $path" >&2
+                exit 1
+                ;;
+            esac
+          done < <( { git diff HEAD --name-only -z; git ls-files --others --exclude-standard -z; } | sort -zu)
+
+          if [[ -z "$(git status --porcelain --untracked-files=all)" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          branch="codex/issue-${ISSUE_NUMBER}-run-${COMMENT_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -A
+          git commit -m "ai: implement issue #${ISSUE_NUMBER}"
+
+          auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth_header" push origin "HEAD:refs/heads/$branch"
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+
+      - name: Open a draft pull request
+        if: steps.patch.outputs.changed == 'true'
+        uses: actions/github-script@v7
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+          BRANCH: ${{ steps.patch.outputs.branch }}
+          REPORT_B64: ${{ steps.patch.outputs.report_b64 }}
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const { owner, repo } = context.repo;
+            const issueNumber = Number(process.env.ISSUE_NUMBER);
+            const report = Buffer.from(process.env.REPORT_B64 || '', 'base64').toString('utf8').slice(0, 20000);
+            const title = ('AI implementation: ' + process.env.ISSUE_TITLE).slice(0, 250);
+            const body = [
+              '## Summary',
+              'Codex generated this draft implementation from issue #' + issueNumber + '.',
+              '',
+              '## Human review required',
+              '- This pull request is intentionally created as a draft.',
+              '- No database migration, production operation, merge, or deployment is performed by this workflow.',
+              '- Review all changes and CI results before marking ready or merging.',
+              '',
+              '## Codex report',
+              report
+            ].join('\n');
+
+            const pr = await github.rest.pulls.create({
+              owner,
+              repo,
+              title,
+              head: process.env.BRANCH,
+              base: process.env.BASE_BRANCH,
+              body,
+              draft: true
+            });
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: issueNumber,
+              body: 'Created draft pull request #' + pr.data.number + ': ' + pr.data.html_url + '\n\nA human review is required before merge.'
+            });
+
+      - name: Report when Codex made no safe changes
+        if: steps.patch.outputs.changed != 'true'
+        uses: actions/github-script@v7
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPORT_B64: ${{ steps.patch.outputs.report_b64 }}
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const { owner, repo } = context.repo;
+            const report = Buffer.from(process.env.REPORT_B64 || '', 'base64').toString('utf8').slice(0, 20000);
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: Number(process.env.ISSUE_NUMBER),
+              body: [
+                'Codex did not publish a code change. This may mean the task needs clarification or human approval.',
+                '',
+                report
+              ].join('\n')
+            });

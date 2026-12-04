@@ -1,0 +1,236 @@
+/* Rabeti — shared live search suggestions */
+.r6-header-search,
+.rp-search {
+  position: relative;
+  overflow: visible;
+}
+.r6-search-autocomplete {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  z-index: 9999;
+  direction: rtl;
+  text-align: right;
+}
+.r6-search-autocomplete[hidden] {
+  display: none !important;
+}
+.r6-search-autocomplete-panel {
+  width: 100%;
+  max-height: min(68vh, 440px);
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid rgba(168, 138, 69, 0.22);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.985);
+  box-shadow:
+    0 16px 42px rgba(38, 28, 18, 0.17),
+    0 3px 10px rgba(38, 28, 18, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-sizing: border-box;
+}
+.r6-search-autocomplete-group + .r6-search-autocomplete-group {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid #f0ece4;
+}
+.r6-search-autocomplete-heading {
+  padding: 4px 10px 7px;
+  color: #9a8052;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.r6-search-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #34271e;
+  text-decoration: none;
+  text-align: right;
+  box-sizing: border-box;
+  transition:
+    background 0.16s ease,
+    transform 0.16s ease;
+}
+.r6-search-suggestion:hover,
+.r6-search-suggestion.is-active {
+  background: #faf6ee;
+  transform: translateX(-1px);
+}
+.r6-search-suggestion:focus-visible {
+  outline: 2px solid #c9a961;
+  outline-offset: 1px;
+}
+.r6-search-suggestion-media {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: 1px solid #eee6d8;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #fbf7ef, #f1e8d8);
+  color: #9a7941;
+  font-size: 20px;
+}
+.r6-search-suggestion-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.r6-search-suggestion-copy {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+.r6-search-suggestion-name {
+  display: block;
+  overflow: hidden;
+  color: #3b2b20;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.65;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.r6-search-suggestion-meta {
+  display: block;
+  overflow: hidden;
+  color: #948879;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.r6-search-suggestion-type {
+  flex: 0 0 auto;
+  padding: 4px 7px;
+  border: 1px solid #eee5d5;
+  border-radius: 999px;
+  background: #fffdf9;
+  color: #9a8052;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.r6-search-suggestion mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: #f5e6bc;
+  color: #3b2b20;
+  font-weight: 900;
+}
+.r6-search-autocomplete-empty,
+.r6-search-autocomplete-loading {
+  padding: 18px 12px;
+  color: #897c6c;
+  font-size: 11px;
+  text-align: center;
+}
+.r6-search-autocomplete-footer {
+  margin: 6px 3px 1px;
+  padding: 8px 8px 3px;
+  border-top: 1px solid #f1ece4;
+  color: #a39889;
+  font-size: 9px;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .r6-search-autocomplete {
+    top: calc(100% + 6px);
+  }
+  .r6-search-autocomplete-panel {
+    max-height: 54vh;
+    padding: 6px;
+    border-radius: 15px;
+  }
+  .r6-search-suggestion {
+    min-height: 51px;
+    gap: 8px;
+    padding: 6px 7px;
+  }
+  .r6-search-suggestion-media {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .r6-search-suggestion-name {
+    font-size: 11.5px;
+  }
+  .r6-search-suggestion-meta {
+    font-size: 9.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r6-search-suggestion {
+    transition: none;
+  }
+}
+/* ═══════════════════════════════════════════════════════════════
+   مخفی کردن جستجوی هدر فقط در صفحه محصولات (حتی در موبایل)
+   ═══════════════════════════════════════════════════════════════ */
+body.is-products-page .r6-header-search {
+  display: none !important;
+}
+
+@media (max-width: 760px) {
+  body.is-products-page .header-inner {
+    grid-template-areas: "brand actions" !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   بالا آوردن لیست autocomplete در صفحه محصولات
+   ═══════════════════════════════════════════════════════════════ */
+body.is-products-page .rp-search-wrap {
+  position: relative;
+  z-index: 100;
+}
+
+body.is-products-page .r6-search-autocomplete {
+  z-index: 10000 !important;
+}
+
+body.is-products-page .rp-search-cats,
+body.is-products-page .prod-grid,
+body.is-products-page .prod-subcats-row {
+  position: relative;
+  z-index: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   اطمینان از اینکه چیپ‌ها و فیلترها همیشه زیر لیست autocomplete باشند
+   ═══════════════════════════════════════════════════════════════ */
+
+/* کانتینر جستجو بالاترین لایه را داشته باشد */
+body.is-products-page .rp-search-wrap {
+  position: relative;
+  z-index: 1000;
+}
+
+/* خود لیست autocomplete بالاترین لایه ممکن */
+body.is-products-page .r6-search-autocomplete {
+  z-index: 99999 !important;
+}
+
+/* چیپ‌ها و ردیف فیلترها به پایین‌ترین لایه بروند */
+body.is-products-page .rp-search-cats,
+body.is-products-page .rp-chip {
+  position: relative !important;
+  z-index: 1 !important;
+}

@@ -1,0 +1,727 @@
+/* ═══════════════════════════════════════════════════════════
+   RABETI — app.js (نسخه تمیز v5 - 2026-10-23)
+   ═══════════════════════════════════════════════════════════
+   • تمام متغیرها یکتا (بدون تداخل)
+   • ساختار IIFE برای جلوگیری از آلودگی global scope
+   • منو، هدر، توست، سبد خرید، ثبت‌نام، فراموشی رمز، شبکه‌های اجتماعی
+   ═══════════════════════════════════════════════════════════ */
+
+(function () {
+  "use strict";
+
+  /* ══════════ ۰. Helper ══════════ */
+  function safeTarget(e) {
+    return e.target instanceof Element ? e.target : null;
+  }
+
+  /* ══════════ CSRF ══════════ */
+  function csrfHeaders(extra) {
+    extra = extra || {};
+    const token = document.querySelector('meta[name="csrf-token"]')?.content;
+    return token ? Object.assign({}, extra, { "X-CSRF-Token": token }) : extra;
+  }
+
+  /* ══════════ بازیابی اسکرول (بعد از login) ══════════ */
+  try {
+    var r6ScrollY = sessionStorage.getItem("__restore_scroll");
+    if (r6ScrollY) {
+      sessionStorage.removeItem("__restore_scroll");
+      window.addEventListener("load", function () {
+        window.scrollTo(0, parseInt(r6ScrollY, 10) || 0);
+      });
+    }
+  } catch (e) {}
+
+  /* ══════════ اعداد فارسی ══════════ */
+  function faToEn(v) {
+    return String(v).replace(/[۰-۹]/g, function (d) {
+      return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);
+    });
+  }
+  function enToFa(n) {
+    return String(n).replace(/\d/g, function (d) {
+      return "۰۱۲۳۴۵۶۷۸۹"[d];
+    });
+  }
+
+  /* ══════════ آپدیت Badge سبد ══════════ */
+  window.updateCartBadges = function (count) {
+    if (count === undefined || count === null) return;
+    ["cartBadge", "cartBadgeFloat", "cartBadgeBottom"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = enToFa(count);
+      el.style.removeProperty("display");
+      if (Number(count) > 0) el.classList.add("has-count");
+    });
+  };
+
+  /* ══════════ ۱. کشوی منو ══════════ */
+  var appDrawer = document.getElementById("drawer");
+  var appOverlay = document.getElementById("overlay");
+  var appMenuBtn = document.getElementById("menuBtn");
+  var appCloseBtn = document.getElementById("closeBtn");
+
+  function openDrawer() {
+    if (appDrawer) appDrawer.classList.add("open");
+    if (appOverlay) appOverlay.classList.add("show");
+    document.body.style.overflow = "hidden";
+    document.body.classList.add("drawer-open");
+  }
+  function closeDrawer() {
+    if (appDrawer) appDrawer.classList.remove("open");
+    if (appOverlay) appOverlay.classList.remove("show");
+    document.body.style.overflow = "";
+    document.body.classList.remove("drawer-open");
+  }
+
+  if (appMenuBtn) appMenuBtn.addEventListener("click", openDrawer);
+  if (appCloseBtn) appCloseBtn.addEventListener("click", closeDrawer);
+  if (appOverlay) appOverlay.addEventListener("click", closeDrawer);
+
+  document.querySelectorAll(".r6-drawer-link").forEach(function (l) {
+    l.addEventListener("click", closeDrawer);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      closeDrawer();
+      if (typeof window.closeAuthModal === "function") window.closeAuthModal();
+    }
+  });
+
+  /* ══════════ ۲. هدر اسکرول ══════════ */
+  var appSiteHeader = document.getElementById("siteHeader");
+  var appBackToTop = document.getElementById("backToTop");
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (appSiteHeader) {
+        appSiteHeader.classList.toggle("is-scrolled", window.scrollY > 10);
+      }
+      if (appBackToTop) {
+        appBackToTop.classList.toggle("show", window.scrollY > 500);
+      }
+    },
+    { passive: true },
+  );
+
+  if (appBackToTop) {
+    appBackToTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  /* ══════════ ۳. توست ══════════ */
+  var appToastTimer;
+
+  window.showToast = function (message, duration = 3000) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+
+    clearTimeout(t._toastTimer);
+    clearTimeout(t._toastHideTimer);
+
+    t.textContent = message;
+    t.classList.remove("hiding");
+    t.classList.add("show");
+
+    t._toastTimer = setTimeout(() => {
+      t.classList.add("hiding");
+      t._toastHideTimer = setTimeout(() => {
+        t.classList.remove("show", "hiding");
+      }, 350);
+    }, duration);
+  };
+
+  /* ══════════ ۴. نوار پایین — هایلایت ══════════ */
+  document.querySelectorAll(".bottom-nav .bn-item").forEach(function (item) {
+    var href = item.getAttribute("href");
+    var path = window.location.pathname;
+    var isHome = href === "/" && (path === "/" || path === "/index.php");
+    if (isHome || (href && href !== "/" && path.indexOf(href) === 0)) {
+      item.classList.add("active");
+    }
+  });
+
+  /* ══════════ ۵. Stepper ══════════ */
+  function stepperRead(numEl) {
+    var raw = numEl.tagName === "INPUT" ? numEl.value : numEl.textContent;
+    return parseInt(faToEn(raw), 10) || 1;
+  }
+  function stepperWrite(numEl, val) {
+    if (numEl.tagName === "INPUT") numEl.value = enToFa(val);
+    else numEl.textContent = enToFa(val);
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = safeTarget(e);
+    if (!t) return;
+    var btn = t.closest(".step, .r6-step");
+    if (!btn) return;
+    if (btn.closest(".cart-item")) return;
+    if (btn.closest(".pd-stepper, .pd-order-block")) return;
+
+    var st = btn.closest(".stepper, .r6-stepper");
+    var num = st ? st.querySelector(".step-num, .r6-num") : null;
+    if (!num) return;
+
+    var min = parseInt(st.dataset.min || "1", 10) || 1;
+    var max = parseInt(st.dataset.max || "0", 10) || 0;
+    var val = stepperRead(num);
+
+    if (btn.classList.contains("plus")) {
+      val++;
+      if (max > 0 && val > max) {
+        val = max;
+        if (window.showToast) window.showToast("⚠️ حداکثر موجودی: " + max);
+      }
+    }
+    if (btn.classList.contains("minus")) val = Math.max(min, val - 1);
+    stepperWrite(num, val);
+  });
+
+  document.addEventListener("input", function (e) {
+    var t = safeTarget(e);
+    if (!t) return;
+    var inp = t.closest(".step-input");
+    if (!inp) return;
+    var v = faToEn(inp.value).replace(/[^\d]/g, "");
+    inp.value = v ? enToFa(parseInt(v, 10)) : "";
+  });
+
+  document.addEventListener(
+    "blur",
+    function (e) {
+      var t = safeTarget(e);
+      if (!t) return;
+      var inp = t.closest(".step-input");
+      if (!inp) return;
+      var st = inp.closest(".stepper, .r6-stepper");
+      var min = parseInt(st?.dataset.min || "1", 10) || 1;
+      var max = parseInt(st?.dataset.max || "0", 10) || 0;
+      var v = parseInt(faToEn(inp.value), 10);
+      if (!v || v < min) v = min;
+      if (max > 0 && v > max) {
+        v = max;
+        if (window.showToast) window.showToast("⚠️ حداکثر موجودی: " + max);
+      }
+      stepperWrite(inp, v);
+    },
+    true,
+  );
+
+  /* ══════════ ۶. افزودن به سبد ══════════ */
+  document.addEventListener("click", async function (e) {
+    var t = safeTarget(e);
+    if (!t) return;
+    var btn = t.closest(".r6-add, .quick-add");
+    if (!btn) return;
+    if (btn.classList.contains("pd-order-btn")) return;
+
+    var card = btn.closest("[data-product-id]");
+    if (!card) return;
+
+    var pid = card.dataset.productId;
+    var numEl = card.querySelector(".step-num, .r6-num");
+    var qty = numEl ? stepperRead(numEl) : 1;
+
+    btn.disabled = true;
+    try {
+      var fd = new FormData();
+      fd.append("product_id", pid);
+      fd.append("qty", qty);
+      var res = await fetch("/api/cart", {
+        method: "POST",
+        body: fd,
+        headers: csrfHeaders(),
+      });
+      var data = await res.json();
+
+      if (res.status === 401) {
+        showToast("🔒 برای خرید ابتدا وارد شوید");
+        document.getElementById("authModalOverlay")?.classList.add("show");
+        document.body.style.overflow = "hidden";
+        return;
+      }
+      if (!data.ok) {
+        showToast("⚠️ " + data.error);
+        return;
+      }
+      showToast(data.msg || "✓ به سبد اضافه شد");
+      window.updateCartBadges(data.count);
+    } catch (err) {
+      console.error("CART_ERROR:", err);
+      showToast("خطای ارتباط با سرور");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  /* ══════════ ۷. Modal ورود / ثبت‌نام ══════════ */
+  var authOverlay = document.getElementById("authModalOverlay");
+  var authClose = document.getElementById("authModalClose");
+  var authTabs = document.querySelectorAll(".auth-tab[data-tab]");
+
+  function switchAuthTab(tab) {
+    var isRegister = tab === "register";
+    document
+      .getElementById("view-login")
+      ?.classList.toggle("active", !isRegister);
+    document
+      .getElementById("view-register")
+      ?.classList.toggle("active", isRegister);
+    document.getElementById("view-forgot")?.classList.remove("active");
+
+    var tabsBox = document.getElementById("authTabsBox");
+    if (tabsBox) {
+      tabsBox.style.display = "";
+      tabsBox.classList.toggle("register-mode", isRegister);
+    }
+    authTabs.forEach(function (b) {
+      b.classList.toggle("active", b.dataset.tab === tab);
+    });
+  }
+
+  window.openAuthModal = function (tab) {
+    tab = tab || "login";
+    if (authOverlay) authOverlay.classList.add("show");
+    document.body.style.overflow = "hidden";
+    switchAuthTab(tab);
+  };
+
+  window.closeAuthModal = function () {
+    if (authOverlay) authOverlay.classList.remove("show");
+    document.body.style.overflow = "";
+  };
+
+  document.querySelectorAll("[data-auth-open]").forEach(function (b) {
+    b.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      closeDrawer();
+      window.openAuthModal(b.dataset.authOpen || "login");
+    });
+  });
+
+  authTabs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      switchAuthTab(b.dataset.tab || "login");
+    });
+  });
+
+  if (authClose) authClose.addEventListener("click", window.closeAuthModal);
+  if (authOverlay) {
+    authOverlay.addEventListener("click", function (e) {
+      if (e.target === authOverlay) window.closeAuthModal();
+    });
+  }
+
+  /* ══════════ ثبت‌نام یکپارچه مشتری ══════════ */
+  /* ══════════ helper خطا ══════════ */
+  function showFormError(el, msg) {
+    if (el) {
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+  }
+  function hideFormError(el) {
+    if (el) {
+      el.textContent = "";
+      el.style.display = "none";
+    }
+  }
+
+  /* ══════════ ۹. ورود ══════════ */
+  var paneLogin = document.getElementById("pane-login");
+  if (paneLogin) {
+    paneLogin.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var btn = document.getElementById("loginBtn");
+      var err = document.getElementById("loginError");
+      var mobile = faToEn(document.getElementById("loginMobile")?.value.trim());
+      var password = document.getElementById("loginPassword")?.value;
+
+      hideFormError(err);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "در حال ورود...";
+      }
+
+      try {
+        var fd = new FormData();
+        fd.append("mobile", mobile);
+        fd.append("password", password);
+        var res = await fetch("/api/login.php", {
+          method: "POST",
+          body: fd,
+          headers: Object.assign({ Accept: "application/json" }, csrfHeaders()),
+        });
+        var data = await res.json();
+
+        if (!res.ok || !data.ok) {
+          showFormError(err, data.error || "ورود ناموفق بود.");
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "ورود";
+          }
+          return;
+        }
+        if (data.role === "admin") {
+          window.location.href = data.redirect || "/admin";
+          return;
+        }
+        try {
+          sessionStorage.setItem("__restore_scroll", String(window.scrollY));
+        } catch (e) {}
+        window.location.reload();
+      } catch (errObj) {
+        console.error("LOGIN_ERROR:", errObj);
+        showFormError(err, "ارتباط با سرویس ورود برقرار نشد.");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "ورود";
+        }
+      }
+    });
+  }
+
+  /* ══════════ ۱۰. ثبت‌نام ══════════ */
+  var registerForm = document.getElementById("registerSubmitForm");
+  if (registerForm) {
+    registerForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var src = document.getElementById("pane-register");
+      var btn = document.getElementById("registerBtn");
+      var err = document.getElementById("registerError");
+      if (!src) return;
+
+      function get(n) {
+        var el = src.querySelector('[name="' + n + '"]');
+        return el ? el.value.trim() : "";
+      }
+
+      var fullName = get("full_name");
+      var mobile = faToEn(get("mobile"));
+      var email = get("email");
+      var password = src.querySelector('[name="password"]')?.value || "";
+      var password2 = src.querySelector('[name="password2"]')?.value || "";
+      var companyName = get("company_name");
+
+      hideFormError(err);
+
+      if (!fullName)
+        return showFormError(err, "نام و نام خانوادگی را وارد کنید.");
+      if (!/^09\d{9}$/.test(mobile))
+        return showFormError(err, "شماره موبایل صحیح نیست.");
+      if (password.length < 4)
+        return showFormError(err, "رمز عبور باید حداقل ۴ کاراکتر باشد.");
+      if (password !== password2)
+        return showFormError(err, "تکرار رمز عبور صحیح نیست.");
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "در حال ایجاد حساب...";
+      }
+
+      try {
+        var fd = new FormData();
+        fd.append("full_name", fullName);
+        fd.append("company_name", companyName);
+        fd.append("mobile", mobile);
+        fd.append("email", email);
+        fd.append("password", password);
+        fd.append("password2", password2);
+        fd.append("customer_type", "individual");
+
+        var res = await fetch("/api/register.php", {
+          method: "POST",
+          body: fd,
+          headers: Object.assign({ Accept: "application/json" }, csrfHeaders()),
+        });
+        var data = await res.json();
+
+        if (!res.ok || !data.ok) {
+          showFormError(err, data.error || "ثبت‌نام انجام نشد.");
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "ایجاد حساب";
+          }
+          return;
+        }
+        window.closeAuthModal();
+        window.location.href = "/?registered=1";
+      } catch (errObj) {
+        console.error("REGISTER_ERROR:", errObj);
+        showFormError(err, "ارتباط با سرویس ثبت‌نام برقرار نشد.");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "ایجاد حساب";
+        }
+      }
+    });
+  }
+
+  /* ══════════ ۱۱. فراموشی رمز ══════════ */
+  var forgotChannel = "sms";
+  var forgotTargetValue = "";
+
+  function showForgotStep(n) {
+    [
+      "forgot-step-1",
+      "forgot-step-2",
+      "forgot-step-3",
+      "forgot-step-4",
+    ].forEach(function (id, i) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = i + 1 === n ? "block" : "none";
+    });
+  }
+
+  var forgotLink = document.getElementById("forgotLink");
+  if (forgotLink) {
+    forgotLink.addEventListener("click", function () {
+      document.getElementById("view-login")?.classList.remove("active");
+      document.getElementById("view-register")?.classList.remove("active");
+      document.getElementById("view-forgot")?.classList.add("active");
+      var tabsBox = document.getElementById("authTabsBox");
+      if (tabsBox) tabsBox.style.display = "none";
+
+      forgotChannel = "sms";
+      var label = document.getElementById("forgotInputLabel");
+      if (label) label.textContent = "شماره موبایل";
+      var targetInput = document.getElementById("forgotTarget");
+      if (targetInput) {
+        targetInput.value = "";
+        targetInput.placeholder = "09121234567";
+      }
+      showForgotStep(2);
+      if (authOverlay) authOverlay.classList.add("show");
+      document.body.style.overflow = "hidden";
+    });
+  }
+
+  document
+    .getElementById("forgotBack1")
+    ?.addEventListener("click", function () {
+      showForgotStep(1);
+    });
+  document
+    .getElementById("forgotBack2")
+    ?.addEventListener("click", function () {
+      showForgotStep(2);
+    });
+
+  document
+    .getElementById("forgotDoneBtn")
+    ?.addEventListener("click", function () {
+      window.closeAuthModal();
+      setTimeout(function () {
+        document.getElementById("view-forgot")?.classList.remove("active");
+        document.getElementById("view-login")?.classList.add("active");
+        var tabsBox = document.getElementById("authTabsBox");
+        if (tabsBox) tabsBox.style.display = "";
+      }, 300);
+    });
+
+  document
+    .getElementById("forgotSendBtn")
+    ?.addEventListener("click", async function () {
+      var btn = document.getElementById("forgotSendBtn");
+      var target = document.getElementById("forgotTarget")?.value.trim() || "";
+      if (forgotChannel === "sms" && !/^09\d{9}$/.test(faToEn(target))) {
+        window.showToast("⚠️ شماره موبایل صحیح نیست");
+        return;
+      }
+      forgotTargetValue = target;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "در حال ارسال...";
+      }
+      try {
+        var fd = new FormData();
+        fd.append("step", "request");
+        fd.append("channel", forgotChannel);
+        fd.append("target", target);
+        var res = await fetch("/api/forgot-password", {
+          method: "POST",
+          body: fd,
+          headers: csrfHeaders(),
+        });
+        var data = await res.json();
+        if (!data.ok) {
+          window.showToast("⚠️ " + data.error);
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "ارسال کد بازیابی";
+          }
+          return;
+        }
+        window.showToast("✅ " + (data.msg || "کد ارسال شد"));
+        showForgotStep(3);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "ارسال کد بازیابی";
+        }
+      } catch (err) {
+        console.error("FORGOT_ERROR:", err);
+        window.showToast("خطای اتصال");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "ارسال کد بازیابی";
+        }
+      }
+    });
+
+  document
+    .getElementById("forgotResetBtn")
+    ?.addEventListener("click", async function () {
+      var btn = document.getElementById("forgotResetBtn");
+      var code = document.getElementById("forgotCode")?.value.trim() || "";
+      var p1 = document.getElementById("forgotNewPass")?.value || "";
+      var p2 = document.getElementById("forgotNewPass2")?.value || "";
+
+      if (code.length !== 6)
+        return window.showToast("⚠️ کد ۶ رقمی را وارد کنید");
+      if (p1.length < 4) return window.showToast("⚠️ رمز جدید حداقل ٤ کاراکتر");
+      if (p1 !== p2) return window.showToast("⚠️ تکرار رمز صحیح نیست");
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "در حال ثبت...";
+      }
+      try {
+        var fd = new FormData();
+        fd.append("step", "reset");
+        fd.append("channel", forgotChannel);
+        fd.append("target", forgotTargetValue);
+        fd.append("code", code);
+        fd.append("new_password", p1);
+        fd.append("new_password2", p2);
+        var res = await fetch("/api/forgot-password", {
+          method: "POST",
+          body: fd,
+          headers: csrfHeaders(),
+        });
+        var data = await res.json();
+        if (!data.ok) {
+          window.showToast("⚠️ " + data.error);
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "تغییر رمز عبور";
+          }
+          return;
+        }
+        showForgotStep(4);
+      } catch (err) {
+        console.error("RESET_ERROR:", err);
+        window.showToast("خطای اتصال");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "تغییر رمز عبور";
+        }
+      }
+    });
+
+  /* ══════════ ۱۲. شبکه‌های اجتماعی ══════════ */
+  (function () {
+    var toggle = document.getElementById("socialToggle");
+    var popup = document.getElementById("socialPopup");
+    if (!toggle || !popup) return;
+
+    if ("inert" in popup) popup.inert = true;
+
+    function setOpen(open) {
+      popup.classList.toggle("is-open", open);
+      if ("inert" in popup) popup.inert = !open;
+      toggle.classList.toggle("is-active", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      popup.setAttribute("aria-hidden", open ? "false" : "true");
+    }
+
+    toggle.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(!popup.classList.contains("is-open"));
+    });
+
+    document.addEventListener("click", function (e) {
+      if (
+        !popup.contains(e.target) &&
+        e.target !== toggle &&
+        !toggle.contains(e.target)
+      ) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setOpen(false);
+    });
+  })();
+
+  /* ══════════ ۱۳. Fallback تصویر ══════════ */
+  function r6RecoverImg(el, failedSrc) {
+    if (!(el instanceof HTMLImageElement)) return;
+    failedSrc = failedSrc || el.currentSrc || el.src || "";
+
+    if (failedSrc.indexOf("/thumb.php?") !== -1) {
+      var m = failedSrc.match(/[?&]f=([^&]+)/);
+      if (m) {
+        var pic = el.closest ? el.closest("picture") : null;
+        if (pic)
+          pic.querySelectorAll("source").forEach(function (s) {
+            s.remove();
+          });
+        el.removeAttribute("srcset");
+        el.removeAttribute("loading");
+        el.src = "/" + decodeURIComponent(m[1]);
+        return;
+      }
+    }
+
+    if (!el.dataset.imgBust && failedSrc && failedSrc.indexOf("data:") !== 0) {
+      el.dataset.imgBust = "1";
+      el.removeAttribute("srcset");
+      el.removeAttribute("loading");
+      el.src =
+        failedSrc +
+        (failedSrc.indexOf("?") === -1 ? "?" : "&") +
+        "r=" +
+        Date.now();
+      return;
+    }
+
+    if (el.dataset.imgFallback) return;
+    el.dataset.imgFallback = "1";
+    el.removeAttribute("srcset");
+    el.removeAttribute("loading");
+    el.src =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Crect width='300' height='300' fill='%23faf6ee'/%3E%3Ctext x='150' y='176' font-size='96' text-anchor='middle'%3E%F0%9F%A7%A6%3C/text%3E%3C/svg%3E";
+  }
+
+  document.addEventListener(
+    "error",
+    function (e) {
+      if (e.target instanceof HTMLImageElement) r6RecoverImg(e.target);
+    },
+    true,
+  );
+
+  function r6SweepBrokenImages() {
+    document.querySelectorAll("img").forEach(function (el) {
+      if (el.dataset.imgFallback) return;
+      if (el.complete && el.naturalWidth === 0 && (el.currentSrc || el.src)) {
+        r6RecoverImg(el, el.currentSrc || el.src);
+      }
+    });
+  }
+  r6SweepBrokenImages();
+  window.addEventListener("load", r6SweepBrokenImages);
+
+  /* ══════════ ۱۴. Export برای استفاده در جاهای دیگر ══════════ */
+  window.rabetiFaToEn = faToEn;
+  window.rabetiEnToFa = enToFa;
+  window.rabetiStepperRead = stepperRead;
+  window.rabetiStepperWrite = stepperWrite;
+})();

@@ -1,0 +1,235 @@
+/* Rabeti — refined responsive header search */
+.r6-header-search {
+  position: relative;
+  z-index: 80;
+  flex: 1 1 340px;
+  width: min(100%, 520px);
+  max-width: 520px;
+  min-width: 0;
+  margin-inline: auto;
+  direction: rtl;
+}
+.r6-header-search-sr {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.r6-header-search-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 46px;
+  padding: 4px 5px 4px 4px;
+  border: 1px solid rgba(168, 138, 69, 0.27);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #fff 0%, #fcfaf6 100%);
+  box-shadow:
+    0 4px 15px rgba(74, 44, 26, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+  box-sizing: border-box;
+}
+.r6-header-search-field:focus-within {
+  border-color: rgba(168, 138, 69, 0.72);
+  box-shadow:
+    0 0 0 3px rgba(201, 169, 97, 0.13),
+    0 7px 20px rgba(74, 44, 26, 0.08);
+}
+.r6-header-search-icon {
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  margin-inline: 8px 2px;
+  color: #9b8050;
+}
+.r6-header-search input[type="search"] {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #3a2418;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: right;
+}
+.r6-header-search input[type="search"]::placeholder {
+  color: #9a8b78;
+  opacity: 1;
+}
+.r6-header-search-submit {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 88px;
+  height: 38px;
+  padding: 0 15px;
+  border: 1px solid #4a2c1a;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #765536 0%, #4a2c1a 100%);
+  color: #fffaf1;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(74, 44, 26, 0.16);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    filter 0.18s ease;
+}
+.r6-header-search-submit svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+.r6-header-search-submit:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 5px 12px rgba(74, 44, 26, 0.22);
+}
+.r6-header-search-submit:active {
+  transform: translateY(0);
+}
+.r6-header-search-submit:focus-visible,
+.r6-header-search input[type="search"]:focus-visible {
+  outline: 2px solid #c9a961 !important;
+  outline-offset: 3px;
+}
+@media (max-width: 980px) and (min-width: 761px) {
+  .header-inner {
+    gap: 10px;
+  }
+  .r6-header-search {
+    max-width: 360px;
+    flex-basis: 220px;
+  }
+  .r6-header-search-field {
+    height: 35px;
+  }
+  .r6-header-search-submit {
+    min-width: 76px;
+    height: 29px;
+    padding-inline: 10px;
+  }
+  .r6-header-search input[type="search"] {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 760px) {
+  .header-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand actions" "search search";
+    align-items: center;
+    gap: 9px 10px;
+    width: 100%;
+    height: auto !important;
+    min-height: 0;
+    padding: 9px 12px 10px !important;
+    box-sizing: border-box;
+  }
+  .header-right {
+    grid-area: brand;
+    min-width: 0;
+    gap: 8px;
+  }
+  .header-left {
+    grid-area: actions;
+    justify-self: end;
+    gap: 6px;
+  }
+  .r6-header-search {
+    grid-area: search;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+  }
+  .r6-header-search-field {
+    height: 44px;
+    gap: 6px;
+    padding: 3px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(74, 44, 26, 0.06);
+  }
+  .r6-header-search-icon {
+    width: 17px;
+    height: 17px;
+    flex-basis: 17px;
+    margin-inline: 7px 1px;
+  }
+  .r6-header-search input[type="search"] {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .r6-header-search-submit {
+    min-width: 76px;
+    height: 29px;
+    gap: 5px;
+    padding: 0 10px;
+    border-radius: 11px;
+    font-size: 11px;
+  }
+  .r6-header-search-submit svg {
+    width: 15px;
+    height: 15px;
+    flex-basis: 15px;
+  }
+}
+@media (max-width: 380px) {
+  .header-inner {
+    padding-inline: 9px !important;
+    gap: 8px;
+  }
+  .r6-header-search-field {
+    height: 34px;
+  }
+  .r6-header-search-submit {
+    min-width: 55px;
+    padding-inline: 8px;
+  }
+  .r6-header-search-submit svg {
+    display: none;
+  }
+  .r6-header-search input[type="search"] {
+    font-size: 11.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r6-header-search-field,
+  .r6-header-search-submit {
+    transition: none !important;
+  }
+}
+/* ═══════════════════════════════════════════════════════════════
+   صفحه products — جستجوی هدر مخفی شود (فقط جستجوی داخلی بماند)
+   ═══════════════════════════════════════════════════════════════ */
+
+body.is-products-page .r6-header-search {
+  display: none !important;
+}
+
+@media (max-width: 760px) {
+  body.is-products-page .header-inner {
+    grid-template-areas: "brand actions";
+  }
+}

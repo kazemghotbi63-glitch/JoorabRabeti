@@ -1,0 +1,22 @@
+CREATE TABLE `order_items_backup_expired` (
+  `id` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `order_id` int(10) UNSIGNED NOT NULL,
+  `product_id` int(10) UNSIGNED DEFAULT NULL,
+  `product_code` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `product_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `qty` int(10) UNSIGNED NOT NULL,
+  `qty_reserved` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `qty_supplied_from_stock` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `qty_to_produce` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `qty_ready` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `qty_delivered` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `qty_cancelled` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `base_unit_price` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `group_discount_percent` decimal(5,2) NOT NULL DEFAULT 0.00,
+  `tier_discount_percent` decimal(5,2) NOT NULL DEFAULT 0.00,
+  `discount_percent` decimal(5,2) NOT NULL DEFAULT 0.00,
+  `discount_source` enum('none','group','tier') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'none',
+  `discount_amount` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `unit_price` int(10) UNSIGNED NOT NULL,
+  `line_total` int(10) UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -1,0 +1,877 @@
+/* ═══════════════════════════════════════════════════════  
+   Rabati Home — Unified Theme v5 (نسخه نهایی)  
+   یک بوم واحد + سکشن‌های لبه‌به‌لبه + بنر تمام‌عرض  
+   ═══════════════════════════════════════════════════════ */
+
+:root {
+  --rb-teal: #6b4a2f;
+  --rb-teal-d: #4a2c1a;
+  --rb-teal-l: #f0e6d8;
+  --rb-teal-xl: #faf6ee;
+
+  --rb-orange: #e58a24;
+  --rb-orange-d: #c96f12;
+
+  --rb-cream: #f7f7f3;
+  --rb-ink: #3a2418;
+  --rb-mut: #8b7355;
+  --rb-line: rgba(107, 74, 47, 0.1);
+
+  --rb-shadow-sm: 0 4px 16px rgba(107, 74, 47, 0.07);
+  --rb-shadow-md: 0 12px 32px rgba(107, 74, 47, 0.11);
+  --rb-shadow-lg: 0 22px 55px rgba(107, 74, 47, 0.15);
+
+  --rb-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --rb-radius-lg: 28px;
+}
+
+/* ═══════════════════════════════════════════════  
+   یک بوم واحد — پس‌زمینه روی body، سکشن‌ها شفاف  
+   ═══════════════════════════════════════════════ */
+
+body {
+  background: var(--brand-xlight, #faf6ee) !important;
+}
+
+main,
+.r6-main,
+.page-wrapper,
+#app {
+  background: transparent !important;
+}
+
+/* ═══════════════════════════════════════════════  
+   سکشن‌ها — لبه‌به‌لبه، بدون حاشیه کناری  
+   ═══════════════════════════════════════════════ */
+
+.r6-hero,
+.r-cats-premium,
+.r6-custom-section,
+.r-section,
+.r6-newwrap,
+.r6-why-section,
+.r6-ig,
+.r6-final {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  position: relative;
+  background: transparent !important;
+  padding: 40px 0 !important; /* فاصله عمودی — بدون حاشیه کناری */
+}
+
+/* CTA نهایی — تیره و متمایز */
+.r6-final {
+  background: var(--brand-dark) !important;
+  padding-top: 80px !important;
+  padding-bottom: 80px !important;
+}
+
+/* حذف دکورهای تزئینی سکشن‌ها */
+.r6-hero::before,
+.r6-hero::after,
+.r-cats-premium::before,
+.r-cats-premium::after,
+.r6-custom-section::before,
+.r6-custom-section::after,
+.r6-newwrap::before,
+.r6-newwrap::after,
+.r6-why-section::before,
+.r6-why-section::after,
+.r6-ig::before,
+.r6-ig::after,
+.r6-final::before,
+.r6-final::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* محتوای داخلی — ستون ۱۲۸۰px وسط با حاشیه داخلی */
+.rp-inner,
+.r6-custom-inner,
+.r6-newwrap > *,
+.r6-why-section > *,
+.r6-ig-inner,
+.r6-final-inner,
+.r-section > * {
+  max-width: 1280px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  width: 100%;
+  padding-left: 24px;
+  padding-right: 24px;
+  box-sizing: border-box;
+}
+/* ═══ HERO — تمام‌عرض مثل الگوی Lovable ═══ */
+
+.r6-hero {
+  padding: 0 !important;
+  margin: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* ظرف اسلایدها — لبه‌به‌لبه، بدون گوشه گرد */
+.r6-hero-slides {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1920 / 600; /* ⭐ بلندتر از ۶۰۰ — مثل الگو که بنر کشیده‌تر است */
+  height: auto !important;
+  min-height: 480;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.r6-hero-slide {
+  position: absolute !important;
+  inset: 0 !important;
+}
+
+.r6-hero-picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.r6-hero-picture img,
+.r6-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  display: block;
+}
+
+/* متن HTML روی تصویر — سمت راست، در ستون ۱۲۸۰ */
+.r6-hero-content {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end; /* ⭐ متن سمت راست (در RTL) */
+  text-align: right;
+  padding: 40px 60px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.r6-hero-content h1 {
+  font-size: clamp(1.8rem, 4vw, 3.4rem);
+  font-weight: 800;
+  margin: 0 0 12px;
+  color: #fff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
+}
+
+.r6-hero-content p {
+  font-size: clamp(0.9rem, 1.4vw, 1.1rem);
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 0 20px;
+  max-width: 480px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* فلش‌ها و دات‌ها داخل بنر */
+.r6-hero-prev {
+  right: 20px !important;
+}
+.r6-hero-next {
+  left: 20px !important;
+}
+.r6-hero-dots {
+  bottom: 16px !important;
+}
+
+/* دکمه‌های هیرو */
+.r6-eyebrow {
+  color: var(--rb-teal) !important;
+}
+
+.r-btn-primary {
+  background: var(--rb-teal) !important;
+  border-color: var(--rb-teal) !important;
+  color: #fff !important;
+}
+
+.r-btn-primary:hover {
+  background: var(--rb-teal-d) !important;
+  border-color: var(--rb-teal-d) !important;
+}
+
+.r-btn-outline {
+  background: #fff !important;
+  color: var(--rb-teal-d) !important;
+  border: 2px solid var(--rb-line) !important;
+}
+
+.r-btn-outline:hover {
+  border-color: var(--rb-teal) !important;
+  color: var(--rb-teal) !important;
+}
+
+/* ═══════════════════════════════════════════════  
+   بخش‌های عمومی  
+   ═══════════════════════════════════════════════ */
+
+.r-sec-head h2 {
+  color: var(--rb-ink);
+  font-weight: 800;
+}
+
+.r-sec-head p {
+  color: var(--rb-mut);
+}
+
+.r-sec-link {
+  color: var(--rb-teal);
+  font-weight: 700;
+}
+
+.r-sec-link:hover {
+  color: var(--rb-orange);
+}
+
+/* ═══════════════════════════════════════════════  
+   پرفروش‌ها — کارت‌های هم‌ارتفاع  
+   ═══════════════════════════════════════════════ */
+
+.r-section .r-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.r6-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+
+.r6-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.r6-card-body h3 {
+  min-height: 2.9em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.r6-card-body .r6-attr {
+  min-height: 1.2em;
+}
+
+.r6-card-body .r6-stepper,
+.r6-card-body .r6-add {
+  margin-top: auto;
+}
+
+/* بج «در سبد» */
+.r6-card .in-cart-badge {
+  display: none;
+}
+
+.r6-card.is-in-cart .in-cart-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #00666b;
+  color: #fff;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  z-index: 3;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.r6-card.is-in-cart .in-cart-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+.r6-card .r6-card-img {
+  position: relative;
+}
+
+/* ═══════════════════════════════════════════════  
+   تازه‌ها  
+   ═══════════════════════════════════════════════ */
+
+.r6-new-head h2 {
+  color: var(--rb-ink);
+  font-weight: 800;
+}
+
+.r6-new-head p {
+  color: var(--rb-mut);
+}
+
+/* بج شماره مینیمال */
+.r6-card-new {
+  position: relative;
+}
+
+.r6-card-new .r6-new-num {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--rb-teal-d);
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 4px 14px rgba(107, 74, 47, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 3;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.r6-card-new:hover .r6-new-num {
+  background: var(--rb-teal);
+  color: #fff;
+  transform: scale(1.08);
+}
+
+/* ═══════════════════════════════════════════════  
+   چرا رابطی  
+   ═══════════════════════════════════════════════ */
+
+.r6-why-section .r6-center-title {
+  max-width: 1280px;
+  margin: 0 auto 40px;
+  color: var(--rb-ink);
+  font-weight: 800;
+  text-align: center;
+}
+
+.r6-why {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.r6-why-cell {
+  background: #fff;
+  border: 1px solid var(--rb-line);
+  border-radius: 22px;
+  padding: 32px 22px 28px;
+  text-align: center;
+  transition:
+    transform 0.35s var(--rb-ease),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+  position: relative;
+}
+
+.r6-why-cell::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) scaleX(0);
+  width: 42px;
+  height: 3px;
+  background: var(--rb-teal);
+  border-radius: 0 0 4px 4px;
+  transition: transform 0.35s var(--rb-ease);
+}
+
+.r6-why-cell:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--rb-shadow-md);
+  border-color: rgba(107, 74, 47, 0.18);
+}
+
+.r6-why-cell:hover::before {
+  transform: translateX(-50%) scaleX(1);
+}
+
+.r6-why-cell svg {
+  width: 40px;
+  height: 40px;
+  color: var(--rb-teal) !important;
+  margin-bottom: 14px;
+  padding: 11px;
+  background: var(--rb-teal-l);
+  border-radius: 14px;
+  box-sizing: content-box;
+}
+
+.r6-why-cell b {
+  display: block;
+  color: var(--rb-ink);
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+
+.r6-why-cell span {
+  color: var(--rb-mut);
+  font-size: 0.78rem;
+}
+
+/* ═══════════════════════════════════════════════  
+   سفارش اختصاصی  
+   ═══════════════════════════════════════════════ */
+
+.r6-custom-inner {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.r6-custom-inner h3 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--rb-teal-d);
+  margin: 0 0 10px;
+}
+
+.r6-custom-inner p {
+  color: var(--rb-mut);
+  font-size: 0.92rem;
+  line-height: 1.9;
+  margin: 0 0 22px;
+}
+
+.r6-custom-features {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.r6-custom-features span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--rb-teal-d);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  border: 1px solid rgba(107, 74, 47, 0.15);
+  box-shadow: 0 2px 8px rgba(107, 74, 47, 0.06);
+}
+
+.r6-custom-features span svg {
+  width: 15px;
+  height: 15px;
+  color: var(--rb-teal);
+  flex-shrink: 0;
+}
+
+.r6-custom-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--rb-teal);
+  color: #fff;
+  padding: 13px 26px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgba(107, 74, 47, 0.28);
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.r6-custom-cta:hover {
+  background: var(--rb-teal-d);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 36px rgba(107, 74, 47, 0.35);
+}
+
+.r6-custom-visual {
+  aspect-ratio: 4 / 3;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--rb-teal-l) 0%, #d6eef0 100%);
+  border: 1px solid rgba(107, 74, 47, 0.15);
+  box-shadow: 0 24px 60px rgba(107, 74, 47, 0.18);
+  overflow: hidden;
+}
+
+.r6-custom-visual img {
+  width: 100%;
+  height: 100%;
+  object-position: bottom, center;
+  object-fit: cover;
+}
+
+/* ═══════════════════════════════════════════════  
+   CTA نهایی + فوتر  
+   ═══════════════════════════════════════════════ */
+
+.r6-eyebrow-light {
+  color: var(--rb-orange) !important;
+  letter-spacing: 0.5px;
+}
+
+.r6-final b {
+  color: #fff;
+}
+
+.r-btn-white {
+  background: #fff !important;
+  color: var(--rb-teal-d) !important;
+}
+
+.r-btn-white:hover {
+  background: var(--rb-orange) !important;
+  color: #fff !important;
+}
+
+.r6-footer-box {
+  box-shadow: none !important;
+}
+
+.r6-footer-box::before {
+  display: none !important;
+}
+
+/* ═══════════════════════════════════════════════  
+   هدر بخش دسته‌بندی  
+   ═══════════════════════════════════════════════ */
+
+.rp-head {
+  text-align: center;
+  margin-bottom: 32px;
+  font-family: Vazirmatn, Tahoma, sans-serif;
+}
+
+.rp-eyebrow {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #b8860b;
+  background: rgba(184, 134, 11, 0.08);
+  border: 1px solid rgba(184, 134, 11, 0.25);
+  border-radius: 999px;
+  padding: 6px 16px;
+  margin-bottom: 14px;
+  letter-spacing: 0.2px;
+}
+
+.rp-title {
+  font-size: clamp(26px, 5vw, 38px);
+  font-weight: 800;
+  color: #1a1a2e;
+  margin: 0 0 6px;
+  line-height: 1.3;
+}
+
+.rp-subtitle {
+  font-size: clamp(16px, 3vw, 20px);
+  font-weight: 500;
+  color: #b8860b;
+  margin: 0 0 12px;
+  line-height: 1.4;
+}
+
+.rp-desc {
+  font-size: 14px;
+  font-weight: 400;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.8;
+}
+
+.rp-cats-head {
+  text-align: right;
+  margin: 28px 0 18px;
+  font-family: Vazirmatn, Tahoma, sans-serif;
+}
+
+.rp-cats-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0;
+  line-height: 1.4;
+  position: relative;
+  padding-right: 14px;
+}
+
+.rp-cats-title::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: #b8860b;
+}
+
+/* ═══════════════════════════════════════════════  
+   تبلت @ 1024  
+   ═══════════════════════════════════════════════ */
+
+@media (max-width: 1024px) {
+  .r6-why {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ═══════════════════════════════════════════════  
+   موبایل @ 768  
+   ═══════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  /* سکشن‌ها — فاصله عمودی کمتر، همچنان بدون حاشیه کناری */
+  .r6-hero,
+  .r-cats-premium,
+  .r6-custom-section,
+  .r-section,
+  .r6-newwrap,
+  .r6-why-section,
+  .r6-ig,
+  .r6-final {
+    padding: 28px 0 !important;
+  }
+
+  /* محتوای داخلی — حاشیه کمتر در موبایل */
+  .rp-inner,
+  .r6-custom-inner,
+  .r6-newwrap > *,
+  .r6-why-section > *,
+  .r6-ig-inner,
+  .r6-final-inner,
+  .r-section > * {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* هیرو — همان نسبت افقی ۱۹۲۰×۶۰۰، تمام‌عرض */
+  .r6-hero {
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  @media (max-width: 768px) {
+    .r6-hero-slides {
+      aspect-ratio: 16 / 9;
+      min-height: 280px;
+      border-radius: 0;
+      background-position: left center;
+      background-size: cover;
+    }
+  }
+
+  .r6-hero-picture img,
+  .r6-hero-img {
+    object-position: left center;
+  }
+
+  .r6-hero-content {
+    padding: 24px 24px;
+    justify-content: flex-end; /* متن پایین بنر مثل الگو */
+    align-items: flex-end;
+    padding-bottom: 64px;
+  }
+
+  .r6-hero-content h1 {
+    font-size: 1.5rem;
+  }
+  .r6-hero-content p {
+    font-size: 0.82rem;
+  }
+
+  .r6-hero-prev {
+    right: 10px !important;
+  }
+  .r6-hero-next {
+    left: 10px !important;
+  }
+  .r6-hero-dots {
+    bottom: 12px !important;
+  }
+
+  .r6-final {
+    padding-top: 56px !important;
+    padding-bottom: 56px !important;
+  }
+
+  /* پرفروش‌ها */
+  .r-section .r-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .r6-card-body h3 {
+    min-height: 3.2em;
+    -webkit-line-clamp: 3;
+    font-size: 0.85rem;
+  }
+
+  .r-sec-head {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .r-sec-head > div {
+    width: 100%;
+  }
+
+  .r-sec-head .r-sec-link {
+    align-self: flex-end;
+    margin-top: 4px;
+  }
+
+  /* چرا رابطی */
+  .r6-why {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .r6-why-cell {
+    padding: 22px 14px 20px;
+    border-radius: 18px;
+  }
+
+  .r6-why-cell svg {
+    width: 32px;
+    height: 32px;
+    padding: 9px;
+  }
+
+  .r6-why-cell b {
+    font-size: 0.85rem;
+  }
+
+  .r6-why-cell span {
+    font-size: 0.7rem;
+  }
+
+  /* سفارش اختصاصی */
+  .r6-custom-inner {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    text-align: center;
+  }
+
+  .r6-custom-features {
+    justify-content: center;
+  }
+
+  .r6-custom-visual {
+    order: -1;
+    max-width: 100%;
+  }
+
+  .r6-custom-inner h3 {
+    font-size: 1.2rem;
+  }
+
+  /* بج شماره کوچک‌تر */
+  .r6-card-new .r6-new-num {
+    width: 24px;
+    height: 24px;
+    font-size: 0.62rem;
+    top: 8px;
+    left: 8px;
+  }
+}
+
+/* ═══════════════════════════════════════════════  
+   موبایل @ 400  
+   ═══════════════════════════════════════════════ */
+
+@media (max-width: 400px) {
+  .rp-inner,
+  .r6-custom-inner,
+  .r6-newwrap > *,
+  .r6-why-section > *,
+  .r6-ig-inner,
+  .r6-final-inner,
+  .r-section > * {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .r6-hero-content {
+    padding: 12px 14px;
+  }
+
+  .r6-hero-content h1 {
+    font-size: 0.95rem;
+  }
+}
+
+/* اصلاح نمایش کامل تصویر بنر دسکتاپ */
+@media (min-width: 769px) {
+  .r6-hero-slides {
+    aspect-ratio: 1920 / 600;
+    overflow: hidden;
+    background: #f7f3eb;
+  }
+
+  .r6-hero-picture img,
+  .r6-hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left center;
+  }
+}
+
+/* نمایش بنر در موبایل */
+@media (max-width: 768px) {
+  .r6-hero-slides {
+    aspect-ratio: 16 / 9;
+    min-height: 280px;
+    overflow: hidden;
+  }
+
+  .r6-hero-picture img,
+  .r6-hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left center;
+  }
+}
