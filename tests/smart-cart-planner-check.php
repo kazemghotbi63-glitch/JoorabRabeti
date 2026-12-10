@@ -55,4 +55,14 @@ expect(strpos($page, 'INSERT INTO orders') === false && strpos($page, 'INSERT IN
 expect($rewrite !== false && strpos($rewrite, 'smart-cart.php [L,QSA]') !== false, 'Smart cart route must be registered.');
 expect($quickOrder !== false && strpos($quickOrder, 'href="/smart-cart"') !== false, 'Smart cart must be discoverable from quick order.');
 
+
+$personalized = SmartCartPlanner::plan([
+    ['id'=>20,'category_group_id'=>99,'moq'=>1,'stock'=>5,'unit_price'=>50,'sales_score'=>500,'personal_sales_score'=>0],
+    ['id'=>21,'category_group_id'=>99,'moq'=>1,'stock'=>5,'unit_price'=>50,'sales_score'=>10,'personal_sales_score'=>2],
+], 100, 1);
+expect(count($personalized['items']) === 1 && (int)$personalized['items'][0]['id'] === 21, 'Customer purchase history should outrank global popularity within the same category.');
+
+expect(strpos($page, "o.user_id = ?") !== false && strpos($page, "COALESCE(personal.personal_sold, 0) AS personal_sales_score") !== false, 'Personalized purchase history must be scoped to the current customer.');
+expect(strpos($page, "is_customer_logged_in() ? (int)(\$_SESSION['customer_id'] ?? 0) : 0") !== false, 'Guest sessions must use the generic popularity fallback.');
+
 echo "Smart budget cart planner checks passed.\n";
