@@ -1856,6 +1856,21 @@ ob_start();
       .address-change-button:hover{background:#fbf6eb;border-color:#b99a5c;transform:translateY(-1px)}
       .address-picker-dialog{width:min(560px,calc(100% - 28px));max-width:560px;max-height:min(82vh,760px);padding:0;border:1px solid #e5e9ef;border-radius:20px;background:#fff;color:#263746;box-shadow:0 24px 80px rgba(15,23,42,.24)}
       .address-picker-dialog::backdrop{background:rgba(13,27,40,.52);backdrop-filter:blur(3px)}
+      .checkout-otp-dialog{width:min(420px,calc(100% - 28px));max-width:420px;padding:0;border:1px solid #e6eaf0;border-radius:22px;background:#fff;color:#243746;box-shadow:0 24px 80px rgba(15,23,42,.25)}
+      .checkout-otp-dialog::backdrop{background:rgba(13,27,40,.58);backdrop-filter:blur(3px)}
+      .checkout-otp-card{position:relative;display:grid;gap:12px;padding:28px 24px 22px;text-align:center}
+      .checkout-otp-close{position:absolute;top:12px;left:12px;width:32px;height:32px;border:0;border-radius:10px;background:#f2f4f6;color:#64748b;font-size:22px;cursor:pointer}
+      .checkout-otp-icon{display:grid;place-items:center;width:48px;height:48px;margin:4px auto 0;border-radius:16px;background:#eaf5ef;color:#23734c;font-size:24px;font-weight:900}
+      .checkout-otp-card h3{margin:0;color:#253b49;font-size:18px;font-weight:900}
+      .checkout-otp-copy{margin:0;color:#667783;font-size:12px;line-height:2}
+      .checkout-otp-mobile{direction:ltr;color:#243746;font-size:16px;letter-spacing:1px}
+      .checkout-otp-label{margin-top:5px;text-align:right;color:#344b58;font-size:11px;font-weight:800}
+      .checkout-otp-card input{width:100%;height:48px;box-sizing:border-box;border:1px solid #dce4e9;border-radius:12px;background:#fbfcfd;text-align:center;font:700 20px/1 Tahoma,sans-serif;letter-spacing:8px;outline:none}
+      .checkout-otp-card input:focus{border-color:#6f9ba6;box-shadow:0 0 0 3px rgba(111,155,166,.12)}
+      .checkout-otp-submit,.checkout-otp-resend,.checkout-otp-change{width:100%;min-height:43px;border-radius:11px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+      .checkout-otp-submit{border:0;background:#1d5261;color:#fff}
+      .checkout-otp-resend{border:1px solid #dce5e9;background:#fff;color:#476572}
+      .checkout-otp-change{border:0;background:transparent;color:#9a6a2e}
       .address-picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 20px 14px;border-bottom:1px solid #eef1f4}
       .address-picker-eyebrow{font-size:9px;letter-spacing:1.6px;color:#b18b4e;font-weight:900}
       .address-picker-head h3{margin:5px 0;font-size:17px;font-weight:900}
