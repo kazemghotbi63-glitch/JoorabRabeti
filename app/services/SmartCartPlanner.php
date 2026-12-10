@@ -12,7 +12,7 @@ final class SmartCartPlanner
      * @param array<int,array<string,mixed>> $products
      * @return array{items:array<int,array<string,mixed>>,total:int,remaining:int,budget:int}
      */
-    public static function plan(array $products, int $budget, int $maxProducts = 8): array
+    public static function plan(array $products, int $budget, int $maxProducts = 8, array $categoryBudgets = []): array
     {
         $budget = max(0, $budget);
         $maxProducts = max(1, min(12, $maxProducts));
@@ -74,6 +74,13 @@ final class SmartCartPlanner
             return $a <=> $b;
         });
 
+        $categoryRemaining = [];
+        foreach ($categoryIds as $categoryId) {
+            $categoryRemaining[$categoryId] = array_key_exists($categoryId, $categoryBudgets)
+                ? max(0, min($budget, (int)$categoryBudgets[$categoryId]))
+                : $budget;
+        }
+
         $positions = [];
         foreach ($categoryIds as $categoryId) {
             $positions[$categoryId] = 0;
@@ -98,12 +105,14 @@ final class SmartCartPlanner
                 $positions[$categoryId]++;
                 $progress = true;
 
-                if ((int)$candidate['line_total'] > $remaining) {
+                $lineTotal = (int)$candidate['line_total'];
+                if ($lineTotal > $remaining || $lineTotal > $categoryRemaining[$categoryId]) {
                     continue;
                 }
 
                 $selected[] = $candidate;
-                $remaining -= (int)$candidate['line_total'];
+                $remaining -= $lineTotal;
+                $categoryRemaining[$categoryId] -= $lineTotal;
             }
         }
 
