@@ -102,10 +102,9 @@ $stmt = $db->prepare("SELECT id, full_name, mobile, password_hash, role, is_acti
 $stmt->execute([$mobile]);
 $targetUser = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
 
-if ($currentUser && $targetUser && (int)$targetUser['id'] !== $currentUserId) {
-    checkoutOtpResponse(['ok' => false, 'error' => 'این شماره به حساب دیگری تعلق دارد. شماره گیرنده را اصلاح کنید.'], 409);
-}
-if ($targetUser && ($targetUser['role'] !== 'customer' || (int)$targetUser['is_active'] !== 1)) {
+/* برای مشتری واردشده، موبایل گیرنده می‌تواند با موبایل حساب متفاوت باشد؛
+ * تأیید OTP فقط مالکیت شماره گیرنده را ثابت می‌کند و حساب سفارش را عوض نمی‌کند. */
+if (!$currentUser && $targetUser && ($targetUser['role'] !== 'customer' || (int)$targetUser['is_active'] !== 1)) {
     checkoutOtpResponse(['ok' => false, 'error' => 'امکان تأیید این شماره وجود ندارد.'], 409);
 }
 
