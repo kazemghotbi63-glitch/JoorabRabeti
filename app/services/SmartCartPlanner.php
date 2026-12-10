@@ -50,6 +50,13 @@ final class SmartCartPlanner
         // from each category in subsequent rounds to avoid one-category carts.
         $categoryIds = array_keys($groups);
         usort($categoryIds, static function ($a, $b) use ($groups): int {
+            // Start with the most affordable category entry to maximize useful
+            // category diversity under a fixed budget; sales breaks close ties.
+            $aCost = (int)($groups[$a][0]['line_total'] ?? PHP_INT_MAX);
+            $bCost = (int)($groups[$b][0]['line_total'] ?? PHP_INT_MAX);
+            if ($aCost !== $bCost) {
+                return $aCost <=> $bCost;
+            }
             $aScore = (int)($groups[$a][0]['sales_score'] ?? 0);
             $bScore = (int)($groups[$b][0]['sales_score'] ?? 0);
             if ($aScore !== $bScore) {
