@@ -158,9 +158,7 @@ if ($hasBudget) {
         $shareAssigned += $share;
         $categoryShares[$categoryId] = $share;
 
-        $allocation = $categoryIndex === $categoryCount
-            ? $budget - $budgetAssigned
-            : (int)floor(($budget * $share) / 100);
+        $allocation = intdiv($budget * $share, 100);
         $budgetAssigned += $allocation;
         $categoryBudgets[$categoryId] = $allocation;
     }
@@ -235,7 +233,10 @@ ob_start();
                             </label>
                         <?php endforeach; ?>
                     </div>
-                    <button type="submit" class="sc-apply-allocation">اعمال تقسیم بودجه و ساخت ترکیب</button>
+                    <div class="sc-allocation-actions">
+                        <button type="submit" class="sc-apply-allocation">اعمال تقسیم بودجه و ساخت ترکیب</button>
+                        <a class="sc-reset-allocation" href="/smart-cart?budget=<?= (int)$budget ?>&amp;items=<?= (int)$maxProducts ?>">تقسیم مساوی</a>
+                    </div>
                 </form>
             <?php endif; ?>
 
@@ -310,10 +311,19 @@ ob_start();
             });
             if (totalLabel) totalLabel.textContent = formatFa(total) + '٪';
         };
+        if (sliders.length === 1) {
+            sliders[0].value = '100';
+            sliders[0].disabled = true;
+        }
         sliders.forEach(function (active) {
             active.addEventListener('input', function () {
                 var target = Math.max(0, Math.min(100, parseInt(active.value, 10) || 0));
                 var others = sliders.filter(function (slider) { return slider !== active; });
+                if (!others.length) {
+                    active.value = '100';
+                    updateAllocationLabels();
+                    return;
+                }
                 var remaining = 100 - target;
                 var weight = others.reduce(function (sum, slider) { return sum + Math.max(0, parseInt(slider.value, 10) || 0); }, 0);
                 var assigned = 0;
@@ -411,5 +421,5 @@ ob_start();
 </script>
 <?php
 $content = ob_get_clean();
-$pageCss = ['/assets/css/smart-cart.css?v=1'];
+$pageCss = ['/assets/css/smart-cart.css?v=2'];
 require ROOT_PATH . '/views/layouts/main.php';
