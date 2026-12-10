@@ -31,7 +31,7 @@ $moneyFa = static function ($value) use ($numFa): string {
 };
 
 $query = isset($_GET['q']) && is_scalar($_GET['q']) ? trim((string)$_GET['q']) : '';
-$query = mb_substr($query, 0, 80, 'UTF-8');
+$query = function_exists('mb_substr') ? mb_substr($query, 0, 80, 'UTF-8') : substr($query, 0, 240);
 
 $sql = "
     SELECT
@@ -145,10 +145,10 @@ ob_start();
                                     </div>
                                 </div>
                             </td>
-                            <td class="qo-price"><?= $priceAvailable ? $moneyFa($unitPrice) : 'استعلام قیمت' ?></td>
-                            <td><?= $numFa($moq) ?> <?= $h($unitLabel) ?></td>
-                            <td><?= $numFa($stock) ?> <?= $h($unitLabel) ?></td>
-                            <td>
+                            <td class="qo-price" data-label="قیمت بسته"><?= $priceAvailable ? $moneyFa($unitPrice) : 'استعلام قیمت' ?></td>
+                            <td data-label="حداقل سفارش"><?= $numFa($moq) ?> <?= $h($unitLabel) ?></td>
+                            <td data-label="موجودی قابل فروش"><?= $numFa($stock) ?> <?= $h($unitLabel) ?></td>
+                            <td data-label="تعداد سفارش">
                                 <input class="qo-quantity" type="text" inputmode="numeric" pattern="[0-9۰-۹]*"
                                     value="<?= $numFa($moq) ?>" aria-label="تعداد سفارش <?= $h($product['code']) ?>"
                                     <?= $canAdd ? '' : 'disabled' ?>>
