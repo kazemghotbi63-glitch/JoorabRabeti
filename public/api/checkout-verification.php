@@ -79,6 +79,9 @@ verify_csrf();
 
 $db = db();
 $action = trim((string)($_POST['action'] ?? ''));
+if (!in_array($action, ['send', 'verify'], true)) {
+    checkoutOtpResponse(['ok' => false, 'error' => 'درخواست نامعتبر است.'], 400);
+}
 $mobile = checkoutOtpMobile((string)($_POST['mobile'] ?? ''));
 $ip = client_ip();
 
@@ -127,7 +130,7 @@ if ($action === 'send') {
     $db->prepare("
         INSERT INTO sms_verification_codes (mobile, code_hash, purpose, attempts, expires_at)
         VALUES (?, ?, 'checkout', 0, DATE_ADD(NOW(), INTERVAL 5 MINUTE))
-    ")->execute([$mobile, hash('sha256', $code)]);
+    ")->execute([$mobile, password_hash($code, PASSWORD_DEFAULT)]);
 
     try {
         /* پترن موجود ۳۰۳۹؛ نام متغیر در پنل دقیقاً login است. */
@@ -198,7 +201,7 @@ if ($action === 'verify') {
             checkoutOtpResponse(['ok' => false, 'error' => 'کد تأیید نامعتبر یا منقضی شده است. دوباره کد بگیرید.'], 422);
         }
 
-        if (!hash_equals((string)$verification['code_hash'], hash('sha256', $code))) {
+        if (!password_verify($code, (string)$verification['code_hash'])) {
             $db->prepare("UPDATE sms_verification_codes SET attempts=attempts+1 WHERE id=?")
                 ->execute([(int)$verification['id']]);
             $db->commit();
