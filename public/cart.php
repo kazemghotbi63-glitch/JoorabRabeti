@@ -504,15 +504,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!preg_match('/^09\\d{9}$/', $receiverMobile)) {
                 throw new RuntimeException('موبایل گیرنده معتبر نیست.');
             }
+            $addressText = trim((string)($_POST['address'] ?? ''));
+            $postalCode = trim((string)($_POST['postal_code'] ?? ''));
+            if (mb_strlen($addressText) < 10) throw new RuntimeException('نشانی کامل را وارد کنید.');
+            if ($postalCode !== '' && !preg_match('/^\\d{10}$/', $postalCode)) {
+                throw new RuntimeException('کد پستی باید ۱۰ رقم باشد.');
+            }
+            $plateNo = trim((string)($_POST['plate_no'] ?? ''));
+            $unitNo = trim((string)($_POST['unit_no'] ?? ''));
+            if ($plateNo !== '') $addressText .= '، پلاک ' . $plateNo;
+            if ($unitNo !== '') $addressText .= '، واحد ' . $unitNo;
             $addressData = [
                 'id'              => 0,
                 'label'           => trim((string)($_POST['label'] ?? 'آدرس ارسال')),
                 'province'        => $province,
                 'city'            => $city,
-                'address'         => trim((string)($_POST['address'] ?? '')),
-                'postal_code'     => trim((string)($_POST['postal_code'] ?? '')),
-                'plate_no'        => trim((string)($_POST['plate_no'] ?? '')),
-                'unit_no'         => trim((string)($_POST['unit_no'] ?? '')),
+                'address'         => $addressText,
+                'postal_code'     => $postalCode,
+                'plate_no'        => $plateNo,
+                'unit_no'         => $unitNo,
                 'receiver_name'   => trim((string)($_POST['receiver_name'] ?? $_POST['label'] ?? '')),
                 'receiver_mobile' => $receiverMobile,
                 'is_default'      => isset($_POST['is_default']),
@@ -1595,11 +1605,11 @@ ob_start();
                         <div class="form-row">
                             <div class="form-field">
                                 <label>نام / فروشگاه *</label>
-                                <input type="text" name="label" required value="<?= $h($_POST['label'] ?? '') ?>">
+                                <input type="text" name="label" required value="<?= $h($_POST['label'] ?? ($selectedAddress['label'] ?? '')) ?>">
                             </div>
                             <div class="form-field">
                                 <label>موبایل گیرنده *</label>
-                                <input type="tel" name="receiver_mobile" dir="ltr" required placeholder="09xxxxxxxxx" value="<?= $h($_POST['receiver_mobile'] ?? '') ?>">
+                                <input type="tel" name="receiver_mobile" dir="ltr" required placeholder="09xxxxxxxxx" value="<?= $h($_POST['receiver_mobile'] ?? ($selectedAddress['receiver_mobile'] ?? '')) ?>">
                             </div>
                         </div>
 
@@ -1609,14 +1619,17 @@ ob_start();
                                 <select name="province" id="provinceSelect" required>
                                     <option value="">— انتخاب —</option>
                                     <?php foreach ($provincesList as $pn => $cities): ?>
-                                        <option value="<?= $h($pn) ?>" data-cities="<?= $h(implode('|', $cities)) ?>"><?= $h($pn) ?></option>
+                                        <option value="<?= $h($pn) ?>" data-cities="<?= $h(implode('|', $cities)) ?>" <?= (string)($_POST['province'] ?? ($selectedAddress['province'] ?? '')) === (string)$pn ? 'selected' : '' ?>><?= $h($pn) ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
                             <div class="form-field">
                                 <label>شهر *</label>
-                                <select name="city" id="citySelect" required disabled>
+                                <select name="city" id="citySelect" required <?= !empty($selectedAddress['city']) ? '' : 'disabled' ?>>
                                     <option value="">— ابتدا استان —</option>
+                                    <?php if (!empty($selectedAddress['city'])): ?>
+                                        <option value="<?= $h($selectedAddress['city']) ?>" selected><?= $h($selectedAddress['city']) ?></option>
+                                    <?php endif; ?>
                                 </select>
                             </div>
                         </div>
@@ -1624,20 +1637,20 @@ ob_start();
                         <div class="form-row">
                             <div class="form-field">
                                 <label>نشانی کامل *</label>
-                                <textarea name="address" rows="2" required placeholder="خیابان، کوچه، پلاک..."><?= $h($_POST['address'] ?? '') ?></textarea>
+                                <textarea name="address" rows="2" required placeholder="خیابان، کوچه، پلاک..."><?= $h($_POST['address'] ?? ($selectedAddress['address'] ?? '')) ?></textarea>
                             </div>
                         </div>
 
                         <div class="form-row">
                             <div class="form-field">
                                 <label>کد پستی</label>
-                                <input type="text" name="postal_code" dir="ltr" maxlength="10" placeholder="۱۰ رقم">
+                                <input type="text" name="postal_code" dir="ltr" maxlength="10" placeholder="۱۰ رقم" value="<?= $h($_POST['postal_code'] ?? ($selectedAddress['postal_code'] ?? '')) ?>">
                             </div>
                             <div class="form-field">
                                 <label>پلاک / واحد</label>
                                 <div style="display:flex; gap:6px;">
-                                    <input type="text" name="plate_no" dir="ltr" placeholder="پلاک">
-                                    <input type="text" name="unit_no" dir="ltr" placeholder="واحد">
+                                    <input type="text" name="plate_no" dir="ltr" placeholder="پلاک" value="<?= $h($_POST['plate_no'] ?? ($selectedAddress['plate_no'] ?? '')) ?>">
+                                    <input type="text" name="unit_no" dir="ltr" placeholder="واحد" value="<?= $h($_POST['unit_no'] ?? ($selectedAddress['unit_no'] ?? '')) ?>">
                                 </div>
                             </div>
                         </div>
@@ -1796,7 +1809,7 @@ ob_start();
                     <input type="hidden" name="shipping_method" id="input-shipping-method" value="<?= $h($selectedMethod) ?>">
                     <input type="hidden" name="shipping_slot" id="input-shipping-slot" value="<?= $h($selectedSlot) ?>">
                     <input type="hidden" name="shipping_fee" id="input-shipping-fee" value="<?= $shippingFee ?>">
-                    <input type="hidden" name="receiver_name" value="<?= $h($selectedAddress['receiver_name'] ?? $selectedAddress['label'] ?? '') ?>">
+                    <input type="hidden" name="receiver_name" value="<?= $h(!empty($selectedAddress['receiver_name']) ? $selectedAddress['receiver_name'] : ($selectedAddress['label'] ?? '')) ?>">
                     <input type="hidden" name="receiver_mobile" value="<?= $h($selectedAddress['receiver_mobile'] ?? '') ?>">
                     <button type="submit" class="checkout-btn" id="checkout-btn"
                         <?= $alertIsError ? 'disabled' : '' ?>>
