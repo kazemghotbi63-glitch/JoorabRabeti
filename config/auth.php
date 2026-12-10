@@ -715,17 +715,26 @@ function enforce_session_validity(): void
     if ($uid <= 0 || !function_exists('db')) {
         return;
     }
-    if ((int)($_SESSION['pw_checked_at'] ?? 0) > time() - 60) {
+    // Re-check administrator identity on every protected request. Customer
+    // sessions retain a short cache to avoid an unnecessary query per page.
+    $isAdminSession = $adminId > 0;
+    if (
+        !$isAdminSession
+        && (int)($_SESSION['pw_checked_at'] ?? 0) > time() - 60
+    ) {
         return;
     }
 
-    $expectedRole = $adminId > 0 ? 'admin' : 'customer';
+    $expectedRole = $isAdminSession ? 'admin' : 'customer';
     try {
         $stmt = db()->prepare('SELECT password_hash, is_active, role FROM users WHERE id = ? LIMIT 1');
         $stmt->execute([$uid]);
         $row = $stmt->fetch();
     } catch (Throwable $e) {
+        // Fail closed: a database outage must not silently preserve a
+        // privileged session whose account state can no longer be verified.
         error_log('[session-validity] ' . $e->getMessage());
+        logout_session();
         return;
     }
 
