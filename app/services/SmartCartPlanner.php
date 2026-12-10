@@ -40,6 +40,10 @@ final class SmartCartPlanner
 
         foreach ($groups as &$items) {
             usort($items, static function (array $a, array $b): int {
+                $personal = (int)($b['personal_sales_score'] ?? 0) <=> (int)($a['personal_sales_score'] ?? 0);
+                if ($personal !== 0) {
+                    return $personal;
+                }
                 $sales = (int)$b['sales_score'] <=> (int)$a['sales_score'];
                 return $sales !== 0 ? $sales : ((int)$b['id'] <=> (int)$a['id']);
             });
@@ -56,6 +60,11 @@ final class SmartCartPlanner
             $bCost = (int)($groups[$b][0]['line_total'] ?? PHP_INT_MAX);
             if ($aCost !== $bCost) {
                 return $aCost <=> $bCost;
+            }
+            $aPersonal = (int)($groups[$a][0]['personal_sales_score'] ?? 0);
+            $bPersonal = (int)($groups[$b][0]['personal_sales_score'] ?? 0);
+            if ($aPersonal !== $bPersonal) {
+                return $bPersonal <=> $aPersonal;
             }
             $aScore = (int)($groups[$a][0]['sales_score'] ?? 0);
             $bScore = (int)($groups[$b][0]['sales_score'] ?? 0);

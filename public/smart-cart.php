@@ -47,6 +47,7 @@ $maxProducts = max(3, min(12, $maxProducts));
 $plan = ['items' => [], 'total' => 0, 'remaining' => 0, 'budget' => $budget];
 $eligibleCount = 0;
 $userGroup = current_user_group();
+$customerId = is_customer_logged_in() ? (int)($_SESSION['customer_id'] ?? 0) : 0;
 
 if ($hasBudget) {
     $sql = "
@@ -57,6 +58,7 @@ if ($hasBudget) {
             COALESCE(parent.name, c.name) AS category_group_name,
             GREATEST(0, COALESCE(inv.qty_physical, 0) - COALESCE(inv.reserved, 0) - COALESCE(inv.unsellable, 0)) AS qty_available,
             COALESCE(sold.total_sold, 0) AS sales_score,
+            COALESCE(personal.personal_sold, 0) AS personal_sales_score,
             (SELECT spec_value FROM product_specs WHERE product_id = p.id AND spec_key = 'واحد سفارش' LIMIT 1) AS unit_code,
             (SELECT image_path FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.is_main DESC, pi.sort_order ASC LIMIT 1) AS image_path
         FROM products p
@@ -71,12 +73,23 @@ if ($hasBudget) {
               AND oi.qty_cancelled = 0
             GROUP BY oi.product_id
         ) sold ON sold.product_id = p.id
+        LEFT JOIN (
+            SELECT oi.product_id, SUM(oi.qty) AS personal_sold
+            FROM order_items oi
+            INNER JOIN orders o ON o.id = oi.order_id
+            WHERE o.user_id = ?
+              AND o.status IN ('delivered', 'shipped', 'shipped-pik', 'shipped-post')
+              AND oi.qty_cancelled = 0
+            GROUP BY oi.product_id
+        ) personal ON personal.product_id = p.id
         WHERE p.is_active = 1
           AND p.status = 'active'
         ORDER BY sales_score DESC, p.id DESC
         LIMIT 120
     ";
-    $rows = db()->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    $productStmt = db()->prepare($sql);
+    $productStmt->execute([$customerId]);
+    $rows = $productStmt->fetchAll(PDO::FETCH_ASSOC);
     $candidates = [];
 
     foreach ($rows as $row) {
@@ -98,6 +111,7 @@ if ($hasBudget) {
         $row['line_total'] = $unitPrice * $moq;
         $row['category_group_id'] = (int)$row['category_group_id'];
         $row['sales_score'] = (int)$row['sales_score'];
+        $row['personal_sales_score'] = (int)$row['personal_sales_score'];
         $row['unit_label'] = unit_label($row['unit_code'] ?: $row['unit']);
         $candidates[] = $row;
     }
@@ -107,7 +121,7 @@ if ($hasBudget) {
 }
 
 $pageTitle = 'سبد خرید هوشمند | رابطی';
-$pageDescription = 'پیشنهاد ترکیب خرید عمده بر اساس بودجه، موجودی، حداقل سفارش، قیمت معتبر مشتری و فروش واقعی محصولات.';
+$pageDescription = 'پیشنهاد ترکیب خرید عمده بر اساس بودجه، موجودی، حداقل سفارش، قیمت معتبر مشتری و فروش واقعی محصولات و سوابق خرید مشتری.';
 $pageRobots = 'noindex,follow';
 
 ob_start();
@@ -116,7 +130,7 @@ ob_start();
     <header class="sc-hero">
         <span class="sc-eyebrow">ابزار هوشمند خرید عمده</span>
         <h1>بودجه‌ات را مشخص کن؛ ترکیب خریدت را ببین</h1>
-        <p>رابطی با توجه به قیمت قابل اعمال برای شما، حداقل سفارش، موجودی فعلی و فروش واقعی کالاها یک ترکیب پیشنهادی و متنوع می‌سازد.</p>
+        <p>رابطی با توجه به قیمت قابل اعمال برای شما، حداقل سفارش، موجودی فعلی و فروش واقعی کالاها یک ترکیب پیشنهادی و متنوع می‌سازد. <?php if ($customerId > 0): ?>سابقه خریدهای تحویل‌شده شما نیز در اولویت پیشنهاد لحاظ می‌شود.<?php else: ?>برای خرید مهمان، محبوبیت واقعی کالاها مبنای پیشنهاد است.<?php endif; ?></p>
     </header>
 
     <form method="get" action="/smart-cart" class="sc-budget-form">
@@ -165,7 +179,7 @@ ob_start();
                                 <img src="<?= $h($item['image_path']) ?>" alt="" loading="lazy" width="72" height="72">
                             <?php endif; ?>
                             <div class="sc-product-main">
-                                <span class="sc-category"><?= $h($item['category_group_name']) ?></span>
+                                <span class="sc-category"><?= $h($item['category_group_name']) ?><?= (int)$item['personal_sales_score'] > 0 ? ' · خرید قبلی شما' : '' ?></span>
                                 <a href="/product/<?= $h($item['slug']) ?>" class="sc-product-name"><?= $h($item['name']) ?></a>
                                 <span class="sc-code">کد <?= $h($item['code']) ?> · <?= $numFa($item['sales_score']) ?> عدد فروش ثبت‌شده</span>
                                 <span class="sc-product-meta">حداقل سفارش: <?= $numFa($item['moq']) ?> <?= $h($item['unit_label']) ?> · موجودی فعلی: <?= $numFa($item['stock']) ?></span>
