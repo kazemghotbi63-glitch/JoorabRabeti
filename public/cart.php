@@ -512,8 +512,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $plateNo = trim((string)($_POST['plate_no'] ?? ''));
             $unitNo = trim((string)($_POST['unit_no'] ?? ''));
-            if ($plateNo !== '') $addressText .= '، پلاک ' . $plateNo;
-            if ($unitNo !== '') $addressText .= '، واحد ' . $unitNo;
             $addressData = [
                 'id'              => 0,
                 'label'           => trim((string)($_POST['label'] ?? 'آدرس ارسال')),
@@ -886,6 +884,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ? $receiverMobile
                     : (!empty($addr['receiver_mobile']) ? $addr['receiver_mobile'] : (string)($_SESSION['customer_mobile'] ?? ''));
 
+                $finalShippingAddress = trim((string)$addr['address']);
+                if (!empty($addr['plate_no'])) $finalShippingAddress .= '، پلاک ' . trim((string)$addr['plate_no']);
+                if (!empty($addr['unit_no'])) $finalShippingAddress .= '، واحد ' . trim((string)$addr['unit_no']);
+
                 $verifiedMobile = (string)($_SESSION['checkout_verified_mobile'] ?? '');
                 $verifiedAt = (int)($_SESSION['checkout_verified_at'] ?? 0);
                 if ($userId < 1 || $verifiedMobile === '' || !hash_equals($finalReceiverMobile, $verifiedMobile) || $verifiedAt < time() - 900) {
@@ -924,7 +926,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $finalReceiverMobile,
                     $addr['province'],
                     $addr['city'],
-                    $addr['address'],
+                    $finalShippingAddress,
                     $addr['postal_code'],
                 ]);
 
@@ -1035,7 +1037,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $finalReceiverMobile,
                     $addr['province'],
                     $addr['city'],
-                    $addr['address'],
+                    $finalShippingAddress,
                     $addr['postal_code'],
                 ];
                 try {
