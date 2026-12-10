@@ -117,7 +117,55 @@ if ($hasBudget) {
     }
 
     $eligibleCount = count($candidates);
-    $plan = SmartCartPlanner::plan($candidates, $budget, $maxProducts);
+
+    // Build the available category mix from eligible, server-priced products only.
+    $categoryOptions = [];
+    foreach ($candidates as $candidate) {
+        $categoryId = (int)$candidate['category_group_id'];
+        if ($categoryId > 0 && !isset($categoryOptions[$categoryId])) {
+            $categoryOptions[$categoryId] = (string)$candidate['category_group_name'];
+        }
+    }
+    ksort($categoryOptions);
+
+    // Normalize user slider weights to exactly 100; never trust submitted percentages.
+    $submittedShares = isset($_GET['share']) && is_array($_GET['share']) ? $_GET['share'] : [];
+    $shareWeights = [];
+    foreach ($categoryOptions as $categoryId => $categoryName) {
+        $rawShare = $submittedShares[$categoryId] ?? $submittedShares[(string)$categoryId] ?? null;
+        $shareWeights[$categoryId] = is_scalar($rawShare) && preg_match('/^\\d{1,3}$/', (string)$rawShare)
+            ? min(100, (int)$rawShare)
+            : 0;
+    }
+    $weightTotal = array_sum($shareWeights);
+    if ($weightTotal < 1 && $categoryOptions) {
+        $shareWeights = array_fill_keys(array_keys($categoryOptions), 1);
+        $weightTotal = count($categoryOptions);
+    }
+
+    $categoryShares = [];
+    $categoryBudgets = [];
+    $shareAssigned = 0;
+    $budgetAssigned = 0;
+    $categoryCount = count($categoryOptions);
+    $categoryIndex = 0;
+    foreach ($categoryOptions as $categoryId => $categoryName) {
+        $categoryIndex++;
+        $share = $weightTotal > 0 ? (int)floor(($shareWeights[$categoryId] * 100) / $weightTotal) : 0;
+        if ($categoryIndex === $categoryCount) {
+            $share = 100 - $shareAssigned;
+        }
+        $shareAssigned += $share;
+        $categoryShares[$categoryId] = $share;
+
+        $allocation = $categoryIndex === $categoryCount
+            ? $budget - $budgetAssigned
+            : (int)floor(($budget * $share) / 100);
+        $budgetAssigned += $allocation;
+        $categoryBudgets[$categoryId] = $allocation;
+    }
+
+    $plan = SmartCartPlanner::plan($candidates, $budget, $maxProducts, $categoryBudgets);
 }
 
 $pageTitle = 'سبد خرید هوشمند | رابطی';
@@ -164,6 +212,32 @@ ob_start();
                 </div>
                 <span class="sc-count"><?= $numFa(count($plan['items'])) ?> قلم</span>
             </div>
+
+            <?php if ($categoryOptions): ?>
+                <form method="get" action="/smart-cart" class="sc-category-allocation" id="scCategoryAllocation">
+                    <input type="hidden" name="budget" value="<?= (int)$budget ?>">
+                    <input type="hidden" name="items" value="<?= (int)$maxProducts ?>">
+                    <div class="sc-allocation-heading">
+                        <div>
+                            <strong>بودجه‌ات را بین دسته‌ها تقسیم کن</strong>
+                            <p>اهرم هر دسته را با لمس جابه‌جا کن؛ سهم‌ها خودکار روی ۱۰۰٪ تنظیم می‌شوند.</p>
+                        </div>
+                        <span>مجموع <b id="scShareTotal">۱۰۰٪</b></span>
+                    </div>
+                    <div class="sc-allocation-list">
+                        <?php foreach ($categoryOptions as $categoryId => $categoryName): ?>
+                            <label class="sc-allocation-item" for="scShare<?= (int)$categoryId ?>">
+                                <span class="sc-allocation-name"><?= $h($categoryName) ?></span>
+                                <span class="sc-allocation-value"><b class="sc-share-value"><?= $numFa($categoryShares[$categoryId] ?? 0) ?>٪</b><small class="sc-share-money"><?= $moneyFa($categoryBudgets[$categoryId] ?? 0) ?></small></span>
+                                <input class="sc-share-slider" id="scShare<?= (int)$categoryId ?>" type="range" min="0" max="100" step="1"
+                                    name="share[<?= (int)$categoryId ?>]" value="<?= (int)($categoryShares[$categoryId] ?? 0) ?>"
+                                    data-budget="<?= (int)$budget ?>" aria-label="سهم بودجه <?= $h($categoryName) ?>">
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                    <button type="submit" class="sc-apply-allocation">اعمال تقسیم بودجه و ساخت ترکیب</button>
+                </form>
+            <?php endif; ?>
 
             <div class="sc-totals">
                 <div><span>بودجه شما</span><strong><?= $moneyFa($budget) ?></strong></div>
@@ -217,6 +291,47 @@ ob_start();
 <script>
 (function () {
     'use strict';
+    var allocationForm = document.getElementById('scCategoryAllocation');
+    if (allocationForm) {
+        var sliders = Array.from(allocationForm.querySelectorAll('.sc-share-slider'));
+        var totalLabel = document.getElementById('scShareTotal');
+        var formatFa = function (value) { return new Intl.NumberFormat('fa-IR').format(Math.round(value)); };
+        var updateAllocationLabels = function () {
+            var total = 0;
+            sliders.forEach(function (slider) {
+                var value = Math.max(0, Math.min(100, parseInt(slider.value, 10) || 0));
+                total += value;
+                var item = slider.closest('.sc-allocation-item');
+                var share = item.querySelector('.sc-share-value');
+                var money = item.querySelector('.sc-share-money');
+                share.textContent = formatFa(value) + '٪';
+                money.textContent = formatFa(Math.floor((Number(slider.dataset.budget) * value) / 100)) + ' تومان';
+                slider.style.setProperty('--share-progress', value + '%');
+            });
+            if (totalLabel) totalLabel.textContent = formatFa(total) + '٪';
+        };
+        sliders.forEach(function (active) {
+            active.addEventListener('input', function () {
+                var target = Math.max(0, Math.min(100, parseInt(active.value, 10) || 0));
+                var others = sliders.filter(function (slider) { return slider !== active; });
+                var remaining = 100 - target;
+                var weight = others.reduce(function (sum, slider) { return sum + Math.max(0, parseInt(slider.value, 10) || 0); }, 0);
+                var assigned = 0;
+                others.forEach(function (slider, index) {
+                    var next = index === others.length - 1
+                        ? remaining - assigned
+                        : (weight > 0
+                            ? Math.floor(remaining * Math.max(0, parseInt(slider.value, 10) || 0) / weight)
+                            : Math.floor(remaining / others.length));
+                    slider.value = String(Math.max(0, next));
+                    assigned += Math.max(0, next);
+                });
+                updateAllocationLabels();
+            });
+        });
+        updateAllocationLabels();
+    }
+
     var addAll = document.getElementById('scAddAll');
     var addAllWrap = document.querySelector('.sc-add-all-wrap');
     if (!addAll || !addAllWrap) return;
