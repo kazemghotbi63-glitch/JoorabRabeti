@@ -122,32 +122,46 @@ if ($activeCat) {
 }
 
 /* ============================================================
- * محصولات
+ * فیلتر، مرتب‌سازی و صفحه‌بندی کاتالوگ
  * ============================================================ */
-$sql = "
-    SELECT p.id, p.code, p.name, p.slug, p.base_moq, p.base_price AS price,
-        (SELECT spec_value FROM product_specs WHERE product_id = p.id AND spec_key = 'واحد سفارش' LIMIT 1) AS unit_code,
-        GREATEST(0, COALESCE(inv.qty_physical, 0) - COALESCE(inv.reserved, 0) - COALESCE(inv.unsellable, 0)) AS qty_available,
-        c.name AS cat_name,
-        (SELECT image_path FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.is_main DESC, pi.sort_order ASC LIMIT 1) AS img
+$sort = isset($_GET['sort']) && is_scalar($_GET['sort']) ? (string)$_GET['sort'] : 'newest';
+$sortOrders = [
+    'newest' => 'p.id DESC',
+    'oldest' => 'p.id ASC',
+    'name_asc' => 'p.name ASC, p.id DESC',
+    'name_desc' => 'p.name DESC, p.id DESC',
+    'stock' => 'qty_available DESC, p.id DESC',
+];
+if (!isset($sortOrders[$sort])) {
+    $sort = 'newest';
+}
+$inStockOnly = isset($_GET['in_stock']) && (string)$_GET['in_stock'] === '1';
+
+$pageNumber = isset($_GET['page']) && is_scalar($_GET['page'])
+    ? filter_var((string)$_GET['page'], FILTER_VALIDATE_INT)
+    : 1;
+$pageNumber = is_int($pageNumber) && $pageNumber > 0 ? $pageNumber : 1;
+$perPage = 24;
+
+$fromWhere = "
     FROM products p
     JOIN categories c ON c.id = p.category_id
     LEFT JOIN categories pc ON pc.id = c.parent_id
     LEFT JOIN inventory inv ON inv.product_id = p.id
     WHERE p.is_active = 1
 ";
-
 $params = [];
+
 if ($categoryIds) {
     $placeholders = implode(',', array_fill(0, count($categoryIds), '?'));
-    $sql .= " AND p.category_id IN ($placeholders) ";
+    $fromWhere .= " AND p.category_id IN ($placeholders) ";
     foreach ($categoryIds as $cid) {
         $params[] = $cid;
     }
 }
 if ($searchQuery !== '') {
     // جستجو در نام محصول، کد، برند، دسته و دسته مادر؛ با یکسان‌سازی ی/ي و ک/ك
-    $sql .= " AND (
+    $fromWhere .= " AND (
         REPLACE(REPLACE(p.name, 'ي', 'ی'), 'ك', 'ک') LIKE ?
         OR p.code LIKE ?
         OR REPLACE(REPLACE(COALESCE(p.brand, ''), 'ي', 'ی'), 'ك', 'ک') LIKE ?
@@ -159,21 +173,62 @@ if ($searchQuery !== '') {
         $params[] = $like;
     }
 }
-$sql .= " ORDER BY p.id DESC LIMIT 60";
+if ($inStockOnly) {
+    // قابل سفارش یعنی موجودی قابل فروش حداقل به اندازه MOQ باشد.
+    $fromWhere .= " AND GREATEST(0, COALESCE(inv.qty_physical, 0) - COALESCE(inv.reserved, 0) - COALESCE(inv.unsellable, 0)) >= GREATEST(COALESCE(p.base_moq, 1), 1) ";
+}
+
+$countStmt = db()->prepare("SELECT COUNT(*) " . $fromWhere);
+$countStmt->execute($params);
+$totalResults = (int)$countStmt->fetchColumn();
+$totalPages = max(1, (int)ceil($totalResults / $perPage));
+$pageNumber = min($pageNumber, $totalPages);
+$offset = ($pageNumber - 1) * $perPage;
+
+$sql = "
+    SELECT p.id, p.code, p.name, p.slug, p.base_moq, p.base_price AS price,
+        (SELECT spec_value FROM product_specs WHERE product_id = p.id AND spec_key = 'واحد سفارش' LIMIT 1) AS unit_code,
+        GREATEST(0, COALESCE(inv.qty_physical, 0) - COALESCE(inv.reserved, 0) - COALESCE(inv.unsellable, 0)) AS qty_available,
+        c.name AS cat_name,
+        (SELECT image_path FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.is_main DESC, pi.sort_order ASC LIMIT 1) AS img
+    " . $fromWhere . "
+    ORDER BY " . $sortOrders[$sort] . "
+    LIMIT " . (int)$perPage . " OFFSET " . (int)$offset;
 
 $stmt = db()->prepare($sql);
 $stmt->execute($params);
 $products = $stmt->fetchAll();
+
+$paginationParams = [];
+if ($activeCat) {
+    $paginationParams['cat'] = $activeCat['slug'];
+}
+if ($searchQuery !== '') {
+    $paginationParams['q'] = $searchQuery;
+}
+if ($sort !== 'newest') {
+    $paginationParams['sort'] = $sort;
+}
+if ($inStockOnly) {
+    $paginationParams['in_stock'] = '1';
+}
 
 /* ============================================================
  * عنوان صفحه
  * ============================================================ */
 $pageTitle = ($activeCat ? $activeCat['name'] . ' — ' : '') . 'کاتالوگ محصولات | رابطی';
 $pageDescription = 'خرید عمده جوراب مردانه، زنانه، بچگانه و اسپرت رابطی با تضمین کیفیت و اصالت کالا.';
-$canonicalPath = $activeCat ? '/products?cat=' . rawurlencode($activeCat['slug']) : '/products';
-if ($searchQuery !== '') {
-    $metaRobots = 'noindex, follow';
+$canonicalParams = [];
+if ($activeCat) {
+    $canonicalParams['cat'] = $activeCat['slug'];
 }
+if ($pageNumber > 1) {
+    $canonicalParams['page'] = $pageNumber;
+}
+$pageCanonical = 'https://joorabrabeti.ir/products' . ($canonicalParams ? '?' . http_build_query($canonicalParams) : '');
+$pageRobots = ($searchQuery !== '' || $inStockOnly || $sort !== 'newest')
+    ? 'noindex,follow'
+    : 'index,follow,max-image-preview:large';
 
 /* ============================================================
  * گروه کاربر (یکبار برای همه محصولات)
@@ -188,7 +243,7 @@ ob_start();
 <!-- ═══ سربرگ ═══ -->
 <section class="page-head">
     <h1 class="section-title"><?= $activeCat ? $h($activeCat['name']) : 'همه محصولات' ?></h1>
-    <p class="section-sub"><?= $numFa(count($products)) ?> محصول بدون واسطه - مستقیم از درب کارخانه </p>
+    <p class="section-sub"><?= $numFa($totalResults) ?> محصول بدون واسطه - مستقیم از درب کارخانه </p>
 </section>
 
 <!-- ═══ Breadcrumb ═══ -->
