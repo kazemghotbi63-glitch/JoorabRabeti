@@ -49,6 +49,9 @@ jobs:
       - name: Test guest checkout security
         run: php tests/guest-checkout-security-check.php
 
+      - name: Test password reset security
+        run: php tests/password-reset-security-check.php
+
       - name: Test admin login security
         run: php tests/admin-login-security-check.php
 
