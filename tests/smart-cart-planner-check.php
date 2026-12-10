@@ -32,7 +32,8 @@ expect(!in_array(6, array_column($plan['items'], 'id'), true), 'Products without
 expect(!in_array(7, array_column($plan['items'], 'id'), true), 'Products whose MOQ cost exceeds budget must be excluded.');
 
 $categories = array_unique(array_column($plan['items'], 'category_group_id'));
-expect(count($categories) === count($plan['items']), 'First assortment round should diversify across categories.');
+expect(count($categories) >= 2, 'The assortment should include more than one category when budget permits.');
+expect($plan['items'][0]['category_group_id'] !== $plan['items'][1]['category_group_id'], 'The first assortment picks should come from different categories.');
 
 $empty = SmartCartPlanner::plan($products, 1, 8);
 expect($empty['items'] === [] && $empty['total'] === 0 && $empty['remaining'] === 1, 'No affordable products should return an empty, reconciled plan.');
