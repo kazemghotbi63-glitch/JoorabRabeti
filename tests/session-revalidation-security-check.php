@@ -11,7 +11,7 @@ if (!is_string($auth)) {
 $checks = [
     'administrator sessions bypass the 60-second cache' =>
         str_contains($auth, '(!$isAdminSession') &&
-        str_contains($auth, "$isAdminSession ? 'admin' : 'customer'"),
+        str_contains($auth, '$expectedRole = $isAdminSession ? \'admin\' : \'customer\';'),
     'database validation failures destroy the session' =>
         preg_match(
             "/catch \\(Throwable \\$e\\) \\{(?:(?!\\n    \\}).)*logout_session\\(\\);/s",
