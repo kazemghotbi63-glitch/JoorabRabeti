@@ -500,7 +500,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!isset($provincesList[$province])) throw new RuntimeException('استان معتبر نیست.');
             if (!in_array($city, $provincesList[$province], true)) throw new RuntimeException('شهر با استان همخوانی ندارد.');
 
-            $receiverMobile = strtr(trim((string)($_POST['receiver_mobile'] ?? '')), ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9']);
+            $receiverMobile = strtr(trim((string)($_POST['receiver_mobile'] ?? '')), ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9', '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']);
             if (!preg_match('/^09\\d{9}$/', $receiverMobile)) {
                 throw new RuntimeException('موبایل گیرنده معتبر نیست.');
             }
@@ -705,7 +705,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $shippingMethod = trim((string)($_POST['shipping_method'] ?? ''));
         $shippingSlot   = trim((string)($_POST['shipping_slot'] ?? ''));
         $receiverName   = trim((string)($_POST['receiver_name'] ?? ''));
-        $receiverMobile = strtr(trim((string)($_POST['receiver_mobile'] ?? '')), ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9']);
+        $receiverMobile = strtr(trim((string)($_POST['receiver_mobile'] ?? '')), ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9', '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']);
 
         if ($receiverName !== '' && mb_strlen($receiverName) < 3) {
             $error = 'نام گیرنده را کامل وارد کنید.';
@@ -2056,7 +2056,7 @@ ob_start();
                     const mobileField = form.querySelector('input[name="receiver_mobile"]');
                     const nameField = form.querySelector('input[name="receiver_name"]');
                     const csrfField = form.querySelector('input[name="csrf_token"]');
-                    const mobile = String(mobileField?.value || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+                    const mobile = String(mobileField?.value || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
                     const fullName = String(nameField?.value || '');
                     if (!/^09\d{9}$/.test(mobile)) {
                         if (otpStatus) otpStatus.textContent = 'شماره موبایل گیرنده معتبر نیست. برای اصلاح، گزینه تغییر شماره موبایل را بزنید.';
