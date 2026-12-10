@@ -203,7 +203,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     <link rel="stylesheet" href="/assets/css/core.min.css?v=<?= $coreCssVersion ?>">
     <link rel="stylesheet" href="/assets/css/header-search.css?v=1">
     <link rel="stylesheet" href="/assets/css/search-autocomplete.css?v=2">
-    <link rel="stylesheet" href="/assets/css/storefront-elite.css?v=1">
+    <link rel="stylesheet" href="/assets/css/storefront-elite.css?v=2">
 
     <?php
     // لود CSS اختصاصی صفحه تماس و درباره ما (فقط در همین دو صفحه)

@@ -224,3 +224,151 @@ textarea {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Catalog discovery: predictable sorting, stock filter and pagination. */
+.catalog-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 18px 0 16px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--rabeti-card-border);
+  border-radius: 14px;
+}
+.catalog-toolbar-summary {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--text-muted, #7d6446);
+  font-size: .82rem;
+}
+.catalog-toolbar-summary strong {
+  color: var(--brand-dark, #4a2c1a);
+  font-size: 1.08rem;
+}
+.catalog-toolbar-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.catalog-sort-label,
+.catalog-stock-filter {
+  color: var(--text, #3a2418);
+  font-size: .8rem;
+  font-weight: 650;
+}
+.catalog-toolbar select {
+  min-width: 190px;
+  min-height: 42px;
+  padding: 7px 34px 7px 10px;
+  border: 1px solid var(--line-strong, #d8cbb8);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text, #3a2418);
+}
+.catalog-stock-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.catalog-stock-filter input {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+}
+.catalog-apply {
+  min-height: 42px;
+  padding: 8px 18px;
+  border: 1px solid var(--brand-dark, #4a2c1a);
+  border-radius: 9px;
+  background: var(--brand-dark, #4a2c1a);
+  color: #fff;
+  font-weight: 750;
+}
+.catalog-apply:hover {
+  background: var(--brand, #6b4a2f);
+}
+.catalog-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 26px auto 34px;
+  padding: 12px;
+}
+.catalog-page-numbers {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.catalog-page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 7px 12px;
+  border: 1px solid var(--rabeti-card-border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--brand-dark, #4a2c1a);
+  font-size: .84rem;
+  font-weight: 750;
+}
+.catalog-page-link:hover,
+.catalog-page-link.is-current {
+  border-color: var(--brand-dark, #4a2c1a);
+  background: var(--brand-dark, #4a2c1a);
+  color: #fff;
+}
+.catalog-page-status {
+  color: var(--text-muted, #7d6446);
+  font-size: .78rem;
+}
+@media (max-width: 680px) {
+  .catalog-toolbar {
+    align-items: stretch;
+    padding: 11px;
+  }
+  .catalog-toolbar-summary {
+    justify-content: flex-start;
+  }
+  .catalog-toolbar-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-content: stretch;
+    gap: 8px;
+  }
+  .catalog-sort-label {
+    grid-column: 1 / -1;
+  }
+  .catalog-toolbar select {
+    min-width: 0;
+    width: 100%;
+  }
+  .catalog-stock-filter {
+    grid-column: 1 / -1;
+  }
+  .catalog-apply {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .catalog-pagination {
+    gap: 7px;
+    margin: 20px auto 26px;
+  }
+  .catalog-page-status {
+    width: 100%;
+    text-align: center;
+    order: 2;
+  }
+}

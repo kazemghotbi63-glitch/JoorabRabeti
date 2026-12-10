@@ -9,7 +9,7 @@ $css = file_get_contents($root . '/public/assets/css/storefront-elite.css');
 
 $checks = [
     'all public pages load the storefront accessibility layer' =>
-        is_string($layout) && str_contains($layout, 'storefront-elite.css?v=1'),
+        is_string($layout) && str_contains($layout, 'storefront-elite.css?v=2'),
     'keyboard skip link targets the main content' =>
         str_contains($layout, 'href="#mainContent"') &&
         str_contains($layout, 'id="mainContent" tabindex="-1"'),
