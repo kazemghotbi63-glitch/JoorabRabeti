@@ -49,6 +49,9 @@ jobs:
       - name: Test guest checkout security
         run: php tests/guest-checkout-security-check.php
 
+      - name: Test admin login security
+        run: php tests/admin-login-security-check.php
+
       - name: Test admin refund, delivery and analytics integration
         run: php tests/admin-refund-delivery-analytics-check.php
 
