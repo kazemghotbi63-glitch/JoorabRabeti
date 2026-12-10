@@ -7,7 +7,7 @@ $needles = [
     "WHERE ip = ?",
     "success = 0",
     "NOW() - INTERVAL 15 MINUTE",
-    "accountAttempts->execute([$mobile])",
+    'accountAttempts->execute([$mobile])',
 ];
 $missing = [];
 foreach ($needles as $needle) {
