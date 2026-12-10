@@ -346,6 +346,34 @@ $chipCats = db()->query("
 
 </div>
 
+<form method="get" action="/products" class="catalog-toolbar" aria-label="مرتب‌سازی و فیلتر محصولات">
+    <?php if ($activeCat): ?>
+        <input type="hidden" name="cat" value="<?= $h($activeCat['slug']) ?>">
+    <?php endif; ?>
+    <?php if ($searchQuery !== ''): ?>
+        <input type="hidden" name="q" value="<?= $h($searchQuery) ?>">
+    <?php endif; ?>
+    <div class="catalog-toolbar-summary">
+        <strong><?= $numFa($totalResults) ?></strong>
+        <span>محصول</span>
+    </div>
+    <div class="catalog-toolbar-controls">
+        <label class="catalog-sort-label" for="catalogSort">مرتب‌سازی:</label>
+        <select id="catalogSort" name="sort">
+            <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>جدیدترین</option>
+            <option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>>قدیمی‌ترین</option>
+            <option value="name_asc" <?= $sort === 'name_asc' ? 'selected' : '' ?>>نام محصول: الف تا ی</option>
+            <option value="name_desc" <?= $sort === 'name_desc' ? 'selected' : '' ?>>نام محصول: ی تا الف</option>
+            <option value="stock" <?= $sort === 'stock' ? 'selected' : '' ?>>بیشترین موجودی قابل فروش</option>
+        </select>
+        <label class="catalog-stock-filter">
+            <input type="checkbox" name="in_stock" value="1" <?= $inStockOnly ? 'checked' : '' ?>>
+            <span>فقط کالاهای قابل سفارش</span>
+        </label>
+        <button type="submit" class="catalog-apply">اعمال</button>
+    </div>
+</form>
+
 <script>
     (function() {
         'use strict';
@@ -389,13 +417,13 @@ $chipCats = db()->query("
         <div class="rp-search-info">
             <div class="rp-search-info-text">
                 <?php if ($searchQuery !== '' && $activeCat): ?>
-                    نتیجه‌ی جستجوی «<b><?= $h($searchQuery) ?></b>» در دسته‌ی <b><?= $h($activeCat['name']) ?></b> — <b><?= $numFa(count($products)) ?></b> مورد یافت شد
+                    نتیجه‌ی جستجوی «<b><?= $h($searchQuery) ?></b>» در دسته‌ی <b><?= $h($activeCat['name']) ?></b> — <b><?= $numFa($totalResults) ?></b> مورد یافت شد
                 <?php elseif ($searchQuery !== ''): ?>
-                    نتیجه‌ی جستجوی «<b><?= $h($searchQuery) ?></b>» در همه محصولات — <b><?= $numFa(count($products)) ?></b> مورد یافت شد
+                    نتیجه‌ی جستجوی «<b><?= $h($searchQuery) ?></b>» در همه محصولات — <b><?= $numFa($totalResults) ?></b> مورد یافت شد
                 <?php elseif ($activeCat): ?>
-                    نمایش <b><?= $numFa(count($products)) ?></b> محصول در دسته‌ی <b><?= $h($activeCat['name']) ?></b>
+                    نمایش <b><?= $numFa($totalResults) ?></b> محصول در دسته‌ی <b><?= $h($activeCat['name']) ?></b>
                 <?php else: ?>
-                    نمایش <b><?= $numFa(count($products)) ?></b> محصول
+                    نمایش <b><?= $numFa($totalResults) ?></b> محصول
                 <?php endif; ?>
             </div>
             <?php if ($searchQuery !== '' || $activeCat): ?>
@@ -530,6 +558,34 @@ $chipCats = db()->query("
             </article>
         <?php endforeach; ?>
     </section>
+
+    <?php if ($totalPages > 1): ?>
+        <?php
+        $pageStart = max(1, $pageNumber - 2);
+        $pageEnd = min($totalPages, $pageNumber + 2);
+        $paginationUrl = static function (int $targetPage) use ($paginationParams): string {
+            return '/products?' . http_build_query(array_merge($paginationParams, ['page' => $targetPage]));
+        };
+        ?>
+        <nav class="catalog-pagination" aria-label="صفحه‌بندی محصولات">
+            <?php if ($pageNumber > 1): ?>
+                <a class="catalog-page-link" href="<?= $h($paginationUrl($pageNumber - 1)) ?>" rel="prev" aria-label="صفحه قبلی">قبلی</a>
+            <?php endif; ?>
+            <div class="catalog-page-numbers">
+                <?php for ($pageIndex = $pageStart; $pageIndex <= $pageEnd; $pageIndex++): ?>
+                    <?php if ($pageIndex === $pageNumber): ?>
+                        <span class="catalog-page-link is-current" aria-current="page"><?= $numFa($pageIndex) ?></span>
+                    <?php else: ?>
+                        <a class="catalog-page-link" href="<?= $h($paginationUrl($pageIndex)) ?>"><?= $numFa($pageIndex) ?></a>
+                    <?php endif; ?>
+                <?php endfor; ?>
+            </div>
+            <span class="catalog-page-status">صفحه <?= $numFa($pageNumber) ?> از <?= $numFa($totalPages) ?></span>
+            <?php if ($pageNumber < $totalPages): ?>
+                <a class="catalog-page-link" href="<?= $h($paginationUrl($pageNumber + 1)) ?>" rel="next" aria-label="صفحه بعدی">بعدی</a>
+            <?php endif; ?>
+        </nav>
+    <?php endif; ?>
 <?php else: ?>
     <?php if ($searchQuery !== ''): ?>
         <div class="rp-search-empty">
