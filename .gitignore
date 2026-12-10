@@ -1,0 +1,19 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated runtime data
+/vendor/
+/node_modules/
+/storage/
+/logs/
+*.log
+*.tmp
+*.cache
+
+# Local editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
