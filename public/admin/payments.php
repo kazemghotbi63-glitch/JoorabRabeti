@@ -403,6 +403,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fin = $reconcile(
                 (int)$sub['invoice_id']
             );
+            $fin['payment_submission_id'] = $subId;
+            $fin['payment_amount'] = $actual;
 
             /* تاریخچه — با ستون‌های واقعی جدول */
             $db->prepare("
@@ -630,10 +632,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db->commit();
 
             /*
-             * سپس SMS فقط اگر همین عملیات باعث
-             * pending_review → processing شده باشد.
+             * اصلاح مبلغ، پرداخت تازه‌ای نیست؛ پیامک تأیید پرداخت فقط
+             * در مسیر verify_payment و پس از Commit ارسال می‌شود.
              */
-            $sendOrderApprovedSms($fin);
 
             header(
                 'Location: /admin/payments?success='
