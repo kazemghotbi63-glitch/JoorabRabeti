@@ -58,6 +58,8 @@ jobs:
         run: php tests/product-guest-cart-check.php
       - name: Test product retail calculator
         run: php tests/product-retail-calculator-check.php
+      - name: Test checkout progress navigation
+        run: php tests/checkout-progress-navigation-check.php
 
       - name: Test admin navigation accessibility
         run: php tests/admin-navigation-accessibility-check.php
