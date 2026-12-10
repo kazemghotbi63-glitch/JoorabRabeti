@@ -78,5 +78,9 @@ expect(($allocatedTotals[20] ?? 0) <= 75, 'Category 20 must never exceed its all
 expect(!isset($allocatedTotals[30]), 'A category with zero allocation must not be selected.');
 expect($allocated['total'] <= 100, 'Category allocations must also respect the overall budget.');
 expect($allocated['remaining'] === 100 - $allocated['total'], 'Allocated plan totals must reconcile.');
+expect(strpos($page, 'type="range"') !== false && strpos($page, 'sc-share-slider') !== false, 'Category allocation must use touch-friendly range sliders, not numeric entry fields.');
+expect(strpos($page, 'تقسیم مساوی') !== false && strpos($page, 'name="share[') !== false, 'Customers must be able to restore an equal category allocation.');
+expect(strpos($page, 'SmartCartPlanner::plan($candidates, $budget, $maxProducts, $categoryBudgets)') !== false, 'Normalized server-side category budgets must be passed to the planner.');
+expect(strpos($page, 'preg_match(\'/^\\\\d{1,3}$/\'') !== false, 'Submitted category shares must be validated as bounded numeric values.');
 
 echo "Smart budget cart planner checks passed.\n";
