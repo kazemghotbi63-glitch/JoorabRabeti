@@ -208,7 +208,24 @@ ob_start();
         button.disabled = true;
         var added = 0;
         var failed = 0;
-        result.textContent = 'در حال افزودن کالاها به سبد…';
+        result.textContent = 'در حال بررسی سبد و ثبت تعدادهای انتخاب‌شده…';
+
+        var cartData;
+        try {
+            var cartResponse = await fetch('/api/cart', {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            cartData = await cartResponse.json();
+            if (!cartResponse.ok || !cartData || !cartData.ok || !cartData.items) {
+                throw new Error('خواندن سبد خرید ممکن نشد.');
+            }
+        } catch (error) {
+            button.disabled = false;
+            result.textContent = error && error.message ? error.message : 'خطا در خواندن سبد خرید.';
+            return;
+        }
 
         for (var i = 0; i < selectedRows.length; i++) {
             var row = selectedRows[i];
@@ -226,9 +243,11 @@ ob_start();
                 continue;
             }
 
+            var productId = String(row.dataset.productId);
+            var currentQty = parseInt(cartData.items[productId] || '0', 10) || 0;
             var formData = new FormData();
-            formData.append('action', 'add');
-            formData.append('product_id', row.dataset.productId);
+            formData.append('action', currentQty > 0 ? 'update' : 'add');
+            formData.append('product_id', productId);
             formData.append('qty', String(qty));
 
             try {
@@ -246,8 +265,9 @@ ob_start();
                     throw new Error(data && data.error ? data.error : 'افزودن کالا انجام نشد.');
                 }
                 added++;
+                cartData.items[productId] = qty;
                 checkbox.checked = false;
-                status.textContent = 'به سبد اضافه شد.';
+                status.textContent = currentQty > 0 ? 'تعداد سبد به‌روزرسانی شد.' : 'به سبد اضافه شد.';
                 status.classList.remove('is-error');
                 status.classList.add('is-success');
                 if (window.updateCartBadges) window.updateCartBadges(data.count);
