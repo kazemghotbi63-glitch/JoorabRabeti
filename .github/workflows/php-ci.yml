@@ -64,6 +64,9 @@ jobs:
       - name: Test customer restock suggestions
         run: php tests/customer-restock-suggestions-check.php
 
+      - name: Test smart budget cart planner
+        run: php tests/smart-cart-planner-check.php
+
       - name: Test admin navigation accessibility
         run: php tests/admin-navigation-accessibility-check.php
 

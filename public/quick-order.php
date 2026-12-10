@@ -76,6 +76,8 @@ ob_start();
         <p>کد یا نام چند محصول را جستجو کنید، تعداد هرکدام را مشخص کنید و همه را یکجا به سبد اضافه کنید.</p>
     </header>
 
+    <div class="qo-smart-entry"><div><strong>برای خرید با بودجه مشخص</strong><span>ترکیب پیشنهادی از دسته‌های متنوع، با قیمت و موجودی قابل سفارش</span></div><a href="/smart-cart">ساخت سبد هوشمند</a></div>
+
     <form method="get" action="/quick-order" class="qo-search" role="search" aria-label="جستجوی کالا برای سفارش سریع">
         <label for="qoSearch">جستجوی نام، کد کالا یا دسته‌بندی</label>
         <div class="qo-search-row">

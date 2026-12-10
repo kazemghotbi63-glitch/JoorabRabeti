@@ -1,0 +1,286 @@
+<?php
+$__bp = [
+    __DIR__ . '/../sock-b2b/config/bootstrap.php',
+    __DIR__ . '/../config/bootstrap.php',
+];
+foreach ($__bp as $__b) {
+    if (is_file($__b)) {
+        require_once $__b;
+        break;
+    }
+}
+unset($__bp, $__b);
+
+require_once ROOT_PATH . '/config/database.php';
+require_once ROOT_PATH . '/config/auth.php';
+require_once ROOT_PATH . '/app/services/PricingService.php';
+require_once ROOT_PATH . '/app/services/SmartCartPlanner.php';
+
+$h = static function ($value): string {
+    return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+};
+$numFa = static function ($value): string {
+    return strtr(number_format((float)$value, 0, '.', ','), [
+        '0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴',
+        '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹',
+        ',' => '٬',
+    ]);
+};
+$moneyFa = static function ($value) use ($numFa): string {
+    return $numFa($value) . ' تومان';
+};
+$normalizeDigits = static function ($value): string {
+    return strtr((string)$value, [
+        '۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9',
+        '٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9',
+        '٬'=>'', ','=>' ', ' '=>'',
+    ]);
+};
+
+$rawBudget = isset($_GET['budget']) && is_scalar($_GET['budget']) ? $normalizeDigits($_GET['budget']) : '';
+$budget = ctype_digit($rawBudget) ? (int)$rawBudget : 0;
+$budget = min($budget, 5000000000);
+$hasBudget = $rawBudget !== '' && $budget >= 100000;
+$maxProducts = isset($_GET['items']) && is_scalar($_GET['items']) ? (int)$_GET['items'] : 6;
+$maxProducts = max(3, min(12, $maxProducts));
+
+$plan = ['items' => [], 'total' => 0, 'remaining' => 0, 'budget' => $budget];
+$eligibleCount = 0;
+$userGroup = current_user_group();
+
+if ($hasBudget) {
+    $sql = "
+        SELECT
+            p.id, p.code, p.name, p.slug, p.base_moq, p.base_price, p.unit,
+            c.name AS category_name,
+            COALESCE(parent.id, c.id) AS category_group_id,
+            COALESCE(parent.name, c.name) AS category_group_name,
+            GREATEST(0, COALESCE(inv.qty_physical, 0) - COALESCE(inv.reserved, 0) - COALESCE(inv.unsellable, 0)) AS qty_available,
+            COALESCE(sold.total_sold, 0) AS sales_score,
+            (SELECT spec_value FROM product_specs WHERE product_id = p.id AND spec_key = 'واحد سفارش' LIMIT 1) AS unit_code,
+            (SELECT image_path FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.is_main DESC, pi.sort_order ASC LIMIT 1) AS image_path
+        FROM products p
+        INNER JOIN categories c ON c.id = p.category_id AND c.is_active = 1
+        LEFT JOIN categories parent ON parent.id = c.parent_id AND parent.is_active = 1
+        LEFT JOIN inventory inv ON inv.product_id = p.id
+        LEFT JOIN (
+            SELECT oi.product_id, SUM(oi.qty) AS total_sold
+            FROM order_items oi
+            INNER JOIN orders o ON o.id = oi.order_id
+            WHERE o.status IN ('delivered', 'shipped', 'shipped-pik', 'shipped-post')
+              AND oi.qty_cancelled = 0
+            GROUP BY oi.product_id
+        ) sold ON sold.product_id = p.id
+        WHERE p.is_active = 1
+          AND p.status = 'active'
+        ORDER BY sales_score DESC, p.id DESC
+        LIMIT 120
+    ";
+    $rows = db()->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    $candidates = [];
+
+    foreach ($rows as $row) {
+        $moq = max(1, (int)$row['base_moq']);
+        $stock = max(0, (int)$row['qty_available']);
+        if ($stock < $moq) {
+            continue;
+        }
+
+        $pricing = PricingService::calculate(db(), (int)$row['id'], $moq, $userGroup);
+        $unitPrice = max(0, (int)($pricing['unit_price'] ?? 0));
+        if ($unitPrice < 1 || ($unitPrice * $moq) > $budget) {
+            continue;
+        }
+
+        $row['moq'] = $moq;
+        $row['stock'] = $stock;
+        $row['unit_price'] = $unitPrice;
+        $row['line_total'] = $unitPrice * $moq;
+        $row['category_group_id'] = (int)$row['category_group_id'];
+        $row['sales_score'] = (int)$row['sales_score'];
+        $row['unit_label'] = unit_label($row['unit_code'] ?: $row['unit']);
+        $candidates[] = $row;
+    }
+
+    $eligibleCount = count($candidates);
+    $plan = SmartCartPlanner::plan($candidates, $budget, $maxProducts);
+}
+
+$pageTitle = 'سبد خرید هوشمند | رابطی';
+$pageDescription = 'پیشنهاد ترکیب خرید عمده بر اساس بودجه، موجودی، حداقل سفارش، قیمت معتبر مشتری و فروش واقعی محصولات.';
+$pageRobots = 'noindex,follow';
+
+ob_start();
+?>
+<section class="smart-cart-page">
+    <header class="sc-hero">
+        <span class="sc-eyebrow">ابزار هوشمند خرید عمده</span>
+        <h1>بودجه‌ات را مشخص کن؛ ترکیب خریدت را ببین</h1>
+        <p>رابطی با توجه به قیمت قابل اعمال برای شما، حداقل سفارش، موجودی فعلی و فروش واقعی کالاها یک ترکیب پیشنهادی و متنوع می‌سازد.</p>
+    </header>
+
+    <form method="get" action="/smart-cart" class="sc-budget-form">
+        <div class="sc-budget-field">
+            <label for="scBudget">بودجه خرید (تومان)</label>
+            <input id="scBudget" name="budget" type="text" inputmode="numeric" pattern="[0-9۰-۹٬, ]*"
+                value="<?= $hasBudget ? $numFa($budget) : '' ?>" placeholder="مثلاً ۱۵٬۰۰۰٬۰۰۰" required>
+        </div>
+        <div class="sc-count-field">
+            <label for="scItems">تعداد تنوع کالا</label>
+            <select id="scItems" name="items">
+                <?php foreach ([3,4,5,6,8,10,12] as $count): ?>
+                    <option value="<?= $count ?>" <?= $maxProducts === $count ? 'selected' : '' ?>><?= $numFa($count) ?> کالا</option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <button type="submit">ساخت ترکیب پیشنهادی</button>
+    </form>
+
+    <?php if ($rawBudget !== '' && !$hasBudget): ?>
+        <p class="sc-form-error" role="alert">بودجه را به‌صورت عددی و حداقل ۱۰۰٬۰۰۰ تومان وارد کنید.</p>
+    <?php endif; ?>
+
+    <?php if ($hasBudget): ?>
+        <section class="sc-results" aria-labelledby="sc-results-title">
+            <div class="sc-results-heading">
+                <div>
+                    <span class="sc-eyebrow">پیشنهاد بر پایه داده‌های واقعی</span>
+                    <h2 id="sc-results-title">ترکیب پیشنهادی خرید</h2>
+                    <p>اولویت با کالاهای پرفروش‌تر در دسته‌های متنوع است؛ هر کالا با حداقل سفارش خودش محاسبه شده است.</p>
+                </div>
+                <span class="sc-count"><?= $numFa(count($plan['items'])) ?> قلم</span>
+            </div>
+
+            <div class="sc-totals">
+                <div><span>بودجه شما</span><strong><?= $moneyFa($budget) ?></strong></div>
+                <div><span>جمع کالاهای پیشنهادی</span><strong><?= $moneyFa($plan['total']) ?></strong></div>
+                <div><span>بودجه باقی‌مانده</span><strong><?= $moneyFa($plan['remaining']) ?></strong></div>
+            </div>
+
+            <?php if ($plan['items']): ?>
+                <div class="sc-product-list">
+                    <?php foreach ($plan['items'] as $item): ?>
+                        <article class="sc-product" data-product-id="<?= (int)$item['id'] ?>" data-qty="<?= (int)$item['moq'] ?>">
+                            <?php if (!empty($item['image_path'])): ?>
+                                <img src="<?= $h($item['image_path']) ?>" alt="" loading="lazy" width="72" height="72">
+                            <?php endif; ?>
+                            <div class="sc-product-main">
+                                <span class="sc-category"><?= $h($item['category_group_name']) ?></span>
+                                <a href="/product/<?= $h($item['slug']) ?>" class="sc-product-name"><?= $h($item['name']) ?></a>
+                                <span class="sc-code">کد <?= $h($item['code']) ?> · <?= $numFa($item['sales_score']) ?> عدد فروش ثبت‌شده</span>
+                                <span class="sc-product-meta">حداقل سفارش: <?= $numFa($item['moq']) ?> <?= $h($item['unit_label']) ?> · موجودی فعلی: <?= $numFa($item['stock']) ?></span>
+                            </div>
+                            <div class="sc-product-price">
+                                <strong><?= $moneyFa($item['line_total']) ?></strong>
+                                <span><?= $numFa($item['moq']) ?> × <?= $moneyFa($item['unit_price']) ?></span>
+                                <button type="button" class="sc-add-one">افزودن به سبد</button>
+                                <span class="sc-item-status" role="status" aria-live="polite"></span>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+                <div class="sc-add-all-wrap">
+                    <p>افزودن کالاها به سبد، مقدار فعلی همان کالاها را افزایش می‌دهد. موجودی و قیمت هنگام افزودن و در مرحله تسویه دوباره کنترل می‌شوند.</p>
+                    <button type="button" id="scAddAll">افزودن همه پیشنهادها به سبد خرید</button>
+                    <a href="/cart">مشاهده سبد خرید</a>
+                </div>
+            <?php else: ?>
+                <div class="sc-empty">
+                    <h3>با این بودجه ترکیب قابل سفارشی پیدا نشد</h3>
+                    <p>بودجه را افزایش دهید یا تعداد تنوع کالا را کمتر کنید. کالاهای بدون موجودی کافی یا بدون قیمت معتبر وارد پیشنهاد نمی‌شوند.</p>
+                </div>
+            <?php endif; ?>
+        </section>
+        <p class="sc-disclaimer">این ابزار پیشنهاددهنده است، نه تضمین بهترین ترکیب یا ثبت سفارش. امتیاز فروش از سفارش‌های ارسال‌شده و تحویل‌شده محاسبه شده است. هزینه ارسال، تخفیف‌های احتمالی سطح سبد و تغییرات بعدی موجودی در این برآورد نیست؛ قیمت و موجودی نهایی در سبد خرید و تسویه مجدداً محاسبه می‌شود.</p>
+    <?php else: ?>
+        <div class="sc-intro-note">
+            <strong>چطور کار می‌کند؟</strong>
+            <p>بودجه و تعداد تنوع دلخواه را وارد کنید. پیشنهادها از محصولات فعال و قابل سفارش انتخاب می‌شوند و برای جلوگیری از تمرکز روی یک دسته، ترکیب تا حد امکان بین دسته‌های اصلی پخش می‌شود.</p>
+        </div>
+    <?php endif; ?>
+</section>
+
+<script>
+(function () {
+    'use strict';
+    var addAll = document.getElementById('scAddAll');
+    var addAllWrap = document.querySelector('.sc-add-all-wrap');
+    if (!addAll || !addAllWrap) return;
+
+    var rows = Array.from(document.querySelectorAll('.sc-product'));
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    var token = meta ? meta.content : '';
+
+    function addProduct(row) {
+        var data = new FormData();
+        data.append('action', 'add');
+        data.append('product_id', row.dataset.productId);
+        data.append('qty', row.dataset.qty);
+        return fetch('/api/cart', {
+            method: 'POST',
+            body: data,
+            credentials: 'same-origin',
+            headers: {'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': token}
+        }).then(function (response) {
+            return response.json().then(function (body) {
+                if (!response.ok || !body || !body.ok) {
+                    throw new Error(body && body.error ? body.error : 'افزودن کالا انجام نشد.');
+                }
+                return body;
+            });
+        });
+    }
+
+    addAllWrap.addEventListener('click', async function (event) {
+        var target = event.target;
+        var singleButton = target && target.closest ? target.closest('.sc-add-one') : null;
+        if (!singleButton && (!target || target.id !== 'scAddAll')) return;
+        var selected = singleButton ? [singleButton.closest('.sc-product')] : rows.filter(function (row) {
+            var itemButton = row.querySelector('.sc-add-one');
+            return itemButton && !itemButton.disabled;
+        });
+        if (!selected.length) return;
+        if (!token) {
+            window.alert('نشست امنیتی صفحه معتبر نیست. صفحه را تازه‌سازی کنید.');
+            return;
+        }
+
+        addAll.disabled = true;
+        var success = 0;
+        var failed = 0;
+
+        for (var i = 0; i < selected.length; i++) {
+            var row = selected[i];
+            if (!row) continue;
+            var button = row.querySelector('.sc-add-one');
+            var status = row.querySelector('.sc-item-status');
+            button.disabled = true;
+            status.textContent = 'در حال افزودن…';
+            try {
+                var result = await addProduct(row);
+                success++;
+                status.textContent = 'به سبد اضافه شد.';
+                status.classList.add('is-success');
+                if (window.updateCartBadges) window.updateCartBadges(result.count);
+            } catch (error) {
+                failed++;
+                status.textContent = error && error.message ? error.message : 'خطا در افزودن.';
+                status.classList.add('is-error');
+                button.disabled = false;
+            }
+        }
+
+        addAll.disabled = false;
+        if (!singleButton) {
+            addAll.textContent = success
+                ? success + ' قلم اضافه شد' + (failed ? '؛ ' + failed + ' مورد ناموفق' : '')
+                : 'تلاش دوباره برای افزودن پیشنهادها';
+        }
+        if (success && window.showToast) window.showToast('✓ ' + success + ' قلم به سبد اضافه شد');
+    });
+})();
+</script>
+<?php
+$content = ob_get_clean();
+$pageCss = ['/assets/css/smart-cart.css?v=1'];
+require ROOT_PATH . '/views/layouts/main.php';
