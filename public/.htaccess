@@ -10,7 +10,7 @@ ServerSignature Off
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    RewriteCond %{HTTP_HOST} ^(www\.)?jorabrabeti\.ir$ [NC]
+    RewriteCond %{HTTP_HOST} ^(www\.)?joorabrabeti\.ir$ [NC]
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

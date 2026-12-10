@@ -16,18 +16,16 @@ function request_is_https(): bool
 }
 
 if (session_status() === PHP_SESSION_NONE) {
-    /* ⭐ Secure cookie فقط روی HTTPS */
-    $isHttps = (
-        !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'
-    ) || (
-        ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'
-    );
+    // Prevent session fixation and URL-based session identifiers.
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.use_trans_sid', '0');
 
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
         'domain'   => '',
-        'secure'   => $isHttps,
+        'secure'   => request_is_https(),
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
@@ -680,24 +678,38 @@ function session_password_fingerprint(string $passwordHash): string
 
 function enforce_session_validity(): void
 {
-    $uid = (int)($_SESSION['admin_id'] ?? $_SESSION['customer_id'] ?? 0);
-    if ($uid <= 0 || empty($_SESSION['pw_fp']) || !function_exists('db')) {
+    $adminId = (int)($_SESSION['admin_id'] ?? 0);
+    $customerId = (int)($_SESSION['customer_id'] ?? 0);
+
+    // A session must never carry both privilege identities.
+    if ($adminId > 0 && $customerId > 0) {
+        logout_session();
+        return;
+    }
+
+    $uid = $adminId > 0 ? $adminId : $customerId;
+    if ($uid <= 0 || !function_exists('db')) {
         return;
     }
     if ((int)($_SESSION['pw_checked_at'] ?? 0) > time() - 60) {
         return;
     }
+
+    $expectedRole = $adminId > 0 ? 'admin' : 'customer';
     try {
-        $stmt = db()->prepare('SELECT password_hash, is_active FROM users WHERE id = ? LIMIT 1');
+        $stmt = db()->prepare('SELECT password_hash, is_active, role FROM users WHERE id = ? LIMIT 1');
         $stmt->execute([$uid]);
         $row = $stmt->fetch();
     } catch (Throwable $e) {
         error_log('[session-validity] ' . $e->getMessage());
         return;
     }
+
     if (
         !$row
         || !(int)$row['is_active']
+        || (string)($row['role'] ?? '') !== $expectedRole
+        || empty($_SESSION['pw_fp'])
         || !hash_equals((string)$_SESSION['pw_fp'], session_password_fingerprint((string)$row['password_hash']))
     ) {
         logout_session();

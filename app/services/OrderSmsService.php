@@ -10,7 +10,7 @@ if (!class_exists('SmsService', false)) {
 final class OrderSmsService
 {
     /**
-     * ارسال پیامک تأیید ثبت سفارش (Pattern 2685)
+     * ارسال پیامک تأیید پرداخت پس از تأیید مالی (Pattern 3040)
      */
     public static function orderApproved(int $orderId, array $fin = []): array
     {
@@ -26,13 +26,14 @@ final class OrderSmsService
             throw new RuntimeException('شماره موبایل مشتری برای ارسال پیامک پیدا نشد.');
         }
 
-        $patternId = Setting::getInt('sms_pattern_order_approved', 0);
-
+        $patternId = Setting::getInt('sms_pattern_order_approved', 3040);
         if ($patternId <= 0) {
-            throw new RuntimeException('Pattern تأیید سفارش تنظیم نشده است.');
+            throw new RuntimeException('Pattern تأیید پرداخت تنظیم نشده است.');
         }
-
-        $uniqueEvent = 'order_approved_' . date('YmdHis');
+        $paymentSubmissionId = (int)($fin['payment_submission_id'] ?? 0);
+        $uniqueEvent = $paymentSubmissionId > 0
+            ? 'order_payment_confirmed_' . $paymentSubmissionId
+            : 'order_payment_confirmed_order_' . $orderId;
 
         if (self::alreadySent($orderId, $uniqueEvent, $patternId)) {
             return ['success' => true, 'skipped' => true, 'reason' => 'already_sent'];
@@ -41,7 +42,7 @@ final class OrderSmsService
         return SmsService::sendPattern(
             $mobile,
             $patternId,
-            self::orderApprovedVariables($order, $fin),
+            self::orderApprovedVariables($order, $fin, $patternId),
             (int)$order['user_id'],
             $orderId,
             $uniqueEvent
@@ -178,21 +179,22 @@ final class OrderSmsService
     }
 
     /**
-     * متغیرهای Pattern تأیید پرداخت (2685)
-     * ORDER, DATE, PAID, REMAINING, STATUS
+     * متغیرهای Pattern تأیید پرداخت ۳۰۴۰؛ نام‌ها دقیقاً مطابق پنل هستند.
      */
-    private static function orderApprovedVariables(array $order, array $fin = []): array
+    private static function orderApprovedVariables(array $order, array $fin = [], int $patternId = 3040): array
     {
-        $paid      = (float)($fin['paid'] ?? 0);
-        $remaining = (float)($fin['remaining'] ?? 0);
-
-        if ($remaining > 0) {
-            $statusText = 'بدهکار';
-        } elseif ($remaining < 0) {
-            $statusText = 'بستانکار';
-        } else {
-            $statusText = 'تسویه شده';
+        if ($patternId === 3040) {
+            $payment = (float)($fin['payment_amount'] ?? $fin['paid'] ?? 0);
+            return [
+                'order'   => self::clamp(self::toEnglishDigits((string)$order['order_number']), 30),
+                'payment' => self::clamp(self::formatMoney($payment), 30),
+            ];
         }
+
+        // Preserve the existing configured template contract (for example pattern 2685).
+        $paid = (float)($fin['paid'] ?? 0);
+        $remaining = (float)($fin['remaining'] ?? 0);
+        $statusText = $remaining > 0 ? 'بدهکار' : ($remaining < 0 ? 'بستانکار' : 'تسویه شده');
 
         return [
             'ORDER'     => (string)$order['order_number'],

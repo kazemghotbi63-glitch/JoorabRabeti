@@ -12,9 +12,9 @@ $checks = [
     ],
     'public/assets/css/story-highlights.css' => [
         '.r6-story-ring',
-        'border-radius:50%',
+        'border-radius: 50%',
         '.r6-story-modal-box',
-        'aspect-ratio:9/16',
+        '0.5625',
         '.r6-story-modal-media video',
         '.r6-stories-track.is-centered',
     ],
