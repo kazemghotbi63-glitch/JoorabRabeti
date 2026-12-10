@@ -49,6 +49,9 @@ jobs:
       - name: Test storefront accessibility
         run: php tests/storefront-accessibility-check.php
 
+      - name: Test catalog discovery and pagination
+        run: php tests/catalog-discovery-check.php
+
       - name: Test guest checkout security
         run: php tests/guest-checkout-security-check.php
 
