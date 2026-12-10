@@ -435,7 +435,7 @@ ob_start();
                             <h1>
                                 <?= $h(
                                     $banner['title']
-                                        ?? 'تولید و تو  زیع عمده انواع جوراب'
+                                        ?? 'تولید و توزیع عمده انواع جوراب'
                                 ) ?>
                             </h1>
                             <p>
@@ -543,10 +543,10 @@ ob_start();
             <h2>دسته‌بندی جوراب عمده</h2>
             <p>تولیدکننده تخصصی جوراب — مستقیم از کارگاه رابطی</p>
         </div>
-        <div class="rp-parents">
+        <div class="rp-parents" role="tablist" aria-label="دسته‌بندی اصلی جوراب">
 
             <!-- کارت مشاهده همه دسته‌ها — اول و فعال پیش‌فرض -->
-            <article class="rp-parent rp-parent-all is-active" data-parent-id="all" role="tab" aria-selected="true">
+            <article class="rp-parent rp-parent-all is-active" id="rp-tab-all" data-parent-id="all" role="tab" aria-controls="rp-panel-all" aria-selected="true" tabindex="0">
                 <div class="rp-all-inner">
                     <span class="rp-all-icon">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -573,7 +573,10 @@ ob_start();
                     class="rp-parent"
                     data-parent-id="<?= $pid ?>"
                     role="tab"
-                    aria-selected="false">
+                    id="rp-tab-<?= $pid ?>"
+                    aria-controls="rp-panel-<?= $pid ?>"
+                    aria-selected="false"
+                    tabindex="-1">
 
                     <div class="rp-parent-img">
                         <?php if ($hasImage): ?>
@@ -605,7 +608,7 @@ ob_start();
                 $children = $childrenByParent[$pid] ?? [];
                 ?>
 
-                <div class="rp-panel" data-parent-id="<?= $pid ?>">
+                <div class="rp-panel" id="rp-panel-<?= $pid ?>" data-parent-id="<?= $pid ?>" role="tabpanel" aria-labelledby="rp-tab-<?= $pid ?>" aria-hidden="true" tabindex="0">
 
                     <div class="rp-panel-head">
 
@@ -681,7 +684,7 @@ ob_start();
             <?php endforeach; ?>
 
             <!-- پنل همه دسته‌ها — فعال پیش‌فرض -->
-            <div class="rp-panel is-active" data-parent-id="all">
+            <div class="rp-panel is-active" id="rp-panel-all" data-parent-id="all" role="tabpanel" aria-labelledby="rp-tab-all" aria-hidden="false" tabindex="0">
 
                 <div class="rp-panel-head">
                     <div>
