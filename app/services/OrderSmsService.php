@@ -26,13 +26,11 @@ final class OrderSmsService
             throw new RuntimeException('شماره موبایل مشتری برای ارسال پیامک پیدا نشد.');
         }
 
-        $patternId = Setting::getInt('sms_pattern_order_approved', 0);
-
-        if ($patternId <= 0) {
-            throw new RuntimeException('Pattern تأیید سفارش تنظیم نشده است.');
-        }
-
-        $uniqueEvent = 'order_approved_' . date('YmdHis');
+        $patternId = 3040;
+        $paymentSubmissionId = (int)($fin['payment_submission_id'] ?? 0);
+        $uniqueEvent = $paymentSubmissionId > 0
+            ? 'order_payment_confirmed_' . $paymentSubmissionId
+            : 'order_payment_confirmed_order_' . $orderId;
 
         if (self::alreadySent($orderId, $uniqueEvent, $patternId)) {
             return ['success' => true, 'skipped' => true, 'reason' => 'already_sent'];
@@ -178,28 +176,14 @@ final class OrderSmsService
     }
 
     /**
-     * متغیرهای Pattern تأیید پرداخت (2685)
-     * ORDER, DATE, PAID, REMAINING, STATUS
+     * متغیرهای Pattern تأیید پرداخت ۳۰۴۰؛ نام‌ها دقیقاً مطابق پنل هستند.
      */
     private static function orderApprovedVariables(array $order, array $fin = []): array
     {
-        $paid      = (float)($fin['paid'] ?? 0);
-        $remaining = (float)($fin['remaining'] ?? 0);
-
-        if ($remaining > 0) {
-            $statusText = 'بدهکار';
-        } elseif ($remaining < 0) {
-            $statusText = 'بستانکار';
-        } else {
-            $statusText = 'تسویه شده';
-        }
-
+        $payment = (float)($fin['payment_amount'] ?? $fin['paid'] ?? 0);
         return [
-            'ORDER'     => (string)$order['order_number'],
-            'DATE'      => self::jalaliDate(),
-            'PAID'      => self::formatMoney($paid),
-            'REMAINING' => self::formatMoney(abs($remaining)),
-            'STATUS'    => $statusText,
+            'order'   => self::clamp(self::toEnglishDigits((string)$order['order_number']), 30),
+            'payment' => self::clamp(self::formatMoney($payment), 30),
         ];
     }
 
