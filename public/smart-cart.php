@@ -204,7 +204,8 @@ ob_start();
 (function () {
     'use strict';
     var addAll = document.getElementById('scAddAll');
-    if (!addAll) return;
+    var addAllWrap = document.querySelector('.sc-add-all-wrap');
+    if (!addAll || !addAllWrap) return;
 
     var rows = Array.from(document.querySelectorAll('.sc-product'));
     var meta = document.querySelector('meta[name="csrf-token"]');
@@ -230,11 +231,11 @@ ob_start();
         });
     }
 
-    addAll.addEventListener('click', async function (event) {
+    addAllWrap.addEventListener('click', async function (event) {
         var target = event.target;
-        var selected = target && target.classList && target.classList.contains('sc-add-one')
-            ? [target.closest('.sc-product')]
-            : rows;
+        var singleButton = target && target.closest ? target.closest('.sc-add-one') : null;
+        if (!singleButton && (!target || target.id !== 'scAddAll')) return;
+        var selected = singleButton ? [singleButton.closest('.sc-product')] : rows;
         if (!token) {
             window.alert('نشست امنیتی صفحه معتبر نیست. صفحه را تازه‌سازی کنید.');
             return;
