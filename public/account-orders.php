@@ -557,7 +557,7 @@ ob_start();
                             مقدار پیشنهادی برای بررسی: <?= number_format((int)$suggestion['suggested_qty']) ?> <?= $h($suggestion['unit'] ?? 'واحد') ?>
                             <span style="display:block;color:#929292;">موجودی قابل سفارش فعلی: <?= number_format((int)$suggestion['qty_available']) ?></span>
                         </div>
-                        <a href="/product.php?slug=<?= rawurlencode((string)$suggestion['slug']) ?>" style="display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border-radius:9px;background:#20333b;color:#f5dfb3;font-size:11px;font-weight:700;">مشاهده و بررسی کالا</a>
+                        <a href="/product/<?= rawurlencode((string)$suggestion['slug']) ?>" style="display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border-radius:9px;background:#20333b;color:#f5dfb3;font-size:11px;font-weight:700;">مشاهده و بررسی کالا</a>
                     </article>
                 <?php endforeach; ?>
             </div>
