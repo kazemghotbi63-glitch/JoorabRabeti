@@ -135,7 +135,7 @@ $sortOrders = [
 if (!isset($sortOrders[$sort])) {
     $sort = 'newest';
 }
-$inStockOnly = isset($_GET['in_stock']) && (string)$_GET['in_stock'] === '1';
+$inStockOnly = isset($_GET['in_stock']) && is_scalar($_GET['in_stock']) && (string)$_GET['in_stock'] === '1';
 
 $pageNumber = isset($_GET['page']) && is_scalar($_GET['page'])
     ? filter_var((string)$_GET['page'], FILTER_VALIDATE_INT)
@@ -306,14 +306,22 @@ $chipCats = db()->query("
 <div class="rp-search-wrap">
     <?php if ($chipCats): ?>
         <div class="rp-search-cats">
-            <a href="/products<?= $searchQuery !== '' ? '?q=' . urlencode($searchQuery) : '' ?>" data-scroll-preserve class="rp-chip <?= !$activeCat ? 'is-active' : '' ?>">همه</a>
+            <?php
+            $allChipParams = [];
+            if ($searchQuery !== '') $allChipParams['q'] = $searchQuery;
+            if ($sort !== 'newest') $allChipParams['sort'] = $sort;
+            if ($inStockOnly) $allChipParams['in_stock'] = '1';
+            $allChipUrl = '/products' . ($allChipParams ? '?' . http_build_query($allChipParams) : '');
+            ?>
+            <a href="<?= $h($allChipUrl) ?>" data-scroll-preserve class="rp-chip <?= !$activeCat ? 'is-active' : '' ?>">همه</a>
             <?php foreach ($chipCats as $chip): ?>
                 <?php
                 $isActive = $activeCat && (int)$activeCat['id'] === (int)$chip['id'];
-                $chipUrl = '/products?cat=' . urlencode($chip['slug']);
-                if ($searchQuery !== '') {
-                    $chipUrl .= '&q=' . urlencode($searchQuery);
-                }
+                $chipParams = ['cat' => $chip['slug']];
+                if ($searchQuery !== '') $chipParams['q'] = $searchQuery;
+                if ($sort !== 'newest') $chipParams['sort'] = $sort;
+                if ($inStockOnly) $chipParams['in_stock'] = '1';
+                $chipUrl = '/products?' . http_build_query($chipParams);
                 ?>
                 <a href="<?= $h($chipUrl) ?>" data-scroll-preserve class="rp-chip <?= $isActive ? 'is-active' : '' ?>" <?= $isActive ? 'aria-current="page"' : '' ?>><?= $h($chip['name']) ?></a>
             <?php endforeach; ?>
