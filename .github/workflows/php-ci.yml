@@ -52,6 +52,9 @@ jobs:
       - name: Test catalog discovery and pagination
         run: php tests/catalog-discovery-check.php
 
+      - name: Test B2B quick order
+        run: php tests/quick-order-check.php
+
       - name: Test guest checkout security
         run: php tests/guest-checkout-security-check.php
 
