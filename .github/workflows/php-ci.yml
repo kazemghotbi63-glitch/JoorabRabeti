@@ -56,6 +56,8 @@ jobs:
         run: php tests/quick-order-check.php
       - name: Test product guest cart flow
         run: php tests/product-guest-cart-check.php
+      - name: Test product retail calculator
+        run: php tests/product-retail-calculator-check.php
 
       - name: Test admin navigation accessibility
         run: php tests/admin-navigation-accessibility-check.php
