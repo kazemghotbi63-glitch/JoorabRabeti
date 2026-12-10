@@ -63,6 +63,7 @@ $personalized = SmartCartPlanner::plan([
 expect(count($personalized['items']) === 1 && (int)$personalized['items'][0]['id'] === 21, 'Customer purchase history should outrank global popularity within the same category.');
 
 expect(strpos($page, "o.user_id = ?") !== false && strpos($page, "COALESCE(personal.personal_sold, 0) AS personal_sales_score") !== false, 'Personalized purchase history must be scoped to the current customer.');
+expect(strpos($page, 'ORDER BY personal_sales_score DESC, sales_score DESC, p.id DESC') !== false, 'Personal purchase history must be applied before the bounded candidate limit.');
 expect(strpos($page, "is_customer_logged_in() ? (int)(\$_SESSION['customer_id'] ?? 0) : 0") !== false, 'Guest sessions must use the generic popularity fallback.');
 
 echo "Smart budget cart planner checks passed.\n";
