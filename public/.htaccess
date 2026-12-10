@@ -130,6 +130,7 @@ DirectoryIndex index.php index.html
     # Product
     RewriteRule ^product/([a-zA-Z0-9\-]+)/?$ product.php?slug=$1 [L,QSA]
     RewriteRule ^products/?$            products.php [L,QSA]
+    RewriteRule ^quick-order/?$        quick-order.php [L,QSA]
 
     # Checkout
     RewriteRule ^cart/?$                cart.php [L,QSA]
