@@ -1,0 +1,43 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../app/services/SmartCartPlanner.php';
+
+function expect(bool $condition, string $message): void
+{
+    if (!$condition) {
+        fwrite(STDERR, $message . "\n");
+        exit(1);
+    }
+}
+
+$products = [
+    ['id'=>1,'category_group_id'=>10,'moq'=>2,'stock'=>10,'unit_price'=>20,'sales_score'=>100,'name'=>'A1'],
+    ['id'=>2,'category_group_id'=>10,'moq'=>2,'stock'=>10,'unit_price'=>10,'sales_score'=>80,'name'=>'A2'],
+    ['id'=>3,'category_group_id'=>20,'moq'=>1,'stock'=>10,'unit_price'=>45,'sales_score'=>90,'name'=>'B1'],
+    ['id'=>4,'category_group_id'=>30,'moq'=>1,'stock'=>10,'unit_price'=>30,'sales_score'=>30,'name'=>'C1'],
+    ['id'=>5,'category_group_id'=>40,'moq'=>5,'stock'=>4,'unit_price'=>1,'sales_score'=>200,'name'=>'out-of-stock'],
+    ['id'=>6,'category_group_id'=>50,'moq'=>1,'stock'=>10,'unit_price'=>0,'sales_score'=>300,'name'=>'no-price'],
+    ['id'=>7,'category_group_id'=>60,'moq'=>1,'stock'=>10,'unit_price'=>90,'sales_score'=>400,'name'=>'too-expensive'],
+];
+
+$plan = SmartCartPlanner::plan($products, 100, 6);
+expect($plan['total'] <= 100, 'Planner must never exceed the supplied budget.');
+expect($plan['budget'] === 100, 'Budget should be preserved.');
+expect($plan['remaining'] === 100 - $plan['total'], 'Remaining budget must reconcile.');
+expect(count($plan['items']) <= 6, 'Planner must respect the product-count limit.');
+expect(count($plan['items']) >= 2, 'Planner should build a feasible assortment.');
+expect(!in_array(5, array_column($plan['items'], 'id'), true), 'Products below MOQ stock must be excluded.');
+expect(!in_array(6, array_column($plan['items'], 'id'), true), 'Products without a valid server price must be excluded.');
+expect(!in_array(7, array_column($plan['items'], 'id'), true), 'Products whose MOQ cost exceeds budget must be excluded.');
+
+$categories = array_unique(array_column($plan['items'], 'category_group_id'));
+expect(count($categories) === count($plan['items']), 'First assortment round should diversify across categories.');
+
+$empty = SmartCartPlanner::plan($products, 1, 8);
+expect($empty['items'] === [] && $empty['total'] === 0 && $empty['remaining'] === 1, 'No affordable products should return an empty, reconciled plan.');
+
+$limited = SmartCartPlanner::plan($products, 1000, 3);
+expect(count($limited['items']) <= 3, 'Maximum item count must be capped by caller request.');
+
+echo "Smart budget cart planner checks passed.\n";
