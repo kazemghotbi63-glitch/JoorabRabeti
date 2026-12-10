@@ -85,48 +85,65 @@ if ($method === 'POST') {
     if (!$isCustomer) {
         $cart = getGuestCart();
 
-        if ($action === 'remove' || $action === 'update' && $qty <= 0) {
+        if (!in_array($action, ['add', 'update', 'remove'], true)) {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'error' => 'عملیات سبد نامعتبر است.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        if ($productId < 1) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'error' => 'محصول نامعتبر'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($action === 'remove' || ($action === 'update' && $qty === 0)) {
             unset($cart[$productId]);
             saveGuestCart($cart);
             echo json_encode(['ok' => true, 'removed' => true, 'count' => guestCartCount()], JSON_UNESCAPED_UNICODE);
             exit;
         }
 
-        if ($action === 'update') {
-            if ($productId < 1 || $qty < 1) {
-                http_response_code(422);
-                echo json_encode(['ok' => false, 'error' => 'تعداد نامعتبر'], JSON_UNESCAPED_UNICODE);
-                exit;
-            }
-            $cart[$productId] = $qty;
-            saveGuestCart($cart);
-            echo json_encode(['ok' => true, 'qty' => $qty, 'count' => guestCartCount()], JSON_UNESCAPED_UNICODE);
+        if ($action === 'add' && $qty < 1) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'error' => 'تعداد سفارش نامعتبر است.'], JSON_UNESCAPED_UNICODE);
             exit;
         }
 
-        /* add */
-        if ($productId < 1) {
-            http_response_code(422);
-            echo json_encode(['ok' => false, 'error' => 'محصول نامعتبر'], JSON_UNESCAPED_UNICODE);
-            exit;
-        }
-        $stmt = $db->prepare("SELECT id, base_moq, GREATEST(0, COALESCE(inv.qty_physical,0)-COALESCE(inv.reserved,0)-COALESCE(inv.unsellable,0)) AS stock FROM products p LEFT JOIN inventory inv ON inv.product_id=p.id WHERE p.id=? AND p.is_active=1 LIMIT 1");
+        $stmt = $db->prepare("
+            SELECT p.id, p.base_moq,
+                   GREATEST(0, COALESCE(inv.qty_physical,0)-COALESCE(inv.reserved,0)-COALESCE(inv.unsellable,0)) AS stock
+            FROM products p
+            LEFT JOIN inventory inv ON inv.product_id=p.id
+            WHERE p.id=? AND p.is_active=1
+            LIMIT 1
+        ");
         $stmt->execute([$productId]);
-        $p = $stmt->fetch();
-        if (!$p) {
+        $product = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$product) {
             http_response_code(404);
-            echo json_encode(['ok' => false, 'error' => 'محصول یافت نشد'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'error' => 'محصول یافت نشد یا غیرفعال است.'], JSON_UNESCAPED_UNICODE);
             exit;
         }
-        $inCart = (int)($cart[$productId] ?? 0);
-        if ((int)$p['stock'] < $inCart + $qty) {
+
+        $currentQty = (int)($cart[$productId] ?? 0);
+        $targetQty = $action === 'add' ? $currentQty + $qty : $qty;
+        $minimumQty = max(1, (int)$product['base_moq']);
+        $availableStock = max(0, (int)$product['stock']);
+
+        if ($targetQty < $minimumQty) {
             http_response_code(422);
-            echo json_encode(['ok' => false, 'error' => 'موجودی کافی نیست'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'error' => 'حداقل سفارش این محصول ' . number_format($minimumQty) . ' عدد است.'], JSON_UNESCAPED_UNICODE);
             exit;
         }
-        $cart[$productId] = $inCart + $qty;
+        if ($targetQty > $availableStock) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'error' => 'موجودی کافی نیست. موجودی قابل فروش: ' . number_format($availableStock)], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $cart[$productId] = $targetQty;
         saveGuestCart($cart);
-        echo json_encode(['ok' => true, 'count' => guestCartCount(), 'msg' => '✓ به سبد اضافه شد'], JSON_UNESCAPED_UNICODE);
+        echo json_encode(['ok' => true, 'qty' => $targetQty, 'count' => guestCartCount(), 'msg' => '✓ سبد به‌روزرسانی شد'], JSON_UNESCAPED_UNICODE);
         exit;
     }
 
