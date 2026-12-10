@@ -235,7 +235,11 @@ ob_start();
         var target = event.target;
         var singleButton = target && target.closest ? target.closest('.sc-add-one') : null;
         if (!singleButton && (!target || target.id !== 'scAddAll')) return;
-        var selected = singleButton ? [singleButton.closest('.sc-product')] : rows;
+        var selected = singleButton ? [singleButton.closest('.sc-product')] : rows.filter(function (row) {
+            var itemButton = row.querySelector('.sc-add-one');
+            return itemButton && !itemButton.disabled;
+        });
+        if (!selected.length) return;
         if (!token) {
             window.alert('نشست امنیتی صفحه معتبر نیست. صفحه را تازه‌سازی کنید.');
             return;
@@ -267,9 +271,11 @@ ob_start();
         }
 
         addAll.disabled = false;
-        addAll.textContent = success
-            ? success + ' قلم اضافه شد' + (failed ? '؛ ' + failed + ' مورد ناموفق' : '')
-            : 'تلاش دوباره برای افزودن پیشنهادها';
+        if (!singleButton) {
+            addAll.textContent = success
+                ? success + ' قلم اضافه شد' + (failed ? '؛ ' + failed + ' مورد ناموفق' : '')
+                : 'تلاش دوباره برای افزودن پیشنهادها';
+        }
         if (success && window.showToast) window.showToast('✓ ' + success + ' قلم به سبد اضافه شد');
     });
 })();
