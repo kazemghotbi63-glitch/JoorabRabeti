@@ -17,7 +17,7 @@ $checks = [
         'verify_csrf();',
         'random_int(100000, 999999)',
         'password_hash($code, PASSWORD_DEFAULT)',
-        "password_verify($code, (string)$verification['code_hash'])",
+        'password_verify($code, (string)$verification[\'code_hash\'])',
         'INTERVAL 5 MINUTE',
         'FOR UPDATE',
         "attempts'] >= 5",
