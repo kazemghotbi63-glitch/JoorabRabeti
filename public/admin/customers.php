@@ -17,6 +17,17 @@ require_once ROOT_PATH . '/config/auth.php';
 require_admin();
 
 $db = db();
+/* با مشاهده صفحه مشتریان، اعلان مشتریان تازه تا آخرین شناسه فعلی خوانده‌شده علامت می‌خورد.
+   مشتریان جدیدتر دوباره در منو اعلان می‌شوند؛ وضعیت تأیید آن‌ها تغییر نمی‌کند. */
+try {
+    $seenCustomerId = (int)$db->query("SELECT COALESCE(MAX(id), 0) FROM companies")->fetchColumn();
+    $_SESSION['admin_seen_customer_id'] = max(
+        (int)($_SESSION['admin_seen_customer_id'] ?? 0),
+        $seenCustomerId
+    );
+} catch (Throwable $e) {
+    error_log('[admin-customers-seen] ' . $e->getMessage());
+}
 $adminId = (int)$_SESSION['admin_id'];
 $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 
