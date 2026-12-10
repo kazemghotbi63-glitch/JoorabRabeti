@@ -92,6 +92,13 @@ if (!function_exists('iran_provinces')) {
 
 $userId = (int)($_SESSION['customer_id'] ?? 0);
 $db = db();
+$isGuestAccount = false;
+if ($isCustomer && $userId > 0) {
+    $guestAccountStmt = $db->prepare("SELECT is_guest FROM users WHERE id=? AND role='customer' LIMIT 1");
+    $guestAccountStmt->execute([$userId]);
+    $isGuestAccount = (bool)$guestAccountStmt->fetchColumn();
+}
+$isGuestCheckout = !$isCustomer || $isGuestAccount;
 OrderExpiryService::expireDue($db);
 $userGroup = current_user_group();
 $provincesList = iran_provinces();
@@ -526,7 +533,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'is_default'      => isset($_POST['is_default']),
             ];
 
-            if ($isCustomer) {
+            if (!$isGuestCheckout) {
                 $addressId = AddressService::create($userId, $addressData);
                 $addressData = AddressService::get($userId, $addressId) ?: $addressData;
             } else {
@@ -1263,9 +1270,9 @@ if ($pairViolated) {
 /* ═══════════════════════════════════════════════════════════
  * آدرس + گزینه‌های ارسال
  * ═══════════════════════════════════════════════════════════ */
-$addresses = $userId > 0 ? AddressService::list($userId) : [];
+$addresses = $isGuestCheckout ? [] : AddressService::list($userId);
 $selectedAddressId = (int)($_SESSION['checkout_address_id'] ?? 0);
-$selectedAddress   = $selectedAddressId > 0 && $userId > 0 ? AddressService::get($userId, $selectedAddressId) : null;
+$selectedAddress   = $selectedAddressId > 0 && !$isGuestCheckout ? AddressService::get($userId, $selectedAddressId) : null;
 if (!$selectedAddress && !empty($_SESSION['guest_checkout_address']) && is_array($_SESSION['guest_checkout_address'])) {
     $selectedAddress = $_SESSION['guest_checkout_address'];
     $selectedAddressId = 0;
@@ -1600,7 +1607,7 @@ ob_start();
                 <?php endif; ?>
 
                 <details id="new-address" <?= $selectedAddress ? '' : 'open' ?> class="addr-new-details">
-                    <summary><?= $selectedAddress ? ($isCustomer ? '+ افزودن آدرس جدید' : 'ویرایش اطلاعات ارسال') : 'ثبت اطلاعات ارسال' ?></summary>
+                    <summary><?= $selectedAddress ? ($isGuestCheckout ? 'ویرایش اطلاعات ارسال' : '+ افزودن آدرس جدید') : 'ثبت اطلاعات ارسال' ?></summary>
                     <form method="post" class="co-form" id="addrForm" style="margin-top:12px;">
                         <?= csrf_field() ?>
                         <input type="hidden" name="do" value="add_address">
@@ -1663,7 +1670,7 @@ ob_start();
                             <input type="checkbox" name="is_default" checked> پیش‌فرض
                         </label>
 
-                        <button type="submit" class="btn btn-primary"><?= $isCustomer ? 'ذخیره آدرس' : 'ثبت اطلاعات ارسال' ?></button>
+                        <button type="submit" class="btn btn-primary"><?= $isGuestCheckout ? 'ثبت اطلاعات ارسال' : 'ذخیره آدرس' ?></button>
                     </form>
                 </details>
             </div>
