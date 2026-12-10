@@ -570,18 +570,29 @@ function logout_session(): void
  */
 function create_password_reset(PDO $db, int $userId, string $channel, string $destination): string
 {
-    /* توکن امن برای لینک، کد ۶ رقمی برای تأیید سریع */
+    // Keep the delivery code in memory only; persist a slow, one-way hash.
     $token = bin2hex(random_bytes(32));
-    $code  = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+    $code = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+    $codeHash = password_hash($code, PASSWORD_DEFAULT);
 
-    /* توکن‌های قبلی استفاده‌نشده باطل */
-    $db->prepare("UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL")
-        ->execute([$userId]);
+    $db->beginTransaction();
+    try {
+        // Only the newest outstanding code may be used.
+        $db->prepare("UPDATE password_resets SET used_at = NOW(), code_hash = NULL WHERE user_id = ? AND used_at IS NULL")
+            ->execute([$userId]);
 
-    $db->prepare("
-        INSERT INTO password_resets (user_id, token, channel, destination, code, expires_at)
-        VALUES (?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))
-    ")->execute([$userId, $token, $channel, $destination, $code]);
+        $db->prepare("
+            INSERT INTO password_resets (user_id, token, channel, destination, code, code_hash, expires_at)
+            VALUES (?, ?, ?, ?, NULL, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))
+        ")->execute([$userId, $token, $channel, $destination, $codeHash]);
+
+        $db->commit();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        throw $e;
+    }
 
     return $code;
 }
