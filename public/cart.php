@@ -2111,7 +2111,10 @@ ob_start();
 
                 if (otpVerify) {
                     otpVerify.addEventListener('click', async () => {
-                        const code = String(otpCode?.value || '').replace(/\D/g, '');
+                        const code = String(otpCode?.value || '')
+                            .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                            .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+                            .replace(/\D/g, '');
                         if (!/^\d{6}$/.test(code)) {
                             if (otpStatus) otpStatus.textContent = 'کد تأیید را به‌صورت ۶ رقم وارد کنید.';
                             return;
