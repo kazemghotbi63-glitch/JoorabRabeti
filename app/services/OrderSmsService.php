@@ -26,7 +26,10 @@ final class OrderSmsService
             throw new RuntimeException('شماره موبایل مشتری برای ارسال پیامک پیدا نشد.');
         }
 
-        $patternId = 3040;
+        $patternId = Setting::getInt('sms_pattern_order_approved', 3040);
+        if ($patternId <= 0) {
+            throw new RuntimeException('Pattern تأیید پرداخت تنظیم نشده است.');
+        }
         $paymentSubmissionId = (int)($fin['payment_submission_id'] ?? 0);
         $uniqueEvent = $paymentSubmissionId > 0
             ? 'order_payment_confirmed_' . $paymentSubmissionId
@@ -39,7 +42,7 @@ final class OrderSmsService
         return SmsService::sendPattern(
             $mobile,
             $patternId,
-            self::orderApprovedVariables($order, $fin),
+            self::orderApprovedVariables($order, $fin, $patternId),
             (int)$order['user_id'],
             $orderId,
             $uniqueEvent
@@ -178,12 +181,27 @@ final class OrderSmsService
     /**
      * متغیرهای Pattern تأیید پرداخت ۳۰۴۰؛ نام‌ها دقیقاً مطابق پنل هستند.
      */
-    private static function orderApprovedVariables(array $order, array $fin = []): array
+    private static function orderApprovedVariables(array $order, array $fin = [], int $patternId = 3040): array
     {
-        $payment = (float)($fin['payment_amount'] ?? $fin['paid'] ?? 0);
+        if ($patternId === 3040) {
+            $payment = (float)($fin['payment_amount'] ?? $fin['paid'] ?? 0);
+            return [
+                'order'   => self::clamp(self::toEnglishDigits((string)$order['order_number']), 30),
+                'payment' => self::clamp(self::formatMoney($payment), 30),
+            ];
+        }
+
+        // Preserve the existing configured template contract (for example pattern 2685).
+        $paid = (float)($fin['paid'] ?? 0);
+        $remaining = (float)($fin['remaining'] ?? 0);
+        $statusText = $remaining > 0 ? 'بدهکار' : ($remaining < 0 ? 'بستانکار' : 'تسویه شده');
+
         return [
-            'order'   => self::clamp(self::toEnglishDigits((string)$order['order_number']), 30),
-            'payment' => self::clamp(self::formatMoney($payment), 30),
+            'ORDER'     => (string)$order['order_number'],
+            'DATE'      => self::jalaliDate(),
+            'PAID'      => self::formatMoney($paid),
+            'REMAINING' => self::formatMoney(abs($remaining)),
+            'STATUS'    => $statusText,
         ];
     }
 
