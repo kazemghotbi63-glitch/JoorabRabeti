@@ -152,26 +152,24 @@ if ($step === 'reset') {
     $target  = trim((string)($_POST['target'] ?? ''));
     $code    = trim((string)($_POST['code'] ?? ''));
 
-    if ($channel === 'sms') {
-        $target = strtr($target, [
-            '۰' => '0',
-            '۱' => '1',
-            '۲' => '2',
-            '۳' => '3',
-            '۴' => '4',
-            '۵' => '5',
-            '۶' => '6',
-            '۷' => '7',
-            '۸' => '8',
-            '۹' => '9',
-        ]);
-    } else {
-        $target = strtolower($target);
+    if ($channel !== 'sms') {
+        jsonOut(['ok' => false, 'error' => 'روش بازیابی نامعتبر است.'], 422);
     }
 
-    /* Rate limit — ۵ کد اشتباه برای هر مقصد / ۲۰ برای هر IP در ۱۵ دقیقه */
-    $rlKey = $channel . ':' . $target;
+    $target = strtr($target, [
+        '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+        '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+    ]);
+    $code = strtr($code, [
+        '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+        '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+    ]);
 
+    if (!preg_match('/^09\d{9}$/', $target) || !preg_match('/^\d{6}$/', $code)) {
+        jsonOut(['ok' => false, 'error' => 'کد نامعتبر یا منقضی شده است.'], 422);
+    }
+
+    $rlKey = 'sms:' . $target;
     if (
         rate_limit_exceeded('reset_verify_target', $rlKey, 5, 900) ||
         rate_limit_exceeded('reset_verify_ip', $ip, 20, 900)
@@ -189,48 +187,86 @@ if ($step === 'reset') {
         jsonOut(['ok' => false, 'error' => 'تکرار رمز صحیح نیست.'], 422);
     }
 
-    if ($channel === 'sms') {
-        $stmt = $db->prepare("SELECT id FROM users WHERE mobile = ? LIMIT 1");
-    } else {
-        $stmt = $db->prepare("SELECT id FROM users WHERE email = ? LIMIT 1");
-    }
+    $stmt = $db->prepare("SELECT id FROM users WHERE mobile = ? AND is_active = 1 LIMIT 1");
     $stmt->execute([$target]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    $reset = false;
-
-    if ($user) {
-        $userId = (int)$user['id'];
-
+    $matchedResetId = 0;
+    $userId = (int)($user['id'] ?? 0);
+    if ($userId > 0) {
         $stmt = $db->prepare("
-            SELECT id FROM password_resets
-            WHERE user_id = ? AND channel = ? AND destination = ?
-              AND code = ? AND used_at IS NULL AND expires_at > NOW()
-            ORDER BY id DESC LIMIT 1
+            SELECT id, code_hash
+            FROM password_resets
+            WHERE user_id = ? AND channel = 'sms' AND destination = ?
+              AND code_hash IS NOT NULL AND used_at IS NULL AND expires_at > NOW()
+            ORDER BY id DESC LIMIT 5
         ");
-        $stmt->execute([$userId, $channel, $target, $code]);
-        $reset = $stmt->fetch(PDO::FETCH_ASSOC);
+        $stmt->execute([$userId, $target]);
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $candidate) {
+            if (password_verify($code, (string)$candidate['code_hash'])) {
+                $matchedResetId = (int)$candidate['id'];
+                break;
+            }
+        }
     }
 
-    /* کاربر ناموجود و کد اشتباه پاسخ یکسان دارند */
-    if (!$reset) {
+    if ($matchedResetId <= 0) {
         rate_limit_hit('reset_verify_target', $rlKey);
         rate_limit_hit('reset_verify_ip', $ip);
         jsonOut(['ok' => false, 'error' => 'کد نامعتبر یا منقضی شده است.'], 422);
     }
 
+    try {
+        $db->beginTransaction();
+
+        $lock = $db->prepare("
+            SELECT id, code_hash
+            FROM password_resets
+            WHERE id = ? AND user_id = ? AND channel = 'sms'
+              AND destination = ? AND code_hash IS NOT NULL
+              AND used_at IS NULL AND expires_at > NOW()
+            FOR UPDATE
+        ");
+        $lock->execute([$matchedResetId, $userId, $target]);
+        $lockedReset = $lock->fetch(PDO::FETCH_ASSOC);
+
+        if (!$lockedReset || !password_verify($code, (string)$lockedReset['code_hash'])) {
+            $db->rollBack();
+            rate_limit_hit('reset_verify_target', $rlKey);
+            rate_limit_hit('reset_verify_ip', $ip);
+            jsonOut(['ok' => false, 'error' => 'کد نامعتبر یا منقضی شده است.'], 422);
+        }
+
+        $db->prepare("UPDATE users SET password_hash = ? WHERE id = ? AND role = 'customer'")
+            ->execute([password_hash($newPass, PASSWORD_DEFAULT), $userId]);
+
+        if ($db->rowCount() === 0) {
+            // A valid reset must target an active customer account.
+            $roleCheck = $db->prepare("SELECT id FROM users WHERE id = ? AND role = 'customer' AND is_active = 1 LIMIT 1");
+            $roleCheck->execute([$userId]);
+            if (!$roleCheck->fetchColumn()) {
+                throw new RuntimeException('Password reset target is not an active customer.');
+            }
+        }
+
+        // Consume every outstanding reset code for this account, not just this row.
+        $db->prepare("UPDATE password_resets SET used_at = NOW(), code_hash = NULL WHERE user_id = ? AND used_at IS NULL")
+            ->execute([$userId]);
+
+        $db->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
+                      VALUES (?, 'password.reset', 'user', ?, ?)")
+            ->execute([$userId, $userId, $_SERVER['REMOTE_ADDR'] ?? null]);
+
+        $db->commit();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        error_log('[password-reset] ' . $e->getMessage());
+        jsonOut(['ok' => false, 'error' => 'تغییر رمز انجام نشد. دوباره تلاش کنید.'], 500);
+    }
+
     rate_limit_clear('reset_verify_target', $rlKey);
-
-    $db->prepare("UPDATE users SET password_hash = ? WHERE id = ?")
-        ->execute([password_hash($newPass, PASSWORD_DEFAULT), $userId]);
-
-    $db->prepare("UPDATE password_resets SET used_at = NOW() WHERE id = ?")
-        ->execute([(int)$reset['id']]);
-
-    $db->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
-                  VALUES (?, 'password.reset', 'user', ?, ?)")
-        ->execute([$userId, $userId, $_SERVER['REMOTE_ADDR'] ?? null]);
-
     jsonOut(['ok' => true, 'msg' => 'رمز عبور با موفقیت تغییر کرد.']);
 }
 
