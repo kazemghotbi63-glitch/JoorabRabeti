@@ -21,9 +21,9 @@ $extractBlock = static function (string $source, string $startMarker, string $en
     return substr($source, $start, $end - $start);
 };
 
-$verify = $extractBlock($source, "if ($action === 'verify_payment')", "if ($action === 'adjust_payment')");
-$adjust = $extractBlock($source, "if ($action === 'adjust_payment')", "if ($action === 'reject_payment')");
-$reject = $extractBlock($source, "if ($action === 'reject_payment')", "if ($action === 'settle_creditor')");
+$verify = $extractBlock($source, 'if ($action === \'verify_payment\')', 'if ($action === \'adjust_payment\')');
+$adjust = $extractBlock($source, "if ($action === 'adjust_payment')", 'if ($action === \'reject_payment\')');
+$reject = $extractBlock($source, "if ($action === 'reject_payment')", 'if ($action === \'settle_creditor\')');
 
 $locksInvoice = static function (string $block): bool {
     return $block !== ''
