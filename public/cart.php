@@ -1598,7 +1598,7 @@ ob_start();
                 <?php endif; ?>
 
                 <details id="new-address" <?= $selectedAddress ? '' : 'open' ?> class="addr-new-details">
-                    <summary><?= $selectedAddress ? '+ افزودن آدرس جدید' : 'ثبت آدرس' ?></summary>
+                    <summary><?= $selectedAddress ? ($isCustomer ? '+ افزودن آدرس جدید' : 'ویرایش اطلاعات ارسال') : 'ثبت اطلاعات ارسال' ?></summary>
                     <form method="post" class="co-form" id="addrForm" style="margin-top:12px;">
                         <?= csrf_field() ?>
                         <input type="hidden" name="do" value="add_address">
@@ -1661,7 +1661,7 @@ ob_start();
                             <input type="checkbox" name="is_default" checked> پیش‌فرض
                         </label>
 
-                        <button type="submit" class="btn btn-primary">ذخیره آدرس</button>
+                        <button type="submit" class="btn btn-primary"><?= $isCustomer ? 'ذخیره آدرس' : 'ثبت اطلاعات ارسال' ?></button>
                     </form>
                 </details>
             </div>
