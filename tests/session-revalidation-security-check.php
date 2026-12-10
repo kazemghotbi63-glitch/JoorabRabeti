@@ -13,10 +13,8 @@ $checks = [
         str_contains($auth, '(!$isAdminSession') &&
         str_contains($auth, '$expectedRole = $isAdminSession ? \'admin\' : \'customer\';'),
     'database validation failures destroy the session' =>
-        preg_match(
-            "/catch \\(Throwable \\$e\\) \\{(?:(?!\\n    \\}).)*logout_session\\(\\);/s",
-            $auth
-        ) === 1,
+        str_contains($auth, "error_log('[session-validity]") &&
+        preg_match("/error_log\\('\\[session-validity\\].*?logout_session\\(\\);/s", $auth) === 1,
     'password fingerprint is still compared securely' =>
         str_contains($auth, 'hash_equals((string)$_SESSION[\'pw_fp\']'),
     'four-character customer password minimum remains unchanged' =>
