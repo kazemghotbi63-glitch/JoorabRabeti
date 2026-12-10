@@ -74,7 +74,7 @@ if ($hasBudget) {
         WHERE p.is_active = 1
           AND p.status = 'active'
         ORDER BY sales_score DESC, p.id DESC
-        LIMIT 300
+        LIMIT 120
     ";
     $rows = db()->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     $candidates = [];
