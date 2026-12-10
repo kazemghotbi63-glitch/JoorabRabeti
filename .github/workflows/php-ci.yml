@@ -55,6 +55,9 @@ jobs:
       - name: Test B2B quick order
         run: php tests/quick-order-check.php
 
+      - name: Test admin navigation accessibility
+        run: php tests/admin-navigation-accessibility-check.php
+
       - name: Test guest checkout security
         run: php tests/guest-checkout-security-check.php
 
