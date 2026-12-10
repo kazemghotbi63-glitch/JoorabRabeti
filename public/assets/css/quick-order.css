@@ -361,3 +361,11 @@
     width: 100%;
   }
 }
+
+
+.qo-smart-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0 16px;padding:12px 15px;border:1px solid rgba(201,169,97,.32);border-radius:13px;background:#fffdf8}
+.qo-smart-entry strong,.qo-smart-entry span{display:block}
+.qo-smart-entry strong{color:#4a2c1a;font-size:.8rem}
+.qo-smart-entry span{margin-top:3px;color:#7b6a58;font-size:.7rem;line-height:1.7}
+.qo-smart-entry a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 13px;border-radius:9px;background:#4a2c1a;color:#fff;font-size:.75rem;font-weight:850;white-space:nowrap}
+@media(max-width:560px){.qo-smart-entry{align-items:stretch;flex-direction:column}.qo-smart-entry a{width:100%}}
