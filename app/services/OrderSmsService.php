@@ -10,7 +10,7 @@ if (!class_exists('SmsService', false)) {
 final class OrderSmsService
 {
     /**
-     * ارسال پیامک تأیید ثبت سفارش (Pattern 2685)
+     * ارسال پیامک تأیید پرداخت پس از تأیید مالی (Pattern 3040)
      */
     public static function orderApproved(int $orderId, array $fin = []): array
     {
