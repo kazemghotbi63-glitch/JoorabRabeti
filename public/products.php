@@ -323,6 +323,12 @@ $chipCats = db()->query("
         <?php if ($activeCat): ?>
             <input type="hidden" name="cat" value="<?= $h($activeCat['slug']) ?>">
         <?php endif; ?>
+        <?php if ($sort !== 'newest'): ?>
+            <input type="hidden" name="sort" value="<?= $h($sort) ?>">
+        <?php endif; ?>
+        <?php if ($inStockOnly): ?>
+            <input type="hidden" name="in_stock" value="1">
+        <?php endif; ?>
         <div class="rp-search-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="7" />
