@@ -425,7 +425,7 @@ $statusStepIndex = static function (string $status) use ($statusSteps): int {
 $restockSuggestions = [];
 try {
     $restockStmt = $db->prepare("
-        SELECT p.id, p.name, p.slug, p.code,
+        SELECT p.id, p.name, p.slug, p.code, p.unit,
                COUNT(DISTINCT o.id) AS order_count,
                SUM(oi.qty) AS total_qty,
                MIN(o.created_at) AS first_order_at,
@@ -442,7 +442,7 @@ try {
           AND oi.product_id IS NOT NULL
           AND p.is_active = 1
           AND p.status = 'active'
-        GROUP BY p.id, p.name, p.slug, p.code
+        GROUP BY p.id, p.name, p.slug, p.code, p.unit
         HAVING COUNT(DISTINCT o.id) >= 2
         ORDER BY MAX(o.created_at) DESC
         LIMIT 12
