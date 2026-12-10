@@ -52,8 +52,7 @@ expect(strpos($page, "p.status = 'active'") !== false && strpos($page, 'p.is_act
 expect(strpos($page, "fetch('/api/cart'") !== false && strpos($page, "'X-CSRF-Token': token") !== false, 'Cart additions must use the existing CSRF-protected API.');
 expect(strpos($page, "data.append('action', 'add')") !== false, 'Suggestions must be added using the existing add action.');
 expect(strpos($page, 'INSERT INTO orders') === false && strpos($page, 'INSERT INTO invoices') === false, 'Planner must not create orders or invoices.');
-expect($rewrite !== false && strpos($rewrite, 'RewriteRule ^smart-cart/?
-) !== false, 'Smart cart route must be registered.');
+expect($rewrite !== false && strpos($rewrite, 'smart-cart.php [L,QSA]') !== false, 'Smart cart route must be registered.');
 expect($quickOrder !== false && strpos($quickOrder, 'href="/smart-cart"') !== false, 'Smart cart must be discoverable from quick order.');
 
 echo "Smart budget cart planner checks passed.\n";
