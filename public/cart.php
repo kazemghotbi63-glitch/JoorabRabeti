@@ -713,8 +713,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$error && $receiverMobile !== '' && !preg_match('/^09\d{9}$/', $receiverMobile)) {
             $error = 'موبایل گیرنده معتبر نیست.';
         }
-        if (!$error && ($addressId <= 0 || $shippingMethod === '')) {
-            $error = 'لطفاً آدرس و روش ارسال را انتخاب کنید.';
+        $hasGuestAddress = !empty($_SESSION['guest_checkout_address'])
+            && is_array($_SESSION['guest_checkout_address']);
+        if (!$error && (($addressId <= 0 && !$hasGuestAddress) || $shippingMethod === '')) {
+            $error = 'لطفاً اطلاعات ارسال و روش ارسال را تکمیل کنید.';
         }
 
         if (!$error) {
