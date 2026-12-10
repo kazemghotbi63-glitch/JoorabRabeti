@@ -523,10 +523,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 SELECT
                     ps.*,
                     v.id AS vid,
-                    v.verified_amount
+                    v.verified_amount,
+                    i.id AS locked_invoice_id,
+                    i.total AS invoice_total
                 FROM payment_submissions ps
                 INNER JOIN payment_verifications v
                     ON v.payment_submission_id = ps.id
+                INNER JOIN invoices i
+                    ON i.id = ps.invoice_id
                 WHERE ps.id = ?
                 FOR UPDATE
             ");
