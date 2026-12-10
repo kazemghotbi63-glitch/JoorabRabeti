@@ -66,4 +66,17 @@ expect(strpos($page, "o.user_id = ?") !== false && strpos($page, "COALESCE(perso
 expect(strpos($page, 'ORDER BY personal_sales_score DESC, sales_score DESC, p.id DESC') !== false, 'Personal purchase history must be applied before the bounded candidate limit.');
 expect(strpos($page, "is_customer_logged_in() ? (int)(\$_SESSION['customer_id'] ?? 0) : 0") !== false, 'Guest sessions must use the generic popularity fallback.');
 
+
+$allocated = SmartCartPlanner::plan($products, 100, 8, [10 => 25, 20 => 75, 30 => 0]);
+$allocatedTotals = [];
+foreach ($allocated['items'] as $item) {
+    $categoryId = (int)$item['category_group_id'];
+    $allocatedTotals[$categoryId] = ($allocatedTotals[$categoryId] ?? 0) + (int)$item['line_total'];
+}
+expect(($allocatedTotals[10] ?? 0) <= 25, 'Category 10 must never exceed its allocated budget.');
+expect(($allocatedTotals[20] ?? 0) <= 75, 'Category 20 must never exceed its allocated budget.');
+expect(!isset($allocatedTotals[30]), 'A category with zero allocation must not be selected.');
+expect($allocated['total'] <= 100, 'Category allocations must also respect the overall budget.');
+expect($allocated['remaining'] === 100 - $allocated['total'], 'Allocated plan totals must reconcile.');
+
 echo "Smart budget cart planner checks passed.\n";
