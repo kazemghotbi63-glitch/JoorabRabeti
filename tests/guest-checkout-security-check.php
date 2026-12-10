@@ -37,9 +37,9 @@ $checks = [
     ],
     'app/services/InvoiceSnapshotService.php' => [
         '$buyerProvince',
-        "$invoice['shipping_province']",
+        'shipping_province',
         '$buyerAddress',
-        "$invoice['shipping_address']",
+        'shipping_address',
     ],
     'app/services/OrderSmsService.php' => [
         "Setting::getInt('sms_pattern_order_approved', 3040)",
