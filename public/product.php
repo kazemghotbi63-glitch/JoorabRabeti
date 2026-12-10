@@ -118,6 +118,12 @@ if (is_customer_logged_in()) {
     ");
     $stmt->execute([$uid, $productId]);
     $cartItemQty = (int)$stmt->fetchColumn();
+} else {
+    // Keep guest cart state visible when the buyer returns to a product page.
+    $guestCart = $_SESSION['guest_cart'] ?? [];
+    if (is_array($guestCart)) {
+        $cartItemQty = max(0, (int)($guestCart[$productId] ?? 0));
+    }
 }
 
 /* ═══════════════ قیمت‌ها — از PricingService v2 ═══════════════ */
@@ -470,7 +476,7 @@ ob_start();
                 <div class="pd-price-meta" id="pdPriceMeta">
                     <?php if ($hasGroupDiscount): ?>
                         <span class="pd-price-base">قیمت پایه: <span class="pd-price-strike" id="pdBasePrice"><?= $moneyFa($basePrice) ?></span></span>
-                        <span class="pd-price-save" id="pdSaveAmount">✅ <b><?= $moneyFa($basePrice - $userPricing['unit_price']) ?></b> سود شما</span>
+                        <span class="pd-price-save" id="pdSaveAmount">✓ <b><?= $moneyFa($basePrice - $userPricing['unit_price']) ?></b> صرفه‌جویی شما در خرید</span>
                     <?php else: ?>
                         <span class="pd-price-label" id="pdBasePrice">قیمت پایه: <?= $moneyFa($basePrice) ?></span>
                         <span class="pd-price-save" id="pdSaveAmount" style="display:none;"></span>
@@ -886,7 +892,7 @@ ob_start();
 
                 if (saveEl) {
                     if (hasGroup && basePrice > unitPrice) {
-                        saveEl.innerHTML = '✅ <b>' + faMoney(basePrice - unitPrice, decimals) + '</b> سود شما';
+                        saveEl.innerHTML = '✓ <b>' + faMoney(basePrice - unitPrice, decimals) + '</b> صرفه‌جویی شما در خرید';
                         saveEl.style.display = '';
                     } else {
                         saveEl.style.display = 'none';
@@ -926,7 +932,7 @@ ob_start();
 
         /* ═══════════ احراز هویت ═══════════ */
         function authRequired() {
-            if (typeof showToast === 'function') showToast('برای افزودن به سبد و استفاده از تخفیف، ابتدا وارد شوید ');
+            if (typeof showToast === 'function') showToast('نشست خرید منقضی شده است؛ صفحه را تازه‌سازی کنید.');
             else {
                 var modal = document.getElementById('authModalOverlay');
                 if (modal) {
@@ -938,10 +944,8 @@ ob_start();
 
         /* ═══════════ POST سبد ═══════════ */
         function postCart(action, qty, onSuccess, button) {
-            if (window.RABETI_AUTH !== true) {
-                authRequired();
-                return;
-            }
+            // Guest cart is supported by /api/cart; authentication is only needed
+            // later for protected account features, never for adding products.
 
             var oldHtml = button ? button.innerHTML : '';
             if (button) {
@@ -1018,11 +1022,6 @@ ob_start();
         if (buyButton) {
             buyButton.addEventListener('click', function(event) {
                 event.preventDefault();
-                if (window.RABETI_AUTH !== true) {
-                    authRequired();
-                    return;
-                }
-
                 var isInCart = (cartState && cartState.style.display !== 'none');
 
                 if (isInCart) {
