@@ -211,6 +211,7 @@
     if (window.innerWidth > 900 && sidebar.classList.contains("open")) {
       closeAdminSidebar();
     }
+    syncSidebarAccessibility();
     if (resizeTimer) {
       clearTimeout(resizeTimer);
     }
