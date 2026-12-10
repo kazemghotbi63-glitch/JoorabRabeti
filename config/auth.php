@@ -197,6 +197,19 @@ function attempt_admin_login(string $mobile, string $password): bool
     $ip  = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 
     // Rate limit: حداکثر ۵ تلاش ناموفق در ۱۵ دقیقه
+    // Apply a per-account lockout as well as the existing IP limit.
+    $accountAttempts = $pdo->prepare("
+        SELECT COUNT(*)
+        FROM login_attempts
+        WHERE mobile = ?
+          AND success = 0
+          AND created_at > NOW() - INTERVAL 15 MINUTE
+    ");
+    $accountAttempts->execute([$mobile]);
+    if ((int)$accountAttempts->fetchColumn() >= 5) {
+        return false;
+    }
+
     $stmt = $pdo->prepare("
         SELECT COUNT(*)
         FROM login_attempts
