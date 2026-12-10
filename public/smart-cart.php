@@ -84,7 +84,7 @@ if ($hasBudget) {
         ) personal ON personal.product_id = p.id
         WHERE p.is_active = 1
           AND p.status = 'active'
-        ORDER BY sales_score DESC, p.id DESC
+        ORDER BY personal_sales_score DESC, sales_score DESC, p.id DESC
         LIMIT 120
     ";
     $productStmt = db()->prepare($sql);
