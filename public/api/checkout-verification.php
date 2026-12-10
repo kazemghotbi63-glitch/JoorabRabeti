@@ -119,6 +119,9 @@ if ($action === 'send') {
         checkoutOtpResponse(['ok' => false, 'error' => 'برای ارسال مجدد کد کمی صبر کنید و دوباره تلاش کنید.'], 429);
     }
 
+    rate_limit_hit('checkout_otp_mobile', $rateKey);
+    rate_limit_hit('checkout_otp_ip', $ip);
+
     $code = (string)random_int(100000, 999999);
     $db->prepare("DELETE FROM sms_verification_codes WHERE mobile=? AND purpose='checkout'")
         ->execute([$mobile]);
@@ -144,8 +147,6 @@ if ($action === 'send') {
         checkoutOtpResponse(['ok' => false, 'error' => 'ارسال پیامک تأیید انجام نشد. لطفاً شماره را بررسی و دوباره تلاش کنید.'], 503);
     }
 
-    rate_limit_hit('checkout_otp_mobile', $rateKey);
-    rate_limit_hit('checkout_otp_ip', $ip);
     checkoutOtpResponse([
         'ok' => true,
         'message' => 'کد تأیید به شماره موبایل اعلام‌شده پیامک شد.',
