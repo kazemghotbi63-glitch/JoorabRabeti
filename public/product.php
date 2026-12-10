@@ -437,7 +437,8 @@ ob_start();
             <div class="pd-price-block" id="pdPriceBlock"
                 data-product-id="<?= $productId ?>"
                 data-moq="<?= $moq ?>"
-                data-stock="<?= $stock ?>">
+                data-stock="<?= $stock ?>"
+                data-unit-price="<?= (int)$userPricing['unit_price'] ?>">
 
                 <!-- ─── بج تخفیف (فقط اگر گروه بالاتر از پله‌ها باشد) ─── -->
                 <?php if ($groupBeatsTiers && $userGroupData): ?>
@@ -502,6 +503,33 @@ ob_start();
             <div class="pd-no-price">💬 قیمت به‌زودی — تماس بگیرید</div>
         <?php else: ?>
             <div class="pd-no-price">💬 استعلام قیمت</div>
+        <?php endif; ?>
+
+        <?php if ($basePrice !== null && $basePrice > 0): ?>
+            <!-- ابزار شفاف محاسبه سود فروش مجدد؛ صرفاً برآورد ناخالص و بدون تغییر قیمت سفارش -->
+            <section class="pd-retail-calculator" id="pdRetailCalculator" aria-labelledby="pdRetailCalculatorTitle">
+                <div class="pd-retail-calculator__head">
+                    <div>
+                        <span class="pd-retail-calculator__eyebrow">ابزار ویژه همکاران رابطی</span>
+                        <h2 id="pdRetailCalculatorTitle">محاسبه سود فروش مجدد</h2>
+                    </div>
+                    <span class="pd-retail-calculator__icon" aria-hidden="true">٪</span>
+                </div>
+                <label class="pd-retail-calculator__label" for="pdRetailSellPrice">قیمت فروش پیشنهادی شما برای هر <?= $h($unitLabel) ?> (تومان)</label>
+                <input id="pdRetailSellPrice" class="pd-retail-calculator__input" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۲۵۰٬۰۰۰" aria-describedby="pdRetailCalculatorHelp">
+                <p class="pd-retail-calculator__help" id="pdRetailCalculatorHelp">قیمت خرید شما با توجه به تعداد انتخابی و تخفیف معتبر رابطی محاسبه می‌شود.</p>
+                <div class="pd-retail-calculator__result" id="pdRetailCalculatorResult" aria-live="polite" hidden>
+                    <div>
+                        <span id="pdRetailProfitLabel">سود ناخالص تخمینی هر واحد</span>
+                        <strong id="pdRetailProfitValue">—</strong>
+                    </div>
+                    <div>
+                        <span>حاشیه سود نسبت به قیمت فروش</span>
+                        <strong id="pdRetailMarginValue">—</strong>
+                    </div>
+                </div>
+                <p class="pd-retail-calculator__disclaimer">این برآورد، سود ناخالص است و هزینه‌هایی مانند اجاره، حقوق، مالیات و تخفیف فروشگاه شما را در نظر نمی‌گیرد. قیمت فروش را خودتان تعیین می‌کنید.</p>
+            </section>
         <?php endif; ?>
 
         <!-- ─── سفارش ─── -->
@@ -881,6 +909,8 @@ ob_start();
                 var hasGroup = data.discount_source === 'group';
                 var basePrice = Number(data.base_price) || 0;
                 var unitPrice = Number(data.unit_price) || 0;
+                priceBlock.dataset.unitPrice = String(unitPrice);
+                updateRetailProfit();
 
                 if (baseEl) {
                     if (hasGroup && basePrice > 0) {
@@ -1137,8 +1167,42 @@ ob_start();
             };
         }
 
+        /* محاسبه‌گر سود ناخالص فروش مجدد؛ قیمت خرید را فقط از PricingService می‌گیرد. */
+        var retailInput = document.getElementById('pdRetailSellPrice');
+        var retailResult = document.getElementById('pdRetailCalculatorResult');
+        var retailProfitLabel = document.getElementById('pdRetailProfitLabel');
+        var retailProfitValue = document.getElementById('pdRetailProfitValue');
+        var retailMarginValue = document.getElementById('pdRetailMarginValue');
+
+        function updateRetailProfit() {
+            if (!retailInput || !retailResult || !priceBlock) return;
+            var cost = Number(priceBlock.dataset.unitPrice) || 0;
+            var rawSellingPrice = faToEn(retailInput.value).replace(/[^0-9]/g, '');
+            var sellingPrice = parseInt(rawSellingPrice, 10) || 0;
+
+            if (cost <= 0 || sellingPrice <= 0) {
+                retailResult.hidden = true;
+                return;
+            }
+
+            var difference = sellingPrice - cost;
+            var margin = (difference / sellingPrice) * 100;
+            retailProfitLabel.textContent = difference > 0
+                ? 'سود ناخالص تخمینی هر واحد'
+                : (difference < 0 ? 'زیان ناخالص هر واحد' : 'نقطه سربه‌سر هر واحد');
+            retailProfitValue.textContent = faMoney(Math.abs(difference), 0);
+            retailMarginValue.textContent = enToFa(margin.toFixed(1)) + '٪';
+            retailResult.hidden = false;
+        }
+
+        if (retailInput) {
+            retailInput.addEventListener('input', updateRetailProfit);
+            retailInput.addEventListener('change', updateRetailProfit);
+        }
+
         /* قیمت اولیه بر اساس MOQ (بدون درخواست اضافه اگر payload موجود است) */
         updatePriceDisplay(moq);
+        updateRetailProfit();
 
     })();
 </script>
