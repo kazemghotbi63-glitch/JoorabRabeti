@@ -57,6 +57,9 @@ jobs:
 
       - name: Test admin login security
         run: php tests/admin-login-security-check.php
+
+      - name: Test admin payment invoice locking
+        run: php tests/admin-payment-invoice-lock-check.php
       - name: Test session revalidation security
         run: php tests/session-revalidation-security-check.php
 
