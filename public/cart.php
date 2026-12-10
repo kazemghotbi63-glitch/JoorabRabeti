@@ -1426,12 +1426,29 @@ ob_start();
     </div>
 <?php else: ?>
 
+    <nav class="checkout-progress-nav" aria-label="مراحل ثبت سفارش">
+        <a class="checkout-progress-nav__step" href="#cart-review">
+            <span class="checkout-progress-nav__number" aria-hidden="true">۱</span>
+            <span>بررسی کالاها</span>
+        </a>
+        <span class="checkout-progress-nav__connector" aria-hidden="true"></span>
+        <a class="checkout-progress-nav__step" href="#shipping">
+            <span class="checkout-progress-nav__number" aria-hidden="true">۲</span>
+            <span>آدرس و ارسال</span>
+        </a>
+        <span class="checkout-progress-nav__connector" aria-hidden="true"></span>
+        <a class="checkout-progress-nav__step" href="#summary">
+            <span class="checkout-progress-nav__number" aria-hidden="true">۳</span>
+            <span>جمع‌بندی و ثبت</span>
+        </a>
+    </nav>
+
     <div class="cart-merged-container">
 
         <!-- ═══════ ستون راست ═══════ -->
         <div class="cart-merged-main">
 
-            <div class="cart-section-header">
+            <div class="cart-section-header" id="cart-review">
                 <h2><?= $editOrderId > 0 ? 'ویرایش سفارش شماره ' . $h($editOrder['order_number']) : 'سبد سفارش' ?></h2>
                 <span class="cart-qty-badge" id="cart-qty-badge"><?= $h($totalQtyDisplay) ?></span>
 
@@ -1846,7 +1863,7 @@ ob_start();
                 <?php endif; ?>
 
                 <p class="checkout-disclaimer">
-                    قیمت نهایی بر اساس موجودی و تخفیف پلکانی تأیید می‌شود.
+                    پیش از ثبت، موجودی، تخفیف قابل اعمال و هزینه ارسال دوباره بررسی می‌شود. مبلغ قابل پرداخت را در همین خلاصه سفارش ببینید.
                 </p>
             </div>
         </div>
