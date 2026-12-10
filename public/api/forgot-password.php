@@ -76,7 +76,7 @@ if ($step === 'request') {
         if (!preg_match('/^09\d{9}$/', $target)) {
             jsonOut(['ok' => false, 'error' => 'شماره موبایل صحیح نیست.'], 422);
         }
-        $stmt = $db->prepare("SELECT id, full_name FROM users WHERE mobile = ? AND is_active = 1 LIMIT 1");
+        $stmt = $db->prepare("SELECT id, full_name FROM users WHERE mobile = ? AND role = 'customer' AND is_active = 1 LIMIT 1");
         $stmt->execute([$target]);
     } else {
         $target = strtolower(trim($target));
@@ -187,7 +187,7 @@ if ($step === 'reset') {
         jsonOut(['ok' => false, 'error' => 'تکرار رمز صحیح نیست.'], 422);
     }
 
-    $stmt = $db->prepare("SELECT id FROM users WHERE mobile = ? AND is_active = 1 LIMIT 1");
+    $stmt = $db->prepare("SELECT id FROM users WHERE mobile = ? AND role = 'customer' AND is_active = 1 LIMIT 1");
     $stmt->execute([$target]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -237,10 +237,10 @@ if ($step === 'reset') {
             jsonOut(['ok' => false, 'error' => 'کد نامعتبر یا منقضی شده است.'], 422);
         }
 
-        $db->prepare("UPDATE users SET password_hash = ? WHERE id = ? AND role = 'customer'")
-            ->execute([password_hash($newPass, PASSWORD_DEFAULT), $userId]);
+        $updateUser = $db->prepare("UPDATE users SET password_hash = ? WHERE id = ? AND role = 'customer' AND is_active = 1");
+        $updateUser->execute([password_hash($newPass, PASSWORD_DEFAULT), $userId]);
 
-        if ($db->rowCount() === 0) {
+        if ($updateUser->rowCount() !== 1) {
             // A valid reset must target an active customer account.
             $roleCheck = $db->prepare("SELECT id FROM users WHERE id = ? AND role = 'customer' AND is_active = 1 LIMIT 1");
             $roleCheck->execute([$userId]);
