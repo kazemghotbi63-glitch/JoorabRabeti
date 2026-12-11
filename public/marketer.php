@@ -88,6 +88,7 @@ ob_start();
       <p>معرف بالادست: <?= $h($profile['parent_name'] ?: 'بدون معرف') ?></p>
       <p>کد اختصاصی شما: <strong dir="ltr"><?= $h($profile['referral_code']) ?></strong></p>
       <?php if($profile['status']==='active'): ?>
+        <p><a href="/marketer/order" style="display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:11px;background:#9a7842;color:#fff;text-decoration:none;font-weight:800">ثبت سفارش برای مشتری</a></p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
           <div>
             <label for="sales-link">پیوند معرفی برای خرید مشتری</label>
