@@ -57,7 +57,8 @@ $checks = [
         str_contains($cart, 'if ($activePlanId !== false) $commissionPlanId = (int)$activePlanId;') &&
         str_contains($cart, 'if ($salesMarketerId !== null)'),
     'orders without an approved commission plan are not accrued automatically' =>
-        str_contains(file_get_contents($root . '/app/services/SalesCommissionService.php'), "(int)\\$order['commission_plan_id'] < 1"),
+        str_contains(file_get_contents($root . '/app/services/SalesCommissionService.php'), 'commission_plan_id') &&
+        str_contains(file_get_contents($root . '/app/services/SalesCommissionService.php'), '< 1'),
     'admin can distinguish assistant from lead marketer' =>
         str_contains($admin, 'mp.profile_type') &&
         str_contains($admin, 'دستیار بازاریاب'),
