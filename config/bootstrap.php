@@ -54,9 +54,12 @@ if (!defined('APP_TIMEZONE')) {
 }
 date_default_timezone_set(APP_TIMEZONE);
 
-/* آدرس اصلی سایت — canonical، sitemap و JSON-LD */
+/* آدرس اصلی سایت — canonical، sitemap و JSON-LD
+ * F-03: منبع واحد دامنه؛ اگر در .env مقدار SITE_URL تنظیم شده باشد همان ملاک است،
+ * وگرنه دامنهٔ رسمی سایت. یک املای واحد در htaccess، سرویس سداد و sitemap هم رعایت شده. */
 if (!defined('SITE_URL')) {
-    define('SITE_URL', 'https://joorabrabeti.ir');
+    $siteUrlEnv = trim((string)env('SITE_URL', ''));
+    define('SITE_URL', $siteUrlEnv !== '' ? rtrim($siteUrlEnv, '/') : 'https://joorabrabeti.ir');
 }
 
 /* توابع کمکی مشترک (current_user_group, inventory_state, log_stock_movement, record_audit, ...) */

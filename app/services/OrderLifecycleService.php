@@ -26,26 +26,22 @@ declare(strict_types=1);
  * این کلاس stateless است؛ PDO به‌عنوان ورودی گرفته می‌شود.
  */
 
-require_once __DIR__ . '/SalesCommissionService.php';
-
 final class OrderLifecycleService
 {
     /** کمکی برای جلوگیری از وابستگی دایره‌ای با RefundService در pending refund. */
     private static function pendingRefundPayableSafe(PDO $db, int $invoiceId): int
     {
-        try {
-            $stmt = $db->prepare("
-                SELECT COALESCE(SUM(amount), 0)
-                FROM financial_transactions
-                WHERE invoice_id = ?
-                  AND type = 'refund_payable'
-                  AND status = 'pending'
-            ");
-            $stmt->execute([$invoiceId]);
-            return (int)$stmt->fetchColumn();
-        } catch (Throwable $e) {
-            return 0;
-        }
+        // Fail closed: a database error must never make an outstanding refund
+        // liability disappear from the order's payment/fulfillment guard.
+        $stmt = $db->prepare("
+            SELECT COALESCE(SUM(amount), 0)
+            FROM financial_transactions
+            WHERE invoice_id = ?
+              AND type = 'refund_payable'
+              AND status = 'pending'
+        ");
+        $stmt->execute([$invoiceId]);
+        return (int)$stmt->fetchColumn();
     }
 
     /** wrapper برای guard مالی — بدون نیاز به لود RefundService. */
@@ -395,11 +391,6 @@ final class OrderLifecycleService
                 self::shipReservedStock($db, $orderId, $adminId);
             }
 
-            // Accrue only after the order is delivered and its invoice is fully paid.
-            if ($to === 'delivered') {
-                SalesCommissionService::accrueIfReady($db, $orderId);
-            }
-
             $db->prepare("
                 INSERT INTO audit_logs (user_id, action, reason, context, entity, entity_id, ip)
                 VALUES (?, ?, 'تغییر وضعیت', ?, 'order', ?, ?)
@@ -482,15 +473,45 @@ final class OrderLifecycleService
             }
 
             $invStmt = $db->prepare("
-                SELECT qty_physical, reserved FROM inventory WHERE product_id = ? FOR UPDATE
+                SELECT qty_physical, reserved, unsellable
+                FROM inventory
+                WHERE product_id = ?
+                FOR UPDATE
             ");
             $invStmt->execute([(int)$it['product_id']]);
             $inv = $invStmt->fetch(PDO::FETCH_ASSOC);
             if (!$inv) {
-                continue;
+                throw new RuntimeException(
+                    'رکورد موجودی محصول ' . (int)$it['product_id'] . ' وجود ندارد؛ ارسال سفارش متوقف شد.'
+                );
             }
 
-            $qty = min($qtyOpen, max(0, (int)$inv['reserved']));
+            $physical = max(0, (int)$inv['qty_physical']);
+            $reserved = max(0, (int)$inv['reserved']);
+            $unsellable = max(0, (int)$inv['unsellable']);
+
+            // Never mark an order as shipped when its full outstanding reservation
+            // cannot be fulfilled. Partial stock deduction would create a false shipment.
+            if ($physical < ($reserved + $unsellable)) {
+                throw new RuntimeException(
+                    'موجودی محصول ' . (int)$it['product_id']
+                    . ' ناسازگار است: موجودی فیزیکی از مجموع رزروها و کالای غیرقابل‌فروش کمتر است.'
+                );
+            }
+            if ($reserved < $qtyOpen) {
+                throw new RuntimeException(
+                    'رزرو موجودی محصول ' . (int)$it['product_id']
+                    . ' کافی نیست؛ ارسال کامل سفارش ممکن نیست.'
+                );
+            }
+            if (($physical - $unsellable) < $qtyOpen) {
+                throw new RuntimeException(
+                    'موجودی قابل‌ارسال محصول ' . (int)$it['product_id']
+                    . ' برای کل مقدار سفارش کافی نیست.'
+                );
+            }
+
+            $qty = $qtyOpen;
 
             if ($qty > 0) {
                 $db->prepare("
@@ -522,6 +543,29 @@ final class OrderLifecycleService
         }
     }
 
+    /** بررسی وجود جدول اختیاری درگاه، بدون ایجاد خطای SQL در نصب‌هایی که هنوز migration آن را اجرا نکرده‌اند. */
+    private static function tableExists(PDO $db, string $tableName): bool
+    {
+        static $cache = [];
+        if (array_key_exists($tableName, $cache)) {
+            return $cache[$tableName];
+        }
+
+        try {
+            $stmt = $db->prepare("
+                SELECT COUNT(*)
+                FROM information_schema.tables
+                WHERE table_schema = DATABASE() AND table_name = ?
+            ");
+            $stmt->execute([$tableName]);
+            $cache[$tableName] = (int)$stmt->fetchColumn() > 0;
+        } catch (Throwable $e) {
+            // Fail closed for optional gateway data; manual verification remains usable.
+            $cache[$tableName] = false;
+        }
+        return $cache[$tableName];
+    }
+
     /** مجموع دریافت‌های تأییدشدهٔ یک فاکتور (بدون عودت‌ها). */
     public static function grossVerifiedPaid(PDO $db, int $invoiceId): int
     {
@@ -532,7 +576,24 @@ final class OrderLifecycleService
             WHERE ps.invoice_id = ? AND v.status IN ('verified','adjusted')
         ");
         $stmt->execute([$invoiceId]);
-        return (int)$stmt->fetchColumn();
+        $manualVerified = (int)$stmt->fetchColumn();
+
+        // Some local/older installations have not applied migration 077 yet.
+        // In that case only manual verified payments can be counted; online
+        // Sadad payments become available after the gateway ledger is installed.
+        if (!self::tableExists($db, 'sadad_gateway_transactions')) {
+            return $manualVerified;
+        }
+
+        // Successful Sadad settlements are independently verified by the bank's Verify API.
+        $gateway = $db->prepare("
+            SELECT COALESCE(SUM(gt.amount_toman), 0)
+            FROM sadad_gateway_transactions gt
+            INNER JOIN payment_submissions ps ON ps.id = gt.payment_submission_id
+            WHERE ps.invoice_id = ? AND gt.status = 'verified'
+        ");
+        $gateway->execute([$invoiceId]);
+        return $manualVerified + (int)$gateway->fetchColumn();
     }
 
     public static function refundedTotal(PDO $db, int $invoiceId): int

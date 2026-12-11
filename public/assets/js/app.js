@@ -45,15 +45,24 @@
   }
 
   /* ══════════ آپدیت Badge سبد ══════════ */
-  window.updateCartBadges = function (count) {
+  window.updateCartBadges = function (count, snapshot) {
     if (count === undefined || count === null) return;
     ["cartBadge", "cartBadgeFloat", "cartBadgeBottom"].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
       el.textContent = enToFa(count);
-      el.style.removeProperty("display");
-      if (Number(count) > 0) el.classList.add("has-count");
+      if (Number(count) > 0) {
+        el.style.removeProperty("display");
+        el.classList.add("has-count");
+      } else {
+        el.style.display = "none";
+        el.classList.remove("has-count");
+      }
     });
+    // داده قطعی پاسخ API مستقیماً به خلاصه سبد شناور می‌رسد.
+    window.dispatchEvent(new CustomEvent("rabeti:cart-updated", {
+      detail: snapshot && snapshot.ok ? snapshot : null
+    }));
   };
 
   /* ══════════ ۱. کشوی منو ══════════ */

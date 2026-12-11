@@ -309,7 +309,7 @@ function to_jalali(?string $dateStr): string
     $jm = $i + 1;
     $jd = $j_day_no + 1;
 
-    return sprintf('%04d/%02d/%02d %s', $jy, $jm, $jd, date('H:i', $timestamp));
+    return fa_digits(sprintf('%04d/%02d/%02d %s', $jy, $jm, $jd, date('H:i', $timestamp)));
 }
 // برای چیپ‌های سریع، تعداد هر وضعیت را بگیریم
 $chipCounts = [];

@@ -407,10 +407,30 @@ final class OrderService
 
         $own = self::txBegin($db);
         try {
-            $stmt = $db->prepare("SELECT qty_physical FROM inventory WHERE product_id = ? FOR UPDATE");
+            $stmt = $db->prepare("
+                SELECT qty_physical, reserved, unsellable
+                FROM inventory
+                WHERE product_id = ?
+                FOR UPDATE
+            ");
             $stmt->execute([$productId]);
-            $row = $stmt->fetch();
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
             $oldPhysical = $row ? (int)$row['qty_physical'] : 0;
+            $reserved = $row ? max(0, (int)($row['reserved'] ?? 0)) : 0;
+            $unsellable = $row ? max(0, (int)($row['unsellable'] ?? 0)) : 0;
+
+            // Physical stock cannot be reset below stock already committed to open
+            // orders or marked unsellable. Reconcile those quantities first.
+            $minimumPhysical = $reserved + $unsellable;
+            if ($newPhysical < $minimumPhysical) {
+                throw new RuntimeException(
+                    'موجودی فیزیکی جدید نمی‌تواند کمتر از مجموع موجودی رزروشده ('
+                    . number_format($reserved) . ') و غیرقابل‌فروش ('
+                    . number_format($unsellable)
+                    . ') باشد؛ ابتدا سفارش‌های باز و موجودی غیرقابل‌فروش را تعیین تکلیف کنید.'
+                );
+            }
+
             $delta = $newPhysical - $oldPhysical;
 
             if ($delta === 0) {
@@ -490,7 +510,21 @@ final class OrderService
             // پیش‌فرض‌ها کافی هستند
         }
 
-        return $thresholds;
+        return self::normalizeUpgradeThresholds($thresholds);
+    }
+
+    /** Reject corrupt or non-monotonic tier thresholds; never promote all users at zero. */
+    private static function normalizeUpgradeThresholds(array $thresholds): array
+    {
+        $bronze = (int)($thresholds['bronze'] ?? 0);
+        $silver = (int)($thresholds['silver'] ?? 0);
+        $gold = (int)($thresholds['gold'] ?? 0);
+
+        if ($bronze < 1 || $silver <= $bronze || $gold <= $silver) {
+            return ['bronze' => 100, 'silver' => 500, 'gold' => 1000];
+        }
+
+        return ['bronze' => $bronze, 'silver' => $silver, 'gold' => $gold];
     }
 
     /**
@@ -613,6 +647,17 @@ final class OrderService
                     group_upgraded_at = IF(? <> customer_group, NOW(), group_upgraded_at)
                 WHERE id = ?
             ")->execute([$newGroup, $totalQty, $newGroup, $companyId]);
+
+            // سطح شرکت در current_user_group از users.customer_group خوانده می‌شود؛
+            // بنابراین سطح حساب‌های متصل باید پس از ارتقای خودکار شرکت همگام شود.
+            $db->prepare("
+                UPDATE users u
+                INNER JOIN company_users cu ON cu.user_id = u.id
+                SET u.customer_group = ?,
+                    u.group_upgraded_at = NOW()
+                WHERE cu.company_id = ?
+                  AND u.customer_group <> ?
+            ")->execute([$newGroup, $companyId, $newGroup]);
         } catch (Throwable $e) {
             error_log('maybeUpgradeCompanyGroup failed: ' . $e->getMessage());
         }

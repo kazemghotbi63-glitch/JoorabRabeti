@@ -17,16 +17,15 @@
 
     function activate(parentId, animate) {
       parents.forEach(function (p) {
-        const selected = p.dataset.parentId === parentId;
-        p.classList.toggle("is-active", selected);
-        p.setAttribute("aria-selected", selected ? "true" : "false");
-        p.setAttribute("tabindex", selected ? "0" : "-1");
+        p.classList.toggle("is-active", p.dataset.parentId === parentId);
+        p.setAttribute(
+          "aria-selected",
+          p.dataset.parentId === parentId ? "true" : "false",
+        );
       });
 
       panels.forEach(function (pan) {
-        const selected = pan.dataset.parentId === parentId;
-        pan.classList.toggle("is-active", selected);
-        pan.setAttribute("aria-hidden", selected ? "false" : "true");
+        pan.classList.toggle("is-active", pan.dataset.parentId === parentId);
       });
 
       /* جابه‌جایی فلش اشاره‌گر — بر اساس موقعیت واقعی کارت فعال (RTL-safe) */
@@ -67,29 +66,12 @@
         activate(p.dataset.parentId, true);
       });
 
+      p.setAttribute("tabindex", "0");
       p.addEventListener("keydown", function (e) {
-        const currentIndex = Array.prototype.indexOf.call(parents, p);
-        let nextIndex = currentIndex;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           activate(p.dataset.parentId, true);
-          return;
         }
-        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-          nextIndex = (currentIndex + 1) % parents.length;
-        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-          nextIndex = (currentIndex - 1 + parents.length) % parents.length;
-        } else if (e.key === "Home") {
-          nextIndex = 0;
-        } else if (e.key === "End") {
-          nextIndex = parents.length - 1;
-        } else {
-          return;
-        }
-        e.preventDefault();
-        const nextTab = parents[nextIndex];
-        activate(nextTab.dataset.parentId, true);
-        nextTab.focus();
       });
     });
 

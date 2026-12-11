@@ -34,14 +34,7 @@ $h = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 function to_jalali(?string $dateStr): string
 {
     if (!$dateStr) return '—';
-    if (class_exists('IntlDateFormatter')) {
-        try {
-            $formatter = new IntlDateFormatter('fa_IR@calendar=persian', IntlDateFormatter::SHORT, IntlDateFormatter::SHORT, 'Asia/Tehran', IntlDateFormatter::TRADITIONAL, 'yyyy/MM/dd HH:mm');
-            return $formatter->format(strtotime($dateStr)) ?: $dateStr;
-        } catch (Throwable $e) {
-        }
-    }
-    return $dateStr;
+    return function_exists('jdate_fa') ? jdate_fa($dateStr, true) : (function_exists('to_jalali') ? to_jalali($dateStr, true) : $dateStr);
 }
 
 /* ═══ پردازش POST (تحویل به حامل) ═══ */

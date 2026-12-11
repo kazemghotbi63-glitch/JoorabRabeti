@@ -109,6 +109,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['do'] ?? '') === 'preview')
             'catId' => $catId,
             'round' => $round
         ];
+
+        // Keep the approved preview on the server; never trust editable hidden price JSON.
+        unset($_SESSION['price_update_preview']);
+        if ($list) {
+            $_SESSION['price_update_preview'] = [
+                'token' => bin2hex(random_bytes(32)),
+                'items' => $list,
+                'created_at' => time(),
+            ];
+        }
     }
 }
 
@@ -116,44 +126,77 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['do'] ?? '') === 'preview')
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['do'] ?? '') === 'apply') {
     verify_csrf();
 
-    $changes = json_decode((string)($_POST['changes'] ?? '[]'), true);
-
-    if (!is_array($changes) || !$changes) {
-        header('Location: /admin/price-update?error=' . urlencode('تغییری برای اعمال نیست.'));
+    $previewState = $_SESSION['price_update_preview'] ?? null;
+    $previewToken = (string)($_POST['preview_token'] ?? '');
+    if (
+        !is_array($previewState)
+        || empty($previewState['token'])
+        || !is_string($previewState['token'])
+        || !hash_equals($previewState['token'], $previewToken)
+        || (int)($previewState['created_at'] ?? 0) < time() - 600
+        || empty($previewState['items'])
+        || !is_array($previewState['items'])
+    ) {
+        unset($_SESSION['price_update_preview']);
+        header('Location: /admin/price-update?error=' . urlencode('پیش‌نمایش قیمت منقضی یا نامعتبر است؛ دوباره پیش‌نمایش بگیرید.'));
         exit;
     }
+
+    // Consume preview to prevent replay. The actual price values come only from server-side session.
+    $itemsToApply = $previewState['items'];
+    unset($_SESSION['price_update_preview']);
 
     try {
         $db->beginTransaction();
 
-        /* ۱. آپدیت products.base_price */
+        $lockProduct = $db->prepare("SELECT id, base_price FROM products WHERE id = ? AND is_active = 1 LIMIT 1 FOR UPDATE");
         $updProduct = $db->prepare("UPDATE products SET base_price = ? WHERE id = ?");
-
-        /* ۲. آپدیت legacy product_prices (wholesale min_qty=1) */
         $updLegacy = $db->prepare("
-            UPDATE product_prices 
-            SET price = ? 
+            UPDATE product_prices
+            SET price = ?
             WHERE product_id = ? AND customer_group = 'wholesale' AND min_qty = 1
         ");
 
         $applied = 0;
+        $seen = [];
+        foreach ($itemsToApply as $item) {
+            $productId = (int)($item['product_id'] ?? 0);
+            $oldPrice = (int)($item['old'] ?? -1);
+            $newPrice = (int)($item['new'] ?? 0);
 
-        foreach ($changes as $c) {
-            $productId = (int)$c['product_id'];
-            $newPrice  = (int)$c['new'];
+            if (
+                $productId <= 0 || isset($seen[$productId])
+                || $oldPrice < 0 || $newPrice < 1000 || $newPrice > 100000000000
+            ) {
+                throw new RuntimeException('داده پیش‌نمایش قیمت نامعتبر است.');
+            }
+            $seen[$productId] = true;
+
+            $lockProduct->execute([$productId]);
+            $current = $lockProduct->fetch(PDO::FETCH_ASSOC);
+            if (!$current || (int)$current['base_price'] !== $oldPrice) {
+                throw new RuntimeException('قیمت یکی از محصولات پس از پیش‌نمایش تغییر کرده است؛ پیش‌نمایش جدید بگیرید.');
+            }
 
             $updProduct->execute([$newPrice, $productId]);
             $applied += $updProduct->rowCount();
-
-            /* legacy — فقط اگر رکورد وجود داشت */
             $updLegacy->execute([$newPrice, $productId]);
+
+            $db->prepare("
+                INSERT INTO audit_logs (user_id, action, entity, entity_id, context, ip)
+                VALUES (?, 'prices.bulk_update_item', 'product', ?, ?, ?)
+            ")->execute([
+                $adminId,
+                $productId,
+                json_encode(['old_base_price' => $oldPrice, 'new_base_price' => $newPrice], JSON_UNESCAPED_UNICODE),
+                $_SERVER['REMOTE_ADDR'] ?? null,
+            ]);
         }
 
-        /* ۳. لاگ */
         $db->prepare("
             INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
             VALUES (?, 'prices.bulk_update', 'products', NULL, ?)
-        ")->execute([$_SESSION['admin_id'], $_SERVER['REMOTE_ADDR'] ?? null]);
+        ")->execute([$adminId, $_SERVER['REMOTE_ADDR'] ?? null]);
 
         $db->commit();
 
@@ -164,7 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['do'] ?? '') === 'apply') {
     } catch (Throwable $e) {
         if ($db->inTransaction()) $db->rollBack();
         error_log('PRICE UPDATE ERROR: ' . $e->getMessage());
-        header('Location: /admin/price-update?error=' . urlencode('خطا در به‌روزرسانی قیمت‌ها.'));
+        header('Location: /admin/price-update?error=' . urlencode('خطا در به‌روزرسانی قیمت‌ها؛ هیچ تغییری ثبت نشد.'));
         exit;
     }
 }
@@ -308,7 +351,7 @@ ob_start();
         <form method="post" onsubmit="return confirm('قیمت <?= count($preview['items']) ?> محصول اعمال شود؟ این عملیات قابل بازگشت فوری نیست.');">
             <?= csrf_field() ?>
             <input type="hidden" name="do" value="apply">
-            <input type="hidden" name="changes" value='<?= $h(json_encode($preview['items'], JSON_UNESCAPED_UNICODE)) ?>'>
+            <input type="hidden" name="preview_token" value="<?= $h($_SESSION['price_update_preview']['token'] ?? '') ?>">
             <button type="submit" class="btn btn-orange" style="padding:12px 28px;font-size:.85rem;">
                 ✓ تأیید و اعمال تغییرات (<?= count($preview['items']) ?> محصول)
             </button>

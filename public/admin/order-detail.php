@@ -39,6 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($do === 'change_status' && $id > 0) {
             $newStatus = (string)($_POST['new_status'] ?? '');
 
+            if (in_array($newStatus, ['cancelled', 'shipped', 'shipped-pik', 'shipped-post', 'shipped-tipax', 'shipped-barbari', 'delivered'], true)) {
+            }
+
             if ($newStatus === 'cancelled') {
                 $reason = trim((string)($_POST['cancellation_reason'] ?? ''));
                 $phoneRequest = ($_POST['phone_request'] ?? '') === '1';
@@ -241,6 +244,7 @@ ob_start();
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="change_status">
         <input type="hidden" name="id" value="<?= (int)$id ?>">
+
 
         <div>
             <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">وضعیت جدید:</label>

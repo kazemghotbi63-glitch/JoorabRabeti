@@ -11,175 +11,109 @@ foreach ($__bp as $__b) {
     }
 }
 unset($__bp, $__b);
-// api/login.php
 
 require_once ROOT_PATH . '/config/database.php';
 require_once ROOT_PATH . '/config/auth.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-
-    echo json_encode([
-        'ok'    => false,
-        'error' => 'متد درخواست نامعتبر است'
-    ], JSON_UNESCAPED_UNICODE);
-
+$respond = static function (array $payload, int $status = 200): never {
+    http_response_code($status);
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
+};
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $respond(['ok' => false, 'error' => 'متد درخواست نامعتبر است'], 405);
 }
 
 verify_csrf();
 
-$mobile   = trim($_POST['mobile'] ?? '');
-$password = $_POST['password'] ?? '';
+$mobile = trim((string)($_POST['mobile'] ?? ''));
+$password = (string)($_POST['password'] ?? '');
 
 if (
-    (!preg_match('/^09\d{9}$/', $mobile) && !preg_match('/^\d{10}$/', $mobile)) ||
+    (!preg_match('/^09\\d{9}$/', $mobile) && !preg_match('/^\\d{10}$/', $mobile)) ||
     $password === ''
 ) {
-    http_response_code(422);
-
-    echo json_encode([
-        'ok'    => false,
-        'error' => 'نام کاربری یا رمز عبور نامعتبر است'
-    ], JSON_UNESCAPED_UNICODE);
-
-    exit;
+    $respond(['ok' => false, 'error' => 'نام کاربری یا رمز عبور نامعتبر است'], 422);
 }
 
-
-/* ============================================================
-   Rate limit — ۵ تلاش ناموفق برای هر موبایل / ۳۰ برای هر IP در ۱۵ دقیقه
-============================================================ */
-
-const LOGIN_WINDOW_SECONDS = 900;
-
+/* Rate limit — ۵ تلاش برای هر موبایل / ۳۰ برای هر IP در ۱۵ دقیقه. */
+$loginWindowSeconds = 900;
 $ip = client_ip();
 
 if (
-    rate_limit_exceeded('login_mobile', $mobile, 5, LOGIN_WINDOW_SECONDS) ||
-    rate_limit_exceeded('login_ip', $ip, 30, LOGIN_WINDOW_SECONDS)
+    rate_limit_exceeded('login_mobile', $mobile, 5, $loginWindowSeconds) ||
+    rate_limit_exceeded('login_ip', $ip, 30, $loginWindowSeconds)
 ) {
-    http_response_code(429);
-    header('Retry-After: ' . LOGIN_WINDOW_SECONDS);
-
-    echo json_encode([
-        'ok'    => false,
+    header('Retry-After: ' . $loginWindowSeconds);
+    $respond([
+        'ok' => false,
         'error' => 'به دلیل تلاش‌های ناموفق زیاد، ورود موقتاً مسدود شد. ۱۵ دقیقه دیگر دوباره تلاش کنید.'
-    ], JSON_UNESCAPED_UNICODE);
-
-    exit;
+    ], 429);
 }
 
-/* ============================================================
-   ورود ادمین
-============================================================ */
-
+/* ورود مدیر */
 if (attempt_admin_login($mobile, $password)) {
     rate_limit_clear('login_mobile', $mobile);
-
-    echo json_encode([
-        'ok'       => true,
-        'role'     => 'admin',
-        'redirect' => '/admin'
-    ], JSON_UNESCAPED_UNICODE);
-
-    exit;
+    $respond(['ok' => true, 'role' => 'admin', 'redirect' => '/admin']);
 }
 
-/* ============================================================
-   ورود مشتری
-============================================================ */
+/* F-19: ورود مشتری فقط از مسیر مرکزی attempt_customer_login انجام می‌شود. */
+$login = attempt_customer_login($mobile, $password);
+if (empty($login['ok'])) {
+    rate_limit_hit('login_mobile', $mobile);
+    rate_limit_hit('login_ip', $ip);
+    $respond([
+        'ok' => false,
+        'error' => 'شماره موبایل یا رمز عبور نادرست است'
+    ], 401);
+}
 
-$stmt = db()->prepare("
-    SELECT *
-    FROM users
-    WHERE mobile = ?
-      AND role = 'customer'
-      AND is_active = 1
-    LIMIT 1
-");
-$stmt->execute([$mobile]);
+rate_limit_clear('login_mobile', $mobile);
 
-$customer = $stmt->fetch();
-
-if (
-    $customer &&
-    password_verify(
-        $password,
-        $customer['password_hash']
-    )
-) {
-    session_regenerate_id(true);
-    unset($_SESSION['co_access']);
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-
-    rate_limit_clear('login_mobile', $mobile);
-
-    $_SESSION['customer_id'] = (int)$customer['id'];
-    // ═══ ادغام سبد مهمان با سبد کاربر ═══
-    if (!empty($_SESSION['guest_cart']) && is_array($_SESSION['guest_cart'])) {
+/* انتقال سبد مهمان پس از ورود؛ در صورت شکست، نشست معتبر می‌ماند و سبد مهمان حفظ می‌شود. */
+if (!empty($_SESSION['guest_cart']) && is_array($_SESSION['guest_cart'])) {
+    try {
         $db = db();
-        $customerId = (int)$customer['id'];
+        $customerId = (int)($_SESSION['customer_id'] ?? 0);
+        if ($customerId > 0) {
+            $db->beginTransaction();
+            $stmt = $db->prepare("SELECT id FROM carts WHERE user_id = ? AND status = 'active' LIMIT 1 FOR UPDATE");
+            $stmt->execute([$customerId]);
+            $cartId = (int)($stmt->fetchColumn() ?: 0);
 
-        // گرفتن یا ساخت سبد فعال کاربر
-        $stmt = $db->prepare("SELECT id FROM carts WHERE user_id = ? AND status='active' LIMIT 1");
-        $stmt->execute([$customerId]);
-        $cartId = (int)($stmt->fetchColumn() ?: 0);
+            if ($cartId === 0) {
+                $db->prepare("INSERT INTO carts (user_id) VALUES (?)")->execute([$customerId]);
+                $cartId = (int)$db->lastInsertId();
+            }
 
-        if ($cartId === 0) {
-            $db->prepare("INSERT INTO carts (user_id) VALUES (?)")->execute([$customerId]);
-            $cartId = (int)$db->lastInsertId();
+            $insert = $db->prepare("
+                INSERT INTO cart_items (cart_id, product_id, qty)
+                VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty)
+            ");
+            foreach ($_SESSION['guest_cart'] as $productId => $qty) {
+                $productId = (int)$productId;
+                $qty = (int)$qty;
+                if ($productId > 0 && $qty > 0) {
+                    $insert->execute([$cartId, $productId, $qty]);
+                }
+            }
+            $db->commit();
+            unset($_SESSION['guest_cart']);
         }
-
-        // انتقال اقلام مهمان به سبد کاربر
-        foreach ($_SESSION['guest_cart'] as $pid => $qty) {
-            $pid = (int)$pid;
-            $qty = (int)$qty;
-            if ($pid < 1 || $qty < 1) continue;
-
-            $db->prepare("
-            INSERT INTO cart_items (cart_id, product_id, qty)
-            VALUES (?, ?, ?)
-            ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty)
-        ")->execute([$cartId, $pid, $qty]);
+    } catch (Throwable $e) {
+        if (isset($db) && $db instanceof PDO && $db->inTransaction()) {
+            $db->rollBack();
         }
-
-        // پاک کردن سبد مهمان
-        unset($_SESSION['guest_cart']);
+        error_log('[login:guest-cart-merge] ' . $e->getMessage());
     }
-    $_SESSION['pw_fp'] = session_password_fingerprint((string)$customer['password_hash']);
-
-    $_SESSION['customer_name'] =
-        $customer['full_name']
-        ?? 'کاربر';
-
-    unset(
-        $_SESSION['admin_id'],
-        $_SESSION['admin_name']
-    );
-
-    echo json_encode([
-        'ok'   => true,
-        'role' => 'customer',
-        'name' => $_SESSION['customer_name']
-    ], JSON_UNESCAPED_UNICODE);
-
-    exit;
 }
 
-
-/* ============================================================
-   ناموفق
-============================================================ */
-
-rate_limit_hit('login_mobile', $mobile);
-rate_limit_hit('login_ip', $ip);
-
-http_response_code(401);
-
-echo json_encode([
-    'ok'    => false,
-    'error' => 'شماره موبایل یا رمز عبور نادرست است'
-], JSON_UNESCAPED_UNICODE);
+$respond([
+    'ok' => true,
+    'role' => 'customer',
+    'name' => (string)($_SESSION['customer_name'] ?? $login['name'] ?? 'کاربر')
+]);

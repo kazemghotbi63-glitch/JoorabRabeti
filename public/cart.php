@@ -20,13 +20,11 @@ require_once ROOT_PATH . '/app/services/ShippingService.php';
 require_once ROOT_PATH . '/app/services/OrderService.php';
 require_once ROOT_PATH . '/app/services/OrderExpiryService.php';
 require_once ROOT_PATH . '/app/services/InvoiceSnapshotService.php';
-require_once ROOT_PATH . '/app/services/SalesCommissionService.php';
 
-if (is_admin_logged_in() && !is_customer_logged_in()) {
-    header('Location: /admin');
+if (!is_customer_logged_in()) {
+    header('Location: ' . (is_admin_logged_in() ? '/admin' : '/'));
     exit;
 }
-$isCustomer = is_customer_logged_in();
 
 /* ═══════════════════════════════════════════════════════════
  * Helper ها (بدون تغییر)
@@ -93,66 +91,41 @@ if (!function_exists('iran_provinces')) {
 
 $userId = (int)($_SESSION['customer_id'] ?? 0);
 $db = db();
-$isGuestAccount = false;
-if ($isCustomer && $userId > 0) {
-    $guestAccountStmt = $db->prepare("SELECT is_guest FROM users WHERE id=? AND role='customer' LIMIT 1");
-    $guestAccountStmt->execute([$userId]);
-    $isGuestAccount = (bool)$guestAccountStmt->fetchColumn();
-}
-$isGuestCheckout = !$isCustomer || $isGuestAccount;
-$marketerOrderMode = false;
-$marketerOrderCustomerId = 0;
-$marketerOrderContext = $_SESSION['marketer_order_context'] ?? null;
-if (is_array($marketerOrderContext)) {
-    $contextMarketerId = (int)($marketerOrderContext['marketer_id'] ?? 0);
-    $contextStartedAt = (int)($marketerOrderContext['started_at'] ?? 0);
-    $contextMobile = (string)($marketerOrderContext['buyer_mobile'] ?? '');
-    $activeMarketer = $db->prepare("SELECT 1 FROM marketer_profiles WHERE user_id=? AND status='active' LIMIT 1");
-    $activeMarketer->execute([$userId]);
-    if ($contextMarketerId === $userId && $contextStartedAt >= time() - 3600 && $activeMarketer->fetchColumn()) {
-        $marketerOrderMode = true;
-        $isGuestCheckout = true; // use the buyer's one-time delivery snapshot, not the marketer's address book
-        $marketerOrderCustomerId = (int)($_SESSION['marketer_order_customer_id'] ?? 0);
-        if ($marketerOrderCustomerId > 0) {
-            $buyerStmt = $db->prepare("SELECT id,mobile,customer_group,role,is_active FROM users WHERE id=? LIMIT 1");
-            $buyerStmt->execute([$marketerOrderCustomerId]);
-            $buyer = $buyerStmt->fetch(PDO::FETCH_ASSOC);
-            if (!$buyer || $buyer['role'] !== 'customer' || (int)$buyer['is_active'] !== 1 || !hash_equals((string)$buyer['mobile'], (string)($_SESSION['marketer_order_mobile'] ?? '')) || !hash_equals($contextMobile, (string)$buyer['mobile'])) {
-                $marketerOrderCustomerId = 0;
-            }
-        }
-    } else {
-        unset($_SESSION['marketer_order_context'], $_SESSION['marketer_order_customer_id'], $_SESSION['marketer_order_mobile']);
-    }
-}
 OrderExpiryService::expireDue($db);
 $userGroup = current_user_group();
-if ($marketerOrderMode) {
-    $buyerGroupUserId = $marketerOrderCustomerId;
-    if ($buyerGroupUserId < 1) {
-        // Preview the known buyer tier by mobile; final ownership is still blocked until OTP succeeds.
-        $previewBuyer = $db->prepare("SELECT id FROM users WHERE mobile=? AND role='customer' AND is_active=1 LIMIT 1");
-        $previewBuyer->execute([(string)($marketerOrderContext['buyer_mobile'] ?? '')]);
-        $buyerGroupUserId = (int)($previewBuyer->fetchColumn() ?: 0);
-    }
-    if ($buyerGroupUserId > 0) {
-        $groupStmt = $db->prepare("SELECT customer_group FROM users WHERE id=? LIMIT 1");
-        $groupStmt->execute([$buyerGroupUserId]);
-        $buyerGroup = $groupStmt->fetchColumn();
-        if ($buyerGroup === false || $buyerGroup === null || $buyerGroup === '') {
-            $groupStmt = $db->prepare("SELECT c.customer_group FROM company_users cu JOIN companies c ON c.id=cu.company_id WHERE cu.user_id=? ORDER BY c.id DESC LIMIT 1");
-            $groupStmt->execute([$buyerGroupUserId]);
-            $buyerGroup = $groupStmt->fetchColumn();
-        }
-        $userGroup = is_string($buyerGroup) && $buyerGroup !== '' ? $buyerGroup : 'regular';
-    } else {
-        $userGroup = 'regular';
-    }
-}
 $provincesList = iran_provinces();
+
+/* روش رایگانِ واجدشرایط به‌صورت خودکار انتخاب می‌شود؛ اولویت با روش‌های بدون بازه زمانی است. */
+$chooseFreeShippingMethod = static function (array $methods): ?string {
+    foreach (['post', 'tipax', 'barbari', 'peyk'] as $candidate) {
+        if (!isset($methods[$candidate])) continue;
+        $mode = strtolower(trim((string)($methods[$candidate]['calc']['calc_mode'] ?? '')));
+        if ($mode !== 'free') continue;
+
+        // اگر تنها روش رایگان پیک باشد، بدون ظرفیت خالی نباید سفارش را خودکار به آن ارجاع داد.
+        if (!empty($methods[$candidate]['days'])) {
+            $hasAvailableSlot = false;
+            foreach ($methods[$candidate]['days'] as $day) {
+                foreach (($day['slots'] ?? []) as $slot) {
+                    if (!empty($slot['available'])) {
+                        $hasAvailableSlot = true;
+                        break 2;
+                    }
+                }
+            }
+            if (!$hasAvailableSlot) continue;
+        }
+
+        return $candidate;
+    }
+    return null;
+};
 
 /* حالت ویرایش سفارش: همان order_id و invoice_id حفظ می‌شوند. */
 $editOrderId = (int)($_GET['edit_order'] ?? $_POST['edit_order_id'] ?? 0);
+if ($editOrderId > 0 && (int)($_SESSION['checkout_shipping']['order_id'] ?? 0) !== $editOrderId) {
+    unset($_SESSION['checkout_shipping']);
+}
 $editOrder = null;
 if ($editOrderId > 0) {
     $editStmt = $db->prepare("
@@ -199,75 +172,6 @@ $do = $_POST['do'] ?? '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
-
-    /* ─── تغییر تعداد / حذف سبد مهمان ─── */
-    if (!$isCustomer && $editOrderId === 0 && ($do === 'update' || $do === 'remove')) {
-        $productId = (int)($_POST['item_id'] ?? 0);
-        $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH'])
-            && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
-        $guestCart = $_SESSION['guest_cart'] ?? [];
-        if (!is_array($guestCart)) $guestCart = [];
-
-        if ($productId < 1) {
-            if ($isAjax) {
-                header('Content-Type: application/json; charset=utf-8');
-                http_response_code(400);
-                echo json_encode(['ok' => false, 'error' => 'شناسه محصول نامعتبر است.'], JSON_UNESCAPED_UNICODE);
-                exit;
-            }
-            header('Location: /cart');
-            exit;
-        }
-
-        if ($do === 'remove' || (int)($_POST['qty'] ?? 0) <= 0) {
-            unset($guestCart[$productId]);
-        } else {
-            $stmt = $db->prepare("
-                SELECT p.id, p.base_moq, p.is_active,
-                       (SELECT spec_value FROM product_specs WHERE product_id=p.id AND spec_key='واحد سفارش' LIMIT 1) AS unit_code,
-                       GREATEST(0,COALESCE(inv.qty_physical,0)-COALESCE(inv.reserved,0)-COALESCE(inv.unsellable,0)) AS stock
-                FROM products p
-                LEFT JOIN inventory inv ON inv.product_id=p.id
-                WHERE p.id=? LIMIT 1
-            ");
-            $stmt->execute([$productId]);
-            $product = $stmt->fetch(PDO::FETCH_ASSOC);
-            $qty = (int)($_POST['qty'] ?? 0);
-            if (!$product || !(int)$product['is_active']) {
-                $error = 'این محصول دیگر قابل سفارش نیست.';
-            } else {
-                $validation = validateCartQty(
-                    $qty,
-                    max(1, (int)$product['base_moq']),
-                    max(0, (int)$product['stock']),
-                    unit_label((string)($product['unit_code'] ?? 'جفتی'))
-                );
-                if (!$validation['ok']) $error = (string)$validation['error'];
-                else $guestCart[$productId] = $qty;
-            }
-        }
-
-        if ($error !== '') {
-            if ($isAjax) {
-                header('Content-Type: application/json; charset=utf-8');
-                http_response_code(422);
-                echo json_encode(['ok' => false, 'error' => $error], JSON_UNESCAPED_UNICODE);
-                exit;
-            }
-            $_SESSION['flash_error'] = $error;
-            header('Location: /cart');
-            exit;
-        }
-
-        $_SESSION['guest_cart'] = $guestCart;
-        if ($isAjax) {
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['ok' => true, 'reload' => true, 'count' => array_sum(array_map('intval', $guestCart))], JSON_UNESCAPED_UNICODE);
-            exit;
-        }
-        header('Location: /cart');
-        exit;
-    }
 
     /* ─── تغییر تعداد / حذف (بدون تغییر) ─── */
     if ($do === 'update' || $do === 'remove') {
@@ -488,11 +392,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'subtotal'=>$freshSubtotal,'free_remaining'=>null,'free_threshold'=>null];
             $ajaxAddressId = (int)($_SESSION['checkout_address_id'] ?? 0);
             $ajaxAddress = $ajaxAddressId > 0 ? AddressService::get($userId, $ajaxAddressId) : null;
+            // در ویرایش سفارش قدیمی، آدرس snapshot سفارش را برای محاسبه مجدد هزینه حفظ می‌کنیم.
+            if (!$ajaxAddress && $editOrderId > 0 && $editOrder
+                && (string)($editOrder['shipping_method'] ?? '') !== 'in_person'
+                && trim((string)($editOrder['shipping_address'] ?? '')) !== '') {
+                $ajaxAddress = [
+                    'province' => (string)$editOrder['shipping_province'],
+                    'city' => (string)$editOrder['shipping_city'],
+                ];
+            }
             if ($ajaxAddress && $freshCartRows) {
                 $freshOptions = ShippingService::getOptions($db, (string)$ajaxAddress['province'], (string)($ajaxAddress['city'] ?? ''),
                     (int)$freshWeight['pairs'], (int)$freshWeight['grams'], $freshSubtotal, $freshUnitCounts);
                 $freshMethods = $freshOptions['methods'] ?? [];
                 $preferredMethod = trim((string)($_SESSION['checkout_shipping']['method'] ?? ''));
+                $freshFreeMethod = $chooseFreeShippingMethod($freshMethods);
+                if ($freshFreeMethod !== null) $preferredMethod = $freshFreeMethod;
                 if ($preferredMethod === '' || !isset($freshMethods[$preferredMethod]))
                     $preferredMethod = isset($freshMethods['post']) ? 'post' : (string)array_key_first($freshMethods);
                 if ($preferredMethod !== '' && isset($freshMethods[$preferredMethod])) {
@@ -500,10 +415,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $chosenCalc = $chosen['calc'] ?? [];
                     $chosenFee = max(0, (int)($chosen['fee'] ?? 0));
                     $chosenMode = strtolower((string)($chosenCalc['calc_mode'] ?? ''));
-                    $_SESSION['checkout_shipping'] = ['method'=>$preferredMethod,
-                        'slot'=>(string)($_SESSION['checkout_shipping']['slot'] ?? ''),'fee'=>$chosenFee];
-                    $freshShippingPayload = ['fee'=>$chosenFee,'method'=>$preferredMethod,'calc_mode'=>$chosenMode,
-                        'free'=>($chosenMode==='free'),'invalid'=>($preferredMethod==='post' && $chosenFee<=0 && $chosenMode!=='free'),
+                    $chosenSlot = '';
+                    if (!empty($chosen['days'])) {
+                        $previousSlot = (string)($_SESSION['checkout_shipping']['slot'] ?? '');
+                        foreach ($chosen['days'] as $day) {
+                            foreach (($day['slots'] ?? []) as $slot) {
+                                if (!empty($slot['available']) && $slot['id'] === $previousSlot) {
+                                    $chosenSlot = (string)$slot['id'];
+                                    break 2;
+                                }
+                            }
+                        }
+                        if ($chosenSlot === '' && $freshFreeMethod !== null) {
+                            foreach ($chosen['days'] as $day) {
+                                foreach (($day['slots'] ?? []) as $slot) {
+                                    if (!empty($slot['available'])) {
+                                        $chosenSlot = (string)$slot['id'];
+                                        break 2;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    $_SESSION['checkout_shipping'] = [
+                        'method' => $preferredMethod,
+                        'slot' => $chosenSlot,
+                        'order_id' => ($editOrderId > 0 ? $editOrderId : null),
+                    ];
+                    $freshShippingPayload = ['fee'=>$chosenFee,'method'=>$preferredMethod,'slot'=>$chosenSlot,'calc_mode'=>$chosenMode,
+                        'free'=>($chosenMode==='free'),'auto_free'=>($freshFreeMethod !== null),
+                        'invalid'=>($preferredMethod==='post' && $chosenFee<=0 && $chosenMode!=='free'),
                         'methods'=>[],'subtotal'=>$freshSubtotal,'free_remaining'=>null,'free_threshold'=>null];
                     foreach ($freshMethods as $methodKey=>$methodData) {
                         $mode = strtolower((string)($methodData['calc']['calc_mode'] ?? ''));
@@ -555,42 +496,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!isset($provincesList[$province])) throw new RuntimeException('استان معتبر نیست.');
             if (!in_array($city, $provincesList[$province], true)) throw new RuntimeException('شهر با استان همخوانی ندارد.');
 
-            $receiverMobile = strtr(trim((string)($_POST['receiver_mobile'] ?? '')), ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9', '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']);
-            if (!preg_match('/^09\\d{9}$/', $receiverMobile)) {
-                throw new RuntimeException('موبایل گیرنده معتبر نیست.');
-            }
-            $addressText = trim((string)($_POST['address'] ?? ''));
-            $postalCode = trim((string)($_POST['postal_code'] ?? ''));
-            if (mb_strlen($addressText) < 10) throw new RuntimeException('نشانی کامل را وارد کنید.');
-            if ($postalCode !== '' && !preg_match('/^\\d{10}$/', $postalCode)) {
-                throw new RuntimeException('کد پستی باید ۱۰ رقم باشد.');
-            }
-            $plateNo = trim((string)($_POST['plate_no'] ?? ''));
-            $unitNo = trim((string)($_POST['unit_no'] ?? ''));
-            $addressData = [
-                'id'              => 0,
-                'label'           => trim((string)($_POST['label'] ?? 'آدرس ارسال')),
+            $addressId = AddressService::create($userId, [
+                'label'           => $_POST['label'] ?? 'آدرس جدید',
                 'province'        => $province,
                 'city'            => $city,
-                'address'         => $addressText,
-                'postal_code'     => $postalCode,
-                'plate_no'        => $plateNo,
-                'unit_no'         => $unitNo,
-                'receiver_name'   => trim((string)($_POST['receiver_name'] ?? $_POST['label'] ?? '')),
-                'receiver_mobile' => $receiverMobile,
+                'address'         => $_POST['address'] ?? '',
+                'postal_code'     => trim($_POST['postal_code'] ?? ''),
+                'plate_no'        => trim($_POST['plate_no'] ?? ''),
+                'unit_no'         => trim($_POST['unit_no'] ?? ''),
+                'receiver_name'   => trim($_POST['receiver_name'] ?? ''),
+                'receiver_mobile' => strtr(trim($_POST['receiver_mobile'] ?? ''), ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9']),
                 'is_default'      => isset($_POST['is_default']),
-            ];
-
-            if (!$isGuestCheckout) {
-                $addressId = AddressService::create($userId, $addressData);
-                $addressData = AddressService::get($userId, $addressId) ?: $addressData;
-            } else {
-                /* آدرس مهمان فقط در نشست و snapshot سفارش نگهداری می‌شود، نه دفترچه آدرس حساب. */
-                $_SESSION['guest_checkout_address'] = $addressData;
-                $addressId = 0;
-            }
+            ]);
             $_SESSION['checkout_address_id'] = $addressId;
-            unset($_SESSION['checkout_verified_mobile'], $_SESSION['checkout_verified_at']);
             if ($editOrderId > 0) $_SESSION['edit_order_address_changed'] = $editOrderId;
             unset($_SESSION['checkout_shipping']);
             header('Location: ' . ($editOrderId > 0 ? '/cart?edit_order=' . $editOrderId . '#shipping' : '/cart#shipping'));
@@ -614,13 +532,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     /* ─── ذخیره انتخاب روش ارسال (AJAX) ─── */ elseif ($do === 'save_shipping') {
         $method = trim((string)($_POST['method'] ?? ''));
         $slot   = trim((string)($_POST['slot'] ?? ''));
-        $fee    = (int)($_POST['fee'] ?? 0);
-
         if ($method !== '') {
+            // مبلغ ارسالی مرورگر قابل اعتماد نیست؛ مبلغ نهایی در ثبت سفارش دوباره محاسبه می‌شود.
             $_SESSION['checkout_shipping'] = [
-                'method' => $method,
-                'slot'   => $slot,
-                'fee'    => $fee,
+                'method'   => $method,
+                'slot'     => $slot,
+                'order_id' => ($editOrderId > 0 ? $editOrderId : null),
             ];
         }
 
@@ -629,7 +546,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest'
         ) {
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['ok' => true, 'method' => $method, 'fee' => $fee], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => true, 'method' => $method], JSON_UNESCAPED_UNICODE);
             exit;
         }
 
@@ -680,9 +597,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             // Resolve the destination first, then calculate shipping from the current order lines.
             $addressId = (int)($_POST['address_id'] ?? $_SESSION['checkout_address_id'] ?? 0);
+            $shippingMethod = trim((string)($_POST['shipping_method'] ?? $_SESSION['checkout_shipping']['method'] ?? $order['shipping_method'] ?? ''));
             $address = $addressId > 0 ? AddressService::get($userId, $addressId) : null;
             if ($addressId > 0 && !$address) throw new RuntimeException('آدرس انتخاب‌شده معتبر نیست.');
-            if ($address) {
+            if (!$address && $shippingMethod !== 'in_person' && (
+                trim((string)($order['shipping_address'] ?? '')) === ''
+                || (string)($order['shipping_method'] ?? '') === 'in_person'
+                || trim((string)($order['shipping_address'] ?? '')) === ShippingService::PICKUP_ADDRESS
+            )) {
+                throw new RuntimeException('برای ارسال به مقصد، ابتدا یک آدرس گیرنده انتخاب کنید.');
+            }
+            if ($shippingMethod === 'in_person') {
+                $profileStmt = $db->prepare("SELECT full_name, mobile FROM users WHERE id=? LIMIT 1");
+                $profileStmt->execute([$userId]);
+                $profile = $profileStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+                $shippingSnapshot = [
+                    (string)($address['receiver_name'] ?? $order['shipping_name'] ?? $profile['full_name'] ?? ''),
+                    (string)($address['receiver_mobile'] ?? $order['shipping_mobile'] ?? $profile['mobile'] ?? ''),
+                    'تهران',
+                    'تهران',
+                    ShippingService::PICKUP_ADDRESS,
+                    '',
+                ];
+                $_SESSION['checkout_address_id'] = $addressId;
+            } elseif ($address) {
                 $shippingSnapshot = [
                     (string)($address['receiver_name'] ?? $order['shipping_name'] ?? ''),
                     (string)($address['receiver_mobile'] ?? $order['shipping_mobile'] ?? ''),
@@ -703,6 +641,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ];
             }
 
+            $optionAddress = $address;
+            if (!$optionAddress && $shippingMethod === 'in_person' && (string)($order['shipping_method'] ?? '') !== 'in_person' && trim((string)($order['shipping_address'] ?? '')) !== '') {
+                $optionAddress = [
+                    'province' => (string)$order['shipping_province'],
+                    'city' => (string)$order['shipping_city'],
+                ];
+            }
             $weightInfo = ShippingService::calculateCartWeight($db, $editItems);
             $unitCountsNorm = [];
             foreach ($editItems as $line) {
@@ -712,26 +657,83 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $freshShipping = ShippingService::getOptions(
                 $db,
-                $shippingSnapshot[2],
-                $shippingSnapshot[3],
+                (string)($optionAddress['province'] ?? $shippingSnapshot[2]),
+                (string)($optionAddress['city'] ?? $shippingSnapshot[3]),
                 (int)$weightInfo['pairs'],
                 (int)$weightInfo['grams'],
                 max(0, $subtotal - $discountTotal),
                 $unitCountsNorm
             );
             $methods = $freshShipping['methods'] ?? [];
-            if (!$methods) throw new RuntimeException('برای آدرس انتخاب‌شده روش ارسال فعالی تعریف نشده است.');
-            $shippingMethod = trim((string)($_POST['shipping_method'] ?? $_SESSION['checkout_shipping']['method'] ?? $order['shipping_method'] ?? ''));
+            if (!$optionAddress && $shippingMethod === 'in_person') $methods = array_intersect_key($methods, ['in_person' => true]);
+            if (!$methods) throw new RuntimeException('روش ارسال یا تحویل معتبری برای این سفارش در دسترس نیست.');
+
+            $freeMethod = $chooseFreeShippingMethod($methods);
+            if ($freeMethod !== null) {
+                $shippingMethod = $freeMethod;
+                if ($shippingMethod !== 'in_person') {
+                    if ($address) {
+                        $shippingSnapshot = [
+                            (string)($address['receiver_name'] ?? $order['shipping_name'] ?? ''),
+                            (string)($address['receiver_mobile'] ?? $order['shipping_mobile'] ?? ''),
+                            (string)$address['province'],
+                            (string)$address['city'],
+                            (string)$address['address'],
+                            (string)($address['postal_code'] ?? ''),
+                        ];
+                    } elseif ($optionAddress) {
+                        $shippingSnapshot = [
+                            (string)($order['shipping_name'] ?? ''),
+                            (string)($order['shipping_mobile'] ?? ''),
+                            (string)$order['shipping_province'],
+                            (string)$order['shipping_city'],
+                            (string)$order['shipping_address'],
+                            (string)($order['shipping_postal'] ?? ''),
+                        ];
+                    }
+                }
+            }
             if ($shippingMethod === '' || !isset($methods[$shippingMethod])) {
                 $shippingMethod = isset($methods['post']) ? 'post' : (string)array_key_first($methods);
             }
             $freshMethod = $methods[$shippingMethod];
             $shippingFee = max(0, (int)($freshMethod['fee'] ?? 0));
             $shippingCalcMode = strtolower(trim((string)($freshMethod['calc']['calc_mode'] ?? '')));
-            // Postal delivery is prepaid in this checkout. A zero fee is valid only
-            // when ShippingService explicitly identifies a configured free rule.
             if ($shippingMethod === 'post' && $shippingFee <= 0 && $shippingCalcMode !== 'free') {
-                throw new RuntimeException('هزینه ارسال پستی برای این مقصد محاسبه نشده است؛ سفارش را ثبت نکنید و تنظیمات تعرفه ارسال را بررسی کنید.');
+                throw new RuntimeException('هزینه ارسال پستی برای این مقصد محاسبه نشده است؛ تنظیمات تعرفه ارسال را بررسی کنید.');
+            }
+
+            $shippingSlot = trim((string)($_POST['shipping_slot'] ?? $_SESSION['checkout_shipping']['slot'] ?? ''));
+            $shippingDate = date('Y-m-d');
+            $shippingLabel = trim((string)($freshMethod['shipment_label'] ?? $freshMethod['estimate'] ?? $freshMethod['label'] ?? 'روش ارسال'));
+            if (!empty($freshMethod['days'])) {
+                $validSlot = false;
+                foreach ($freshMethod['days'] as $day) {
+                    foreach ($day['slots'] as $slot) {
+                        if ($slot['id'] === $shippingSlot && !empty($slot['available'])) {
+                            $validSlot = true;
+                            $shippingDate = (string)$day['date'];
+                            $shippingLabel = (string)$slot['label'];
+                            break 2;
+                        }
+                    }
+                }
+                if (!$validSlot && $freeMethod !== null && $shippingMethod === $freeMethod) {
+                    foreach ($freshMethod['days'] as $day) {
+                        foreach ($day['slots'] as $slot) {
+                            if (!empty($slot['available'])) {
+                                $shippingSlot = (string)$slot['id'];
+                                $shippingDate = (string)$day['date'];
+                                $shippingLabel = (string)$slot['label'];
+                                $validSlot = true;
+                                break 2;
+                            }
+                        }
+                    }
+                }
+                if (!$validSlot) throw new RuntimeException('برای این روش، تاریخ و بازه معتبر انتخاب کنید.');
+            } else {
+                $shippingSlot = '';
             }
             $total = max(0, $subtotal - $discountTotal) + $shippingFee;
 
@@ -739,14 +741,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ->execute([$subtotal, $discountTotal, $shippingMethod, $shippingFee, $total, ...$shippingSnapshot, $editOrderId, $userId]);
             // Keep the shipment record in sync with the recalculated fee and address snapshot.
             $calc = $freshMethod['calc'] ?? [];
-            $db->prepare("UPDATE order_shipments SET method=?,fee=?,ship_name=?,ship_mobile=?,ship_province=?,ship_city=?,ship_address=?,ship_postal=?,calc_mode=?,calc_base_amount=?,calc_tier_min=?,calc_tier_max=?,calc_free_rule_id=? WHERE order_id=?")
-                ->execute([$shippingMethod, $shippingFee, $shippingSnapshot[0], $shippingSnapshot[1], $shippingSnapshot[2], $shippingSnapshot[3], $shippingSnapshot[4], $shippingSnapshot[5], $calc['calc_mode'] ?? null, $calc['calc_base_amount'] ?? null, $calc['calc_tier_min'] ?? null, $calc['calc_tier_max'] ?? null, $calc['calc_free_rule_id'] ?? null, $editOrderId]);
+            $db->prepare("UPDATE order_shipments SET method=?,fee=?,delivery_date=?,slot_label=?,slot_key=?,ship_name=?,ship_mobile=?,ship_province=?,ship_city=?,ship_address=?,ship_postal=?,calc_mode=?,calc_base_amount=?,calc_tier_min=?,calc_tier_max=?,calc_free_rule_id=? WHERE order_id=?")
+                ->execute([$shippingMethod, $shippingFee, $shippingDate, $shippingLabel, ($shippingSlot !== '' ? $shippingSlot : null), $shippingSnapshot[0], $shippingSnapshot[1], $shippingSnapshot[2], $shippingSnapshot[3], $shippingSnapshot[4], $shippingSnapshot[5], $calc['calc_mode'] ?? null, $calc['calc_base_amount'] ?? null, $calc['calc_tier_min'] ?? null, $calc['calc_tier_max'] ?? null, $calc['calc_free_rule_id'] ?? null, $editOrderId]);
             $db->prepare("UPDATE invoices SET total=?,status='unpaid' WHERE id=? AND order_id=?")
                 ->execute([$total, (int)$invoice['id'], $editOrderId]);
             $db->prepare("INSERT INTO audit_logs (user_id,action,entity,entity_id,ip) VALUES (?,'order.edited','order',?,?)")
                 ->execute([$userId, $editOrderId, $_SERVER['REMOTE_ADDR'] ?? null]);
             $db->commit();
-            unset($_SESSION['edit_order_address_changed']);
+            unset($_SESSION['edit_order_address_changed'], $_SESSION['checkout_shipping'], $_SESSION['checkout_address_id']);
             header('Location: /payment?order=' . rawurlencode((string)$order['order_number']));
             exit;
         } catch (Throwable $e) {
@@ -760,7 +762,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $shippingMethod = trim((string)($_POST['shipping_method'] ?? ''));
         $shippingSlot   = trim((string)($_POST['shipping_slot'] ?? ''));
         $receiverName   = trim((string)($_POST['receiver_name'] ?? ''));
-        $receiverMobile = strtr(trim((string)($_POST['receiver_mobile'] ?? '')), ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9', '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']);
+        $receiverMobile = strtr(trim((string)($_POST['receiver_mobile'] ?? '')), ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9']);
 
         if ($receiverName !== '' && mb_strlen($receiverName) < 3) {
             $error = 'نام گیرنده را کامل وارد کنید.';
@@ -768,10 +770,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$error && $receiverMobile !== '' && !preg_match('/^09\d{9}$/', $receiverMobile)) {
             $error = 'موبایل گیرنده معتبر نیست.';
         }
-        $hasGuestAddress = !empty($_SESSION['guest_checkout_address'])
-            && is_array($_SESSION['guest_checkout_address']);
-        if (!$error && (($addressId <= 0 && !$hasGuestAddress) || $shippingMethod === '')) {
-            $error = 'لطفاً اطلاعات ارسال و روش ارسال را تکمیل کنید.';
+        if (!$error && $shippingMethod === '') {
+            $error = 'لطفاً روش ارسال یا تحویل را انتخاب کنید.';
+        }
+        if (!$error && $addressId <= 0 && $shippingMethod !== 'in_person') {
+            $error = 'برای ارسال به مقصد، ابتدا آدرس گیرنده را انتخاب کنید؛ تحویل حضوری نیازی به ثبت آدرس مقصد ندارد.';
         }
 
         if (!$error) {
@@ -870,16 +873,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $finalSubtotal = max(0, $subtotal - $discountTotal);
 
-                /* آدرس */
-
-                $finalSubtotal = max(0, $subtotal - $discountTotal);
-
-                /* آدرس */
+                /* آدرس مقصد؛ برای تحویل حضوری، مقصد واقعی فروشگاه است و آدرس منزل لازم نیست. */
                 $addr = $addressId > 0 ? AddressService::get($userId, $addressId) : null;
-                if (!$addr && !empty($_SESSION['guest_checkout_address']) && is_array($_SESSION['guest_checkout_address'])) {
-                    $addr = $_SESSION['guest_checkout_address'];
+                if ($addressId > 0 && !$addr) throw new RuntimeException('آدرس انتخاب‌شده معتبر نیست.');
+                if (!$addr && $shippingMethod !== 'in_person') {
+                    throw new RuntimeException('برای ارسال به مقصد، آدرس معتبر لازم است.');
                 }
-                if (!$addr) throw new RuntimeException('آدرس ارسال معتبر نیست.');
+                $deliveryAddress = $addr;
+                if ($shippingMethod === 'in_person') {
+                    $profileStmt = $db->prepare("SELECT full_name, mobile FROM users WHERE id=? LIMIT 1");
+                    $profileStmt->execute([$userId]);
+                    $profile = $profileStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+                    $addr = [
+                        'label' => (string)($profile['full_name'] ?? 'مشتری رابطی'),
+                        'receiver_name' => (string)($addr['receiver_name'] ?? $profile['full_name'] ?? ''),
+                        'receiver_mobile' => (string)($addr['receiver_mobile'] ?? $profile['mobile'] ?? ''),
+                        'province' => 'تهران',
+                        'city' => 'تهران',
+                        'address' => ShippingService::PICKUP_ADDRESS,
+                        'postal_code' => '',
+                    ];
+                }
+                if (!$addr) throw new RuntimeException('آدرس مقصد سفارش مشخص نیست.');
 
                 /* وزن و گزینه‌های ارسال (محاسبه تازه) */
                 $weightInfo   = ShippingService::calculateCartWeight($db, $items);
@@ -888,24 +903,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $freshOptions = ShippingService::getOptions(
                     $db,
-                    (string)$addr['province'],
-                    (string)($addr['city'] ?? ''),
+                    (string)($deliveryAddress['province'] ?? $addr['province']),
+                    (string)($deliveryAddress['city'] ?? $addr['city'] ?? ''),
                     $pairQtyTotal,
                     $weightGrams,
                     (int)$finalSubtotal,
                     $unitCountsNorm
                 );
 
-                if (!isset($freshOptions['methods'][$shippingMethod])) {
+                $freshMethods = $freshOptions['methods'] ?? [];
+                if (!$deliveryAddress) $freshMethods = array_intersect_key($freshMethods, ['in_person' => true]);
+
+                // اگر شرط ارسال رایگان برقرار است، روش رایگان به‌صورت قطعی و سمت سرور انتخاب می‌شود.
+                $freeMethod = $chooseFreeShippingMethod($freshMethods);
+                if ($freeMethod !== null) {
+                    $shippingMethod = $freeMethod;
+                    if ($shippingMethod !== 'in_person' && $deliveryAddress) {
+                        $addr = $deliveryAddress;
+                    }
+                }
+                if (!isset($freshMethods[$shippingMethod])) {
                     throw new RuntimeException('روش ارسال انتخاب‌شده دیگر قابل استفاده نیست. لطفاً دوباره انتخاب کنید.');
                 }
 
-                $freshMethod       = $freshOptions['methods'][$shippingMethod];
+                $freshMethod = $freshMethods[$shippingMethod];
                 $freshRequiresSlot = !empty($freshMethod['days']);
 
-                /* Slot */
+                /* Slot: فقط پیک و تحویل حضوری نیازمند انتخاب بازه‌اند. */
                 if ($freshRequiresSlot) {
-                    if ($shippingSlot === '') throw new RuntimeException('تاریخ و زمان ارسال انتخاب نشده است.');
+                    if ($shippingSlot === '' && $freeMethod !== null) {
+                        foreach ($freshMethod['days'] as $day) {
+                            foreach ($day['slots'] as $slot) {
+                                if (!empty($slot['available'])) {
+                                    $shippingSlot = (string)$slot['id'];
+                                    break 2;
+                                }
+                            }
+                        }
+                    }
+                    if ($shippingSlot === '') throw new RuntimeException('لطفاً بازه مراجعه یا تحویل را انتخاب کنید.');
                     $validSlot = false;
                     foreach ($freshMethod['days'] as $day) {
                         foreach ($day['slots'] as $slot) {
@@ -915,37 +951,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             }
                         }
                     }
-                    if (!$validSlot) throw new RuntimeException('بازه ارسال انتخاب‌شده دیگر موجود نیست.');
+                    if (!$validSlot) throw new RuntimeException('بازه انتخاب‌شده دیگر موجود نیست؛ دوباره انتخاب کنید.');
                     [$slotDate, $slotLabel] = array_pad(explode('|', $shippingSlot, 2), 2, '');
                     $ship = ['method' => $shippingMethod, 'date' => $slotDate, 'label' => $slotLabel, 'fee' => (int)$freshMethod['fee']];
                 } else {
-                    $noSlotLabel = trim((string)($freshMethod['estimate'] ?? ''));
+                    $noSlotLabel = trim((string)($freshMethod['shipment_label'] ?? $freshMethod['estimate'] ?? ''));
                     if ($noSlotLabel === '') $noSlotLabel = trim((string)($freshMethod['label'] ?? 'بدون نیاز به انتخاب تاریخ و ساعت'));
+                    $shippingSlot = '';
                     $ship = ['method' => $shippingMethod, 'date' => date('Y-m-d'), 'label' => $noSlotLabel, 'fee' => (int)$freshMethod['fee']];
                 }
 
                 $deliveryDate = trim((string)($ship['date'] ?? ''));
                 if ($deliveryDate === '') $deliveryDate = date('Y-m-d');
 
-                $orderUserId = $userId;
-                $enteredByMarketerId = null;
-                if ($marketerOrderMode) {
-                    if ($marketerOrderCustomerId < 1 || (int)($_SESSION['marketer_order_customer_id'] ?? 0) !== $marketerOrderCustomerId) {
-                        throw new RuntimeException('ابتدا شماره موبایل مشتری را با کد پیامکی تأیید کنید.');
-                    }
-                    $orderUserId = $marketerOrderCustomerId;
-                    $enteredByMarketerId = $userId;
-                    $marketerCheck = $db->prepare("SELECT referral_code FROM marketer_profiles WHERE user_id=? AND status='active' LIMIT 1 FOR UPDATE");
-                    $marketerCheck->execute([$userId]);
-                    $assistedReferralCode = $marketerCheck->fetchColumn();
-                    if (!$assistedReferralCode || $orderUserId === $userId) {
-                        throw new RuntimeException('بازاریاب یا مشتری سفارش معتبر نیست.');
-                    }
-                }
-
-                /* شرکت مشتری سفارش */
+                /* شرکت */
                 $stmt = $db->prepare("SELECT company_id FROM company_users WHERE user_id = ? LIMIT 1");
-                $stmt->execute([$orderUserId]);
+                $stmt->execute([$userId]);
                 $companyId = $stmt->fetchColumn();
                 $companyId = $companyId !== false ? (int)$companyId : null;
 
@@ -957,49 +978,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ? $receiverMobile
                     : (!empty($addr['receiver_mobile']) ? $addr['receiver_mobile'] : (string)($_SESSION['customer_mobile'] ?? ''));
 
-                $finalShippingAddress = trim((string)$addr['address']);
-                if (!empty($addr['plate_no'])) $finalShippingAddress .= '، پلاک ' . trim((string)$addr['plate_no']);
-                if (!empty($addr['unit_no'])) $finalShippingAddress .= '، واحد ' . trim((string)$addr['unit_no']);
-
-                $verifiedMobile = (string)($_SESSION['checkout_verified_mobile'] ?? '');
-                $verifiedAt = (int)($_SESSION['checkout_verified_at'] ?? 0);
-                if (($orderUserId ?? $userId) < 1 || $verifiedMobile === '' || !hash_equals($finalReceiverMobile, $verifiedMobile) || $verifiedAt < time() - 900) {
-                    throw new RuntimeException('برای ادامه سفارش، ابتدا شماره موبایل گیرنده را با کد پیامکی تأیید کنید.');
-                }
-
-                // Resolve attribution from server-side marketer state; never trust a posted marketer ID.
-                $salesMarketerId = null;
-                $salesReferralCode = null;
-                $commissionPlanId = null;
-                if ($marketerOrderMode) {
-                    $salesMarketerId = $userId;
-                    $salesReferralCode = (string)$assistedReferralCode;
-                    $planStmt = $db->query("SELECT id FROM commission_plans WHERE status='active' ORDER BY version_no DESC LIMIT 1 FOR UPDATE");
-                    $activePlanId = $planStmt->fetchColumn();
-                    if ($activePlanId === false) throw new RuntimeException('طرح پورسانت فعالی وجود ندارد؛ مدیر باید پیش از ثبت سفارش بازاریاب، طرح پورسانت را فعال کند.');
-                    $commissionPlanId = (int)$activePlanId;
-                }
-                $sessionMarketerId = (int)($_SESSION['sales_referral_marketer_id'] ?? 0);
-                $sessionReferralCode = strtoupper(trim((string)($_SESSION['sales_referral_code'] ?? '')));
-                $referralAt = (int)($_SESSION['sales_referral_at'] ?? 0);
-                if ($sessionMarketerId > 0 && $sessionReferralCode !== ''
-                    && preg_match('/^[A-Z0-9]{6,24}$/', $sessionReferralCode)
-                    && $referralAt >= time() - (30 * 86400)
-                    && $sessionMarketerId !== ($orderUserId ?? $userId) && !$marketerOrderMode) {
-                    $refStmt = $db->prepare("SELECT user_id, referral_code FROM marketer_profiles WHERE user_id=? AND referral_code=? AND status='active' FOR UPDATE");
-                    $refStmt->execute([$sessionMarketerId, $sessionReferralCode]);
-                    $validReferral = $refStmt->fetch(PDO::FETCH_ASSOC);
-                    if ($validReferral) {
-                        $salesMarketerId = (int)$validReferral['user_id'];
-                        $salesReferralCode = (string)$validReferral['referral_code'];
-                        $planStmt = $db->query("SELECT id FROM commission_plans WHERE status='active' ORDER BY version_no DESC LIMIT 1 FOR UPDATE");
-                        $activePlanId = $planStmt->fetchColumn();
-                        if ($activePlanId === false) throw new RuntimeException('طرح پورسانت فعالی وجود ندارد؛ سفارش با کد معرف فعلاً قابل ثبت نیست.');
-                        $commissionPlanId = (int)$activePlanId;
-                    }
-                }
-
-                $assistedPaymentToken = null;
                 $orderNumber = generate_unique_number($db, 'ORD', 'orders', 'order_number');
                 $shippingFee = (int)($ship['fee'] ?? 0);
                 $total       = $finalSubtotal + $shippingFee;
@@ -1015,13 +993,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (order_number, user_id, company_id, status, payment_expires_at, shipping_method,
                      subtotal, discount_total, shipping_fee, total,
                      shipping_name, shipping_mobile, shipping_province,
-                     shipping_city, shipping_address, shipping_postal,
-                     sales_marketer_id, entered_by_marketer_id, referral_code_snapshot, commission_plan_id)
-                    VALUES (?,?,?,?,DATE_ADD(NOW(), INTERVAL 2 HOUR),?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                     shipping_city, shipping_address, shipping_postal)
+                    VALUES (?,?,?,?,DATE_ADD(NOW(), INTERVAL 2 HOUR),?,?,?,?,?,?,?,?,?,?,?)
                 ");
                 $insOrder->execute([
                     $orderNumber,
-                    $orderUserId,
+                    $userId,
                     $companyId,
                     'awaiting_payment',   // ← تغییر کلیدی
                     $shippingMethod,
@@ -1033,18 +1010,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $finalReceiverMobile,
                     $addr['province'],
                     $addr['city'],
-                    $finalShippingAddress,
+                    $addr['address'],
                     $addr['postal_code'],
-                    $salesMarketerId,
-                    $enteredByMarketerId,
-                    $salesReferralCode,
-                    $commissionPlanId,
                 ]);
 
                 $orderId = (int)$db->lastInsertId();
-                if ($salesMarketerId !== null && $commissionPlanId !== null) {
-                    SalesCommissionService::snapshotOrderChain($db, $orderId, (int)$salesMarketerId);
-                }
 
                 /* سفارش‌های پرداخت‌نشده قبلی مستقل می‌مانند؛ ثبت سفارش جدید نباید آن‌ها را لغو کند. */
 
@@ -1151,7 +1121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $finalReceiverMobile,
                     $addr['province'],
                     $addr['city'],
-                    $finalShippingAddress,
+                    $addr['address'],
                     $addr['postal_code'],
                 ];
                 try {
@@ -1181,15 +1151,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 /* فاکتور */
                 $invNum = generate_unique_number($db, 'INV', 'invoices', 'invoice_number');
                 $db->prepare("INSERT INTO invoices (invoice_number, order_id, user_id, total) VALUES (?,?,?,?)")
-                    ->execute([$invNum, $orderId, $orderUserId, $total]);
+                    ->execute([$invNum, $orderId, $userId, $total]);
                 $invoiceId = (int)$db->lastInsertId();
                 InvoiceSnapshotService::capture($db, $invoiceId);
-
-                if ($marketerOrderMode) {
-                    $assistedPaymentToken = bin2hex(random_bytes(32));
-                    $db->prepare("INSERT INTO order_customer_access_tokens (order_id,token_hash,created_by_marketer_id,expires_at) VALUES (?,?,?,DATE_ADD(NOW(), INTERVAL 2 HOUR))")
-                        ->execute([$orderId, hash('sha256', $assistedPaymentToken), (int)$enteredByMarketerId]);
-                }
 
                 /* Audit */
                 $db->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, ip) VALUES (?, 'order.create', 'order', ?, ?)")
@@ -1203,30 +1167,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($companyId !== null && $companyId > 0) {
                         OrderService::maybeUpgradeCompanyGroup($db, $companyId);
                     }
-                    OrderService::maybeUpgradeCustomerGroup($db, $orderUserId);
+                    OrderService::maybeUpgradeCustomerGroup($db, $userId);
                 } catch (Throwable $e) {
                     error_log('AUTO UPGRADE: ' . $e->getMessage());
                 }
 
-                unset(
-                    $_SESSION['checkout_address_id'],
-                    $_SESSION['checkout_shipping'],
-                    $_SESSION['guest_checkout_address'],
-                    $_SESSION['checkout_verified_mobile'],
-                    $_SESSION['checkout_verified_at'],
-                    $_SESSION['sales_referral_marketer_id'],
-                    $_SESSION['sales_referral_code'],
-                    $_SESSION['sales_referral_at'],
-                    $_SESSION['marketer_order_context'],
-                    $_SESSION['marketer_order_customer_id'],
-                    $_SESSION['marketer_order_mobile']
-                );
+                unset($_SESSION['checkout_address_id'], $_SESSION['checkout_shipping']);
 
-                $paymentUrl = '/payment?order=' . urlencode($orderNumber);
-                if (is_string($assistedPaymentToken) && $assistedPaymentToken !== '') {
-                    $paymentUrl .= '&access=' . rawurlencode($assistedPaymentToken);
-                }
-                header('Location: ' . $paymentUrl);
+                header('Location: /payment?order=' . urlencode($orderNumber));
                 exit;
             } catch (RuntimeException $e) {
                 if ($transactionStarted && $db->inTransaction()) $db->rollBack();
@@ -1255,7 +1203,7 @@ if ($editOrderId > 0) {
         WHERE oi.order_id=? AND oi.qty_cancelled=0 ORDER BY oi.id ASC
     ");
     $stmt->execute([$editOrderId]);
-} elseif ($userId > 0) {
+} else {
     $stmt = $db->prepare("
         SELECT ci.id, ci.qty, p.id AS product_id, p.code, p.name, p.slug,
                p.base_moq, p.base_price, p.is_active,
@@ -1267,35 +1215,8 @@ if ($editOrderId > 0) {
         WHERE c.user_id=? AND c.status='active' ORDER BY ci.added_at DESC
     ");
     $stmt->execute([$userId]);
-    $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} else {
-    $guestCart = $_SESSION['guest_cart'] ?? [];
-    if (!is_array($guestCart)) $guestCart = [];
-    $guestCart = array_filter($guestCart, static fn($qty) => (int)$qty > 0);
-    if ($guestCart) {
-        $productIds = array_map('intval', array_keys($guestCart));
-        $placeholders = implode(',', array_fill(0, count($productIds), '?'));
-        $stmt = $db->prepare("
-            SELECT p.id, p.id AS product_id, p.code, p.name, p.slug,
-                   p.base_moq, p.base_price, p.is_active,
-                   (SELECT spec_value FROM product_specs WHERE product_id=p.id AND spec_key='واحد سفارش' LIMIT 1) AS unit_code,
-                   GREATEST(0,COALESCE(inv.qty_physical,0)-COALESCE(inv.reserved,0)-COALESCE(inv.unsellable,0)) AS stock,
-                   (SELECT image_path FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.is_main DESC,pi.sort_order ASC LIMIT 1) AS img
-            FROM products p
-            LEFT JOIN inventory inv ON inv.product_id=p.id
-            WHERE p.id IN ($placeholders)
-            ORDER BY p.id DESC
-        ");
-        $stmt->execute($productIds);
-        $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        foreach ($items as &$guestItem) {
-            $guestItem['qty'] = (int)($guestCart[(string)$guestItem['product_id']] ?? $guestCart[(int)$guestItem['product_id']] ?? 0);
-        }
-        unset($guestItem);
-    } else {
-        $items = [];
-    }
 }
+$items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 /* ─── محاسبه قیمت + تعریف همه فیلدهای مشتق ─── */
 $totalBase = 0;
@@ -1368,17 +1289,7 @@ foreach ($items as &$it) {
 }
 unset($it);
 
-if ($userId > 0) {
-    $pairQty = PricingService::getPairQtyByUser($db, $userId);
-} else {
-    $pairQty = 0;
-    foreach ($items as $pairItem) {
-        $rawUnit = (string)($pairItem['unit_code'] ?? 'جفتی');
-        if (!str_contains($rawUnit, 'جین') && !str_contains($rawUnit, 'بسته')) {
-            $pairQty += (int)$pairItem['qty'];
-        }
-    }
-}
+$pairQty = PricingService::getPairQtyByUser($db, $userId);
 $pairViolated = PricingService::violatesPairMinimum($pairQty);
 $cartMinimumIssue = null;
 if ($pairViolated) {
@@ -1391,13 +1302,9 @@ if ($pairViolated) {
 /* ═══════════════════════════════════════════════════════════
  * آدرس + گزینه‌های ارسال
  * ═══════════════════════════════════════════════════════════ */
-$addresses = $isGuestCheckout ? [] : AddressService::list($userId);
+$addresses = AddressService::list($userId);
 $selectedAddressId = (int)($_SESSION['checkout_address_id'] ?? 0);
-$selectedAddress   = $selectedAddressId > 0 && !$isGuestCheckout ? AddressService::get($userId, $selectedAddressId) : null;
-if (!$selectedAddress && !empty($_SESSION['guest_checkout_address']) && is_array($_SESSION['guest_checkout_address'])) {
-    $selectedAddress = $_SESSION['guest_checkout_address'];
-    $selectedAddressId = 0;
-}
+$selectedAddress   = $selectedAddressId > 0 ? AddressService::get($userId, $selectedAddressId) : null;
 
 // On the first visit to edit mode, show the address snapshot saved on this order,
 // not an unrelated address left in the customer's checkout session.
@@ -1448,14 +1355,26 @@ if (!$selectedAddress && !empty($addresses)) {
 $shippingOptions = [];
 $selectedMethod  = $_SESSION['checkout_shipping']['method'] ?? '';
 $selectedSlot    = $_SESSION['checkout_shipping']['slot']   ?? '';
-$shippingFee     = (int)($_SESSION['checkout_shipping']['fee'] ?? 0);
+$shippingFee     = 0;
 $shippingFeeInvalid = false;
+$selectedCalcMode = '';
+$autoFreeShipping = false;
 if ($editOrderId > 0 && $editOrder) {
     $shippingFee = (int)$editOrder['shipping_fee'];
-    $selectedMethod = (string)$editOrder['shipping_method'];
+    if (empty($_SESSION['checkout_shipping']['method'])) {
+        $selectedMethod = (string)$editOrder['shipping_method'];
+    }
+}
+if (!$selectedAddress) {
+    $selectedAddressId = 0;
+    unset($_SESSION['checkout_address_id']);
 }
 
-if ($selectedAddress && !$hasIssue && $items) {
+$hasDeliveryAddress = $selectedAddress && (
+    (int)($selectedAddress['id'] ?? 0) > 0
+    || ($editOrderId > 0 && (string)($editOrder['shipping_method'] ?? '') !== 'in_person' && trim((string)($selectedAddress['address'] ?? '')) !== '')
+);
+if (($hasDeliveryAddress || !$addresses || ($selectedAddress && $selectedMethod === 'in_person')) && !$hasIssue && $items) {
     $weightInfo = ShippingService::calculateCartWeight($db, $items);
     $unitCountsNorm = [];
     foreach ($items as $item) {
@@ -1463,38 +1382,63 @@ if ($selectedAddress && !$hasIssue && $items) {
         $key = str_contains($raw, 'جین') ? 'جین' : (str_contains($raw, 'بسته') ? 'بسته' : 'جفتی');
         $unitCountsNorm[$key] = ($unitCountsNorm[$key] ?? 0) + (int)$item['qty'];
     }
+    $shippingContextAddress = $selectedAddress ?: ['province' => 'تهران', 'city' => 'تهران'];
     $shippingOptions = ShippingService::getOptions(
         $db,
-        (string)$selectedAddress['province'],
-        (string)($selectedAddress['city'] ?? ''),
+        (string)$shippingContextAddress['province'],
+        (string)($shippingContextAddress['city'] ?? ''),
         (int)$weightInfo['pairs'],
         (int)$weightInfo['grams'],
         (int)$totalFinal,
         $unitCountsNorm
     );
+    // بدون آدرس مقصد، فقط تحویل حضوری مجاز است؛ پیک/حمل به مقصد نباید قابل انتخاب باشد.
+    if (!$hasDeliveryAddress) {
+        $shippingOptions['methods'] = array_intersect_key(($shippingOptions['methods'] ?? []), ['in_person' => true]);
+    }
 
     if (!empty($shippingOptions['methods'])) {
         // Keep the previous method only if it is still valid for the new destination;
         // always use its freshly calculated fee, never the old order/session fee.
-        if ($selectedMethod === '' || !isset($shippingOptions['methods'][$selectedMethod])) {
+        $freeShippingMethod = $chooseFreeShippingMethod($shippingOptions['methods']);
+        if ($freeShippingMethod !== null) {
+            $selectedMethod = $freeShippingMethod;
+            $autoFreeShipping = true;
+            $selectedSlot = '';
+            if (!empty($shippingOptions['methods'][$selectedMethod]['days'])) {
+                foreach ($shippingOptions['methods'][$selectedMethod]['days'] as $freeDay) {
+                    foreach ($freeDay['slots'] as $freeSlot) {
+                        if (!empty($freeSlot['available'])) {
+                            $selectedSlot = (string)$freeSlot['id'];
+                            break 2;
+                        }
+                    }
+                }
+            }
+        } elseif ($selectedMethod === '' || !isset($shippingOptions['methods'][$selectedMethod])) {
             $selectedMethod = isset($shippingOptions['methods']['post']) ? 'post' : (string)array_key_first($shippingOptions['methods']);
         }
         $selectedShippingOption = $shippingOptions['methods'][$selectedMethod];
         $shippingFee = max(0, (int)($selectedShippingOption['fee'] ?? 0));
         $selectedCalcMode = strtolower(trim((string)($selectedShippingOption['calc']['calc_mode'] ?? '')));
         $shippingFeeInvalid = ($selectedMethod === 'post' && $shippingFee <= 0 && $selectedCalcMode !== 'free');
+        $_SESSION['checkout_shipping'] = [
+            'method' => $selectedMethod,
+            'slot' => $selectedSlot,
+            'order_id' => ($editOrderId > 0 ? $editOrderId : null),
+        ];
     }
 
     // محاسبه‌ی «پرداخت در محل» برای نمایش در خلاصه
     $payOnDeliveryTotal = 0;
-    if ($shippingFee === 0 && $selectedMethod !== 'post') {
-        $payOnDeliveryTotal = $totalFinal; // کل مبلغ کالا در محل پرداخت می‌شود
+    if ($shippingFee === 0 && !in_array($selectedMethod, ['post', 'in_person'], true) && $selectedCalcMode !== 'free') {
+        $payOnDeliveryTotal = $totalFinal;
     }
 }
 
 $grandTotal = $totalFinal + $shippingFee;
 $freeShippingProgress = null;
-if ($selectedAddress && $selectedMethod !== '' && $shippingFee > 0) {
+if ($hasDeliveryAddress && $selectedMethod !== '' && $shippingFee > 0 && !$autoFreeShipping) {
     try {
         $progressStmt = $db->query("SELECT threshold, methods_json FROM shipping_free_rules WHERE is_active=1 AND rule_type='amount' ORDER BY threshold ASC, sort_order ASC");
         foreach ($progressStmt->fetchAll(PDO::FETCH_ASSOC) as $rule) {
@@ -1547,29 +1491,12 @@ ob_start();
     </div>
 <?php else: ?>
 
-    <nav class="checkout-progress-nav" aria-label="مراحل ثبت سفارش">
-        <a class="checkout-progress-nav__step" href="#cart-review">
-            <span class="checkout-progress-nav__number" aria-hidden="true">۱</span>
-            <span>بررسی کالاها</span>
-        </a>
-        <span class="checkout-progress-nav__connector" aria-hidden="true"></span>
-        <a class="checkout-progress-nav__step" href="#shipping">
-            <span class="checkout-progress-nav__number" aria-hidden="true">۲</span>
-            <span>آدرس و ارسال</span>
-        </a>
-        <span class="checkout-progress-nav__connector" aria-hidden="true"></span>
-        <a class="checkout-progress-nav__step" href="#summary">
-            <span class="checkout-progress-nav__number" aria-hidden="true">۳</span>
-            <span>جمع‌بندی و ثبت</span>
-        </a>
-    </nav>
-
     <div class="cart-merged-container">
 
         <!-- ═══════ ستون راست ═══════ -->
         <div class="cart-merged-main">
 
-            <div class="cart-section-header" id="cart-review">
+            <div class="cart-section-header">
                 <h2><?= $editOrderId > 0 ? 'ویرایش سفارش شماره ' . $h($editOrder['order_number']) : 'سبد سفارش' ?></h2>
                 <span class="cart-qty-badge" id="cart-qty-badge"><?= $h($totalQtyDisplay) ?></span>
 
@@ -1698,14 +1625,18 @@ ob_start();
                         <div class="address-current-icon" aria-hidden="true">📍</div>
                         <div class="address-current-content">
                             <div class="address-current-heading">
-                                <strong><?= $h($selectedAddress['label']) ?></strong>
-                                <span class="address-current-badge">آدرس انتخاب‌شده</span>
+                                <strong><?= $selectedMethod === 'in_person' ? 'تحویل حضوری از فروشگاه' : $h($selectedAddress['label']) ?></strong>
+                                <span class="address-current-badge"><?= $selectedMethod === 'in_person' ? 'بدون ارسال به آدرس منزل' : 'آدرس انتخاب‌شده' ?></span>
                             </div>
-                            <p><?= $h($selectedAddress['province']) ?>، <?= $h($selectedAddress['city']) ?> — <?= $h($selectedAddress['address']) ?></p>
-                            <?php if (!empty($selectedAddress['postal_code'])): ?><small>کد پستی: <?= $h($selectedAddress['postal_code']) ?></small><?php endif; ?>
+                            <?php if ($selectedMethod === 'in_person'): ?>
+                                <p>آدرس ثبت‌شده منزل در این سفارش استفاده نمی‌شود؛ نشانی فروشگاه زیر گزینه تحویل حضوری نمایش داده شده است.</p>
+                            <?php else: ?>
+                                <p><?= $h($selectedAddress['province']) ?>، <?= $h($selectedAddress['city']) ?> — <?= $h($selectedAddress['address']) ?></p>
+                                <?php if (!empty($selectedAddress['postal_code'])): ?><small>کد پستی: <?= $h($selectedAddress['postal_code']) ?></small><?php endif; ?>
+                            <?php endif; ?>
                         </div>
                         <button type="button" class="address-change-button" data-address-dialog-open>
-                            <span aria-hidden="true">⌖</span> تغییر آدرس
+                            <span aria-hidden="true">⌖</span> <?= $selectedMethod === 'in_person' ? 'انتخاب آدرس برای ارسال' : 'تغییر آدرس' ?>
                         </button>
                     </div>
 
@@ -1745,7 +1676,7 @@ ob_start();
                 <?php endif; ?>
 
                 <details id="new-address" <?= $selectedAddress ? '' : 'open' ?> class="addr-new-details">
-                    <summary><?= $selectedAddress ? ($isGuestCheckout ? 'ویرایش اطلاعات ارسال' : '+ افزودن آدرس جدید') : 'ثبت اطلاعات ارسال' ?></summary>
+                    <summary><?= $selectedAddress ? '+ افزودن آدرس جدید' : 'ثبت آدرس' ?></summary>
                     <form method="post" class="co-form" id="addrForm" style="margin-top:12px;">
                         <?= csrf_field() ?>
                         <input type="hidden" name="do" value="add_address">
@@ -1754,11 +1685,11 @@ ob_start();
                         <div class="form-row">
                             <div class="form-field">
                                 <label>نام / فروشگاه *</label>
-                                <input type="text" name="label" required value="<?= $h($_POST['label'] ?? ($selectedAddress['label'] ?? '')) ?>">
+                                <input type="text" name="label" required value="<?= $h($_POST['label'] ?? '') ?>">
                             </div>
                             <div class="form-field">
                                 <label>موبایل گیرنده *</label>
-                                <input type="tel" name="receiver_mobile" dir="ltr" required placeholder="09xxxxxxxxx" value="<?= $h($_POST['receiver_mobile'] ?? ($selectedAddress['receiver_mobile'] ?? '')) ?>">
+                                <input type="tel" name="receiver_mobile" dir="ltr" required placeholder="09xxxxxxxxx" value="<?= $h($_POST['receiver_mobile'] ?? '') ?>">
                             </div>
                         </div>
 
@@ -1768,17 +1699,14 @@ ob_start();
                                 <select name="province" id="provinceSelect" required>
                                     <option value="">— انتخاب —</option>
                                     <?php foreach ($provincesList as $pn => $cities): ?>
-                                        <option value="<?= $h($pn) ?>" data-cities="<?= $h(implode('|', $cities)) ?>" <?= (string)($_POST['province'] ?? ($selectedAddress['province'] ?? '')) === (string)$pn ? 'selected' : '' ?>><?= $h($pn) ?></option>
+                                        <option value="<?= $h($pn) ?>" data-cities="<?= $h(implode('|', $cities)) ?>"><?= $h($pn) ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
                             <div class="form-field">
                                 <label>شهر *</label>
-                                <select name="city" id="citySelect" required <?= !empty($selectedAddress['city']) ? '' : 'disabled' ?>>
+                                <select name="city" id="citySelect" required disabled>
                                     <option value="">— ابتدا استان —</option>
-                                    <?php if (!empty($selectedAddress['city'])): ?>
-                                        <option value="<?= $h($selectedAddress['city']) ?>" selected><?= $h($selectedAddress['city']) ?></option>
-                                    <?php endif; ?>
                                 </select>
                             </div>
                         </div>
@@ -1786,20 +1714,20 @@ ob_start();
                         <div class="form-row">
                             <div class="form-field">
                                 <label>نشانی کامل *</label>
-                                <textarea name="address" rows="2" required placeholder="خیابان، کوچه، پلاک..."><?= $h($_POST['address'] ?? ($selectedAddress['address'] ?? '')) ?></textarea>
+                                <textarea name="address" rows="2" required placeholder="خیابان، کوچه، پلاک..."><?= $h($_POST['address'] ?? '') ?></textarea>
                             </div>
                         </div>
 
                         <div class="form-row">
                             <div class="form-field">
                                 <label>کد پستی</label>
-                                <input type="text" name="postal_code" dir="ltr" maxlength="10" placeholder="۱۰ رقم" value="<?= $h($_POST['postal_code'] ?? ($selectedAddress['postal_code'] ?? '')) ?>">
+                                <input type="text" name="postal_code" dir="ltr" maxlength="10" placeholder="۱۰ رقم">
                             </div>
                             <div class="form-field">
                                 <label>پلاک / واحد</label>
                                 <div style="display:flex; gap:6px;">
-                                    <input type="text" name="plate_no" dir="ltr" placeholder="پلاک" value="<?= $h($_POST['plate_no'] ?? ($selectedAddress['plate_no'] ?? '')) ?>">
-                                    <input type="text" name="unit_no" dir="ltr" placeholder="واحد" value="<?= $h($_POST['unit_no'] ?? ($selectedAddress['unit_no'] ?? '')) ?>">
+                                    <input type="text" name="plate_no" dir="ltr" placeholder="پلاک">
+                                    <input type="text" name="unit_no" dir="ltr" placeholder="واحد">
                                 </div>
                             </div>
                         </div>
@@ -1808,25 +1736,31 @@ ob_start();
                             <input type="checkbox" name="is_default" checked> پیش‌فرض
                         </label>
 
-                        <button type="submit" class="btn btn-primary"><?= $isGuestCheckout ? 'ثبت اطلاعات ارسال' : 'ذخیره آدرس' ?></button>
+                        <button type="submit" class="btn btn-primary">ذخیره آدرس</button>
                     </form>
                 </details>
             </div>
 
             <!-- ─── روش پرداخت / ارسال ─── -->
-            <?php if ($selectedAddress && !empty($shippingOptions['methods'])): ?>
-                <div class="cart-section-box">
-                    <h3 class="cart-section-title">روش پرداخت</h3>
+            <?php if (($hasDeliveryAddress || !$addresses || ($selectedAddress && $selectedMethod === 'in_person')) && !empty($shippingOptions['methods'])): ?>
+                <div class="free-shipping-auto-note" id="free-shipping-auto-note" style="<?= $autoFreeShipping ? '' : 'display:none;' ?>">
+                    <strong>ارسال سفارش شما رایگان شد.</strong>
+                    <span>روش ارسال متناسب با مقصد توسط رابطی انتخاب می‌شود؛ نیازی به انتخاب شرکت حمل ندارید. برای پست، تیپاکس و باربری، تحویل مرسوله به شرکت حمل حداکثر تا ۷۲ ساعت کاری پس از تأیید سفارش انجام می‌شود.</span>
+                </div>
+                <div class="cart-section-box" id="shipping-method-panel" style="<?= $autoFreeShipping ? 'display:none;' : '' ?>">
+                    <?php if (!$hasDeliveryAddress && !$selectedAddress): ?>
+                        <p class="pickup-no-address-note">برای تحویل حضوری نیازی به ثبت آدرس گیرنده نیست؛ نشانی فروشگاه زیر گزینه تحویل حضوری نمایش داده می‌شود.</p>
+                    <?php endif; ?>
+                    <h3 class="cart-section-title">روش ارسال و تحویل</h3>
                     <div class="payment-options">
                         <?php foreach ($shippingOptions['methods'] as $mKey => $m):
                             $isActive    = ($selectedMethod === $mKey);
                             $feeAmount   = (int)$m['fee'];
-                            $isPost      = ($mKey === 'post');   // فقط پست آنلاین باید پرداخت شود
-                            $isPaidNow   = ($feeAmount > 0);     // هر روشی که هزینه دارد → پرداخت آنلاین
+                            $isPost      = ($mKey === 'post');
+                            $isPickup    = ($mKey === 'in_person');
                             $isFreeReal  = ((int)$m['fee'] === 0 && strtolower((string)($m['calc']['calc_mode'] ?? '')) === 'free');
                             $isUnknownPostFee = ($mKey === 'post' && (int)$m['fee'] <= 0 && !$isFreeReal);
-                            // پرداخت در محل: هزینه ۰ و پست نیست
-                            $isPayOnDelivery = ($feeAmount === 0 && !$isPost && !$isFreeReal);
+                            $isPayOnDelivery = ($feeAmount === 0 && !$isPost && !$isFreeReal && !$isPickup);
                         ?>
                             <label class="payment-card <?= $isActive ? 'active' : '' ?>">
                                 <input type="radio" name="shipping_method_ui" value="<?= $h($mKey) ?>"
@@ -1842,6 +1776,8 @@ ob_start();
                                                 <span style="color:#166534;">— رایگان 🎁</span>
                                             <?php elseif ($isUnknownPostFee): ?>
                                                 <span style="color:#b91c1c;">— تعرفه نامشخص</span>
+                                            <?php elseif ($isPickup): ?>
+                                                <span class="pay-on-delivery-badge">بدون هزینه ارسال</span>
                                             <?php elseif ($isPayOnDelivery): ?>
                                                 <span class="pay-on-delivery-badge">پرداخت در محل</span>
                                             <?php else: ?>
@@ -1849,9 +1785,16 @@ ob_start();
                                             <?php endif; ?>
                                         </span>
                                     </strong>
-                                    <span><?= !empty($m['days']) ? 'انتخاب تاریخ و بازه' : $h($m['estimate'] ?? '—') ?></span>
+                                    <span><?= $h(trim((string)($m['estimate'] ?? '')) !== '' ? $m['estimate'] : (!empty($m['days']) ? 'انتخاب تاریخ و بازه' : '—')) ?></span>
                                 </div>
                             </label>
+
+                            <?php if ($mKey === 'in_person' && !empty($m['pickup_address'])): ?>
+                                <div class="pickup-store-address" style="<?= $isActive ? '' : 'display:none;' ?>">
+                                    <strong>نشانی فروشگاه برای تحویل حضوری</strong>
+                                    <span><?= $h($m['pickup_address']) ?></span>
+                                </div>
+                            <?php endif; ?>
 
                             <?php if (!empty($m['days'])): ?>
                                 <div class="ship-days-box" data-method="<?= $h($mKey) ?>" style="display:<?= $isActive ? 'block' : 'none' ?>; margin:12px 0 16px;">
@@ -1902,8 +1845,14 @@ ob_start();
                     <span id="shipping-fee-display">
                         <?php if ($shippingFeeInvalid): ?>
                             <span style="color:#b91c1c;">تعرفه ارسال محاسبه نشده</span>
+                        <?php elseif ($selectedMethod === 'in_person'): ?>
+                            <span>بدون هزینه — تحویل حضوری</span>
+                        <?php elseif ($selectedCalcMode === 'free'): ?>
+                            <span style="color:#166534;">رایگان 🎁</span>
+                        <?php elseif ($shippingFee > 0): ?>
+                            <?= $moneyFa($shippingFee) ?>
                         <?php else: ?>
-                            <?= $shippingFee > 0 ? $moneyFa($shippingFee) : ($selectedMethod === 'post' ? 'رایگان' : 'پرداخت در محل') ?>
+                            <span class="pay-on-delivery-badge">پرداخت در محل</span>
                         <?php endif; ?>
                     </span>
                 </div>
@@ -1957,34 +1906,17 @@ ob_start();
                     <input type="hidden" name="address_id" id="input-address-id" value="<?= $selectedAddressId ?>">
                     <input type="hidden" name="shipping_method" id="input-shipping-method" value="<?= $h($selectedMethod) ?>">
                     <input type="hidden" name="shipping_slot" id="input-shipping-slot" value="<?= $h($selectedSlot) ?>">
-                    <input type="hidden" name="shipping_fee" id="input-shipping-fee" value="<?= $shippingFee ?>">
-                    <input type="hidden" name="receiver_name" value="<?= $h(!empty($selectedAddress['receiver_name']) ? $selectedAddress['receiver_name'] : ($selectedAddress['label'] ?? '')) ?>">
-                    <input type="hidden" name="receiver_mobile" value="<?= $h($selectedAddress['receiver_mobile'] ?? '') ?>">
+                    <input type="hidden" id="input-shipping-fee" value="<?= $shippingFee ?>">
+                    <input type="hidden" name="receiver_name" value="<?= $h($_POST['receiver_name'] ?? '') ?>">
+                    <input type="hidden" name="receiver_mobile" value="<?= $h($_POST['receiver_mobile'] ?? '') ?>">
                     <button type="submit" class="checkout-btn" id="checkout-btn"
                         <?= $alertIsError ? 'disabled' : '' ?>>
                         <?= $editOrderId > 0 ? 'ثبت تغییرات همین سفارش' : 'ثبت نهایی سفارش' ?>
                     </button>
                 </form>
 
-                <?php if ($editOrderId === 0): ?>
-                    <dialog class="checkout-otp-dialog" id="checkoutOtpDialog" aria-labelledby="checkoutOtpTitle">
-                        <div class="checkout-otp-card">
-                            <button type="button" class="checkout-otp-close" id="checkoutOtpClose" aria-label="بستن">×</button>
-                            <div class="checkout-otp-icon" aria-hidden="true">✓</div>
-                            <h3 id="checkoutOtpTitle">تأیید شماره موبایل</h3>
-                            <p class="checkout-otp-copy" id="checkoutOtpStatus">برای ادامه سفارش، شماره موبایل گیرنده را تأیید کنید.</p>
-                            <strong class="checkout-otp-mobile" id="checkoutOtpMobile"></strong>
-                            <label class="checkout-otp-label" for="checkoutOtpCode">کد تأیید پیامک‌شده</label>
-                            <input id="checkoutOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی" dir="ltr">
-                            <button type="button" class="checkout-otp-submit" id="checkoutOtpVerify">تأیید و ادامه به پرداخت</button>
-                            <button type="button" class="checkout-otp-resend" id="checkoutOtpResend">ارسال مجدد کد</button>
-                            <button type="button" class="checkout-otp-change" id="checkoutOtpChange">تغییر شماره موبایل</button>
-                        </div>
-                    </dialog>
-                <?php endif; ?>
-
                 <p class="checkout-disclaimer">
-                    پیش از ثبت، موجودی، تخفیف قابل اعمال و هزینه ارسال دوباره بررسی می‌شود. مبلغ قابل پرداخت را در همین خلاصه سفارش ببینید.
+                    قیمت نهایی بر اساس موجودی و تخفیف پلکانی تأیید می‌شود.
                 </p>
             </div>
         </div>
@@ -1993,6 +1925,11 @@ ob_start();
 
     <style>
       .free-shipping-progress{margin:4px 0 14px;padding:11px 12px;border:1px solid #d1fae5;border-radius:12px;background:linear-gradient(135deg,#f0fdf4 0%,#f8fffb 100%)}
+      .free-shipping-auto-note{display:flex;flex-direction:column;gap:4px;margin:12px 0;padding:13px 15px;border:1px solid #cfe8d8;border-radius:13px;background:#f3fbf5;color:#1f5135;font-size:12px;line-height:1.9}
+      .free-shipping-auto-note strong{font-size:13px}
+      .pickup-store-address{display:flex;flex-direction:column;gap:4px;margin:8px 0 14px;padding:12px 14px;border:1px solid #eadfc8;border-radius:12px;background:#fffaf0;color:#6b5630;font-size:12px;line-height:1.9}
+      .pickup-store-address strong{font-size:11px}
+      .pickup-no-address-note{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#f8f6f1;color:#756348;font-size:11px;line-height:1.8}
       .address-current-card{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid #e4e9ef;border-radius:16px;background:linear-gradient(135deg,#fff 0%,#f8fafc 100%);box-shadow:0 8px 22px rgba(15,23,42,.045)}
       .address-current-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#edf4f4;color:#176b69;font-size:21px}
       .address-current-content{min-width:0;flex:1}
@@ -2005,21 +1942,6 @@ ob_start();
       .address-change-button:hover{background:#fbf6eb;border-color:#b99a5c;transform:translateY(-1px)}
       .address-picker-dialog{width:min(560px,calc(100% - 28px));max-width:560px;max-height:min(82vh,760px);padding:0;border:1px solid #e5e9ef;border-radius:20px;background:#fff;color:#263746;box-shadow:0 24px 80px rgba(15,23,42,.24)}
       .address-picker-dialog::backdrop{background:rgba(13,27,40,.52);backdrop-filter:blur(3px)}
-      .checkout-otp-dialog{width:min(420px,calc(100% - 28px));max-width:420px;padding:0;border:1px solid #e6eaf0;border-radius:22px;background:#fff;color:#243746;box-shadow:0 24px 80px rgba(15,23,42,.25)}
-      .checkout-otp-dialog::backdrop{background:rgba(13,27,40,.58);backdrop-filter:blur(3px)}
-      .checkout-otp-card{position:relative;display:grid;gap:12px;padding:28px 24px 22px;text-align:center}
-      .checkout-otp-close{position:absolute;top:12px;left:12px;width:32px;height:32px;border:0;border-radius:10px;background:#f2f4f6;color:#64748b;font-size:22px;cursor:pointer}
-      .checkout-otp-icon{display:grid;place-items:center;width:48px;height:48px;margin:4px auto 0;border-radius:16px;background:#eaf5ef;color:#23734c;font-size:24px;font-weight:900}
-      .checkout-otp-card h3{margin:0;color:#253b49;font-size:18px;font-weight:900}
-      .checkout-otp-copy{margin:0;color:#667783;font-size:12px;line-height:2}
-      .checkout-otp-mobile{direction:ltr;color:#243746;font-size:16px;letter-spacing:1px}
-      .checkout-otp-label{margin-top:5px;text-align:right;color:#344b58;font-size:11px;font-weight:800}
-      .checkout-otp-card input{width:100%;height:48px;box-sizing:border-box;border:1px solid #dce4e9;border-radius:12px;background:#fbfcfd;text-align:center;font:700 20px/1 Tahoma,sans-serif;letter-spacing:8px;outline:none}
-      .checkout-otp-card input:focus{border-color:#6f9ba6;box-shadow:0 0 0 3px rgba(111,155,166,.12)}
-      .checkout-otp-submit,.checkout-otp-resend,.checkout-otp-change{width:100%;min-height:43px;border-radius:11px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
-      .checkout-otp-submit{border:0;background:#1d5261;color:#fff}
-      .checkout-otp-resend{border:1px solid #dce5e9;background:#fff;color:#476572}
-      .checkout-otp-change{border:0;background:transparent;color:#9a6a2e}
       .address-picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 20px 14px;border-bottom:1px solid #eef1f4}
       .address-picker-eyebrow{font-size:9px;letter-spacing:1.6px;color:#b18b4e;font-weight:900}
       .address-picker-head h3{margin:5px 0;font-size:17px;font-weight:900}
@@ -2115,13 +2037,14 @@ ob_start();
             const inputSlot = document.getElementById('input-shipping-slot');
 
             let shippingSaveSequence = 0;
-            function saveShipping(method, slot, fee) {
+            function saveShipping(method, slot) {
                 const sequence = ++shippingSaveSequence;
                 const fd = new FormData();
                 fd.append('do', 'save_shipping');
                 fd.append('method', method);
                 fd.append('slot', slot);
-                fd.append('fee', fee);
+                const editOrderInput = document.querySelector('#placeOrderForm input[name="edit_order_id"]');
+                if (editOrderInput) fd.append('edit_order_id', editOrderInput.value);
                 fetch('/cart', {
                     method: 'POST',
                     body: fd,
@@ -2142,11 +2065,15 @@ ob_start();
                 document.querySelectorAll('.ship-days-box').forEach(box => {
                     box.style.display = box.dataset.method === method ? 'block' : 'none';
                 });
+                const pickupAddress = document.querySelector('.pickup-store-address');
+                if (pickupAddress) pickupAddress.style.display = method === 'in_person' ? 'flex' : 'none';
                 // نمایش هزینه
                 const selectedMethodRadio = document.querySelector('input[name="shipping_method_ui"]:checked');
                 const isFreeMethod = selectedMethodRadio && selectedMethodRadio.dataset.calcMode === 'free';
                 if (fee > 0) {
                     feeDisplay.textContent = window.toFa(fee) + ' تومان';
+                } else if (method === 'in_person') {
+                    feeDisplay.textContent = 'بدون هزینه — تحویل حضوری';
                 } else if (isFreeMethod) {
                     feeDisplay.textContent = 'رایگان 🎁';
                 } else if (method === 'post') {
@@ -2169,118 +2096,31 @@ ob_start();
                     const fee = parseInt(this.dataset.fee) || 0;
                     const method = this.value;
                     const hasDays = this.dataset.hasDays === '1';
+                    if (inputMethod.value !== method) {
+                        inputSlot.value = '';
+                        document.querySelectorAll('input[name="shipping_slot_ui"]').forEach(slot => slot.checked = false);
+                    }
 
                     updateFeeUI(method, fee, hasDays);
 
                     document.querySelectorAll('.payment-card').forEach(c => c.classList.remove('active'));
                     this.closest('.payment-card').classList.add('active');
 
-                    saveShipping(method, inputSlot.value, fee);
+                    saveShipping(method, inputSlot.value);
                 });
             });
 
             document.querySelectorAll('input[name="shipping_slot_ui"]').forEach(s => {
                 s.addEventListener('change', function() {
                     inputSlot.value = this.value;
-                    saveShipping(inputMethod.value, this.value, parseInt(inputFee.value) || 0);
+                    saveShipping(inputMethod.value, this.value);
                 });
             });
 
             /* ─── اعتبارسنجی قبل از ثبت ─── */
             const form = document.getElementById('placeOrderForm');
             if (form) {
-                const otpDialog = document.getElementById('checkoutOtpDialog');
-                const otpStatus = document.getElementById('checkoutOtpStatus');
-                const otpMobile = document.getElementById('checkoutOtpMobile');
-                const otpCode = document.getElementById('checkoutOtpCode');
-                const otpVerify = document.getElementById('checkoutOtpVerify');
-                const otpResend = document.getElementById('checkoutOtpResend');
-                const otpClose = document.getElementById('checkoutOtpClose');
-                const otpChange = document.getElementById('checkoutOtpChange');
-                let otpBusy = false;
-
-                async function checkoutOtpRequest(action, code = '') {
-                    const mobileField = form.querySelector('input[name="receiver_mobile"]');
-                    const nameField = form.querySelector('input[name="receiver_name"]');
-                    const csrfField = form.querySelector('input[name="csrf_token"]');
-                    const mobile = String(mobileField?.value || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-                    const fullName = String(nameField?.value || '');
-                    if (!/^09\d{9}$/.test(mobile)) {
-                        if (otpStatus) otpStatus.textContent = 'شماره موبایل گیرنده معتبر نیست. برای اصلاح، گزینه تغییر شماره موبایل را بزنید.';
-                        return false;
-                    }
-                    const fd = new FormData();
-                    fd.append('action', action);
-                    fd.append('mobile', mobile);
-                    fd.append('full_name', fullName);
-                    fd.append('csrf_token', String(csrfField?.value || ''));
-                    if (code) fd.append('code', code);
-
-                    if (otpBusy) return false;
-                    otpBusy = true;
-                    if (otpStatus) otpStatus.textContent = action === 'send' ? 'در حال ارسال کد تأیید…' : 'در حال بررسی کد…';
-                    try {
-                        const response = await fetch('/api/checkout-verification.php', {
-                            method: 'POST',
-                            body: fd,
-                            headers: {'X-Requested-With': 'XMLHttpRequest'}
-                        });
-                        const data = await response.json().catch(() => null);
-                        if (!response.ok || !data?.ok) {
-                            if (otpStatus) otpStatus.textContent = data?.error || 'درخواست انجام نشد. دوباره تلاش کنید.';
-                            return false;
-                        }
-                        if (action === 'send') {
-                            if (otpStatus) otpStatus.textContent = 'کد تأیید به شماره موبایل اعلام‌شده پیامک شد. لطفاً کد را وارد کنید.';
-                            if (otpMobile) otpMobile.textContent = mobile;
-                            if (otpCode) {
-                                otpCode.value = '';
-                                otpCode.focus();
-                            }
-                        }
-                        return true;
-                    } catch (error) {
-                        if (otpStatus) otpStatus.textContent = 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
-                        return false;
-                    } finally {
-                        otpBusy = false;
-                    }
-                }
-
-                if (otpVerify) {
-                    otpVerify.addEventListener('click', async () => {
-                        const code = String(otpCode?.value || '')
-                            .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
-                            .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-                            .replace(/\D/g, '');
-                        if (!/^\d{6}$/.test(code)) {
-                            if (otpStatus) otpStatus.textContent = 'کد تأیید را به‌صورت ۶ رقم وارد کنید.';
-                            return;
-                        }
-                        const ok = await checkoutOtpRequest('verify', code);
-                        if (ok) {
-                            if (otpStatus) otpStatus.textContent = 'شماره موبایل تأیید شد؛ در حال انتقال به پرداخت…';
-                            otpVerify.disabled = true;
-                            form.submit();
-                        }
-                    });
-                }
-
-                if (otpResend) otpResend.addEventListener('click', () => checkoutOtpRequest('send'));
-                if (otpClose) otpClose.addEventListener('click', () => otpDialog?.close());
-                if (otpChange) {
-                    otpChange.addEventListener('click', () => {
-                        otpDialog?.close();
-                        const addressDetails = document.getElementById('new-address');
-                        if (addressDetails) {
-                            addressDetails.open = true;
-                            addressDetails.scrollIntoView({behavior: 'smooth', block: 'center'});
-                            addressDetails.querySelector('input[name="receiver_mobile"]')?.focus();
-                        }
-                    });
-                }
-
-                form.addEventListener('submit', async function(e) {
+                form.addEventListener('submit', function(e) {
                     const method = inputMethod.value;
                     const selectedRadio = document.querySelector('input[name="shipping_method_ui"]:checked');
                     if (!method) {
@@ -2291,15 +2131,7 @@ ob_start();
                     if (selectedRadio && selectedRadio.dataset.hasDays === '1' && !inputSlot.value) {
                         e.preventDefault();
                         alert('لطفاً تاریخ و بازه ارسال را انتخاب کنید.');
-                        return;
                     }
-                    <?php if ($editOrderId === 0): ?>
-                    e.preventDefault();
-                    if (!otpDialog) return;
-                    if (otpMobile) otpMobile.textContent = String(form.querySelector('input[name="receiver_mobile"]')?.value || '');
-                    if (typeof otpDialog.showModal === 'function') otpDialog.showModal();
-                    await checkoutOtpRequest('send');
-                    <?php endif; ?>
                 });
             }
 
@@ -2326,6 +2158,10 @@ ob_start();
                 const text = document.getElementById('free-shipping-progress-text');
                 const bar = document.getElementById('free-shipping-progress-bar');
                 if (!wrap || !text || !bar || !shipping) return;
+                if (shipping.auto_free) {
+                    wrap.style.display = 'none';
+                    return;
+                }
                 if (shipping.free) {
                     wrap.style.display = 'block'; text.textContent = '🎉 ارسال این روش برای سفارش شما رایگان شد.'; bar.style.width = '100%'; return;
                 }
@@ -2339,16 +2175,28 @@ ob_start();
 
             function applyShippingUpdate(shipping) {
                 if (!shipping) return;
+                const panel = document.getElementById('shipping-method-panel');
+                const autoFreeNote = document.getElementById('free-shipping-auto-note');
+                if (panel) panel.style.display = shipping.auto_free ? 'none' : '';
+                if (autoFreeNote) autoFreeNote.style.display = shipping.auto_free ? 'flex' : 'none';
                 const method = shipping.method || inputMethod.value;
                 document.querySelectorAll('input[name="shipping_method_ui"]').forEach(radio => {
                     const option = shipping.methods && shipping.methods[radio.value];
-                    if (!option) return;
+                    const card = radio.closest('.payment-card');
+                    const daysBox = document.querySelector('.ship-days-box[data-method="' + radio.value + '"]');
+                    if (!option) {
+                        if (card) card.style.display = 'none';
+                        if (daysBox) daysBox.style.display = 'none';
+                        return;
+                    }
+                    if (card) card.style.display = '';
                     radio.dataset.fee = String(option.fee);
                     radio.dataset.calcMode = option.calc_mode || '';
                     const label = radio.closest('.payment-card')?.querySelector('[data-fee-label]');
                     if (!label) return;
                     if (option.free) label.innerHTML = '<span style="color:#166534;">— رایگان 🎁</span>';
                     else if (option.fee > 0) label.textContent = '— ' + window.toFa(option.fee) + ' تومان';
+                    else if (radio.value === 'in_person') label.innerHTML = '<span class="pay-on-delivery-badge">بدون هزینه ارسال</span>';
                     else if (radio.value === 'post') label.innerHTML = '<span style="color:#b91c1c;">— تعرفه نامشخص</span>';
                     else label.innerHTML = '<span class="pay-on-delivery-badge">پرداخت در محل</span>';
                 });
@@ -2358,6 +2206,13 @@ ob_start();
                     document.querySelectorAll('.payment-card').forEach(card => card.classList.toggle('active', card.contains(selected)));
                     updateFeeUI(method, Number(shipping.fee) || 0, selected.dataset.hasDays === '1');
                 }
+                if (typeof shipping.slot === 'string') {
+                    inputSlot.value = shipping.slot;
+                    document.querySelectorAll('input[name="shipping_slot_ui"]').forEach(slot => {
+                        slot.checked = slot.value === shipping.slot;
+                    });
+                }
+                inputMethod.value = method;
                 if (shipping.invalid) {
                     feeDisplay.textContent = 'تعرفه ارسال محاسبه نشده';
                     const btn = document.getElementById('checkout-btn'); if (btn) btn.disabled = true;
@@ -2409,11 +2264,6 @@ ob_start();
                     if (!data.ok) {
                         alert(data.error || 'تغییر تعداد انجام نشد.');
                         // فقط در صورت رد سرور، ریفرش برای همگام‌سازی
-                        window.location.reload();
-                        return;
-                    }
-
-                    if (data.reload) {
                         window.location.reload();
                         return;
                     }
@@ -2571,6 +2421,9 @@ ob_start();
             /* ⭐ بروزرسانی badge تعداد و هشدار حداقل جفت */
             recomputeQtyBadge();
             recalcPairMinFromDOM();
+
+            // پس از تغییر تعداد یا حذف کالا، سبد شناور نیز بدون رفرش صفحه همگام شود.
+            window.dispatchEvent(new Event('rabeti:cart-updated'));
         }
 
         /* ⭐ بروزرسانی «۱۲ جین + ۵ جفت» در هدر سبد */

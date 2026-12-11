@@ -4,8 +4,25 @@ declare(strict_types=1);
 
 header('Content-Type: text/html; charset=UTF-8');
 
-/* ۱) لود bootstrap از مسیر واقعی پروژه */
-require_once __DIR__ . '/../sock-b2b/config/bootstrap.php';
+$bootstrapCandidates = [
+    __DIR__ . '/../config/bootstrap.php',
+    __DIR__ . '/../sock-b2b/config/bootstrap.php',
+];
+
+$bootstrapLoaded = false;
+
+foreach ($bootstrapCandidates as $bootstrapPath) {
+    if (is_file($bootstrapPath)) {
+        require_once $bootstrapPath;
+        $bootstrapLoaded = true;
+        break;
+    }
+}
+
+if (!$bootstrapLoaded) {
+    http_response_code(500);
+    exit('خطا: فایل تنظیمات اصلی پروژه پیدا نشد.');
+}
 
 /* ۲) حالا ROOT_PATH تعریف شده — بقیه فایل‌ها را با آن لود کن */
 require_once ROOT_PATH . '/config/database.php';

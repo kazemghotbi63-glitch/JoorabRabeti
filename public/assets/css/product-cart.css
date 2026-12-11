@@ -1,0 +1,22 @@
+/* Product cart controls — warm Rabeti palette */
+.rabeti-cart{width:100%;margin-top:10px}
+.rabeti-cart .rct-add{position:relative;isolation:isolate;overflow:hidden;display:block;width:100%;height:40px;padding:0 14px;border:1px solid rgba(201,169,97,.42);border-radius:11px;background:linear-gradient(125deg,#806044 0%,#6b4a2f 52%,#4a2c1a 100%);color:#fff;font-family:inherit;font-size:.88rem;font-weight:850;cursor:pointer;box-shadow:0 5px 13px rgba(74,44,26,.16),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.rabeti-cart .rct-add:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.2) 50%,transparent 75%);transform:translateX(-120%);transition:transform .55s ease}
+.rabeti-cart .rct-add:hover{filter:brightness(1.07);transform:translateY(-2px);box-shadow:0 9px 18px rgba(74,44,26,.2),inset 0 1px 0 rgba(255,255,255,.2)}
+.rabeti-cart .rct-add:hover:before{transform:translateX(120%)}
+.rabeti-cart .rct-add:active{transform:translateY(0) scale(.99)}
+.rabeti-cart .rct-add:disabled{opacity:.6;cursor:wait}
+.rabeti-cart .rct-counter{display:flex;align-items:center;width:100%;height:40px;background:linear-gradient(135deg,#fffdf9,#f7efe3);border:1px solid #e4d4bd;border-radius:11px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(74,44,26,.04)}
+.rabeti-cart .rct-counter[hidden],.rabeti-cart .rct-btn[hidden],.rabeti-cart .rct-add[hidden]{display:none}
+.rabeti-cart .rct-btn{flex:0 0 42px;height:100%;padding:0;background:transparent;border:0;color:#8f7138;font-family:inherit;font-size:1.25rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .18s ease,color .18s ease}
+.rabeti-cart .rct-btn:hover{background:rgba(201,169,97,.16);color:#4a2c1a}
+.rabeti-cart .rct-btn:active{background:rgba(201,169,97,.25)}
+.rabeti-cart .rct-btn:disabled{opacity:.45;cursor:wait}
+.rabeti-cart .rct-trash{color:#c53d3d}
+.rabeti-cart .rct-trash:hover{background:rgba(197,61,61,.10);color:#b42318}
+.rabeti-cart .rct-trash svg{width:18px;height:18px}
+.rabeti-cart .rct-num{flex:1 1 auto;width:100%;min-width:0;height:100%;padding:0;border:0;border-right:1px solid #e4d4bd;border-left:1px solid #e4d4bd;text-align:center;background:transparent;font-family:inherit;font-size:1rem;font-weight:900;color:#4a2c1a}
+.rabeti-cart .rct-num:focus{outline:2px solid #c9a961;outline-offset:-3px;border-radius:5px}
+.rabeti-cart.is-busy{opacity:.75;pointer-events:none}
+.prod-card.is-in-cart .in-cart-badge{display:flex}
+@media(prefers-reduced-motion:reduce){.rabeti-cart .rct-add,.rabeti-cart .rct-add:before,.rabeti-cart .rct-btn{transition:none}}

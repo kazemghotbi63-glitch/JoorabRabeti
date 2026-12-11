@@ -72,7 +72,8 @@ function fin_jalali(?string $mysqlDate): string
     $jm = ($d < 186) ? 1 + intdiv($d, 31) : 7 + intdiv($d - 186, 30);
     $jd = 1 + (($d < 186) ? $d % 31 : ($d - 186) % 30);
 
-    return $jy . '/' . str_pad((string)$jm, 2, '0', STR_PAD_LEFT) . '/' . str_pad((string)$jd, 2, '0', STR_PAD_LEFT);
+    $out = $jy . '/' . str_pad((string)$jm, 2, '0', STR_PAD_LEFT) . '/' . str_pad((string)$jd, 2, '0', STR_PAD_LEFT);
+    return function_exists('fa_digits') ? fa_digits($out) : $out;
 }
 
 /* ═══ پارس ورودی تاریخ — شمسی یا میلادی هر دو قبول ═══ */
@@ -186,7 +187,7 @@ function fin_rangeForm(string $action, array $hidden = []): void
             از تاریخ (شمسی — مثال ۱۴۰۵/۰۷/۰۱)
         </label>
         <input type="text" name="from" dir="ltr" placeholder="1405/07/01"
-            value="' . htmlspecialchars(substr($from, 0, 10)) . '"
+            value="' . htmlspecialchars($fromFa) . '"
             style="padding:8px 10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit;">
         <small style="display:block;margin-top:3px;color:#94a3b8;font-size:10px;">
             فعلی: ' . $fromFa . '
@@ -198,7 +199,7 @@ function fin_rangeForm(string $action, array $hidden = []): void
             تا تاریخ
         </label>
         <input type="text" name="to" dir="ltr" placeholder="1405/07/30"
-            value="' . htmlspecialchars(substr($to, 0, 10)) . '"
+            value="' . htmlspecialchars($toFa) . '"
             style="padding:8px 10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit;">
         <small style="display:block;margin-top:3px;color:#94a3b8;font-size:10px;">
             فعلی: ' . $toFa . '

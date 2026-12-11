@@ -134,23 +134,51 @@ if ($isCustomer && class_exists('PricingService')) {
     }
 }
 
-/* ─── تعداد سبد خرید ─── */
+/* ─── شمارنده سبک سبد خرید؛ جزئیات مبلغ از API همگام می‌شود ─── */
 $cartCount = 0;
+$cartProductCount = 0;
+$cartSubtotal = 0; // Initial placeholder; desktop cart is hydrated from /api/cart.
 $customerId = $isCustomer ? (int)($_SESSION['customer_id'] ?? 0) : 0;
 if ($customerId > 0) {
     try {
         $stmt = db()->prepare("
-            SELECT COALESCE(SUM(ci.qty), 0)
+            SELECT COALESCE(SUM(ci.qty), 0) AS item_count, COUNT(*) AS product_count
             FROM cart_items AS ci
             INNER JOIN carts AS c ON c.id = ci.cart_id
             WHERE c.user_id = ? AND c.status = 'active'
         ");
         $stmt->execute([$customerId]);
-        $cartCount = max(0, (int)$stmt->fetchColumn());
+        $cartMeta = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        $cartCount = max(0, (int)($cartMeta['item_count'] ?? 0));
+        $cartProductCount = max(0, (int)($cartMeta['product_count'] ?? 0));
     } catch (Throwable $e) {
         error_log('Rabeti layout cart count: ' . $e->getMessage());
     }
 }
+
+$layoutPageName = basename($_SERVER['PHP_SELF'] ?? '');
+$showDesktopCart = $isCustomer && !$isAdmin && !in_array($layoutPageName, [
+    'cart.php',
+    'checkout.php',
+    'payment.php',
+    'callback.php'
+], true);
+
+$formatCartFa = static function ($value): string {
+    return strtr(number_format((float)$value), [
+        '0' => '۰',
+        '1' => '۱',
+        '2' => '۲',
+        '3' => '۳',
+        '4' => '۴',
+        '5' => '۵',
+        '6' => '۶',
+        '7' => '۷',
+        '8' => '۸',
+        '9' => '۹',
+        ',' => '٬'
+    ]);
+};
 
 $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     ? trim((string)$_GET['q'])
@@ -198,12 +226,17 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 
     <?php
 
-    $coreCssVersion = '1003';
+    $coreCssVersion = '1004';
     ?>
     <link rel="stylesheet" href="/assets/css/core.min.css?v=<?= $coreCssVersion ?>">
     <link rel="stylesheet" href="/assets/css/header-search.css?v=1">
     <link rel="stylesheet" href="/assets/css/search-autocomplete.css?v=2">
-    <link rel="stylesheet" href="/assets/css/storefront-elite.css?v=2">
+    <?php if ($showDesktopCart): ?>
+        <link rel="stylesheet" href="/assets/css/desktop-cart-float.css?v=4">
+    <?php endif; ?>
+    <?php if ($showDesktopCart): ?>
+        <script src="/assets/js/desktop-cart-float.js?v=5" defer></script>
+    <?php endif; ?>
 
     <?php
     // لود CSS اختصاصی صفحه تماس و درباره ما (فقط در همین دو صفحه)
@@ -411,8 +444,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     </style>
 </head>
 
-<body class="app-body <?= basename($_SERVER['PHP_SELF'] ?? '') === 'products.php' ? 'is-products-page' : '' ?>">
-    <a class="rabeti-skip-link" href="#mainContent">رفتن به محتوای اصلی</a>
+<body class="app-body <?= basename($_SERVER['PHP_SELF'] ?? '') === 'products.php' ? 'is-products-page' : '' ?><?= ($showDesktopCart && $cartProductCount > 0) ? ' has-mobile-cart-total' : '' ?>">
     <!-- ══════════ نوار اعلان هوشمند؛ محتوای آن از دیتابیس خوانده می‌شود ══════════ -->
     <?php if (!empty($announcementMessages)): ?>
         <div class="r6-announce" data-r6-announcement data-interval="<?= (int)$announcementInterval ?>"
@@ -606,6 +638,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <?php elseif ($isCustomer): ?>
                         <div class="header-user-vip" style="display: flex; align-items: center; gap: 8px;">
                             <span class="header-account-name"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
+                            <a href="/account/profile" class="header-account-btn">پروفایل من</a>
 
 
                         </div>
@@ -712,6 +745,16 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 
             <?php elseif ($isCustomer): ?>
 
+                <a href="/account/profile" class="r6-drawer-link">
+                    <span class="r6-link-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
+                        </svg>
+                    </span>
+                    <span class="r6-link-text">پروفایل من</span>
+                </a>
+
                 <a href="/account-orders" class="r6-drawer-link">
                     <span class="r6-link-icon">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -724,6 +767,12 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
             <?php endif; ?>
 
 
+            <!-- مجله رابطی -->
+            <a href="/magazine" class="r6-drawer-link">
+                <span class="r6-link-icon" aria-hidden="true">✦</span>
+                <span class="r6-link-text">مجله رابطی</span>
+            </a>
+
             <!-- محصولات -->
             <a href="/products" class="r6-drawer-link">
                 <span class="r6-link-icon">
@@ -735,17 +784,6 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                 <span class="r6-link-text">محصولات</span>
             </a>
 
-
-            <!-- سفارش سریع عمده -->
-            <a href="/quick-order" class="r6-drawer-link">
-                <span class="r6-link-icon">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M4 5h16M4 12h16M4 19h10" />
-                        <path d="m17 16 3 3 3-3" />
-                    </svg>
-                </span>
-                <span class="r6-link-text">سفارش سریع</span>
-            </a>
 
             <!-- پرفروش‌ها -->
             <a href="/products?sort=best" class="r6-drawer-link">
@@ -847,7 +885,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 
     <!-- ══════════ محتوا ══════════ -->
 
-    <main class="container page-shell" id="mainContent" tabindex="-1">
+    <main class="container page-shell">
         <?= $content ?? '' ?>
     </main>
 
@@ -893,6 +931,8 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                                 <b>راهنما</b>
                                 <a href="/contact">شرایط سفارش</a>
                                 <a href="/contact">ارسال و پرداخت</a>
+                                <a href="/terms">قوانین و شرایط استفاده</a>
+                                <a href="/privacy">سیاست حریم خصوصی</a>
                             </div>
 
                             <div class="r6-footer-col">
@@ -908,24 +948,6 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <!-- ═══ نسخه فشرده و لاکچری فوتر ═══ -->
                     <div class="r6-footer-contact" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 20px;">
 
-                        <!-- کارخانه -->
-                        <div style="background: #fff; border-radius: 14px; padding: 16px 18px; border: 1px solid #eee; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
-                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                                <span style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #e8f5e9, #c8e6c9); color: #2e7d32; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2 20h20M4 20V8l6 4V8l6 4V4h4v16" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 20v-4h2v4M15 20v-4h2v4" />
-                                    </svg>
-                                </span>
-                                <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #1a1a1a;">کارخانه</h3>
-                            </div>
-                            <p style="margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: #555;">
-                                بازار حاج قاسم، کوچه علیرضا زمان، پلاک ۱۸
-                            </p>
-                            <a href="tel:02155890915" style="font-size: 13.5px; color: #2e7d32; text-decoration: none; font-weight: 600; direction: ltr; display: inline-block;">
-                                ۰۲۱-۵۵۸۹۰۹۱۵
-                            </a>
-                        </div>
 
                         <!-- دفتر فروش -->
                         <div style="background: #fff; border-radius: 14px; padding: 16px 18px; border: 1px solid #eee; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
@@ -935,7 +957,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01" />
                                     </svg>
                                 </span>
-                                <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #1a1a1a;">دفتر فروش</h3>
+                                <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #1a1a1a;"> (خرید حضوری)دفتر فروش</h3>
                             </div>
                             <p style="margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: #555;">
                                 بازار حاج قاسم، کوچه چراغ برق، کوچه حلم‌زاده، پلاک ۱۶، واحد ۱
@@ -954,7 +976,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 22V12h6v10" />
                                     </svg>
                                 </span>
-                                <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #1a1a1a;">فروشگاه</h3>
+                                <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #1a1a1a;">نمایشگاه(Showroom)</h3>
                             </div>
                             <p style="margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: #555;">
                                 بازار بزرگ تهران — بازار عباس‌آباد، سرای لطفی‌پور، پلاک ۲۲
@@ -963,9 +985,41 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                                 ۰۹۱۹-۷۶۹-۳۱۴۹
                             </a>
                         </div>
-
+                        <!-- کارخانه -->
+                        <div style="background: #fff; border-radius: 14px; padding: 16px 18px; border: 1px solid #eee; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                <span style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #e8f5e9, #c8e6c9); color: #2e7d32; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2 20h20M4 20V8l6 4V8l6 4V4h4v16" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 20v-4h2v4M15 20v-4h2v4" />
+                                    </svg>
+                                </span>
+                                <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #1a1a1a;">کارخانه</h3>
+                            </div>
+                            <p style="margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: #555;">
+                                بازار حاج قاسم، کوچه علیرضا زمان، پلاک ۱۸
+                            </p>
+                            <a href="tel:02155890915" style="font-size: 13.5px; color: #2e7d32; text-decoration: none; font-weight: 600; direction: ltr; display: inline-block;">
+                                ۰۲۱-۵۵۸۹۰۹۱۵
+                            </a>
+                        </div>
                     </div>
+                    <a
+    href="https://trustseal.enamad.ir/?id=8866586&Code=SQLq5Tag4Al70M9vme5WCNhDew9l0QB3"
+    target="_blank"
+    rel="noopener"
+    referrerpolicy="origin"
+    aria-label="مشاهده نماد اعتماد الکترونیکی">
 
+    <img
+        src="https://trustseal.enamad.ir/logo.aspx?id=8866586&Code=SQLq5Tag4Al70M9vme5WCNhDew9l0QB3"
+        alt="نماد اعتماد الکترونیکی"
+        referrerpolicy="origin"
+        loading="lazy"
+        style="display:block;max-width:110px;height:auto;cursor:pointer"
+        code="SQLq5Tag4Al70M9vme5WCNhDew9l0QB3">
+
+</a>
                     <!-- کپی‌رایت -->
                     <div class="r6-footer-bottom">
                         <span>&copy;طراحی و سئو <b><i> Thurnder_Web ⚡ </i></b></span>
@@ -1049,13 +1103,13 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <div class="form-field">
                         <label>رمز عبور <i>*</i></label>
                         <input type="password" name="password" dir="ltr"
-                            autocomplete="new-password" placeholder="حداقل ۴ کاراکتر" required>
+                            autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="دقیقاً ۴ رقم" required>
                     </div>
 
                     <div class="form-field">
                         <label>تکرار رمز عبور <i>*</i></label>
                         <input type="password" name="password2" dir="ltr"
-                            autocomplete="new-password" required>
+                            autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
                     </div>
 
                 </form>
@@ -1119,11 +1173,11 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <div class="form-field">
                         <label>رمز عبور جدید</label>
                         <input type="password" id="forgotNewPass" dir="ltr"
-                            placeholder="حداقل ۴ کاراکتر" required>
+                            inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="دقیقاً ۴ رقم" required>
                     </div>
                     <div class="form-field">
                         <label>تکرار رمز عبور جدید</label>
-                        <input type="password" id="forgotNewPass2" dir="ltr" required>
+                        <input type="password" id="forgotNewPass2" dir="ltr" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
                     </div>
 
                     <button type="button" class="btn btn-primary co-submit" id="forgotResetBtn">
@@ -1215,6 +1269,39 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 
     </nav>
 
+    <?php if ($showDesktopCart): ?>
+        <aside class="mobile-cart-total is-loading" id="mobileCartTotal" aria-label="جمع سبد خرید">
+            <a href="/cart" class="mobile-cart-total__link">
+                <span class="mobile-cart-total__label">مبلغ سبد خرید</span>
+                <strong id="mobileCartTotalAmount"><?= $formatCartFa($cartSubtotal) ?> تومان</strong>
+                <span class="mobile-cart-total__action">مشاهده سبد <span aria-hidden="true">←</span></span>
+            </a>
+        </aside>
+    <?php endif; ?>
+
+    <?php if ($showDesktopCart): ?>
+        <aside class="desktop-cart-float is-loading" id="desktopCartFloat" aria-label="سبد خرید شناور">
+            <a class="desktop-cart-float__main" href="/cart" aria-label="مشاهده سبد خرید">
+                <span class="desktop-cart-float__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="20" r="1.4"></circle>
+                        <circle cx="18" cy="20" r="1.4"></circle>
+                        <path d="M2.5 3h2l2.7 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6"></path>
+                    </svg>
+                </span>
+                <span class="desktop-cart-float__copy">
+                    <strong>سبد خرید شما</strong>
+                    <small id="desktopCartFloatCount"><?= $formatCartFa($cartProductCount) ?> محصول · <?= $formatCartFa($cartCount) ?> عدد</small>
+                </span>
+                <span class="desktop-cart-float__total">
+                    <small>جمع محصولات</small>
+                    <strong id="desktopCartFloatTotal"><?= $formatCartFa($cartSubtotal) ?> تومان</strong>
+                </span>
+                <span class="desktop-cart-float__action">مشاهده سبد <span aria-hidden="true">←</span></span>
+            </a>
+        </aside>
+    <?php endif; ?>
+
     <!-- منوی شبکه‌های اجتماعی (بالای نوار) -->
     <div class="social-popup" id="socialPopup" aria-hidden="true" inert>
         <a href="https://wa.me/989197693149" target="_blank" rel="noopener" class="social-popup-btn whatsapp" aria-label="واتساپ">
@@ -1290,13 +1377,13 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
         })();
     </script>
 
-    <script src="/assets/js/jalali.js" defer></script>
+    <script src="/assets/js/jalali.js?v=1015" defer></script>
 
     <script>
         window.RABETI_AUTH = <?= $isLoggedIn ? 'true' : 'false' ?>;
     </script>
 
-    <script src="/assets/js/app.js?v=1018" defer></script>
+    <script src="/assets/js/app.js?v=1019" defer></script>
     <script src="/assets/js/search-autocomplete.js?v=2" defer></script>
 
     <!-- ═══ Toast ═══ -->

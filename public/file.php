@@ -6,13 +6,22 @@ declare(strict_types=1);
  * دسترسی مستقیم به uploads/receipts و uploads/custom-orders در .htaccess بسته است.
  */
 
+$__bootstrapLoaded = false;
 foreach ([__DIR__ . '/../sock-b2b/config/bootstrap.php', __DIR__ . '/../config/bootstrap.php'] as $__b) {
     if (is_file($__b)) {
         require_once $__b;
+        $__bootstrapLoaded = true;
         break;
     }
 }
 unset($__b);
+
+if (!$__bootstrapLoaded || !defined('ROOT_PATH') || !defined('PUBLIC_PATH')) {
+    http_response_code(503);
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: no-store');
+    exit('سرویس فایل موقتاً در دسترس نیست.');
+}
 
 require_once ROOT_PATH . '/config/database.php';
 require_once ROOT_PATH . '/config/auth.php';
@@ -37,12 +46,25 @@ if (
 $area = $m[1];
 $root = realpath(PUBLIC_PATH . '/uploads/' . $area);
 $abs  = realpath(PUBLIC_PATH . '/' . $rel);
+$trackingCode = null;
+
+if ($area === 'custom-orders') {
+    $trackingCode = explode('/', $m[2])[0] ?? '';
+}
 
 if ($root === false || $abs === false || !str_starts_with($abs, $root . DIRECTORY_SEPARATOR) || !is_file($abs)) {
     private_file_deny(404);
 }
 
-$customerId = (int)($_SESSION['customer_id'] ?? 0);
+if ($area === 'custom-orders') {
+    // A verified guest may only access files beneath that exact tracking-code folder.
+    $orderRoot = realpath($root . DIRECTORY_SEPARATOR . $trackingCode);
+    if ($orderRoot === false || !str_starts_with($abs, $orderRoot . DIRECTORY_SEPARATOR)) {
+        private_file_deny(404);
+    }
+}
+
+$customerId = is_customer_logged_in() ? (int)($_SESSION['customer_id'] ?? 0) : 0;
 $allowed    = is_admin_logged_in();
 
 if (!$allowed) {
@@ -52,17 +74,21 @@ if (!$allowed) {
         $owner   = $stmt->fetchColumn();
         $allowed = $customerId > 0 && $owner !== false && (int)$owner === $customerId;
     } else {
-        $trackingCode = explode('/', $m[2])[0];
         $stmt = db()->prepare('SELECT id, user_id FROM custom_orders WHERE tracking_code = ? LIMIT 1');
         $stmt->execute([$trackingCode]);
         $co = $stmt->fetch();
         if ($co) {
             $granted = array_map('intval', (array)($_SESSION['co_access'] ?? []));
+            $grantTimes = (array)($_SESSION['co_access_at'] ?? []);
+            $grantAt = (int)($grantTimes[(int)$co['id']] ?? 0);
+            $grantIsFresh = $grantAt > 0 && $grantAt >= (time() - 1800);
             $ownerId = $co['user_id'] !== null ? (int)$co['user_id'] : null;
-            /* co_access فقط بعد از تأیید کد پیگیری + موبایل در همین نشست ثبت می‌شود
-               و هنگام ورود/خروج پاک می‌شود؛ همان سیاست صفحهٔ پیگیری. */
+            /* Guest grants expire and are revoked as soon as the order is claimed by an account. */
+            $guestGrantValid = $ownerId === null
+                && $grantIsFresh
+                && in_array((int)$co['id'], $granted, true);
             $allowed = ($customerId > 0 && $ownerId === $customerId)
-                || in_array((int)$co['id'], $granted, true);
+                || $guestGrantValid;
         }
     }
 }

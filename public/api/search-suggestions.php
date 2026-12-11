@@ -69,8 +69,10 @@ if ($query === '') {
     $respond(['ok' => true, 'query' => '', 'categories' => [], 'products' => []]);
 }
 
-$like = '%' . $query . '%';
-$startsWith = $query . '%';
+/* F-37: escape نویسه‌های عام % و _ در پارامتر LIKE (وابسته به ورودی کاربر) */
+$escapedQuery = strtr($query, ['\\' => '\\\\', '%' => '\\%', '_' => '\\_']);
+$like = '%' . $escapedQuery . '%';
+$startsWith = $escapedQuery . '%';
 
 try {
     $pdo = db();

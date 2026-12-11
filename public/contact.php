@@ -93,6 +93,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
+        // حداکثر ۵ پیام در هر IP طی ۱۵ دقیقه؛ از ارسال انبوه فرم تماس جلوگیری می‌شود.
+        $contactIp = (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+        if (rate_limit_exceeded('contact_form_ip', $contactIp, 5, 900)) {
+            $errors['general'] = 'تعداد پیام‌های ارسالی بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.';
+        } else {
+            rate_limit_hit('contact_form_ip', $contactIp);
+        }
+    }
+
+    if (!$errors) {
         $message = $old['message'];
         if ($old['company'] !== '') {
             $message = '[فروشگاه/شرکت: ' . $old['company'] . "]\n" . $message;
@@ -201,7 +211,11 @@ ob_start();
         <!-- FORM -->
         <div class="rbt-form-panel">
 
-            <?php if ($saved): ?>
+            <?php if (!empty($errors['general'])): ?>
+    <div class="rbt-form-error" role="alert"><?= $e($errors['general']) ?></div>
+<?php endif; ?>
+
+<?php if ($saved): ?>
 
                 <div class="rbt-success">
                     <div class="rbt-success-icon">

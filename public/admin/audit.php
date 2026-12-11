@@ -8,6 +8,7 @@ foreach ($__bp as $__b) { if (is_file($__b)) { require_once $__b; break; } }
 unset($__bp, $__b);
 require_once ROOT_PATH . '/config/database.php';
 require_once ROOT_PATH . '/config/auth.php';
+require_once ROOT_PATH . '/app/services/CsvExporter.php';
 
 require_admin();
 
@@ -67,11 +68,8 @@ $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
 /* ─── CSV export ─── */
 $export = ($_GET['export'] ?? '') === 'csv';
 if ($export) {
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="audit-' . date('Y-m-d') . '.csv"');
-    $out = fopen('php://output', 'w');
-    fprintf($out, "\xEF\xBB\xBF");
-    fputcsv($out, ['شناسه', 'زمان', 'کاربر', 'عملیات', 'موجودیت', 'شناسه موجودیت', 'IP']);
+    $csv = new CsvExporter('audit-' . date('Y-m-d'));
+    $csv->header(['شناسه', 'زمان', 'کاربر', 'عملیات', 'دلیل', 'موجودیت', 'شناسه موجودیت', 'IP', 'context']);
 }
 
 $perPage = $export ? 100000 : 100;
@@ -97,8 +95,7 @@ $activeMenu = 'system-audit';
 $pageTitle  = 'رویدادها';
 
 if ($export) {
-    // هدر CSV با ستون‌های جدید reason/context
-    fputcsv($out, ['شناسه', 'زمان', 'کاربر', 'عملیات', 'دلیل', 'موجودیت', 'شناسه موجودیت', 'IP', 'context']);
+    // خروجی با خنثی‌سازی فرمول‌های صفحه‌گسترده در CsvExporter
     foreach ($logs as $l) {
         $ctx = '';
         if (!empty($l['context'])) {
@@ -114,7 +111,7 @@ if ($export) {
                 $ctx = (string)$l['context'];
             }
         }
-        fputcsv($out, [
+        $csv->row([
             $l['id'],
             $l['created_at'],
             $l['user_name'] ?? '—',
@@ -126,8 +123,7 @@ if ($export) {
             $ctx,
         ]);
     }
-    fclose($out);
-    exit;
+    $csv->end();
 }
 
 ob_start();

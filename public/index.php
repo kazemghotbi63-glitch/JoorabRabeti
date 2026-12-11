@@ -118,6 +118,26 @@ foreach ($parentCategories as $parent) {
     $parentProductCounts[$pid] = $total;
 }
 
+/* برندهای فعال دارای صفحه اختصاصی؛ مستقل از دسته‌بندی‌ها */
+$homepageBrands = [];
+try {
+    $homepageBrands = db()->query("
+        SELECT id, slug, name_fa, hero_image
+        FROM brand_profiles
+        WHERE is_active = 1
+          AND has_landing_page = 1
+          AND name_fa IS NOT NULL
+          AND TRIM(name_fa) <> ''
+          AND slug IS NOT NULL
+          AND TRIM(slug) <> ''
+          AND slug REGEXP '^[a-z0-9]+(-[a-z0-9]+)*$'
+        ORDER BY sort_order ASC, id ASC
+    ")->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $e) {
+    error_log('Rabeti homepage brand showcase: ' . $e->getMessage());
+    $homepageBrands = [];
+}
+
 /* ═══════════════════════════════════════════════
    پرفروش‌ها — بر اساس تعداد واقعی فروش
    ══════════════════════════════════════════════ */
@@ -264,9 +284,12 @@ if (!function_exists('rabeti_thumb_url')) {
 }
 
 $pageCss = [
-    '/assets/css/categories-premium.css?v=1003',
-    '/assets/css/home.css?v=1003',
-    '/assets/css/story-highlights.css?v=3',
+    '/assets/css/categories-premium.css?v=1009',
+    '/assets/css/home.css?v=1009',
+    '/assets/css/product-cart.css?v=1009',
+    '/assets/css/story-highlights.css?v=1009',
+    '/assets/css/brand-showcase.css?v=1009',
+    '/assets/css/magazine.css?v=1009',
 ];
 
 $jsonLd = [
@@ -305,6 +328,31 @@ try {
     $instagramPosts = [];
 }
 
+/* تازه‌ترین مقاله‌های منتشرشده مجله رابطی؛ تا پیش از نصب Migration صفحه اصلی سالم می‌ماند. */
+$homepageMagazineArticles = [];
+try {
+    $homepageMagazineArticles = db()->query("
+        SELECT a.id, a.title, a.slug, a.excerpt, a.cover_image, a.cover_alt, a.published_at,
+               c.name AS category_name
+        FROM magazine_articles a
+        LEFT JOIN magazine_categories c ON c.id = a.category_id
+        WHERE a.status = 'published'
+          AND a.published_at IS NOT NULL
+          AND a.published_at <= NOW()
+        ORDER BY a.published_at DESC, a.id DESC
+        LIMIT 5
+    ")->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $e) {
+    error_log('Rabeti homepage magazine: ' . $e->getMessage());
+    $homepageMagazineArticles = [];
+}
+$homepageMagazineCover = '';
+try {
+    $homepageMagazineCover = trim((string) Setting::get('magazine_home_cover', ''));
+} catch (Throwable $e) {
+    error_log('Rabeti magazine cover setting: ' . $e->getMessage());
+}
+
 require_once ROOT_PATH . '/app/services/PricingService.php';
 require_once ROOT_PATH . '/config/auth.php';
 
@@ -330,16 +378,13 @@ foreach ($bestSellers as &$p) {
 unset($p);
 
 ob_start();
-
 ?>
-
 
 <?php if (!empty($storyHighlights)): ?>
     <section class="r6-stories" aria-label="هایلایت‌های رابطی">
         <div class="r6-stories-heading">
             <div class="r6-stories-heading-copy">
-                <h2 id="r6StoriesHeading">روایت‌های ما</h2>
-
+                <h2 id="r6StoriesHeading">هایلایت‌های رابطی</h2>
             </div>
             <span class="r6-stories-count" aria-label="تعداد استوری‌ها">
                 <b><?= $numFa(count($storyHighlights)) ?></b>
@@ -428,14 +473,10 @@ ob_start();
                     <div class="r6-hero-content">
 
                         <div class="r6-hero-text">
-                            <span class="r6-hero-eyebrow">
-                                <?= 'کارخانه جوراب رابطی' ?>
-                            </span>
-
                             <h1>
                                 <?= $h(
                                     $banner['title']
-                                        ?? 'تولید و توزیع عمده انواع جوراب'
+                                        ?? 'تولید و تو  زیع عمده انواع جوراب'
                                 ) ?>
                             </h1>
                             <p>
@@ -455,7 +496,6 @@ ob_start();
                         </div>
 
                     </div>
-
                 </article>
 
             <?php endforeach; ?>
@@ -539,14 +579,15 @@ ob_start();
     <div class="rp-inner">
 
         <div class="rp-head">
-            <span class="rp-eyebrow">انتخاب مطمئن برای تمام سلیقه‌ها</span>
-            <h2>دسته‌بندی جوراب عمده</h2>
-            <p>تولیدکننده تخصصی جوراب — مستقیم از کارگاه رابطی</p>
+            <span class="rp-eyebrow">کارخانه جوراب رابطی
+            </span>
+            <!-- <h2>دسته‌بندی جوراب عمده</h2>
+            <p>تولیدکننده تخصصی جوراب — مستقیم از کارگاه رابطی</p> -->
         </div>
-        <div class="rp-parents" role="tablist" aria-label="دسته‌بندی اصلی جوراب">
+        <div class="rp-parents">
 
             <!-- کارت مشاهده همه دسته‌ها — اول و فعال پیش‌فرض -->
-            <article class="rp-parent rp-parent-all is-active" id="rp-tab-all" data-parent-id="all" role="tab" aria-controls="rp-panel-all" aria-selected="true" tabindex="0">
+            <article class="rp-parent rp-parent-all is-active" data-parent-id="all" role="tab" aria-selected="true">
                 <div class="rp-all-inner">
                     <span class="rp-all-icon">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -573,10 +614,7 @@ ob_start();
                     class="rp-parent"
                     data-parent-id="<?= $pid ?>"
                     role="tab"
-                    id="rp-tab-<?= $pid ?>"
-                    aria-controls="rp-panel-<?= $pid ?>"
-                    aria-selected="false"
-                    tabindex="-1">
+                    aria-selected="false">
 
                     <div class="rp-parent-img">
                         <?php if ($hasImage): ?>
@@ -590,9 +628,11 @@ ob_start();
                         <div>
                             <h3 class="rp-parent-title"><?= $h($parent['name']) ?></h3>
                             <span class="rp-parent-count"><?= number_format($totalCount) ?> محصول</span>
+
                         </div>
                         <span class="rp-parent-arrow">‹</span>
                     </div>
+
 
                 </article>
 
@@ -608,7 +648,7 @@ ob_start();
                 $children = $childrenByParent[$pid] ?? [];
                 ?>
 
-                <div class="rp-panel" id="rp-panel-<?= $pid ?>" data-parent-id="<?= $pid ?>" role="tabpanel" aria-labelledby="rp-tab-<?= $pid ?>" aria-hidden="true" tabindex="0">
+                <div class="rp-panel" data-parent-id="<?= $pid ?>">
 
                     <div class="rp-panel-head">
 
@@ -684,13 +724,13 @@ ob_start();
             <?php endforeach; ?>
 
             <!-- پنل همه دسته‌ها — فعال پیش‌فرض -->
-            <div class="rp-panel is-active" id="rp-panel-all" data-parent-id="all" role="tabpanel" aria-labelledby="rp-tab-all" aria-hidden="false" tabindex="0">
+            <div class="rp-panel is-active" data-parent-id="all">
 
                 <div class="rp-panel-head">
                     <div>
                         <div class="rp-panel-title">
                             <div>
-                                <span>همه دسته‌بندی‌ها</span>
+                                <span>همه دسته‌ها</span>
                             </div>
                         </div>
                     </div>
@@ -741,6 +781,49 @@ ob_start();
 <script src="/assets/js/categories-premium.js" defer></script>
 
 
+<?php if (!empty($homepageBrands)): ?>
+    <?php $brandGridMode = count($homepageBrands) <= 3; ?>
+    <!-- ═══ برندهای رابطی — بخش مستقل ═══ -->
+    <section class="r6-brand-showcase <?= $brandGridMode ? 'is-grid' : '' ?>" aria-labelledby="r6BrandShowcaseTitle" data-r6-brand-showcase>
+        <div class="r6-brand-showcase__head">
+            <div class="r6-brand-showcase__heading">
+                <!-- <span class="r6-brand-showcase__eyebrow">انتخاب از میان برندها</span> -->
+                <h2 id="r6BrandShowcaseTitle">برندهای رابطی</h2>
+                <!-- <p>محصولات برندهای تخصصی رابطی را یکجا ببینید.</p> -->
+            </div>
+        </div>
+        <div class="r6-brand-showcase__viewport" data-brand-viewport tabindex="0" aria-label="فهرست افقی برندها">
+            <div class="r6-brand-showcase__track" data-brand-track>
+                <?php foreach ($homepageBrands as $brand): ?>
+                    <?php
+                    $brandSlug = (string)($brand['slug'] ?? '');
+                    $brandName = trim((string)($brand['name_fa'] ?? ''));
+                    if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $brandSlug) || $brandName === '') continue;
+                    $brandImage = trim((string)($brand['hero_image'] ?? ''));
+                    ?>
+                    <a class="r6-brand-showcase__card" href="/brands/<?= $h($brandSlug) ?>">
+                        <span class="r6-brand-showcase__image" aria-hidden="true">
+                            <?php if ($brandImage !== ''): ?>
+                                <img src="<?= $h($brandImage) ?>" alt="" width="320" height="400" loading="lazy" decoding="async">
+                            <?php else: ?>
+                                <span class="r6-brand-showcase__fallback"><?= $h(mb_substr($brandName, 0, 1, 'UTF-8')) ?></span>
+                            <?php endif; ?>
+                        </span>
+                        <span class="r6-brand-showcase__name"><?= $h($brandName) ?></span>
+                        <span class="r6-brand-showcase__link">مشاهده همه محصولات <span aria-hidden="true">←</span></span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <div class="r6-brand-showcase__controls" aria-label="کنترل نمایش برندها">
+            <button type="button" class="r6-brand-showcase__arrow" data-brand-prev aria-label="حرکت به چپ" disabled>‹</button>
+            <button type="button" class="r6-brand-showcase__arrow" data-brand-next aria-label="حرکت به راست" disabled>›</button>
+        </div>
+    </section>
+    <?php if (!$brandGridMode): ?>
+        <script src="/assets/js/brand-showcase.js?v=4" defer></script>
+    <?php endif; ?>
+<?php endif; ?>
 
 <!-- ═══ ۲.۵ سفارش اختصاصی ═══ -->
 
@@ -901,7 +984,7 @@ ob_start();
                                     <?= $numFa($discountPercent, 0) ?>٪ تخفیف سطح <?= $h($userGroupName) ?>
                                 </div>
                             <?php else: ?>
-                                <span class="prod-price-now" data-price-final style="font-size:1.15rem;font-weight:900;color:#004f53;">
+                                <span class="prod-price-now" data-price-final style="font-size:1.15rem;font-weight:900;color:#4a2c1a;">
                                     <?= $moneyFa($finalUnitPrice) ?>
                                 </span>
                             <?php endif; ?>
@@ -920,35 +1003,7 @@ ob_start();
                         <?php endif; ?>
                     </div>
 
-                    <!-- ─── استپر + دکمه‌ها ─── -->
-                    <?php if ($canOrder && $priceAvailable): ?>
-                        <div class="stepper" data-min="<?= $moq ?>" data-max="<?= $stock ?>" data-product-id="<?= (int)$p['id'] ?>">
-                            <button type="button" class="step plus" aria-label="افزایش تعداد">+</button>
-                            <input type="text" inputmode="numeric" pattern="[0-9۰-۹]*" class="step-num step-input" value="<?= $numFa($moq) ?>" aria-label="تعداد سفارش">
-                            <button type="button" class="step minus" aria-label="کاهش تعداد">−</button>
-                        </div>
-
-                        <div class="cart-btn-group" style="display:flex;align-items:center;gap:8px;width:100%;">
-                            <button type="button" class="quick-add" style="flex-grow:1;height:38px;border-radius:8px;">
-                                افزودن به سبد
-                            </button>
-
-                            <div class="product-cart-indicator" data-product-id="<?= (int)$p['id'] ?>" style="display:none;position:relative;background:#faf6ee;width:38px;height:38px;border-radius:8px;border:1px solid #ebe3d5;align-items:center;justify-content:center;flex-shrink:0;" aria-label="در سبد خرید">
-                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#004f53" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <circle cx="9" cy="20" r="1.5" />
-                                    <circle cx="18" cy="20" r="1.5" />
-                                    <path d="M3 3h2l2.4 12.4A2 2 0 009.4 17H18a2 2 0 002-1.6L21.5 8H7" />
-                                </svg>
-                                <span class="cart-indicator-badge" style="position:absolute;top:-6px;right:-6px;background:#c53d3d;color:#fff;font-size:0.65rem;font-weight:800;width:18px;height:18px;display:flex;align-items:center;justify-content:center;border-radius:50%;">۰</span>
-                            </div>
-                        </div>
-                    <?php elseif ($stock > 0 && !$priceAvailable): ?>
-                        <div class="field-hint" style="margin-top:8px;color:#936b08;">برای این محصول با ما تماس بگیرید.</div>
-                    <?php elseif ($stock === 0): ?>
-                        <div class="field-hint" style="margin-top:8px;color:#c53d3d;">این محصول فعلاً موجود نیست.</div>
-                    <?php else: ?>
-                        <div class="field-hint" style="margin-top:6px;">موجودی کمتر از حداقل سفارش است.</div>
-                    <?php endif; ?>
+                    <?php require ROOT_PATH . '/views/product-cart-controls.php'; ?>
                 </div>
             </article>
         <?php endforeach; ?>
@@ -1058,7 +1113,7 @@ ob_start();
         $igUseCarousel = true;
         ?>
 
-        <?php $pageCss[] = '/assets/css/instagram-gallery.css?v=1003'; ?>
+        <?php $pageCss[] = '/assets/css/instagram-gallery.css?v=1006'; ?>
 
         <section class="r6-ig">
             <div class="r6-ig-inner">
@@ -1202,7 +1257,7 @@ ob_start();
             position: absolute;
             top: 8px;
             right: 8px;
-            background: #00666b;
+            background: #6b4a2f;
             color: #fff;
             padding: 3px 8px;
             border-radius: 999px;
@@ -1224,7 +1279,7 @@ ob_start();
             display: block;
             font-size: 1.15rem;
             font-weight: 900;
-            color: #004f53;
+            color: #4a2c1a;
             margin-bottom: 4px;
         }
 
@@ -1251,274 +1306,147 @@ ob_start();
     <!-- ═══ اسکریپت سبد + استپر + قیمت داینامیک ═══ -->
     <script>
         (function() {
-            'use strict';
+                'use strict';
 
-            function faToEn(s) {
-                return String(s).replace(/[۰-۹]/g, function(d) {
-                    return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);
-                });
-            }
-
-            function enToFa(s) {
-                return String(s).replace(/\d/g, function(d) {
-                    return '۰۱۲۳۴۵۶۷۸۹' [d];
-                });
-            }
-
-            function faMoney(num, decimals) {
-                var n = Number(num) || 0;
-                var fixed = n.toFixed(decimals || 0);
-                var parts = fixed.split('.');
-                parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
-                var out = parts.join('٫');
-                out = out.replace(/[0-9]/g, function(d) {
-                    return '۰۱۲۳۴۵۶۷۸۹' [d];
-                });
-                return out + ' تومان';
-            }
-
-            /* ─────── استپر ایمن ─────── */
-            document.querySelectorAll('.stepper').forEach(function(stepper) {
-                var input = stepper.querySelector('.step-input');
-                var plus = stepper.querySelector('.step.plus');
-                var minus = stepper.querySelector('.step.minus');
-                if (!input || !plus || !minus) return;
-
-                var min = parseInt(stepper.dataset.min, 10) || 1;
-                var max = parseInt(stepper.dataset.max, 10) || 999999;
-                if (max < min) max = min;
-
-                function readQty() {
-                    var v = parseInt(faToEn(input.value), 10);
-                    if (isNaN(v)) v = min;
-                    return Math.max(min, Math.min(max, v));
-                }
-
-                function writeQty(v, trigger) {
-                    v = Math.max(min, Math.min(max, v));
-                    input.value = enToFa(v);
-                    if (trigger) {
-                        input.dispatchEvent(new Event('change', {
-                            bubbles: true
-                        }));
-                    }
-                }
-
-                plus.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    writeQty(readQty() + 1, true);
-                });
-                minus.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    writeQty(readQty() - 1, true);
-                });
-
-                input.addEventListener('input', function() {
-                    /* فقط عدد نگه‌دار */
-                    var raw = faToEn(input.value).replace(/[^\d]/g, '');
-                    input.value = enToFa(raw);
-                });
-                input.addEventListener('blur', function() {
-                    writeQty(readQty(), true);
-                });
-                input.addEventListener('change', function() {
-                    var card = stepper.closest('[data-product-id]');
-                    if (!card) return;
-                    updatePrice(card, readQty());
-                });
-            });
-
-            /* ─────── آپدیت داینامیک قیمت بر اساس تعداد ─────── */
-            var priceCache = {};
-            var priceTimer = {};
-
-            function updatePrice(card, qty) {
-                var box = card.querySelector('[data-price-box]');
-                if (!box) return;
-                var pid = card.dataset.productId;
-
-                var finalEl = box.querySelector('[data-price-final]');
-                var baseEl = box.querySelector('[data-price-base]');
-                var badgeEl = box.querySelector('.prod-price-badge');
-                if (!finalEl) return;
-
-                /* اگر قیمت برای این (pid, qty) کش شده باشد */
-                var key = pid + ':' + qty;
-                if (priceCache[key]) {
-                    renderPrice(box, priceCache[key]);
-                    return;
-                }
-
-                /* Debounce */
-                clearTimeout(priceTimer[pid]);
-                priceTimer[pid] = setTimeout(function() {
-                    fetch('/api/product-price?id=' + encodeURIComponent(pid) + '&qty=' + encodeURIComponent(qty), {
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest'
-                            }
-                        })
-                        .then(function(r) {
-                            return r.json();
-                        })
-                        .then(function(data) {
-                            if (!data || !data.ok) return;
-                            priceCache[key] = data;
-                            renderPrice(box, data);
-                        })
-                        .catch(function(err) {
-                            console.error('PRICE_ERROR:', err);
-                        });
-                }, 220);
-            }
-
-            function renderPrice(box, data) {
-                var finalEl = box.querySelector('[data-price-final]');
-                var baseEl = box.querySelector('[data-price-base]');
-                var badgeEl = box.querySelector('.prod-price-badge');
-                var decimals = parseInt(box.dataset.decimals, 10) || 0;
-
-                if (!finalEl) return;
-                if (data.unit_price !== undefined && Number(data.unit_price) > 0) {
-                    finalEl.textContent = faMoney(data.unit_price, decimals);
-                }
-                if (baseEl && data.base_price !== undefined) {
-                    baseEl.textContent = faMoney(data.base_price, decimals);
-                }
-                if (badgeEl && data.discount_percent !== undefined) {
-                    badgeEl.textContent = enToFa(Math.round(data.discount_percent)) + '٪ تخفیف برای مشتری سطح ' + (data.group_name || '');
-                }
-            }
-
-            /* ─────── همگام‌سازی آیکون‌های سبد ─────── */
-            function syncCartIndicators() {
-                if (window.RABETI_AUTH !== true) return;
-
-                fetch('/api/cart', {
-                        method: 'GET',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    })
-                    .then(function(r) {
-                        return r.json();
-                    })
-                    .then(function(data) {
-                        if (!data || !data.ok) return;
-                        var serverItems = data.items || {};
-                        document.querySelectorAll('.product-cart-indicator').forEach(function(indicator) {
-                            var pid = indicator.dataset.productId;
-                            var qty = serverItems[pid] || 0;
-                            var badge = indicator.querySelector('.cart-indicator-badge');
-                            var card = indicator.closest('[data-product-id]');
-                            if (qty > 0) {
-                                indicator.style.display = 'flex';
-                                if (badge) badge.textContent = enToFa(qty);
-                                if (card) card.classList.add('is-in-cart');
-                            } else {
-                                indicator.style.display = 'none';
-                                if (badge) badge.textContent = '۰';
-                                if (card) card.classList.remove('is-in-cart');
-                            }
-                        });
-                    })
-                    .catch(function(err) {
-                        console.error('SYNC_ERROR:', err);
+                function faToEn(s) {
+                    return String(s).replace(/[۰-۹]/g, function(d) {
+                        return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);
                     });
-            }
+                }
 
-            /* ─────── افزودن به سبد ─────── */
-            document.querySelectorAll('.quick-add').forEach(function(btn) {
-                btn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    /* ⭐ مهمان → مودال ثبت‌نام */
-                    if (window.RABETI_AUTH !== true) {
-                        if (typeof showToast === 'function') showToast('برای افزودن به سبد و استفاده از تخفیف، ابتدا وارد شوید ');
-                        return;
+                function enToFa(s) {
+                    return String(s).replace(/\d/g, function(d) {
+                        return '۰۱۲۳۴۵۶۷۸۹' [d];
+                    });
+                }
+
+                function faMoney(num, decimals) {
+                    var n = Number(num) || 0;
+                    var fixed = n.toFixed(decimals || 0);
+                    var parts = fixed.split('.');
+                    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
+                    var out = parts.join('٫');
+                    out = out.replace(/[0-9]/g, function(d) {
+                        return '۰۱۲۳۴۵۶۷۸۹' [d];
+                    });
+                    return out + ' تومان';
+                }
+
+                /* ─────── استپر ایمن ─────── */
+                document.querySelectorAll('.stepper').forEach(function(stepper) {
+                    var input = stepper.querySelector('.step-input');
+                    var plus = stepper.querySelector('.step.plus');
+                    var minus = stepper.querySelector('.step.minus');
+                    if (!input || !plus || !minus) return;
+
+                    var min = parseInt(stepper.dataset.min, 10) || 1;
+                    var max = parseInt(stepper.dataset.max, 10) || 999999;
+                    if (max < min) max = min;
+
+                    function readQty() {
+                        var v = parseInt(faToEn(input.value), 10);
+                        if (isNaN(v)) v = min;
+                        return Math.max(min, Math.min(max, v));
                     }
 
-                    var card = btn.closest('[data-product-id]');
-                    if (!card) return;
-
-                    var pid = card.dataset.productId;
-                    var stepper = card.querySelector('.stepper');
-                    var input = stepper ? stepper.querySelector('.step-input') : null;
-                    var min = stepper ? (parseInt(stepper.dataset.min, 10) || 1) : 1;
-                    var max = stepper ? (parseInt(stepper.dataset.max, 10) || 999999) : 999999;
-
-                    /* اعتبارسنجی تعداد قبل از ارسال */
-                    var qty = input ? parseInt(faToEn(input.value), 10) : min;
-                    if (isNaN(qty)) qty = min;
-                    qty = Math.max(min, Math.min(max, qty));
-
-                    if (qty < min) {
-                        if (typeof showToast === 'function') showToast('⚠️ حداقل سفارش ' + enToFa(min) + ' عدد است');
-                        return;
-                    }
-                    if (qty > max) {
-                        if (typeof showToast === 'function') showToast('⚠️ حداکثر موجودی ' + enToFa(max) + ' عدد است');
-                        return;
+                    function writeQty(v, trigger) {
+                        v = Math.max(min, Math.min(max, v));
+                        input.value = enToFa(v);
+                        if (trigger) {
+                            input.dispatchEvent(new Event('change', {
+                                bubbles: true
+                            }));
+                        }
                     }
 
-                    var oldText = btn.textContent;
-                    btn.disabled = true;
-                    btn.textContent = 'صبر کنید...';
+                    plus.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        writeQty(readQty() + 1, true);
+                    });
+                    minus.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        writeQty(readQty() - 1, true);
+                    });
 
-                    var fd = new FormData();
-                    fd.append('product_id', pid);
-                    fd.append('qty', qty);
-
-                    fetch('/api/cart', {
-                            method: 'POST',
-                            body: fd,
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest',
-                                'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || ''
-                            }
-                        })
-                        .then(function(r) {
-                            return r.json().catch(function() {
-                                return {
-                                    ok: false,
-                                    error: 'پاسخ نامعتبر از سرور'
-                                };
-                            });
-                        })
-                        .then(function(data) {
-                            btn.disabled = false;
-                            btn.textContent = oldText;
-                            if (data && data.error === 'برای خرید ابتدا وارد شوید') {
-                                if (typeof openAuthModal === 'function') openAuthModal('register');
-                                return;
-                            }
-                            if (!data || !data.ok) {
-                                var msg = (data && data.error) ? data.error : 'خطا در افزودن به سبد';
-                                if (typeof showToast === 'function') showToast('⚠️ ' + msg);
-                                return;
-                            }
-
-                            if (window.updateCartBadges) window.updateCartBadges(data.count);
-                            if (typeof showToast === 'function') showToast('✓ ' + enToFa(qty) + ' عدد به سبد اضافه شد');
-
-                            /* همگام‌سازی با سرور تا آیکون همین محصول هم آپدیت شود */
-                            syncCartIndicators();
-                        })
-                        .catch(function(err) {
-                            console.error('CART_ERROR:', err);
-                            btn.disabled = false;
-                            btn.textContent = oldText;
-                            if (typeof showToast === 'function') showToast('⚠️ خطا در ارتباط با سرور');
-                        });
+                    input.addEventListener('input', function() {
+                        /* فقط عدد نگه‌دار */
+                        var raw = faToEn(input.value).replace(/[^\d]/g, '');
+                        input.value = enToFa(raw);
+                    });
+                    input.addEventListener('blur', function() {
+                        writeQty(readQty(), true);
+                    });
+                    input.addEventListener('change', function() {
+                        var card = stepper.closest('[data-product-id]');
+                        if (!card) return;
+                        updatePrice(card, readQty());
+                    });
                 });
-            });
 
-            /* ─────── بارگذاری اولیه آیکون‌ها ─────── */
-            if (window.RABETI_AUTH === true) {
-                syncCartIndicators();
-            }
-        })();
+                /* ─────── آپدیت داینامیک قیمت بر اساس تعداد ─────── */
+                var priceCache = {};
+                var priceTimer = {};
+
+                function updatePrice(card, qty) {
+                    var box = card.querySelector('[data-price-box]');
+                    if (!box) return;
+                    var pid = card.dataset.productId;
+
+                    var finalEl = box.querySelector('[data-price-final]');
+                    var baseEl = box.querySelector('[data-price-base]');
+                    var badgeEl = box.querySelector('.prod-price-badge');
+                    if (!finalEl) return;
+
+                    /* اگر قیمت برای این (pid, qty) کش شده باشد */
+                    var key = pid + ':' + qty;
+                    if (priceCache[key]) {
+                        renderPrice(box, priceCache[key]);
+                        return;
+                    }
+
+                    /* Debounce */
+                    clearTimeout(priceTimer[pid]);
+                    priceTimer[pid] = setTimeout(function() {
+                        fetch('/api/product-price?id=' + encodeURIComponent(pid) + '&qty=' + encodeURIComponent(qty), {
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest'
+                                }
+                            })
+                            .then(function(r) {
+                                return r.json();
+                            })
+                            .then(function(data) {
+                                if (!data || !data.ok) return;
+                                priceCache[key] = data;
+                                renderPrice(box, data);
+                            })
+                            .catch(function(err) {
+                                console.error('PRICE_ERROR:', err);
+                            });
+                    }, 220);
+                }
+
+                function renderPrice(box, data) {
+                    var finalEl = box.querySelector('[data-price-final]');
+                    var baseEl = box.querySelector('[data-price-base]');
+                    var badgeEl = box.querySelector('.prod-price-badge');
+                    var decimals = parseInt(box.dataset.decimals, 10) || 0;
+
+                    if (!finalEl) return;
+                    if (data.unit_price !== undefined && Number(data.unit_price) > 0) {
+                        finalEl.textContent = faMoney(data.unit_price, decimals);
+                    }
+                    if (baseEl && data.base_price !== undefined) {
+                        baseEl.textContent = faMoney(data.base_price, decimals);
+                    }
+                    if (badgeEl && data.discount_percent !== undefined) {
+                        badgeEl.textContent = enToFa(Math.round(data.discount_percent)) + '٪ تخفیف برای مشتری سطح ' + (data.group_name || '');
+                    }
+                }
+
+                /* Cart controls are shared with products.php via product-cart.js. */
     </script>
 
     <!-- ═══ HERO SLIDER JS (ایزوله و بدون تداخل) ═══ -->
@@ -1611,10 +1539,81 @@ ob_start();
             restartAutoPlay();
         });
     </script>
-    ?>
-
+    <script src="/assets/js/product-cart.js?v=3" defer></script>
     <script src="/assets/js/story-highlights.js?v=3" defer></script>
 
+    <section class="r6-home-magazine" aria-labelledby="r6HomeMagazineTitle">
+        <div class="r6-home-magazine__heading">
+            <div>
+                <span class="magazine-kicker">RABETI KNOWLEDGE</span>
+                <h2 id="r6HomeMagazineTitle">مجله رابطی</h2>
+                <p>نگاهی کاربردی به دنیای جوراب، نخ و الیاف و تجربه حرفه‌ای تولید و فروش.</p>
+            </div>
+            <a class="r6-home-magazine__all" href="/magazine">همه مقاله‌ها <span aria-hidden="true">←</span></a>
+        </div>
+        <?php if (!empty($homepageMagazineArticles)): ?>
+            <?php
+            $magazineValid = array_values(array_filter($homepageMagazineArticles, function ($it) {
+                return preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', (string)($it['slug'] ?? ''));
+            }));
+            $magazineFeatured = $magazineValid[0] ?? null;
+            $magazineRest = array_slice($magazineValid, 1);
+            ?>
+            <div class="r6-home-magazine__layout">
+                <?php if ($magazineFeatured): ?>
+                    <?php $fDate = !empty($magazineFeatured['published_at']) ? fa_digits(to_jalali($magazineFeatured['published_at'])) : ''; ?>
+                    <article class="r6-home-magazine__featured">
+                        <a class="r6-home-magazine__featured-image" href="/magazine/<?= $h($magazineFeatured['slug']) ?>">
+                            <?php if (!empty($magazineFeatured['cover_image'])): ?>
+                                <img src="<?= $h($magazineFeatured['cover_image']) ?>" alt="<?= $h($magazineFeatured['cover_alt'] ?: $magazineFeatured['title']) ?>" width="800" height="500" loading="lazy" decoding="async">
+                            <?php else: ?>
+                                <span class="r6-home-magazine__image-fallback" aria-hidden="true">مجله رابطی</span>
+                            <?php endif; ?>
+                        </a>
+                        <div class="r6-home-magazine__featured-body">
+                            <div class="r6-home-magazine__meta">
+                                <?php if (!empty($magazineFeatured['category_name'])): ?><span><?= $h($magazineFeatured['category_name']) ?></span><?php endif; ?>
+                                <?php if ($fDate !== ''): ?><time datetime="<?= $h(date('Y-m-d', strtotime($magazineFeatured['published_at']))) ?>"><?= $fDate ?></time><?php endif; ?>
+                            </div>
+                            <h3><a href="/magazine/<?= $h($magazineFeatured['slug']) ?>"><?= $h($magazineFeatured['title']) ?></a></h3>
+                            <?php if (!empty($magazineFeatured['excerpt'])): ?>
+                                <p><?= $h(mb_substr(trim(strip_tags((string)$magazineFeatured['excerpt'])), 0, 200, 'UTF-8')) ?></p>
+                            <?php endif; ?>
+                            <a class="r6-home-magazine__read" href="/magazine/<?= $h($magazineFeatured['slug']) ?>">مطالعه مقاله <span aria-hidden="true">←</span></a>
+                        </div>
+                    </article>
+                <?php endif; ?>
+                <?php if (!empty($magazineRest)): ?>
+                    <div class="r6-home-magazine__side" role="list">
+                        <?php foreach ($magazineRest as $magazineItem): ?>
+                            <?php $mDate = !empty($magazineItem['published_at']) ? fa_digits(to_jalali($magazineItem['published_at'])) : ''; ?>
+                            <article class="r6-home-magazine__mini" role="listitem">
+                                <a class="r6-home-magazine__mini-image" href="/magazine/<?= $h($magazineItem['slug']) ?>" aria-hidden="true" tabindex="-1">
+                                    <?php if (!empty($magazineItem['cover_image'])): ?>
+                                        <img src="<?= $h($magazineItem['cover_image']) ?>" alt="" width="200" height="200" loading="lazy" decoding="async">
+                                    <?php else: ?>
+                                        <span class="r6-home-magazine__image-fallback" aria-hidden="true">ر</span>
+                                    <?php endif; ?>
+                                </a>
+                                <div class="r6-home-magazine__mini-body">
+                                    <div class="r6-home-magazine__meta">
+                                        <?php if (!empty($magazineItem['category_name'])): ?><span><?= $h($magazineItem['category_name']) ?></span><?php endif; ?>
+                                        <?php if ($mDate !== ''): ?><time datetime="<?= $h(date('Y-m-d', strtotime($magazineItem['published_at']))) ?>"><?= $mDate ?></time><?php endif; ?>
+                                    </div>
+                                    <h3><a href="/magazine/<?= $h($magazineItem['slug']) ?>"><?= $h($magazineItem['title']) ?></a></h3>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        <?php else: ?>
+            <div class="r6-home-magazine__empty">
+                <p>به‌زودی تازه‌ترین مقاله‌ها و آموزش‌های تخصصی رابطی در این بخش منتشر می‌شوند.</p>
+                <a href="/magazine">ورود به مجله رابطی</a>
+            </div>
+        <?php endif; ?>
+    </section>
     <?php
     $content = ob_get_clean();
 

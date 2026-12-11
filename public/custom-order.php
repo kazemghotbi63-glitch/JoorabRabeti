@@ -1,21 +1,6 @@
 <?php
 /* ════ RABETI-CUSTOM-ORDER | نسخه: v4 | 2026-10-30 | جدیدترین نسخه (LATEST) ════ */
 
-/**
- * سفارش تولید اختصاصی — v4
- * تغییرات v4 نسبت به v3:
- *   • ⭐ به‌روزرسانی متن مراحل مطابق روال جدید ۱۱ مرحله‌ای
- *     (ثبت → تایید و پیش‌فاکتور → پیش‌پرداخت ۳۰٪ → نمونه → تایید نمونه →
- *      تسویه → تولید انبوه → کنترل کیفیت → ارسال → تحویل + فاکتور نهایی)
- *   • توافق‌نامه و کد ملی به مرحله‌ی «اختیاری» تبدیل شد (در صورت نیاز ادمین فعال می‌کند)
- *   • منطق ثبت درخواست کاملاً دست‌نخورده باقی مانده (طبق درخواست: «تا اینجا مشکلی نیست»)
- *
- * حفظ شده از v3:
- *   • ثبت سفارش فقط برای کاربران عضو (مهمان کارت ورود/ثبت‌نام می‌بیند)
- *   • پیش‌پرکردن نام/موبایل از پروفایل، نوار حساب کاربری، لینک پیگیری بدون کد
- *   • چند-آیتمی، ارجاع از صفحه محصول، آپلود طرح/لوگو (درگ‌اند‌دراپ)
- */
-
 declare(strict_types=1);
 
 /* Auto-detect bootstrap (local + host) */
@@ -235,10 +220,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 /* خطای آپلود قبلاً در $errors ثبت شده */
             } elseif (co_is_missing_table($e)) {
                 $errors['general'] = 'جدول‌های ماژول هنوز ساخته نشده‌اند — فایل custom-order-schema-migration-v5.sql را یک‌بار در phpMyAdmin اجرا کنید';
-                $errors['debug']   = $e->getMessage();
+                error_log('[custom-order] schema error: ' . $e->getMessage());
             } else {
                 $errors['general'] = 'ثبت درخواست ممکن نشد — لطفاً دوباره تلاش کنید';
-                $errors['debug']   = $e->getMessage();
+                error_log('[custom-order] submission error: ' . $e->getMessage());
             }
         }
     }
@@ -314,12 +299,6 @@ ob_start();
 
     <?php if (isset($errors['general'])): ?>
         <div class="form-alert">⚠️ <?= $h($errors['general']) ?></div>
-        <?php if (!empty($errors['debug'])): ?>
-            <details class="co-debug">
-                <summary>جزئیات فنی خطا (اگر پشتیبانی خواست، همین را بفرستید)</summary>
-                <code dir="ltr"><?= $h($errors['debug']) ?></code>
-            </details>
-        <?php endif; ?>
     <?php endif; ?>
 
     <div class="coi-userbar">
@@ -462,5 +441,5 @@ ob_start();
 <?php
 $content = ob_get_clean();
 // custom-order.css: قوانین فرم سفارش سفارشی — فقط صفحه custom-order
-$pageCss = ['/assets/css/custom-order.css?v=1005'];
+$pageCss = ['/assets/css/custom-order.css?v=1020'];
 require ROOT_PATH . '/views/layouts/main.php';

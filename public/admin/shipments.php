@@ -299,10 +299,10 @@ ob_start();
                     <tr>
                         <td><a href="/admin/order-detail?id=<?= (int)$s['id'] ?>" style="color:#0f172a; font-weight:600;"><?= $h($s['order_number']) ?></a></td>
                         <td><?= $h($s['customer_name']) ?><br><span dir="ltr" style="font-size:0.7rem; color:#94a3b8;"><?= $h($s['customer_mobile']) ?></span></td>
-                        <td style="text-transform:uppercase;"><?= $h($s['shipping_method'] ?? '—') ?></td>
+                        <td><?= $h(['peyk' => 'پیک', 'post' => 'پست', 'tipax' => 'تیپاکس', 'barbari' => 'باربری', 'in_person' => 'تحویل حضوری'][(string)($s['shipping_method'] ?? '')] ?? '—') ?></td>
                         <td><?= number_format((float)$s['total']) ?> ت</td>
                         <td><span class="badge-status <?= $badgeClass ?>"><?= $statusLabel ?></span></td>
-                        <td style="font-size:0.75rem; color:#64748b;"><?= $h($s['created_at']) ?></td>
+                        <td style="font-size:0.75rem; color:#64748b;"><?= $h(jdate_fa($s['created_at'], true)) ?></td>
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>

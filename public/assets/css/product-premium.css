@@ -1685,128 +1685,45 @@
   cursor: wait;
 }
 
+/* Product gallery sizing: compact primary image on desktop and mobile. */
+.pd-gallery-col{min-width:0}
+.pdg-wrap{grid-template-columns:minmax(0,460px) 76px;gap:12px;max-width:548px;margin-inline:auto;justify-content:center}
+.pdg-main{width:100%;max-width:460px;aspect-ratio:1}
+.pdg-slide img{object-fit:contain;background:linear-gradient(135deg,#faf6ee 0%,#f0e6d8 100%)}
+@media(max-width:900px){
+ .pdg-wrap{display:flex;flex-direction:column;align-items:center;width:100%;max-width:100%;gap:0}
+ .pdg-main{width:min(82vw,360px);max-width:360px;aspect-ratio:1;margin-inline:auto}
+ .pdg-thumbs{width:100%;max-width:100%}
+}
+@media(max-width:420px){
+ .pdg-main{width:min(86vw,330px);max-width:330px}
+}
 
-/* ═══════════════════════════════════════════════════════
-   ابزار محاسبه سود فروش مجدد برای همکاران
-   ═══════════════════════════════════════════════════════ */
-.pd-retail-calculator {
-  margin: 0 0 16px;
-  padding: 18px;
-  border: 1px solid #e8dcc5;
-  border-radius: 16px;
-  background: linear-gradient(145deg, #fffdf8 0%, #f7f0e3 100%);
-  box-shadow: 0 3px 14px rgba(74, 44, 26, .045);
-  color: var(--pd-text);
-}
-.pd-retail-calculator__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.pd-retail-calculator__eyebrow {
-  display: block;
-  margin-bottom: 4px;
-  color: #98713a;
-  font-size: .72rem;
-  font-weight: 700;
-}
-.pd-retail-calculator__head h2 {
-  margin: 0;
-  color: var(--pd-text);
-  font-size: 1rem;
-  font-weight: 800;
-}
-.pd-retail-calculator__icon {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  border: 1px solid #e8d7b6;
-  border-radius: 12px;
-  background: #fffaf0;
-  color: #9b702a;
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-.pd-retail-calculator__label {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--pd-text);
-  font-size: .82rem;
-  font-weight: 700;
-}
-.pd-retail-calculator__input {
-  display: block;
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 13px;
-  border: 1px solid #d9c9ad;
-  border-radius: 10px;
-  outline: none;
-  background: #fff;
-  color: var(--pd-text);
-  font: inherit;
-  font-size: .95rem;
-  direction: ltr;
-  text-align: right;
-  transition: border-color .18s ease, box-shadow .18s ease;
-}
-.pd-retail-calculator__input:focus-visible {
-  border-color: #a77a31;
-  box-shadow: 0 0 0 3px rgba(167, 122, 49, .16);
-}
-.pd-retail-calculator__help,
-.pd-retail-calculator__disclaimer {
-  margin: 7px 0 0;
-  color: var(--pd-text-muted);
-  font-size: .72rem;
-  line-height: 1.8;
-}
-.pd-retail-calculator__result {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 13px;
-}
-.pd-retail-calculator__result[hidden] {
-  display: none;
-}
-.pd-retail-calculator__result > div {
-  min-width: 0;
-  padding: 11px 12px;
-  border: 1px solid #e9dfce;
-  border-radius: 11px;
-  background: rgba(255,255,255,.82);
-}
-.pd-retail-calculator__result span {
-  display: block;
-  margin-bottom: 5px;
-  color: var(--pd-text-muted);
-  font-size: .7rem;
-  line-height: 1.6;
-}
-.pd-retail-calculator__result strong {
-  display: block;
-  overflow-wrap: anywhere;
-  color: var(--pd-primary);
-  font-size: .94rem;
-  font-weight: 800;
-}
-@media (max-width: 480px) {
-  .pd-retail-calculator {
-    padding: 14px;
-    border-radius: 13px;
+/* Tablet / mid-width screens: reduce the gallery without shrinking desktop or phone layouts. */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .pdg-wrap {
+    grid-template-columns: minmax(0, 340px) 68px;
+    max-width: 420px;
+    gap: 10px;
   }
-  .pd-retail-calculator__result {
-    gap: 7px;
+  .pdg-main {
+    width: 100%;
+    max-width: 340px;
   }
-  .pd-retail-calculator__result > div {
-    padding: 9px;
+  .pdg-thumb {
+    width: 68px;
+    height: 68px;
   }
-  .pd-retail-calculator__result strong {
-    font-size: .82rem;
+}
+@media (min-width: 769px) and (max-width: 900px) {
+  .pdg-main {
+    width: min(72vw, 320px);
+    max-width: 320px;
+  }
+}
+@media (min-width: 421px) and (max-width: 768px) {
+  .pdg-main {
+    width: min(74vw, 300px);
+    max-width: 300px;
   }
 }

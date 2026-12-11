@@ -82,6 +82,18 @@ final class OrderExpiryService
                 throw new RuntimeException('فقط سفارش در انتظار پرداخت قابل بستن است.');
             }
 
+            // Re-check the financial state after locking the order. The initial
+            // candidate query can become stale while a gateway callback is committing.
+            $paidInvoiceCheck = $db->prepare("
+                SELECT COUNT(*)
+                FROM invoices
+                WHERE order_id = ? AND COALESCE(paid_total, 0) > 0
+            ");
+            $paidInvoiceCheck->execute([$orderId]);
+            if ((int)$paidInvoiceCheck->fetchColumn() > 0) {
+                throw new RuntimeException('برای این سفارش مبلغی پرداخت شده است؛ انقضا مجاز نیست.');
+            }
+
             $paymentCheck = $db->prepare("
                 SELECT COUNT(*)
                 FROM payment_submissions ps

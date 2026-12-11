@@ -68,6 +68,20 @@ $setAmt      = (float)($order['settlement_amount'] ?? 0);
     </table>
 </div>
 
+<?php if (!empty($uid) && $order['user_id'] === null): ?>
+    <div class="coi-action-box" style="margin-top:14px;">
+        <h2>اتصال سفارش مهمان به حساب شما</h2>
+        <p class="field-hint">برای ثبت این سفارش در سوابق حساب کاربری‌تان، اتصال را تأیید کنید.</p>
+        <form method="post" action="" novalidate>
+            <?= co_csrf_field() ?>
+            <input type="hidden" name="action" value="claim">
+            <input type="hidden" name="code" value="<?= $h($order['tracking_code']) ?>">
+            <input type="hidden" name="mobile" value="<?= $h($mobile) ?>">
+            <button type="submit" class="btn btn-orange co-submit">اتصال سفارش به حساب من ←</button>
+        </form>
+    </div>
+<?php endif; ?>
+
 <!-- ▂▂ تایم‌لاین ▂▂ -->
 <?php if (!$isRejected && !$isCancelled): ?>
     <div class="coi-timeline">

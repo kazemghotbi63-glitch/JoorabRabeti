@@ -464,3 +464,15 @@ if (!function_exists('generate_unique_number')) {
         throw new RuntimeException('ساخت شمارهٔ یکتا ممکن نشد. لطفاً دوباره تلاش کنید.');
     }
 }
+
+if (!function_exists('site_url')) {
+    /**
+     * آدرس مطلق سایت — منبع واحد دامنه برای canonical، sitemap و کال‌بک درگاه (F-03).
+     * SITE_URL در config/bootstrap.php تعریف می‌شود و از .env قابل override است.
+     */
+    function site_url(string $path = ''): string
+    {
+        $base = defined('SITE_URL') ? rtrim((string)SITE_URL, '/') : 'https://joorabrabeti.ir';
+        return $path === '' ? $base : $base . '/' . ltrim($path, '/');
+    }
+}

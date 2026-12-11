@@ -19,14 +19,14 @@ $add = static function (string $name, string $status, string $detail) use (&$che
     $checks[] = ['name' => $name, 'status' => $status, 'detail' => $detail];
 };
 $php = PHP_VERSION;
-$add('نسخه PHP', $php >= '8.1' ? 'ok' : 'review', 'نسخه جاری: ' . $php . '؛ نسخه پشتیبانی‌شده و سازگار با افزونه‌ها را در هاست نهایی تثبیت کنید.');
-$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ((int)($_SERVER['SERVER_PORT'] ?? 0) === 443);
-$add('HTTPS درخواست جاری', $https ? 'ok' : 'review', $https ? 'درخواست جاری HTTPS تشخیص داده شد.' : 'درخواست جاری HTTPS نیست؛ برای محیط production باید HTTPS اجباری باشد. در localhost این هشدار طبیعی است.');
+$add('نسخه PHP', version_compare($php, '8.1.0', '>=') ? 'ok' : 'review', 'نسخه جاری: ' . $php . '؛ نسخه پشتیبانی‌شده و سازگار با افزونه‌ها را در هاست نهایی تثبیت کنید.');
+$https = function_exists('request_is_https') ? request_is_https() : ((!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443);
+$add('HTTPS درخواست جاری (مستقیم یا نرمال‌شده توسط وب‌سرور)', $https ? 'ok' : 'review', $https ? 'HTTPS از متغیر معتبر وب‌سرور تشخیص داده شد؛ هدر خام X-Forwarded-Proto پذیرفته نمی‌شود.' : 'HTTPS معتبر از وب‌سرور تشخیص داده نشد؛ برای production باید HTTPS اجباری باشد. در پشت reverse proxy، وب‌سرور باید فقط برای IPهای مورداعتماد HTTPS=on را تنظیم کند. در localhost این هشدار طبیعی است.');
 $cookieParams = session_get_cookie_params();
 $cookieSecure = (bool)($cookieParams['secure'] ?? false);
 $cookieHttpOnly = (bool)($cookieParams['httponly'] ?? false);
 $sameSite = (string)($cookieParams['samesite'] ?? '');
-$add('ویژگی‌های کوکی نشست', ($cookieHttpOnly && $sameSite !== '') ? 'ok' : 'review', 'HttpOnly=' . (int)$cookieHttpOnly . '، Secure=' . (int)$cookieSecure . '، SameSite=' . ($sameSite ?: 'تنظیم‌نشده') . '. تنظیم واقعی ممکن است در auth.php با session_set_cookie_params اعمال شده باشد؛ هدر Set-Cookie را در مرورگر نیز بررسی کنید.');
+$add('ویژگی‌های کوکی نشست', ($cookieHttpOnly && $sameSite !== '' && (!$https || $cookieSecure)) ? 'ok' : 'review', 'HttpOnly=' . (int)$cookieHttpOnly . '، Secure=' . (int)$cookieSecure . '، SameSite=' . ($sameSite ?: 'تنظیم‌نشده') . '. روی HTTPS، Secure نیز الزامی است. تنظیم واقعی ممکن است در auth.php با session_set_cookie_params اعمال شده باشد؛ هدر Set-Cookie را در مرورگر نیز بررسی کنید.');
 $add('نمایش خطاهای PHP', !(bool)ini_get('display_errors') ? 'ok' : 'review', 'display_errors=' . (int)ini_get('display_errors') . '. در production باید خاموش و ثبت خطا در log فعال باشد.');
 $logErrors = (bool)ini_get('log_errors');
 $add('ثبت خطاهای PHP', $logErrors ? 'ok' : 'review', 'log_errors=' . (int)$logErrors . '. خطاها باید در log سمت سرور ثبت شوند؛ مسیر log را از تنظیمات هاست بررسی کنید و فایل log را در public_html قرار ندهید.');

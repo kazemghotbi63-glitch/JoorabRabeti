@@ -1,31 +1,32 @@
 <?php
 // auth.php — نسخه نهایی v3
 
-/* HTTPS مستقیم یا پشت پروکسی/CDN (X-Forwarded-Proto) */
+/* HTTPS مستقیم یا HTTPS نرمال‌شده توسط وب‌سرور برای reverse proxy مورداعتماد.
+ * هدر خام X-Forwarded-Proto از درخواست کاربر قابل جعل است و هرگز مستقیماً اعتماد نمی‌شود. */
 function request_is_https(): bool
 {
     $https = strtolower((string)($_SERVER['HTTPS'] ?? ''));
     if ($https !== '' && $https !== 'off') {
         return true;
     }
-    if ((int)($_SERVER['SERVER_PORT'] ?? 0) === 443) {
-        return true;
-    }
-    $proto = strtolower(trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0]));
-    return $proto === 'https';
+
+    return (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
 }
 
 if (session_status() === PHP_SESSION_NONE) {
-    // Prevent session fixation and URL-based session identifiers.
+    // Harden PHP's native session handling before the session is created.
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
     ini_set('session.use_trans_sid', '0');
+
+    /* یک تشخیص واحد HTTPS برای درخواست مستقیم و پروکسی/CDN */
+    $isHttps = request_is_https();
 
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
         'domain'   => '',
-        'secure'   => request_is_https(),
+        'secure'   => $isHttps,
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
@@ -33,9 +34,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   وضعیت ورود
-═══════════════════════════════════════════════════════════════ */
+/* ═══ وضعیت ورود ═══ */
 
 function is_admin_logged_in(): bool
 {
@@ -52,14 +51,8 @@ function is_logged_in(): bool
     return is_admin_logged_in() || is_customer_logged_in();
 }
 
+/* ═══ CSRF ═══ */
 
-/* ═══════════════════════════════════════════════════════════════
-   CSRF
-═══════════════════════════════════════════════════════════════ */
-
-/**
- * ساخت یا دریافت توکن CSRF فعلی نشست.
- */
 function csrf_token(): string
 {
     if (
@@ -73,9 +66,6 @@ function csrf_token(): string
     return $_SESSION['csrf_token'];
 }
 
-/**
- * فیلد مخفی CSRF برای فرم‌های POST.
- */
 function csrf_field(): string
 {
     return '<input type="hidden" name="csrf_token" value="'
@@ -83,12 +73,6 @@ function csrf_field(): string
         . '">';
 }
 
-/**
- * اعتبارسنجی توکن CSRF ارسال‌شده (فیلد csrf_token یا هدر X-CSRF-Token).
- *
- * در صورت نامعتبر بودن، درخواست با کد 403 متوقف می‌شود (Apache کد 419 را به 500 تبدیل می‌کند)؛
- * برای درخواست‌های API/AJAX پاسخ JSON برمی‌گردد.
- */
 function verify_csrf(?string $token = null): void
 {
     $token = $token
@@ -125,10 +109,7 @@ function verify_csrf(?string $token = null): void
     exit($message);
 }
 
-
-/* ═══════════════════════════════════════════════════════════════
-   محدودیت تعداد درخواست (Rate limit) — جدول rate_limits
-═══════════════════════════════════════════════════════════════ */
+/* ═══ محدودیت تعداد درخواست (Rate limit) — جدول rate_limits ═══ */
 
 function client_ip(): string
 {
@@ -137,8 +118,7 @@ function client_ip(): string
 
 /**
  * آیا تعداد رویدادهای ثبت‌شده برای این کلید در پنجره زمانی به سقف رسیده؟
- *
- * اگر جدول هنوز ساخته نشده باشد، درخواست مسدود نمی‌شود (fail-open).
+ * در صورت اختلال خواندن، fail-closed عمل می‌کند تا محدودیت امنیتی دور زده نشود.
  */
 function rate_limit_exceeded(string $bucket, string $key, int $max, int $windowSeconds): bool
 {
@@ -154,7 +134,8 @@ function rate_limit_exceeded(string $bucket, string $key, int $max, int $windowS
 
         return (int)$stmt->fetchColumn() >= $max;
     } catch (Throwable $e) {
-        error_log('RATE_LIMIT CHECK FAILED: ' . $e->getMessage());
+        // Fail closed: اگر storage محدودیت درخواست در دسترس نیست، درخواست حساس مجاز نشود.
+        error_log('RATE_LIMIT CHECK FAILED (fail-closed): ' . $e->getMessage());
 
         return true;
     }
@@ -172,7 +153,8 @@ function rate_limit_hit(string $bucket, string $key): void
             $pdo->exec("DELETE FROM rate_limits WHERE created_at < NOW() - INTERVAL 1 DAY");
         }
     } catch (Throwable $e) {
-        error_log('RATE_LIMIT HIT FAILED: ' . $e->getMessage());
+        error_log('RATE_LIMIT HIT FAILED (fail-closed): ' . $e->getMessage());
+        throw new RuntimeException('ثبت محدودیت درخواست ممکن نشد؛ عملیات متوقف شد.', 0, $e);
     }
 }
 
@@ -186,30 +168,62 @@ function rate_limit_clear(string $bucket, string $key): void
     }
 }
 
+/**
+ * Require the current administrator password for high-impact financial actions.
+ * Rate-limit failures are keyed by the authenticated admin account and fail closed.
+ */
+function require_admin_reauthentication(
+    PDO $pdo,
+    int $adminId,
+    string $password,
+    string $bucket = 'admin_sensitive_action'
+): void {
+    if (
+        !is_admin_logged_in()
+        || $adminId <= 0
+        || (int)($_SESSION['admin_id'] ?? 0) !== $adminId
+    ) {
+        throw new RuntimeException('نشست مدیر معتبر نیست؛ دوباره وارد مدیریت شوید.');
+    }
+    if ($password === '') {
+        throw new RuntimeException('برای این عملیات مالی، رمز فعلی مدیر الزامی است.');
+    }
+    if (rate_limit_exceeded($bucket, (string)$adminId, 5, 900)) {
+        throw new RuntimeException('تعداد تلاش‌های تأیید هویت زیاد است؛ ۱۵ دقیقه دیگر دوباره تلاش کنید.');
+    }
 
-/* ═══════════════════════════════════════════════════════════════
-   ورود ادمین
-═══════════════════════════════════════════════════════════════ */
+    $stmt = $pdo->prepare("
+        SELECT password_hash
+        FROM users
+        WHERE id = ? AND role = 'admin' AND is_active = 1
+        LIMIT 1
+    ");
+    $stmt->execute([$adminId]);
+    $hash = (string)($stmt->fetchColumn() ?: '');
+
+    if ($hash === '' || !password_verify($password, $hash)) {
+        rate_limit_hit($bucket, (string)$adminId);
+        throw new RuntimeException('رمز فعلی مدیر صحیح نیست.');
+    }
+
+    rate_limit_clear($bucket, (string)$adminId);
+}
+
+/* ═══ ورود ادمین ═══ */
 
 function attempt_admin_login(string $mobile, string $password): bool
 {
     $pdo = db();
-    $ip  = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    $ip  = client_ip();
 
-    // Rate limit: حداکثر ۵ تلاش ناموفق در ۱۵ دقیقه
-    // Apply a per-account lockout as well as the existing IP limit.
-    $accountAttempts = $pdo->prepare("
-        SELECT COUNT(*)
-        FROM login_attempts
-        WHERE mobile = ?
-          AND success = 0
-          AND created_at > NOW() - INTERVAL 15 MINUTE
-    ");
-    $accountAttempts->execute([$mobile]);
-    if ((int)$accountAttempts->fetchColumn() >= 5) {
+    // محدودیت مستقل و مشترک برای ورود مدیر، شامل صفحه مدیریت و API مرکزی.
+    if (
+        rate_limit_exceeded('admin_login_mobile', $mobile, 5, 900) ||
+        rate_limit_exceeded('admin_login_ip', $ip, 15, 900)
+    ) {
         return false;
     }
-
+    // Rate limit: حداکثر ۵ تلاش ناموفق مدیر در ۱۵ دقیقه
     $stmt = $pdo->prepare("
         SELECT COUNT(*)
         FROM login_attempts
@@ -241,6 +255,10 @@ function attempt_admin_login(string $mobile, string $password): bool
         return false;
     }
 
+    // Only actual administrator-account attempts consume the admin-specific bucket.
+    rate_limit_hit('admin_login_mobile', $mobile);
+    rate_limit_hit('admin_login_ip', $ip);
+
     $ok = !empty($user['password_hash'])
         && password_verify($password, $user['password_hash']);
 
@@ -257,7 +275,13 @@ function attempt_admin_login(string $mobile, string $password): bool
         return false;
     }
 
+    rate_limit_clear('admin_login_mobile', $mobile);
+    rate_limit_clear('admin_login_ip', $ip);
+
     session_regenerate_id(true);
+    $_SESSION['session_started'] = time();
+    $_SESSION['last_activity'] = time();
+    $_SESSION['pw_checked_at'] = time();
 
     $_SESSION['admin_id']   = (int)$user['id'];
     $_SESSION['pw_fp']      = session_password_fingerprint((string)$user['password_hash']);
@@ -265,7 +289,10 @@ function attempt_admin_login(string $mobile, string $password): bool
 
     unset(
         $_SESSION['customer_id'],
-        $_SESSION['customer_name']
+        $_SESSION['customer_name'],
+        // A guest order grant must never cross an authenticated identity boundary.
+        $_SESSION['co_access'],
+        $_SESSION['co_access_at']
     );
 
     // توکن CSRF قبلی بعد از تغییر هویت نباید ادامه پیدا کند.
@@ -292,10 +319,7 @@ function attempt_admin_login(string $mobile, string $password): bool
     return true;
 }
 
-
-/* ═══════════════════════════════════════════════════════════════
-   ورود مشتری — API
-═══════════════════════════════════════════════════════════════ */
+/* ═══ ورود مشتری — API ═══ */
 
 function attempt_customer_login(
     string $mobile,
@@ -303,7 +327,19 @@ function attempt_customer_login(
 ): array {
 
     $pdo = db();
+    $loginIp = client_ip();
 
+    // Customer PINs are intentionally four digits: enforce per-mobile and per-IP throttling
+    // before account lookup so unknown mobile numbers are throttled identically.
+    if (
+        rate_limit_exceeded('customer_login_mobile', $mobile, 5, 900) ||
+        rate_limit_exceeded('customer_login_ip', $loginIp, 20, 900)
+    ) {
+        return [
+            'ok' => false,
+            'error' => 'تعداد تلاش‌های ورود بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.'
+        ];
+    }
     $stmt = $pdo->prepare("
         SELECT
             id,
@@ -327,6 +363,8 @@ function attempt_customer_login(
             $user['password_hash'] ?? ''
         )
     ) {
+        rate_limit_hit('customer_login_mobile', $mobile);
+        rate_limit_hit('customer_login_ip', $loginIp);
         return [
             'ok' => false,
             'error' => 'شماره موبایل یا رمز عبور نادرست است.'
@@ -334,13 +372,21 @@ function attempt_customer_login(
     }
 
     if (!$user['is_active']) {
+        rate_limit_hit('customer_login_mobile', $mobile);
+        rate_limit_hit('customer_login_ip', $loginIp);
         return [
             'ok' => false,
             'error' => 'حساب شما غیرفعال است. با پشتیبانی تماس بگیرید.'
         ];
     }
 
+    // A successful login resets only the account bucket; IP throttling remains shared.
+    rate_limit_clear('customer_login_mobile', $mobile);
+
     session_regenerate_id(true);
+    $_SESSION['session_started'] = time();
+    $_SESSION['last_activity'] = time();
+    $_SESSION['pw_checked_at'] = time();
 
     $_SESSION['customer_id']   = (int)$user['id'];
     $_SESSION['pw_fp']         = session_password_fingerprint((string)$user['password_hash']);
@@ -348,7 +394,10 @@ function attempt_customer_login(
 
     unset(
         $_SESSION['admin_id'],
-        $_SESSION['admin_name']
+        $_SESSION['admin_name'],
+        // A guest order grant must never cross an authenticated identity boundary.
+        $_SESSION['co_access'],
+        $_SESSION['co_access_at']
     );
 
     // توکن CSRF جدید برای نشست جدید
@@ -368,9 +417,7 @@ function attempt_customer_login(
     ];
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   ثبت‌نام مشتری + شرکت در انتظار تأیید
-═══════════════════════════════════════════════════════════════ */
+/* ═══ ثبت‌نام مشتری + شرکت در انتظار تأیید ═══ */
 
 function register_customer(
     string $fullName,
@@ -411,12 +458,12 @@ function register_customer(
     if ($fullName === '') {
         return ['ok' => false, 'error' => 'نام و نام خانوادگی الزامی است.'];
     }
-    if ($companyName === '') $companyName = $fullName;
-    if (!preg_match('/^09\d{9}$/', $mobile)) {
+    // نام فروشگاه اختیاری است؛ نام شرکت داخلی برای حفظ ارتباط حساب از نام مشتری استفاده می‌کند.
+    if (!preg_match('/^09\\d{9}$/', $mobile)) {
         return ['ok' => false, 'error' => 'شماره موبایل صحیح نیست.'];
     }
-    if (strlen($password) < 4) {
-        return ['ok' => false, 'error' => 'رمز عبور باید حداقل ۴ کاراکتر باشد.'];
+    if (!preg_match('/^\\d{4}$/', $password)) {
+        return ['ok' => false, 'error' => 'رمز عبور باید دقیقاً ۴ رقم باشد.'];
     }
     if ($postalCode !== '' && (!ctype_digit($postalCode) || strlen($postalCode) !== 10)) {
         return ['ok' => false, 'error' => 'کد پستی باید ۱۰ رقم باشد.'];
@@ -435,14 +482,14 @@ function register_customer(
              customer_type, user_type, role, is_active)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'customer', 1)");
         $stmt->execute([
-            $fullName, $companyName, $mobile, $passwordHash, null,
+            $fullName, $companyName !== '' ? $companyName : null, $mobile, $passwordHash, null,
             null, $userType, $userType,
         ]);
         $customerId = (int)$pdo->lastInsertId();
 
         $stmt = $pdo->prepare("INSERT INTO companies (name, status, account_type)
                                VALUES (?, 'pending', ?)");
-        $stmt->execute([$companyName, $accountType]);
+        $stmt->execute([$companyName !== '' ? $companyName : $fullName, $accountType]);
         $companyId = (int)$pdo->lastInsertId();
 
         $pdo->prepare("INSERT INTO company_users (company_id, user_id, role) VALUES (?, ?, 'owner')")
@@ -485,12 +532,63 @@ function register_customer(
         return ['ok' => false, 'error' => 'ثبت‌نام انجام نشد. اطلاعات را بررسی و دوباره تلاش کنید.'];
     }
 
+    // ثبت‌نام موفق باید همان لحظه نشست ورود مشتری را ایجاد کند.
+    // شناسه نشست قبل از ثبت هویت جدید چرخانده می‌شود تا از session fixation جلوگیری شود.
+    session_regenerate_id(true);
+    $_SESSION['session_started'] = time();
+    $_SESSION['last_activity'] = time();
+    $_SESSION['pw_checked_at'] = time();
+    unset($_SESSION['co_access'], $_SESSION['co_access_at']);
+    $_SESSION['customer_id'] = $customerId;
+    $_SESSION['customer_name'] = $fullName;
+    $_SESSION['pw_fp'] = session_password_fingerprint($passwordHash);
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    unset($_SESSION['admin_id'], $_SESSION['admin_name']);
+
+    try {
+        $pdo->prepare("UPDATE users SET last_login_at = NOW() WHERE id = ?")
+            ->execute([$customerId]);
+    } catch (Throwable $e) {
+        error_log('[register_customer] last_login_at update failed: ' . $e->getMessage());
+    }
+
+    // اگر مشتری پیش از ثبت‌نام سبد مهمان داشته، اقلام آن به حساب تازه منتقل شود.
+    if (!empty($_SESSION['guest_cart']) && is_array($_SESSION['guest_cart'])) {
+        try {
+            $stmt = $pdo->prepare("SELECT id FROM carts WHERE user_id = ? AND status = 'active' LIMIT 1");
+            $stmt->execute([$customerId]);
+            $cartId = (int)($stmt->fetchColumn() ?: 0);
+
+            if ($cartId === 0) {
+                $pdo->prepare("INSERT INTO carts (user_id) VALUES (?)")->execute([$customerId]);
+                $cartId = (int)$pdo->lastInsertId();
+            }
+
+            foreach ($_SESSION['guest_cart'] as $productId => $qty) {
+                $productId = (int)$productId;
+                $qty = (int)$qty;
+                if ($productId < 1 || $qty < 1) {
+                    continue;
+                }
+
+                $pdo->prepare("
+                    INSERT INTO cart_items (cart_id, product_id, qty)
+                    VALUES (?, ?, ?)
+                    ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty)
+                ")->execute([$cartId, $productId, $qty]);
+            }
+
+            unset($_SESSION['guest_cart']);
+        } catch (Throwable $e) {
+            // خطای ادغام سبد نباید ثبت‌نام و ورود موفق را باطل کند.
+            error_log('[register_customer] guest cart merge failed: ' . $e->getMessage());
+        }
+    }
+
     return ['ok' => true, 'id' => $customerId, 'company_id' => $companyId, 'name' => $fullName];
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   گاردها
-═══════════════════════════════════════════════════════════════ */
+/* ═══ گاردها ═══ */
 
 function require_admin(): void
 {
@@ -508,10 +606,7 @@ function require_customer(): void
     }
 }
 
-
-/* ═══════════════════════════════════════════════════════════════
-   نام کاربر
-═══════════════════════════════════════════════════════════════ */
+/* ═══ نام کاربر ═══ */
 
 function admin_name(): string
 {
@@ -538,9 +633,7 @@ function logout_token_valid(): bool
     return hash_equals(logout_token(), (string)($_GET['t'] ?? ''));
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   خروج کامل
-═══════════════════════════════════════════════════════════════ */
+/* ═══ خروج کامل ═══ */
 
 function logout_session(): void
 {
@@ -563,36 +656,28 @@ function logout_session(): void
 
     session_destroy();
 }
-/* ══════════ فراموشی رمز ══════════ */
+/* ═══ فراموشی رمز ═══ */
 
 /**
- * ساخت کد فراموشی رمز — ارسال با SMS/Email توسط سرویس‌های مربوطه
+ * ساخت کد فراموشی رمز — ارسال فقط از طریق پیامک
+ *
+ * امنیتی (F-02): کد فقط با password_hash ذخیره می‌شود؛ هش کند و مقاوم در برابر
+ * brute-force آفلاین است. ستون legacy token تا پاک‌سازی نهایی حفظ شده است.
  */
 function create_password_reset(PDO $db, int $userId, string $channel, string $destination): string
 {
-    // Keep the delivery code in memory only; persist a slow, one-way hash.
-    $token = bin2hex(random_bytes(32));
-    $code = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+    /* کد ۶ رقمی برای تأیید سریع — فقط هش آن در دیتابیس می‌نشیند */
+    $code     = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
     $codeHash = password_hash($code, PASSWORD_DEFAULT);
 
-    $db->beginTransaction();
-    try {
-        // Only the newest outstanding code may be used.
-        $db->prepare("UPDATE password_resets SET used_at = NOW(), code_hash = NULL WHERE user_id = ? AND used_at IS NULL")
-            ->execute([$userId]);
+    /* درخواست‌های قبلی استفاده‌نشده باطل */
+    $db->prepare("UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL")
+        ->execute([$userId]);
 
-        $db->prepare("
-            INSERT INTO password_resets (user_id, token, channel, destination, code, code_hash, expires_at)
-            VALUES (?, ?, ?, ?, NULL, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))
-        ")->execute([$userId, $token, $channel, $destination, $codeHash]);
-
-        $db->commit();
-    } catch (Throwable $e) {
-        if ($db->inTransaction()) {
-            $db->rollBack();
-        }
-        throw $e;
-    }
+    $db->prepare("
+        INSERT INTO password_resets (user_id, channel, destination, code_hash, expires_at)
+        VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))
+    ")->execute([$userId, $channel, $destination, $codeHash]);
 
     return $code;
 }
@@ -622,11 +707,11 @@ function register_user_full(array $d): array
     if (mb_strlen(trim($d['full_name'] ?? '')) < 3) {
         return ['ok' => false, 'error' => 'نام و نام خانوادگی را وارد کنید.'];
     }
-    if (!preg_match('/^09\d{9}$/', $mobile)) {
+    if (!preg_match('/^09\\d{9}$/', $mobile)) {
         return ['ok' => false, 'error' => 'شماره موبایل صحیح نیست.'];
     }
-    if (strlen($d['password'] ?? '') < 4) {
-        return ['ok' => false, 'error' => 'رمز عبور باید حداقل ۴ کاراکتر باشد.'];
+    if (!preg_match('/^\\d{4}$/', (string)($d['password'] ?? ''))) {
+        return ['ok' => false, 'error' => 'رمز عبور باید دقیقاً ۴ رقم باشد.'];
     }
     if (($d['password'] ?? '') !== ($d['password2'] ?? '')) {
         return ['ok' => false, 'error' => 'تکرار رمز عبور صحیح نیست.'];
@@ -691,9 +776,7 @@ function register_user_full(array $d): array
 }
 
 
-/* ═══════════════════════════════════════════════════════════════
-   ابطال نشست بعد از تغییر رمز یا غیرفعال‌شدن حساب
-═══════════════════════════════════════════════════════════════ */
+/* ═══ ابطال نشست بعد از تغییر رمز یا غیرفعال‌شدن حساب ═══ */
 
 function session_password_fingerprint(string $passwordHash): string
 {
@@ -702,53 +785,79 @@ function session_password_fingerprint(string $passwordHash): string
 
 function enforce_session_validity(): void
 {
-    $adminId = (int)($_SESSION['admin_id'] ?? 0);
-    $customerId = (int)($_SESSION['customer_id'] ?? 0);
+    $hasAdminIdentity = array_key_exists('admin_id', $_SESSION);
+    $hasCustomerIdentity = array_key_exists('customer_id', $_SESSION);
 
-    // A session must never carry both privilege identities.
-    if ($adminId > 0 && $customerId > 0) {
+    // Anonymous sessions need no account validation. A mixed or partial authenticated
+    // identity must fail closed instead of bypassing the account-state checks below.
+    if (!$hasAdminIdentity && !$hasCustomerIdentity) {
+        return;
+    }
+    if ($hasAdminIdentity && $hasCustomerIdentity) {
         logout_session();
         return;
     }
 
-    $uid = $adminId > 0 ? $adminId : $customerId;
-    if ($uid <= 0 || !function_exists('db')) {
-        return;
-    }
-    // Re-check administrator identity on every protected request. Customer
-    // sessions retain a short cache to avoid an unnecessary query per page.
-    $isAdminSession = $adminId > 0;
+    $isAdmin = $hasAdminIdentity;
+    $uid = (int)($_SESSION[$isAdmin ? 'admin_id' : 'customer_id'] ?? 0);
+    $fingerprint = $_SESSION['pw_fp'] ?? null;
     if (
-        !$isAdminSession
-        && (int)($_SESSION['pw_checked_at'] ?? 0) > time() - 60
+        $uid <= 0
+        || !is_string($fingerprint)
+        || $fingerprint === ''
+        || !function_exists('db')
     ) {
+        logout_session();
         return;
     }
 
-    $expectedRole = $isAdminSession ? 'admin' : 'customer';
+    /* F-18: محدودیت نشست برای هر دو نقش؛ مدیر سخت‌گیرانه‌تر از مشتری. */
+    $now = time();
+    $started = (int)($_SESSION['session_started'] ?? 0);
+    $last = (int)($_SESSION['last_activity'] ?? 0);
+
+    if ($started <= 0) {
+        $_SESSION['session_started'] = $started = $now;
+    }
+    if ($last <= 0) {
+        $_SESSION['last_activity'] = $last = $now;
+    }
+
+    $idleLimit = $isAdmin ? 1800 : 86400;       // مدیر: ۳۰ دقیقه؛ مشتری: ۲۴ ساعت
+    $absoluteLimit = $isAdmin ? 43200 : 2592000; // مدیر: ۱۲ ساعت؛ مشتری: ۳۰ روز
+
+    if (($now - $last) > $idleLimit || ($now - $started) > $absoluteLimit) {
+        logout_session();
+        return;
+    }
+    $_SESSION['last_activity'] = $now;
+
+    /* مدیران در هر درخواست از نظر فعال‌بودن و نقش دوباره بررسی می‌شوند؛
+     * نشست مدیر غیرفعال‌شده یا تنزل‌رتبه‌یافته نباید تا ۶۰ ثانیه معتبر بماند. */
+    if (!$isAdmin && (int)($_SESSION['pw_checked_at'] ?? 0) > $now - 60) {
+        return;
+    }
     try {
         $stmt = db()->prepare('SELECT password_hash, is_active, role FROM users WHERE id = ? LIMIT 1');
         $stmt->execute([$uid]);
         $row = $stmt->fetch();
     } catch (Throwable $e) {
-        // Fail closed: a database outage must not silently preserve a
-        // privileged session whose account state can no longer be verified.
-        error_log('[session-validity] ' . $e->getMessage());
+        // Do not keep a privileged/customer session alive when its account state
+        // cannot be verified against the database.
+        error_log('[session-validity] verification failed; session closed: ' . $e->getMessage());
         logout_session();
         return;
     }
-
     if (
         !$row
         || !(int)$row['is_active']
-        || (string)($row['role'] ?? '') !== $expectedRole
-        || empty($_SESSION['pw_fp'])
+        || (string)($row['role'] ?? '') !== ($isAdmin ? 'admin' : 'customer')
         || !hash_equals((string)$_SESSION['pw_fp'], session_password_fingerprint((string)$row['password_hash']))
     ) {
         logout_session();
         return;
     }
-    $_SESSION['pw_checked_at'] = time();
+    $_SESSION['pw_checked_at'] = $now;
 }
 
 enforce_session_validity();

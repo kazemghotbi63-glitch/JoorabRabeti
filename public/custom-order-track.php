@@ -90,6 +90,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['global'] = 'نشست شما منقضی شده است — صفحه را با Ctrl+F5 رفرش کنید و دوباره تلاش کنید';
     }
 
+    // Apply the same anti-enumeration limit to POST lookups as to guest GET lookups.
+    // co_find_order_for_user() falls back to tracking-code + mobile for guest orders,
+    // so omitting this here would let attackers brute-force that path via POST.
+    if (!$errors && !co_rate_limit_ok()) {
+        $errors['global'] = 'تعداد درخواست‌های پیگیری زیاد است — ۱۰ دقیقه بعد دوباره تلاش کنید';
+    }
+
     if (!$errors) {
         try {
             $action = (string)($_POST['action'] ?? '');
@@ -105,6 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($order === null) {
                         $errors['global'] = 'سفارشی با این کد پیگیری و شماره موبایل پیدا نشد';
                     } elseif (!co_claim_order((int)$order['id'], $uid)) {
+                        $order = null;
                         $errors['global'] = 'اتصال این سفارش ممکن نشد (احتمالاً به حساب دیگری متصل است)';
                     } else {
                         $notice = 'سفارش به حساب شما متصل شد — از این پس در فهرست پیگیری حساب شما دیده می‌شود';
@@ -117,8 +125,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
 
                 $order = co_find_order_for_user($code, $mobile, $uid);
+
+                // A logged-in customer may claim an unclaimed guest order only after
+                // proving its tracking code + mobile. Never continue actions on a stale
+                // guest row if another account won the claim race.
+                if ($order !== null && $uid && $order['user_id'] === null) {
+                    if (co_claim_order((int)$order['id'], $uid)) {
+                        $order = co_load_order_full((int)$order['id']);
+                    } else {
+                        $order = null;
+                        $errors['global'] = 'این سفارش قبلاً به حساب دیگری متصل شده است.';
+                    }
+                }
+
                 if ($order === null) {
-                    $errors['global'] = 'سفارشی با این کد پیگیری پیدا نشد';
+                    $errors['global'] = $errors['global'] ?? 'سفارشی با این کد پیگیری پیدا نشد';
                 } elseif ($action === 'cancel') {
                     if (in_array($order['status'], ['submitted', 'admin_review', 'down_payment', 'sample_production', 'sample_sent', 'sample_approval', 'settlement', 'agreement', 'documents'], true)) {
                         co_set_stage((int)$order['id'], 'cancelled', 'customer', 'لغو توسط مشتری از صفحه پیگیری');
@@ -266,10 +287,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Throwable $e) {
             if (co_is_missing_table($e)) {
                 $errors['global'] = 'جدول‌های ماژول ساخته نشده‌اند — فایل custom-order-schema-migration-v5.sql را در phpMyAdmin اجرا کنید';
-                $errors['debug']  = $e->getMessage();
+                error_log('[custom-order-track] schema error: ' . $e->getMessage());
             } else {
                 $errors['global'] = 'انجام عملیات ممکن نشد — دوباره تلاش کنید';
-                $errors['debug']  = $e->getMessage();
+                error_log('[custom-order-track] action error: ' . $e->getMessage());
             }
         }
     }
@@ -277,33 +298,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 /* ── نمایش با GET ── */
 if ($order === null && $code !== '' && isset($_GET['code'])) {
-    $resolved = null;
     if ($uid) {
-        $resolved = co_find_order_for_user($code, '', $uid);
-        if ($resolved !== null && $resolved['user_id'] !== null && (int)$resolved['user_id'] === $uid) {
-            $order = $resolved;
-        } else {
-            $resolved = null;
-        }
-    }
-    if ($order === null) {
-        if ($mobile === '') {
-            if (!isset($errors['global'])) {
-                $errors['global'] = $uid
-                    ? 'این کد در حساب شما ثبت نشده — اگر سفارش مهمان است، شماره موبایل سفارش را هم وارد کنید'
-                    : 'شماره موبایل سفارش را هم وارد کنید';
+        // First check the account-owned path, which needs no guest lookup.
+        $order = co_find_order_for_user($code, '', $uid);
+        if ($order === null && $mobile !== '') {
+            if (!co_rate_limit_ok()) {
+                $errors['global'] = 'تعداد درخواست‌های پیگیری زیاد است — ۱۰ دقیقه بعد دوباره تلاش کنید';
+            } else {
+                // Guest fallback is rate-limited and only returns unclaimed orders.
+                $order = co_find_order_for_user($code, $mobile, $uid);
             }
+        }
+
+        if ($order === null) {
+            if (!isset($errors['global'])) {
+                $errors['global'] = $mobile === ''
+                    ? 'این کد در حساب شما ثبت نشده — برای سفارش مهمان، شماره موبایل سفارش را هم وارد کنید'
+                    : 'سفارشی با این کد پیگیری و شماره موبایل متعلق به حساب شما پیدا نشد';
+            }
+        } elseif ($order['user_id'] === null) {
+            // GET may verify and display a guest order, but claiming is a state change
+            // and must happen through the CSRF-protected POST claim action.
+            $notice = 'سفارش مهمان پیدا شد؛ برای اتصال آن به حساب خود، دکمه اتصال سفارش را بزنید.';
+        }
+    } else {
+        if ($mobile === '') {
+            if (!isset($errors['global'])) $errors['global'] = 'شماره موبایل سفارش را هم وارد کنید';
         } elseif (!co_rate_limit_ok()) {
             $errors['global'] = 'تعداد درخواست‌های پیگیری زیاد است — ۱۰ دقیقه بعد دوباره تلاش کنید';
         } else {
-            $resolved = co_find_order($code, $mobile);
-            if ($resolved === null) {
+            $order = co_find_order($code, $mobile);
+            if ($order === null) {
                 if (!isset($errors['global'])) $errors['global'] = 'سفارشی با این کد پیگیری و شماره موبایل پیدا نشد';
-            } else {
-                $order = $resolved;
-                if ($uid && $order['user_id'] === null) {
-                    if (co_claim_order((int)$order['id'], $uid)) $notice = 'این سفارش به حساب شما متصل شد';
-                }
             }
         }
     }
@@ -312,10 +338,26 @@ if ($order !== null) {
     $order = co_load_order_full((int)$order['id']);
 }
 if ($order !== null) {
-    $_SESSION['co_access'] = array_slice(array_values(array_unique(array_merge(
-        array_map('intval', (array)($_SESSION['co_access'] ?? [])),
-        [(int)$order['id']]
-    ))), -20);
+    // Guest file grants are scoped to this order and expire after 30 minutes.
+    // Re-opening the order after proving code + mobile refreshes only that grant.
+    $grantNow = time();
+    $grantExpiry = $grantNow - 1800;
+    $accessTimes = (array)($_SESSION['co_access_at'] ?? []);
+    foreach ($accessTimes as $accessOrderId => $grantedAt) {
+        if ((int)$grantedAt < $grantExpiry) {
+            unset($accessTimes[$accessOrderId]);
+        }
+    }
+
+    $orderIdForGrant = (int)$order['id'];
+    $accessTimes[$orderIdForGrant] = $grantNow;
+    if (count($accessTimes) > 20) {
+        asort($accessTimes, SORT_NUMERIC);
+        $accessTimes = array_slice($accessTimes, -20, null, true);
+    }
+
+    $_SESSION['co_access_at'] = $accessTimes;
+    $_SESSION['co_access'] = array_map('intval', array_keys($accessTimes));
 }
 
 /* پیام‌های ok از PRG */
@@ -363,12 +405,6 @@ ob_start();
     <div class="form-alert">⚠️ <?= $h($errors['global']) ?></div>
 <?php endif; ?>
 <?php if ($notice): ?><div class="form-alert ok">✅ <?= $h($notice) ?></div><?php endif; ?>
-<?php if (isset($errors['debug'])): ?>
-    <details class="co-debug">
-        <summary>جزئیات فنی خطا (اگر پشتیبانی خواست، همین را بفرستید)</summary>
-        <code dir="ltr"><?= $h($errors['debug']) ?></code>
-    </details>
-<?php endif; ?>
 
 <?php /* ═══ v5.1: آکاردئون سفارش‌های حساب ═══ */ ?>
 <?php if ($uid && $myOrders): ?>

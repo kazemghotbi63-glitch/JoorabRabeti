@@ -51,6 +51,24 @@ require_admin();
 
 $db = db();
 
+/* برندهای قابل انتخاب فقط از جدول مدیریتی brand_profiles خوانده می‌شوند.
+   اگر جدول در نصب قدیمی وجود نداشته باشد، گزینه‌های سازگاری قبلی نمایش داده می‌شوند.
+   اگر جدول وجود داشته باشد اما همه برندها غیرفعال باشند، هیچ برند فعالی پیشنهاد نمی‌شود. */
+$brandOptions = [];
+try {
+    $brandRows = $db->query("SELECT name_en, name_fa FROM brand_profiles WHERE is_active = 1 ORDER BY sort_order, id")->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($brandRows as $brandRow) {
+        $brandOptions[(string)$brandRow['name_en']] = strtoupper((string)$brandRow['name_en']) . ' — ' . (string)$brandRow['name_fa'];
+    }
+} catch (Throwable $e) {
+    // سازگاری با نصب‌هایی که هنوز Migration 080 روی آن‌ها اجرا نشده است.
+    $brandOptions = [
+        'Romeo' => 'ROMEO — رومئو',
+        'Aysel' => 'AYSEL — آیسل',
+        'Rafaella' => 'RAFAELLA — رافائلا',
+    ];
+}
+
 /* ─────────────────────────────────────────────────────────────────
    ثابت‌های فرم
    ───────────────────────────────────────────────────────────────── */
@@ -486,6 +504,7 @@ if (
 
     /* ─── ذخیره در DB ─── */
     if (!$errors) {
+        $originalBasePrice = (int)($product['base_price'] ?? 0);
         try {
             $db->beginTransaction();
 
@@ -602,6 +621,25 @@ if (
                     $insSpec->execute([$productId, $sv[0], $sv[1], $i]);
                 }
             }
+
+            // Record product and price changes in the same transaction as the write.
+            $auditContext = [
+                'operation' => $action === 'new' ? 'create' : 'update',
+                'old_base_price' => $action === 'new' ? null : $originalBasePrice,
+                'new_base_price' => $basePrice,
+                'price_tiers' => $priceTiers,
+                'stock_quantity' => $qty,
+            ];
+            $db->prepare("
+                INSERT INTO audit_logs (user_id, action, entity, entity_id, context, ip)
+                VALUES (?, ?, 'product', ?, ?, ?)
+            ")->execute([
+                (int)($_SESSION['admin_id'] ?? 0),
+                $action === 'new' ? 'product.created' : 'product.updated',
+                $productId,
+                json_encode($auditContext, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
+            ]);
 
             $db->commit();
 
@@ -1080,10 +1118,22 @@ ob_start();
 
                 <div class="pf-field">
                     <label>برند</label>
-                    <input type="text" name="brand"
-                        value="<?= htmlspecialchars($product['brand'] ?? '') ?>"
-                        placeholder="مثلاً: Romeo">
-                    <span class="pf-field-hint">پیش‌فرض بر اساس دسته ریشه — قابل ویرایش</span>
+                    <select name="brand">
+                        <option value="">بدون برند</option>
+                        <?php
+                        $currentBrand = trim((string)($product['brand'] ?? ''));
+                        $currentBrandExists = false;
+                        foreach ($brandOptions as $brandValue => $brandLabel):
+                            $isSelected = strcasecmp($currentBrand, (string)$brandValue) === 0;
+                            if ($isSelected) $currentBrandExists = true;
+                        ?>
+                            <option value="<?= htmlspecialchars((string)$brandValue, ENT_QUOTES, 'UTF-8') ?>" <?= $isSelected ? 'selected' : '' ?>><?= htmlspecialchars((string)$brandLabel, ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                        <?php if ($currentBrand !== '' && !$currentBrandExists): ?>
+                            <option value="<?= htmlspecialchars($currentBrand, ENT_QUOTES, 'UTF-8') ?>" selected><?= htmlspecialchars($currentBrand, ENT_QUOTES, 'UTF-8') ?> — مقدار فعلی</option>
+                        <?php endif; ?>
+                    </select>
+                    <span class="pf-field-hint">برند را از فهرست انتخاب کنید تا محصول به صفحه اختصاصی همان برند متصل شود.</span>
                 </div>
 
                 <div class="pf-field">

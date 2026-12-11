@@ -54,7 +54,7 @@ ob_start();
 <section><h2>اسناد حسابداری</h2>
 <?php if(!$journals):?><div class="empty">در این بازه سندی ثبت نشده است. اسناد تاریخی به‌صورت خودکار ساخته نمی‌شوند.</div><?php else:?>
 <div class="wrap"><table><thead><tr><th>شماره سند</th><th>تاریخ</th><th>شرح</th><th>منبع</th><th>وضعیت</th><th>بدهکار</th><th>بستانکار</th><th>ثبت‌کننده</th></tr></thead><tbody>
-<?php foreach($journals as $j):?><tr><td><bdi dir="ltr"><?= $h($j['journal_number']) ?></bdi></td><td><?= $h($j['journal_date']) ?></td><td><?= $h($j['description']) ?></td><td><?= $h($j['source_type'].' / '.($j['source_id']??'—')) ?></td><td><?= $h($j['status']) ?></td><td><?= $money($j['total_debit']) ?></td><td><?= $money($j['total_credit']) ?></td><td><?= $h($j['creator_name']??'—') ?></td></tr><?php endforeach;?>
+<?php foreach($journals as $j):?><tr><td><bdi dir="ltr"><?= $h($j['journal_number']) ?></bdi></td><td><?= $h(jdate_fa($j['journal_date'])) ?></td><td><?= $h($j['description']) ?></td><td><?= $h($j['source_type'].' / '.($j['source_id']??'—')) ?></td><td><?= $h($j['status']) ?></td><td><?= $money($j['total_debit']) ?></td><td><?= $money($j['total_credit']) ?></td><td><?= $h($j['creator_name']??'—') ?></td></tr><?php endforeach;?>
 </tbody></table></div><?php endif;?>
 </section>
 <p class="muted">این دفتر گزارش مدیریتی است؛ برای استفاده رسمی، نگاشت حساب‌ها، افتتاحیه، اسناد معکوس و اتصال اتوماتیک رویدادها باید در فازهای بعدی تست و تأیید شود.</p>

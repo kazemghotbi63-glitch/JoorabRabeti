@@ -118,12 +118,6 @@ if (is_customer_logged_in()) {
     ");
     $stmt->execute([$uid, $productId]);
     $cartItemQty = (int)$stmt->fetchColumn();
-} else {
-    // Keep guest cart state visible when the buyer returns to a product page.
-    $guestCart = $_SESSION['guest_cart'] ?? [];
-    if (is_array($guestCart)) {
-        $cartItemQty = max(0, (int)($guestCart[$productId] ?? 0));
-    }
 }
 
 /* ═══════════════ قیمت‌ها — از PricingService v2 ═══════════════ */
@@ -235,7 +229,7 @@ $productLd = [
     'name'     => $product['name'],
     'sku'      => (string)($product['code'] ?? ''),
     'url'      => $productUrl,
-    'brand'    => ['@type' => 'Brand', 'name' => 'رابطی'],
+    'brand'    => ['@type' => 'Brand', 'name' => trim((string)($product['brand'] ?? '')) !== '' ? trim((string)$product['brand']) : 'رابطی'],
     'category' => $product['cat_name'],
 ];
 
@@ -437,8 +431,7 @@ ob_start();
             <div class="pd-price-block" id="pdPriceBlock"
                 data-product-id="<?= $productId ?>"
                 data-moq="<?= $moq ?>"
-                data-stock="<?= $stock ?>"
-                data-unit-price="<?= (int)$userPricing['unit_price'] ?>">
+                data-stock="<?= $stock ?>">
 
                 <!-- ─── بج تخفیف (فقط اگر گروه بالاتر از پله‌ها باشد) ─── -->
                 <?php if ($groupBeatsTiers && $userGroupData): ?>
@@ -477,7 +470,7 @@ ob_start();
                 <div class="pd-price-meta" id="pdPriceMeta">
                     <?php if ($hasGroupDiscount): ?>
                         <span class="pd-price-base">قیمت پایه: <span class="pd-price-strike" id="pdBasePrice"><?= $moneyFa($basePrice) ?></span></span>
-                        <span class="pd-price-save" id="pdSaveAmount">✓ <b><?= $moneyFa($basePrice - $userPricing['unit_price']) ?></b> صرفه‌جویی شما در خرید</span>
+                        <span class="pd-price-save" id="pdSaveAmount">✅ <b><?= $moneyFa($basePrice - $userPricing['unit_price']) ?></b> سود شما</span>
                     <?php else: ?>
                         <span class="pd-price-label" id="pdBasePrice">قیمت پایه: <?= $moneyFa($basePrice) ?></span>
                         <span class="pd-price-save" id="pdSaveAmount" style="display:none;"></span>
@@ -503,33 +496,6 @@ ob_start();
             <div class="pd-no-price">💬 قیمت به‌زودی — تماس بگیرید</div>
         <?php else: ?>
             <div class="pd-no-price">💬 استعلام قیمت</div>
-        <?php endif; ?>
-
-        <?php if ($basePrice !== null && $basePrice > 0): ?>
-            <!-- ابزار شفاف محاسبه سود فروش مجدد؛ صرفاً برآورد ناخالص و بدون تغییر قیمت سفارش -->
-            <section class="pd-retail-calculator" id="pdRetailCalculator" aria-labelledby="pdRetailCalculatorTitle">
-                <div class="pd-retail-calculator__head">
-                    <div>
-                        <span class="pd-retail-calculator__eyebrow">ابزار ویژه همکاران رابطی</span>
-                        <h2 id="pdRetailCalculatorTitle">محاسبه سود فروش مجدد</h2>
-                    </div>
-                    <span class="pd-retail-calculator__icon" aria-hidden="true">٪</span>
-                </div>
-                <label class="pd-retail-calculator__label" for="pdRetailSellPrice">قیمت فروش پیشنهادی شما برای هر <?= $h($unitLabel) ?> (تومان)</label>
-                <input id="pdRetailSellPrice" class="pd-retail-calculator__input" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۲۵۰٬۰۰۰" aria-describedby="pdRetailCalculatorHelp">
-                <p class="pd-retail-calculator__help" id="pdRetailCalculatorHelp">قیمت خرید شما با توجه به تعداد انتخابی و تخفیف معتبر رابطی محاسبه می‌شود.</p>
-                <div class="pd-retail-calculator__result" id="pdRetailCalculatorResult" aria-live="polite" hidden>
-                    <div>
-                        <span id="pdRetailProfitLabel">سود ناخالص تخمینی هر واحد</span>
-                        <strong id="pdRetailProfitValue">—</strong>
-                    </div>
-                    <div>
-                        <span>حاشیه سود نسبت به قیمت فروش</span>
-                        <strong id="pdRetailMarginValue">—</strong>
-                    </div>
-                </div>
-                <p class="pd-retail-calculator__disclaimer">این برآورد، سود ناخالص است و هزینه‌هایی مانند اجاره، حقوق، مالیات و تخفیف فروشگاه شما را در نظر نمی‌گیرد. قیمت فروش را خودتان تعیین می‌کنید.</p>
-            </section>
         <?php endif; ?>
 
         <!-- ─── سفارش ─── -->
@@ -909,8 +875,6 @@ ob_start();
                 var hasGroup = data.discount_source === 'group';
                 var basePrice = Number(data.base_price) || 0;
                 var unitPrice = Number(data.unit_price) || 0;
-                priceBlock.dataset.unitPrice = String(unitPrice);
-                updateRetailProfit();
 
                 if (baseEl) {
                     if (hasGroup && basePrice > 0) {
@@ -922,7 +886,7 @@ ob_start();
 
                 if (saveEl) {
                     if (hasGroup && basePrice > unitPrice) {
-                        saveEl.innerHTML = '✓ <b>' + faMoney(basePrice - unitPrice, decimals) + '</b> صرفه‌جویی شما در خرید';
+                        saveEl.innerHTML = '✅ <b>' + faMoney(basePrice - unitPrice, decimals) + '</b> سود شما';
                         saveEl.style.display = '';
                     } else {
                         saveEl.style.display = 'none';
@@ -962,7 +926,7 @@ ob_start();
 
         /* ═══════════ احراز هویت ═══════════ */
         function authRequired() {
-            if (typeof showToast === 'function') showToast('نشست خرید منقضی شده است؛ صفحه را تازه‌سازی کنید.');
+            if (typeof showToast === 'function') showToast('برای افزودن به سبد و استفاده از تخفیف، ابتدا وارد شوید ');
             else {
                 var modal = document.getElementById('authModalOverlay');
                 if (modal) {
@@ -974,8 +938,10 @@ ob_start();
 
         /* ═══════════ POST سبد ═══════════ */
         function postCart(action, qty, onSuccess, button) {
-            // Guest cart is supported by /api/cart; authentication is only needed
-            // later for protected account features, never for adding products.
+            if (window.RABETI_AUTH !== true) {
+                authRequired();
+                return;
+            }
 
             var oldHtml = button ? button.innerHTML : '';
             if (button) {
@@ -1021,6 +987,7 @@ ob_start();
                         return;
                     }
                     if (typeof updateCartBadges === 'function' && data.count !== undefined) updateCartBadges(data.count);
+                    window.dispatchEvent(new CustomEvent('rabeti:cart-updated'));
                     if (typeof onSuccess === 'function') onSuccess(data);
                 })
                 .catch(function(error) {
@@ -1052,6 +1019,11 @@ ob_start();
         if (buyButton) {
             buyButton.addEventListener('click', function(event) {
                 event.preventDefault();
+                if (window.RABETI_AUTH !== true) {
+                    authRequired();
+                    return;
+                }
+
                 var isInCart = (cartState && cartState.style.display !== 'none');
 
                 if (isInCart) {
@@ -1167,42 +1139,8 @@ ob_start();
             };
         }
 
-        /* محاسبه‌گر سود ناخالص فروش مجدد؛ قیمت خرید را فقط از PricingService می‌گیرد. */
-        var retailInput = document.getElementById('pdRetailSellPrice');
-        var retailResult = document.getElementById('pdRetailCalculatorResult');
-        var retailProfitLabel = document.getElementById('pdRetailProfitLabel');
-        var retailProfitValue = document.getElementById('pdRetailProfitValue');
-        var retailMarginValue = document.getElementById('pdRetailMarginValue');
-
-        function updateRetailProfit() {
-            if (!retailInput || !retailResult || !priceBlock) return;
-            var cost = Number(priceBlock.dataset.unitPrice) || 0;
-            var rawSellingPrice = faToEn(retailInput.value).replace(/[^0-9]/g, '');
-            var sellingPrice = parseInt(rawSellingPrice, 10) || 0;
-
-            if (cost <= 0 || sellingPrice <= 0) {
-                retailResult.hidden = true;
-                return;
-            }
-
-            var difference = sellingPrice - cost;
-            var margin = (difference / sellingPrice) * 100;
-            retailProfitLabel.textContent = difference > 0
-                ? 'سود ناخالص تخمینی هر واحد'
-                : (difference < 0 ? 'زیان ناخالص هر واحد' : 'نقطه سربه‌سر هر واحد');
-            retailProfitValue.textContent = faMoney(Math.abs(difference), 0);
-            retailMarginValue.textContent = enToFa(margin.toFixed(1)) + '٪';
-            retailResult.hidden = false;
-        }
-
-        if (retailInput) {
-            retailInput.addEventListener('input', updateRetailProfit);
-            retailInput.addEventListener('change', updateRetailProfit);
-        }
-
         /* قیمت اولیه بر اساس MOQ (بدون درخواست اضافه اگر payload موجود است) */
         updatePriceDisplay(moq);
-        updateRetailProfit();
 
     })();
 </script>
@@ -1210,5 +1148,5 @@ ob_start();
 <?php
 $content = ob_get_clean();
 // product-premium.css: قوانین صفحه تک‌محصول (pd-*) + product-detail.css: بقایای pd- از app.css
-$pageCss = ['/assets/css/product-premium.css?v=2', '/assets/css/product-detail.css?v=1'];
+$pageCss = ['/assets/css/product-premium.css?v=4', '/assets/css/product-detail.css?v=1'];
 require ROOT_PATH . '/views/layouts/main.php';

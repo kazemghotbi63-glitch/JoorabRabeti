@@ -1,266 +1,641 @@
-/* ═══════════════════════════════════════════════════════════════
-   RABETI-CUSTOM-ORDER | custom-order-admin.css | v5 | 2026-10-30
-   استایل پنل ادمین سفارشات اختصاصی — RTL
-   محل نصب: /assets/css/custom-order-admin.css
-═══════════════════════════════════════════════════════════════ */
+/* ============================================================
+   RABETI — Custom Orders Admin
+   File: /assets/css/custom-order-admin.css
+   Version: v8 (2026-10-30)
+   Scope: .coa-admin-page
+   ============================================================ */
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+.coa-admin-page {
+    --coa-text: #182230;
+    --coa-muted: #64748b;
+    --coa-border: #e2e8f0;
+    --coa-primary: #2563eb;
 
-body {
-    font-family: Tahoma, "Vazirmatn", Arial, sans-serif;
-    background: #f1f5f9;
-    color: #1f2937;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    direction: rtl;
+    color: var(--coa-text);
+    font-family: inherit;
+    line-height: 1.8;
+    box-sizing: border-box;
+}
+
+.coa-admin-page *,
+.coa-admin-page *::before,
+.coa-admin-page *::after {
+    box-sizing: border-box;
+}
+
+/* ==================== پیام‌ها ==================== */
+.coa-admin-page .coa-msg {
+    display: block;
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border: 1px solid #bbf7d0;
+    border-radius: 11px;
+    background: #f0fdf4;
+    color: #166534;
     font-size: 13px;
     line-height: 1.9;
-    padding: 20px;
+    overflow-wrap: anywhere;
 }
 
-/* ───────── هدر ───────── */
-.coa-head {
+/* ==================== سربرگ صفحه ==================== */
+.coa-admin-page .admin-page-intro {
     display: flex;
     align-items: center;
-    gap: 14px;
+    justify-content: space-between;
+    gap: 16px;
     flex-wrap: wrap;
-    margin-bottom: 18px;
-}
-.coa-head h1 {
-    color: #2a5f78;
-    font-size: 21px;
-    margin-left: auto;
-}
-.coa-head a {
-    color: #2a5f78;
-    text-decoration: none;
-    font-weight: 700;
-    font-size: 12.5px;
+    padding: 18px 20px;
+    margin: 0 0 18px;
     background: #fff;
     border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 8px 14px;
-}
-.coa-head a:hover { background: #f0f9ff; }
-
-/* ───────── پیام‌ها ───────── */
-.coa-msg {
-    background: #f0fdf4;
-    border: 1px solid #86efac;
-    color: #065f46;
-    border-radius: 10px;
-    padding: 11px 16px;
-    margin-bottom: 14px;
-    font-weight: 700;
+    border-radius: 14px;
 }
 
-/* ───────── فیلترها ───────── */
-.coa-filters {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 12px 14px;
-    margin-bottom: 16px;
-}
-.coa-filters select, .coa-filters input {
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-family: inherit;
-    font-size: 12.5px;
-    background: #fff;
-}
-.coa-filters input { min-width: 240px; flex: 1 1 240px; }
-
-/* ───────── دکمه‌ها ───────── */
-.coa-btn {
-    display: inline-block;
-    background: #2a5f78;
-    color: #fff;
-    border: 0;
-    border-radius: 8px;
-    padding: 8px 16px;
-    font-family: inherit;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    text-decoration: none;
-    line-height: 1.9;
-    transition: filter .15s;
-}
-.coa-btn:hover:not(:disabled) { filter: brightness(1.12); }
-.coa-btn:disabled { opacity: .45; cursor: not-allowed; }
-.coa-btn.ghost { background: #fff; color: #374151; border: 1px solid #e5e7eb; }
-.coa-btn.ok { background: #16a34a; }
-.coa-btn.warn { background: #d97706; }
-.coa-btn.bad { background: #dc2626; }
-
-/* ───────── جدول لیست — چیدمان ثابت و بدون شکستن سلول‌ها ⭐ ───────── */
-.coa-table-wrap {
-    overflow-x: auto;
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 4px;
-}
-.coa-table {
-    table-layout: fixed;          /* عرض ستون‌ها مستقل از محتوا */
-    width: 100%;
-    min-width: 980px;             /* در موبایل اسکرول افقی به‌جای به‌هم‌ریختگی */
-    border-collapse: collapse;
-}
-.coa-table th, .coa-table td {
-    padding: 10px 8px;
-    vertical-align: middle;
-    text-align: center;
-    border-bottom: 1px solid #f1f5f9;
-    white-space: nowrap;          /* جلوگیری از شکستن خط داخل سلول */
-    overflow: hidden;
-    text-overflow: ellipsis;      /* محتوای بلند: سه‌نقطه */
-    font-size: 12.5px;
-}
-.coa-table thead th {
-    background: #f8fafc;
-    color: #475569;
+.coa-admin-page .admin-page-intro h1 {
+    margin: 0;
+    color: #172b4d;
+    font-size: clamp(19px, 2vw, 25px);
     font-weight: 800;
-    border-bottom: 2px solid #e2e8f0;
+    line-height: 1.5;
 }
-.coa-table tbody tr:hover { background: #f8fafc; }
 
-/* عرض ستون‌ها (۱۰ ستون لیست) */
-.coa-table th:nth-child(1), .coa-table td:nth-child(1) { width: 150px; }
-.coa-table th:nth-child(1), .coa-table td:nth-child(1) { font-family: monospace; }
-.coa-table th:nth-child(2), .coa-table td:nth-child(2) { max-width: 140px; }
-.coa-table th:nth-child(3), .coa-table td:nth-child(3) { width: 115px; }
-.coa-table th:nth-child(4), .coa-table td:nth-child(4) { max-width: 150px; }
-.coa-table th:nth-child(5), .coa-table td:nth-child(5) { width: 70px; }
-.coa-table th:nth-child(6), .coa-table td:nth-child(6) { width: 90px; }
-.coa-table th:nth-child(7), .coa-table td:nth-child(7) { width: 130px; font-feature-settings: "tnum"; }
-.coa-table th:nth-child(8), .coa-table td:nth-child(8) { width: 170px; }
-.coa-table th:nth-child(9), .coa-table td:nth-child(9) { width: 110px; }
-.coa-table th:nth-child(10), .coa-table td:nth-child(10) { width: 80px; }
-
-.coa-empty { color: #94a3b8; padding: 26px 0 !important; font-weight: 700; }
-
-/* جدول کوچک داخل کارت‌ها (آیتم‌های سفارش) */
-.coa-table.small { min-width: 0; margin-top: 10px; }
-.coa-table.small th, .coa-table.small td {
-    padding: 6px 8px;
-    font-size: 12px;
-    white-space: normal;          /* در کارت، شکستن خط مجاز است */
+.coa-admin-page .admin-page-intro p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.8;
 }
-.coa-table.small th { background: #f8fafc; }
 
-/* ───────── چیپ وضعیت — رنگ اختصاصی هر مرحله ⭐ ───────── */
-.coa-chip {
-    display: inline-block;
-    border-radius: 999px;
-    padding: 2px 10px;
+.coa-admin-page .admin-kicker {
+    display: block;
+    margin-bottom: 4px;
+    color: #0f766e;
     font-size: 11px;
-    font-weight: 700;
-    background: #f1f5f9;
-    color: #475569;
-    border: 1px solid #e2e8f0;
-    line-height: 1.9;
+    font-weight: 800;
 }
-.coa-chip.s-submitted         { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
-.coa-chip.s-admin_review      { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
-.coa-chip.s-down_payment      { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-.coa-chip.s-sample_production { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
-.coa-chip.s-sample_sent       { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
-.coa-chip.s-sample_approval   { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
-.coa-chip.s-settlement        { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
-.coa-chip.s-production        { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
-.coa-chip.s-quality_control   { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
-.coa-chip.s-shipped           { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
-.coa-chip.s-delivered         { background: #dcfce7; color: #166534; border-color: #86efac; }
-.coa-chip.s-agreement         { background: #fdf4ff; color: #a21caf; border-color: #f5d0fe; }
-.coa-chip.s-documents         { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
-.coa-chip.s-rejected          { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-.coa-chip.s-cancelled         { background: #f3f4f6; color: #6b7280; border-color: #e5e7eb; }
 
-/* ───────── جزئیات سفارش ───────── */
-.coa-detail { display: block; }
-.coa-detail > h2 {
+.coa-admin-page .admin-soft-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #334155;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* ==================== فیلترها ==================== */
+.coa-admin-page .coa-filters {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
-    font-size: 18px;
-    margin: 14px 0 10px;
-    font-family: monospace;
-}
-
-/* نوار دکمه‌های چاپ سند */
-.coa-printbar {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-}
-
-.coa-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 14px;
-    margin-bottom: 14px;
-}
-.coa-card {
+    margin: 0 0 16px;
+    padding: 14px;
     background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 16px 18px;
+    border: 1px solid var(--coa-border);
+    border-radius: 13px;
 }
-.coa-card h3 {
-    font-size: 14px;
-    color: #2a5f78;
-    margin-bottom: 10px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #f1f5f9;
-}
-.coa-card p { margin-bottom: 6px; font-size: 12.5px; word-break: break-word; }
-.coa-card p a { color: #2a5f78; font-weight: 700; }
 
-/* ───────── اقدامات ───────── */
-.coa-actions { display: flex; flex-direction: column; gap: 10px; }
-.coa-act-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: center;
-    background: #f8fafc;
-    border: 1px solid #f1f5f9;
-    border-radius: 10px;
-    padding: 10px 12px;
+.coa-admin-page .coa-filters select,
+.coa-admin-page .coa-filters input {
+    min-width: 170px;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    outline: none;
+    background: #fff;
+    color: #1f2937;
+    font: inherit;
+    font-size: 13px;
 }
-.coa-act-row input[type="text"], .coa-act-row input[type="number"], .coa-act-row select {
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    padding: 7px 12px;
+
+.coa-admin-page .coa-filters input {
+    flex: 1 1 260px;
+}
+
+.coa-admin-page .coa-filters select:focus,
+.coa-admin-page .coa-filters input:focus,
+.coa-admin-page .coa-actions input:focus,
+.coa-admin-page .coa-actions select:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* ==================== دکمه‌ها ==================== */
+.coa-admin-page .coa-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 39px;
+    padding: 8px 13px;
+    border: 1px solid #2563eb;
+    border-radius: 9px;
+    background: #2563eb;
+    color: #fff;
     font-family: inherit;
     font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease,
+        transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.coa-admin-page .coa-btn:hover:not(:disabled) {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.16);
+}
+
+.coa-admin-page .coa-btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.coa-admin-page .coa-btn.ghost {
     background: #fff;
-    flex: 1 1 200px;
-    min-width: 160px;
+    color: #334155;
+    border-color: #cbd5e1;
 }
-.coa-act-row small { flex-basis: 100%; }
 
-/* ───────── تایم‌لاین ───────── */
-.coa-tl { list-style: none; }
-.coa-tl li {
+.coa-admin-page .coa-btn.ghost:hover:not(:disabled) {
     background: #f8fafc;
-    border: 1px solid #f1f5f9;
-    border-radius: 10px;
-    padding: 10px 14px;
-    margin-bottom: 8px;
+    border-color: #94a3b8;
+    color: #0f172a;
 }
-.coa-tl li b { color: #2a5f78; }
-.coa-tl li small { color: #94a3b8; margin-right: 8px; }
-.coa-tl li p { font-size: 12px; color: #4b5563; margin-top: 4px; }
 
-/* ───────── واکنش‌گرا ───────── */
-@media (max-width: 720px) {
-    body { padding: 10px; }
-    .coa-head h1 { font-size: 17px; }
-    .coa-act-row input[type="text"], .coa-act-row input[type="number"], .coa-act-row select { flex-basis: 100%; }
+.coa-admin-page .coa-btn.ok {
+    background: #15803d;
+    border-color: #15803d;
+}
+
+.coa-admin-page .coa-btn.ok:hover:not(:disabled) {
+    background: #166534;
+    border-color: #166534;
+}
+
+.coa-admin-page .coa-btn.warn {
+    background: #d97706;
+    border-color: #d97706;
+}
+
+.coa-admin-page .coa-btn.warn:hover:not(:disabled) {
+    background: #b45309;
+    border-color: #b45309;
+}
+
+.coa-admin-page .coa-btn.bad {
+    background: #dc2626;
+    border-color: #dc2626;
+}
+
+.coa-admin-page .coa-btn.bad:hover:not(:disabled) {
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+.coa-admin-page .coa-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* ==================== جدول لیست ==================== */
+.coa-admin-page .coa-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--coa-border);
+    border-radius: 13px;
+    background: #fff;
+    -webkit-overflow-scrolling: touch;
+}
+
+.coa-admin-page .coa-table {
+    width: 100%;
+    min-width: 920px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+    color: #334155;
+    font-size: 12.5px;
+    text-align: right;
+}
+
+.coa-admin-page .coa-table th,
+.coa-admin-page .coa-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid #edf2f7;
+    vertical-align: middle;
+}
+
+.coa-admin-page .coa-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.coa-admin-page .coa-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.coa-admin-page .coa-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.coa-admin-page .coa-table td .coa-btn {
+    min-height: 33px;
+    padding: 6px 10px;
+}
+
+.coa-admin-page .coa-table.small {
+    min-width: 0;
+    margin-top: 12px;
+    border: 1px solid var(--coa-border);
+    border-radius: 9px;
+    overflow: hidden;
+    font-size: 12px;
+}
+
+.coa-admin-page .coa-table.small th,
+.coa-admin-page .coa-table.small td {
+    padding: 8px 9px;
+}
+
+.coa-admin-page .coa-empty {
+    padding: 28px 14px !important;
+    color: var(--coa-muted);
+    text-align: center;
+}
+
+/* ==================== چیپ وضعیت ==================== */
+.coa-admin-page .coa-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    padding: 4px 9px;
+    border: 1px solid #dbe3ee;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.coa-admin-page .coa-chip.s-submitted,
+.coa-admin-page .coa-chip.s-admin_review {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+}
+
+.coa-admin-page .coa-chip.s-down_payment,
+.coa-admin-page .coa-chip.s-settlement,
+.coa-admin-page .coa-chip.s-documents {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+}
+
+.coa-admin-page .coa-chip.s-sample_production,
+.coa-admin-page .coa-chip.s-production {
+    background: #f5f3ff;
+    border-color: #ddd6fe;
+    color: #6d28d9;
+}
+
+.coa-admin-page .coa-chip.s-sample_sent,
+.coa-admin-page .coa-chip.s-sample_approval,
+.coa-admin-page .coa-chip.s-quality_control {
+    background: #ecfeff;
+    border-color: #a5f3fc;
+    color: #0e7490;
+}
+
+.coa-admin-page .coa-chip.s-shipped {
+    background: #f0f9ff;
+    border-color: #bae6fd;
+    color: #0369a1;
+}
+
+.coa-admin-page .coa-chip.s-delivered {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+}
+
+.coa-admin-page .coa-chip.s-rejected,
+.coa-admin-page .coa-chip.s-cancelled {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+/* ==================== صفحه جزئیات ==================== */
+.coa-admin-page .coa-detail {
+    display: block;
+    min-width: 0;
+    margin-top: 14px;
+}
+
+.coa-admin-page .coa-detail > h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 14px 0;
+    padding: 14px 16px;
+    border: 1px solid var(--coa-border);
+    border-radius: 12px;
+    background: #fff;
+    color: #172b4d;
+    font-size: 17px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.coa-admin-page .coa-printbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 0 0 14px;
+}
+
+.coa-admin-page .coa-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+}
+
+.coa-admin-page .coa-card {
+    min-width: 0;
+    margin: 0 0 14px;
+    padding: 16px;
+    border: 1px solid var(--coa-border);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+    overflow-wrap: anywhere;
+}
+
+.coa-admin-page .coa-grid .coa-card {
+    margin: 0;
+}
+
+.coa-admin-page .coa-card h3 {
+    margin: 0 0 12px;
+    padding: 0 0 9px;
+    border-bottom: 1px solid #edf2f7;
+    color: #1e3a5f;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.7;
+}
+
+.coa-admin-page .coa-card p {
+    margin: 7px 0;
+    color: #475569;
+    font-size: 12.5px;
+    line-height: 1.9;
+}
+
+.coa-admin-page .coa-card p b {
+    color: #1e293b;
+    font-weight: 800;
+}
+
+.coa-admin-page .coa-card a:not(.coa-btn) {
+    color: #2563eb;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.coa-admin-page .coa-card a:not(.coa-btn):hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+/* ==================== فرم اقدامات ==================== */
+.coa-admin-page .coa-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.coa-admin-page .coa-act-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid #edf2f7;
+    border-radius: 10px;
+    background: #fbfdff;
+}
+
+.coa-admin-page .coa-act-row input,
+.coa-admin-page .coa-act-row select {
+    flex: 1 1 190px;
+    min-width: 150px;
+    min-height: 40px;
+    padding: 8px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: #1f2937;
+    font: inherit;
+    font-size: 12.5px;
+}
+
+.coa-admin-page .coa-act-row input[dir="ltr"],
+.coa-admin-page .coa-act-row span[dir="ltr"] {
+    text-align: left;
+}
+
+.coa-admin-page .coa-act-row small {
+    flex: 1 1 100%;
+    color: #64748b;
+    font-size: 11.5px;
+    line-height: 1.8;
+}
+
+.coa-admin-page .coa-act-row:first-child {
+    background: #f8fafc;
+}
+
+.coa-admin-page .coa-act-row:first-child .coa-btn {
+    flex: 0 1 auto;
+}
+
+/* ==================== تایم‌لاین ==================== */
+.coa-admin-page .coa-tl {
+    position: relative;
+    margin: 0;
+    padding: 0 20px 0 0;
+    list-style: none;
+}
+
+.coa-admin-page .coa-tl::before {
+    position: absolute;
+    top: 7px;
+    right: 5px;
+    bottom: 8px;
+    width: 2px;
+    background: #e2e8f0;
+    content: "";
+}
+
+.coa-admin-page .coa-tl li {
+    position: relative;
+    margin: 0 0 15px;
+    padding: 0 0 12px;
+    border-bottom: 1px dashed #e2e8f0;
+    color: #475569;
+    font-size: 12.5px;
+}
+
+.coa-admin-page .coa-tl li:last-child {
+    margin-bottom: 0;
+    border-bottom: 0;
+}
+
+.coa-admin-page .coa-tl li::before {
+    position: absolute;
+    top: 7px;
+    right: -20px;
+    width: 12px;
+    height: 12px;
+    border: 3px solid #dbeafe;
+    border-radius: 50%;
+    background: #2563eb;
+    content: "";
+}
+
+.coa-admin-page .coa-tl li > b {
+    display: inline-block;
+    margin-left: 6px;
+    color: #1e293b;
+    font-weight: 800;
+}
+
+.coa-admin-page .coa-tl li > small {
+    display: inline-block;
+    margin-right: 7px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.coa-admin-page .coa-tl li p {
+    margin: 5px 0 0;
+    color: #64748b;
+    line-height: 1.9;
+}
+
+/* ==================== ریسپانسیو ==================== */
+@media (max-width: 900px) {
+    .coa-admin-page .coa-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .coa-admin-page .coa-table {
+        min-width: 860px;
+    }
+}
+
+@media (max-width: 700px) {
+    .coa-admin-page .admin-page-intro {
+        align-items: flex-start;
+        padding: 14px;
+    }
+
+    .coa-admin-page .admin-soft-action {
+        width: 100%;
+    }
+
+    .coa-admin-page .coa-filters {
+        align-items: stretch;
+        padding: 11px;
+    }
+
+    .coa-admin-page .coa-filters > * {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .coa-admin-page .coa-filters input {
+        flex-basis: auto;
+    }
+
+    .coa-admin-page .coa-detail > h2 {
+        padding: 12px;
+        font-size: 15px;
+    }
+
+    .coa-admin-page .coa-card {
+        padding: 13px;
+    }
+
+    .coa-admin-page .coa-act-row {
+        align-items: stretch;
+        padding: 9px;
+    }
+
+    .coa-admin-page .coa-act-row input,
+    .coa-admin-page .coa-act-row select,
+    .coa-admin-page .coa-act-row .coa-btn {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .coa-admin-page .coa-act-row:first-child .coa-btn {
+        flex: 1 1 calc(50% - 6px);
+        width: auto;
+    }
+
+    .coa-admin-page .coa-printbar > * {
+        flex: 1 1 100%;
+    }
+
+    .coa-admin-page .coa-printbar .coa-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .coa-admin-page .coa-act-row:first-child .coa-btn {
+        flex-basis: 100%;
+    }
+
+    .coa-admin-page .coa-chip {
+        white-space: normal;
+        text-align: center;
+    }
 }

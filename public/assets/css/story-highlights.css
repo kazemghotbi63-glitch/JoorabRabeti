@@ -51,7 +51,7 @@
   bottom: -115px;
   width: 260px;
   height: 190px;
-  border-radius: 50%;
+  border-radius:50%;
   background: radial-gradient(
     circle,
     rgba(255, 255, 255, 0.42),
@@ -162,7 +162,7 @@
   width: 84px;
   height: 84px;
   padding: 3px;
-  border-radius: 50%;
+  border-radius:50%;
   background: conic-gradient(
     from 215deg,
     #b88b45,
@@ -186,7 +186,7 @@
   height: 100%;
   overflow: hidden;
   border: 3px solid #fffaf1;
-  border-radius: 50%;
+  border-radius:50%;
   background: linear-gradient(145deg, #f7eddb, #e9d8bd);
   box-shadow: inset 0 0 0 1px rgba(74, 44, 26, 0.08);
   box-sizing: border-box;
@@ -195,7 +195,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  border-radius:50%;
   object-fit: cover;
 }
 .r6-story-fallback {
@@ -276,7 +276,7 @@
   flex-direction: column;
   width: min(420px, 92vw, calc((100dvh - 32px) * 0.5625));
   max-height: calc(100dvh - 32px);
-  aspect-ratio: 9/16;
+  aspect-ratio:9/16;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 22px;
@@ -341,7 +341,7 @@
   width: 30px;
   height: 30px;
   border: 1px solid rgba(255, 255, 255, 0.55);
-  border-radius: 50%;
+  border-radius:50%;
   background: linear-gradient(135deg, #b58b4d, #4a2c1a);
   color: #fff;
   font-size: 13px;
@@ -367,7 +367,7 @@
   height: 32px;
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 50%;
+  border-radius:50%;
   background: rgba(0, 0, 0, 0.34);
   color: #fff;
   cursor: pointer;
@@ -417,7 +417,7 @@
   padding: 0;
   transform: translateY(-50%);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 50%;
+  border-radius:50%;
   background: rgba(0, 0, 0, 0.34);
   color: #fff;
   font-size: 25px;
@@ -472,7 +472,7 @@
   height: 58px;
   transform: translate(-50%, -50%);
   border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 50%;
+  border-radius:50%;
   background: rgba(0, 0, 0, 0.42);
   color: #fff;
   font-size: 24px;
@@ -612,3 +612,29 @@
 .r6-stories-panel:before {
   z-index: 0;
 }
+
+
+/* Video playback fallback: visible only when autoplay is blocked or media is unsupported. */
+.r6-story-modal-media { position: relative; }
+.r6-story-video-play,
+.r6-story-video-error {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: min(86%, 340px);
+  padding: 11px 16px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 999px;
+  background: rgba(15,23,42,.82);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.8;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  backdrop-filter: blur(8px);
+}
+.r6-story-video-play { cursor: pointer; }
+.r6-story-video-error { border-radius: 12px; background: rgba(127,29,29,.9); }

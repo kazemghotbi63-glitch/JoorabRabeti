@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <link
         rel="stylesheet"
-        href="/assets/css/app.css?v=101">
+        href="/assets/css/core.min.css?v=1003">
 
     <style>
         .admin-login-page {
