@@ -25,7 +25,7 @@ $checks = [
         !str_contains($sharedCartJs, 'RABETI_AUTH') &&
         str_contains($sharedCartJs, 'X-CSRF-Token'),
     'guest dynamic pricing exposes only regular public prices' =>
-        str_contains($priceApi, "$userGroup = is_customer_logged_in() ? current_user_group() : 'regular'") &&
+        str_contains($priceApi, "\$userGroup = is_customer_logged_in() ? current_user_group() : 'regular'") &&
         !str_contains($priceApi, 'برای مشاهدهٔ قیمت وارد حساب خود شوید'),
     'guest cart quantity is restored on product detail pages' =>
         str_contains($product, "\$_SESSION['guest_cart']") &&
