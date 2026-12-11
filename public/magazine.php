@@ -89,7 +89,7 @@ ob_start();
                         <?php if ($item['category_name']): ?><a class="magazine-card-category" href="/magazine/category/<?= $h($item['category_slug']) ?>"><?= $h($item['category_name']) ?></a><?php endif; ?>
                         <h3><a href="/magazine/<?= $h($item['slug']) ?>"><?= $h($item['title']) ?></a></h3>
                         <p><?= $h(mb_substr(trim(strip_tags((string)$item['excerpt'])), 0, 190, 'UTF-8')) ?></p>
-                        <div class="magazine-card-meta"><span><?= $h($item['author_name']) ?></span><span><?= date('Y/m/d', strtotime($item['published_at'])) ?></span></div>
+                        <div class="magazine-card-meta"><span><?= $h($item['author_name']) ?></span><span><?= $h(to_jalali((string)$item['published_at'])) ?></span></div>
                         <a class="magazine-read-more" href="/magazine/<?= $h($item['slug']) ?>">ادامه مطلب ←</a>
                     </div>
                 </article>
