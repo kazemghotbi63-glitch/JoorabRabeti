@@ -968,6 +968,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
 
                 $orderId = (int)$db->lastInsertId();
+                if ($salesMarketerId !== null && $commissionPlanId !== null) {
+                    SalesCommissionService::snapshotOrderChain($db, $orderId, (int)$salesMarketerId);
+                }
 
                 /* سفارش‌های پرداخت‌نشده قبلی مستقل می‌مانند؛ ثبت سفارش جدید نباید آن‌ها را لغو کند. */
 
