@@ -27,6 +27,9 @@ $checks = [
     'assistant order operator is separated from commission owner' =>
         str_contains($order, "'entered_by_marketer_id' => $marketerId") &&
         str_contains($order, "'marketer_id' => $salesMarketerId"),
+    'assistant context is preserved by the one-click quick order page' =>
+        str_contains(file_get_contents($root . '/public/quick-order.php'), "profile_type'] === 'assistant'") &&
+        str_contains(file_get_contents($root . '/public/quick-order.php'), '$contextMarketerId'),
     'assisted order validates operator and parent marketer server-side' =>
         str_contains($cart, '$operatorProfile[\'profile_type\']') &&
         str_contains($cart, '$marketerOrderSalesId') &&
