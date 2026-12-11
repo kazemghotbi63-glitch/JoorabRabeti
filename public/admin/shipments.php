@@ -71,8 +71,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 /* ─── فیلترها ─── */
 $filterStatus = trim((string)($_GET['status'] ?? ''));
-$filterFrom = trim((string)($_GET['from'] ?? ''));
-$filterTo = trim((string)($_GET['to'] ?? ''));
+$filterFromInput = trim((string)($_GET['from'] ?? ''));
+$filterToInput = trim((string)($_GET['to'] ?? ''));
+$filterFrom = $filterFromInput !== '' ? (jalali_input_to_gregorian($filterFromInput) ?? '') : '';
+$filterTo = $filterToInput !== '' ? (jalali_input_to_gregorian($filterToInput) ?? '') : '';
 
 $conditions = ["o.status IN ('shipped-pik', 'shipped-post', 'shipped-tipax', 'shipped-barbari', 'delivered', 'shipped')"];
 $params = [];
@@ -254,11 +256,11 @@ ob_start();
     </div>
     <div>
         <label>از تاریخ:</label>
-        <input type="date" name="from" value="<?= $h($filterFrom) ?>">
+        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= $h(jalali_input_value($filterFrom)) ?>">
     </div>
     <div>
         <label>تا تاریخ:</label>
-        <input type="date" name="to" value="<?= $h($filterTo) ?>">
+        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= $h(jalali_input_value($filterTo)) ?>">
     </div>
     <div style="display:flex; align-items:flex-end;">
         <button type="submit">فیلتر</button>
