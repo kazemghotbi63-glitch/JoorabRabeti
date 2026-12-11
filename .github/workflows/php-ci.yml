@@ -121,6 +121,8 @@ jobs:
         run: php tests/customer-checkout-refund-auth-check.php
       - name: Test Sadad opt-in safety
         run: php tests/sadad-disabled-by-default-check.php
+      - name: Test Sadad callback server-side verification
+        run: php tests/sadad-callback-verification-check.php
       - name: Test migration prefix and Sadad audit integrity
         run: php tests/migration-prefix-integrity-check.php
       - name: Test custom-order admin idempotency
