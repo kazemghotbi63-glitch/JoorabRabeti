@@ -15,7 +15,8 @@ $checks = [
     'authenticated cart rejects invalid product identifiers' =>
         str_contains($cart, 'if ($productId < 1)'),
     'authenticated cart only accepts active products' =>
-        substr_count($cart, 'WHERE p.id=? AND p.is_active=1') >= 2,
+        str_contains($cart, 'WHERE p.id=? AND p.is_active=1') &&
+        str_contains($cart, 'WHERE id=? AND is_active=1'),
     'authenticated cart loads the configured minimum order quantity' =>
         str_contains($cart, 'SELECT id,base_moq,is_active FROM products WHERE id=? AND is_active=1') &&
         str_contains($cart, 'SELECT p.id, p.base_moq, p.is_active'),
@@ -31,7 +32,8 @@ $checks = [
         && str_contains($cart, '->execute([$targetQty,$cartId,$productId])'),
     'guest cart validation remains in place' =>
         str_contains($cart, '$cart[$productId] = $targetQty')
-        && str_contains($cart, 'if ($targetQty < $minimumQty)'),
+        && str_contains($cart, "if ($targetQty < $product['moq']") &&
+        str_contains($cart, 'if ($targetQty > $availableStock'),
 ];
 
 $failed = [];
