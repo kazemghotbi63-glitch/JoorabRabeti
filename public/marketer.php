@@ -22,6 +22,41 @@ $error = '';
 $success = '';
 $prefillCode = strtoupper(trim((string)($_GET['ref'] ?? $_SESSION['pending_marketer_ref'] ?? '')));
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['do'] ?? '') === 'request_withdrawal') {
+    verify_csrf();
+    $amountRaw = strtr(trim((string)($_POST['amount'] ?? '')), ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٬'=>'',','=>'']);
+    $amount = filter_var($amountRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+    $iban = strtoupper(preg_replace('/\s+/', '', (string)($_POST['iban'] ?? '')) ?? '');
+    $holder = trim((string)($_POST['account_holder'] ?? ''));
+    try {
+        if ($amount < 1 || !preg_match('/^IR\d{24}$/', $iban) || $holder === '' || mb_strlen($holder) > 150) {
+            throw new InvalidArgumentException('مبلغ، شماره شبای ۲۶ کاراکتری و نام صاحب حساب را صحیح وارد کنید.');
+        }
+        $db->beginTransaction();
+        $lock = $db->prepare("SELECT status FROM marketer_profiles WHERE user_id=? FOR UPDATE");
+        $lock->execute([$userId]);
+        if ($lock->fetchColumn() !== 'active') throw new RuntimeException('فقط بازاریاب فعال می‌تواند درخواست برداشت ثبت کند.');
+        $balanceStmt = $db->prepare("SELECT COALESCE(SUM(CASE WHEN entry_type IN ('commission_credit','manual_adjustment') THEN amount ELSE -amount END),0) FROM marketer_wallet_entries WHERE marketer_id=?");
+        $balanceStmt->execute([$userId]);
+        $balance = (int)$balanceStmt->fetchColumn();
+        $reservedStmt = $db->prepare("SELECT COALESCE(SUM(amount),0) FROM marketer_withdrawal_requests WHERE marketer_id=? AND status IN ('pending','approved')");
+        $reservedStmt->execute([$userId]);
+        $available = $balance - (int)$reservedStmt->fetchColumn();
+        if ($amount > $available) throw new RuntimeException('موجودی قابل برداشت کافی نیست. مانده قابل درخواست: ' . number_format(max(0, $available)) . ' تومان.');
+        $db->prepare("INSERT INTO marketer_withdrawal_requests (marketer_id,amount,iban,account_holder) VALUES (?,?,?,?)")
+            ->execute([$userId,$amount,$iban,$holder]);
+        $requestId = (int)$db->lastInsertId();
+        $db->prepare("INSERT INTO audit_logs (user_id,action,entity,entity_id,ip) VALUES (?, 'marketer.withdrawal.requested', 'marketer_withdrawal', ?, ?)")
+            ->execute([$userId,$requestId,(string)($_SERVER['REMOTE_ADDR'] ?? '')]);
+        $db->commit();
+        $success = 'درخواست برداشت ثبت شد و پس از بررسی مدیر در صف پرداخت قرار می‌گیرد.';
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) $db->rollBack();
+        $error = $e instanceof InvalidArgumentException || $e instanceof RuntimeException ? $e->getMessage() : 'ثبت درخواست برداشت انجام نشد.';
+        if (!($e instanceof InvalidArgumentException || $e instanceof RuntimeException)) error_log('[marketer-withdrawal] ' . $e->getMessage());
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['do'] ?? '') === 'apply') {
     verify_csrf();
     $referral = strtoupper(trim((string)($_POST['referral_code'] ?? '')));
@@ -65,6 +100,20 @@ if ($profile) {
     $stmt->execute([$userId]);
     $children = $stmt->fetchAll();
 }
+$walletBalance = 0;
+$availableBalance = 0;
+$withdrawals = [];
+if ($profile) {
+    $balanceStmt = $db->prepare("SELECT COALESCE(SUM(CASE WHEN entry_type IN ('commission_credit','manual_adjustment') THEN amount ELSE -amount END),0) FROM marketer_wallet_entries WHERE marketer_id=?");
+    $balanceStmt->execute([$userId]);
+    $walletBalance = (int)$balanceStmt->fetchColumn();
+    $reservedStmt = $db->prepare("SELECT COALESCE(SUM(amount),0) FROM marketer_withdrawal_requests WHERE marketer_id=? AND status IN ('pending','approved')");
+    $reservedStmt->execute([$userId]);
+    $availableBalance = max(0, $walletBalance - (int)$reservedStmt->fetchColumn());
+    $historyStmt = $db->prepare("SELECT id,amount,status,requested_at,paid_at,admin_note,payment_reference FROM marketer_withdrawal_requests WHERE marketer_id=? ORDER BY id DESC LIMIT 10");
+    $historyStmt->execute([$userId]);
+    $withdrawals = $historyStmt->fetchAll(PDO::FETCH_ASSOC);
+}
 $pageTitle = 'دعوت به همکاری';
 $activeMenu = '';
 ob_start();
@@ -104,6 +153,24 @@ ob_start();
         <p>خرید مشتری از لینک اول به نام شما ثبت می‌شود. ثبت‌نام بازاریاب از لینک دوم فقط ساختار زیرمجموعه را مشخص می‌کند و بابت عضوگیری پورسانتی پرداخت نمی‌شود.</p>
       <?php else: ?><p>پس از تأیید مدیر، امکان دعوت زیرمجموعه و معرفی خرید فعال می‌شود.</p><?php endif; ?>
     </section>
+    <?php if($profile['status']==='active'): ?>
+    <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff;margin-bottom:18px">
+      <h2>کیف پول و درخواست برداشت</h2>
+      <p>موجودی دفترکل: <strong><?= number_format($walletBalance) ?> تومان</strong> — قابل درخواست: <strong><?= number_format($availableBalance) ?> تومان</strong></p>
+      <form method="post" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end">
+        <?= csrf_field() ?><input type="hidden" name="do" value="request_withdrawal">
+        <label>مبلغ برداشت (تومان)<input name="amount" required inputmode="numeric" min="1" max="<?= (int)$availableBalance ?>" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
+        <label>شماره شبا (IR...)<input name="iban" required maxlength="26" dir="ltr" placeholder="IR000000000000000000000000" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
+        <label>نام صاحب حساب<input name="account_holder" required maxlength="150" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
+        <button type="submit" style="padding:12px 18px;border:0;border-radius:10px;background:#9a7842;color:#fff;font-weight:800">ثبت درخواست برداشت</button>
+      </form>
+      <p style="font-size:12px;color:#786d5d">درخواست‌های در انتظار و تأییدشده از موجودی قابل درخواست کسر می‌شوند. پرداخت نهایی فقط پس از ثبت سند پرداخت توسط مدیر انجام می‌شود.</p>
+      <div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>شماره</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th><th>پیگیری</th></tr></thead><tbody>
+      <?php foreach($withdrawals as $w): ?><tr><td>#<?= (int)$w['id'] ?></td><td><?= number_format((int)$w['amount']) ?></td><td><?= $h(['pending'=>'در انتظار بررسی','approved'=>'تأیید شده','rejected'=>'رد شده','paid'=>'پرداخت شده'][$w['status']] ?? $w['status']) ?></td><td><?= $h($w['requested_at']) ?></td><td><?= $h($w['payment_reference'] ?: $w['admin_note'] ?: '—') ?></td></tr><?php endforeach; ?>
+      <?php if(!$withdrawals): ?><tr><td colspan="5">هنوز درخواست برداشتی ثبت نشده است.</td></tr><?php endif; ?>
+      </tbody></table></div>
+    </section>
+    <?php endif; ?>
     <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff">
       <h2>زیرمجموعه‌های مستقیم (<?= count($children) ?>)</h2>
       <div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>نام</th><th>موبایل</th><th>وضعیت</th></tr></thead><tbody>
@@ -114,7 +181,6 @@ ob_start();
   <?php endif; ?>
 </main>
 <?php
-$content = ob_get_clean();
 $pageContent = ob_get_clean();
 $styles = <<<'STYLE'
 <style>
