@@ -59,6 +59,11 @@ $checks = [
     'orders without an approved commission plan are not accrued automatically' =>
         str_contains(file_get_contents($root . '/app/services/SalesCommissionService.php'), 'commission_plan_id') &&
         str_contains(file_get_contents($root . '/app/services/SalesCommissionService.php'), '< 1'),
+    'marketers and assistants see only their permitted order history with Jalali dates' =>
+        str_contains($portal, 'WHERE o.entered_by_marketer_id=? AND o.sales_marketer_id=?') &&
+        str_contains($portal, 'order_sales_network_snapshots') &&
+        str_contains($portal, 'to_jalali(') &&
+        str_contains($portal, 'سفارش‌هایی که ثبت کرده‌اید'),
     'admin can distinguish assistant from lead marketer' =>
         str_contains($admin, 'mp.profile_type') &&
         str_contains($admin, 'دستیار بازاریاب'),
