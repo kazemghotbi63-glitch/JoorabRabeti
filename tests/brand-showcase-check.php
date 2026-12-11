@@ -24,8 +24,8 @@ $controlsCss = ($controlsStart !== false && $controlsEnd !== false)
 
 brandShowcaseAssert(strpos($controlsCss, 'direction: ltr;') !== false, 'Left/right controls must not be mirrored by RTL flex layout.');
 brandShowcaseAssert(strpos($home, 'data-brand-prev') !== false && strpos($home, 'data-brand-next') !== false, 'Homepage must render both carousel controls.');
-brandShowcaseAssert(strpos($js, 'prevButton.addEventListener("click"') !== false && strpos($js, 'move(1, true);') !== false, 'The left arrow must move the card track left.');
-brandShowcaseAssert(strpos($js, 'nextButton.addEventListener("click"') !== false && strpos($js, 'move(-1, true);') !== false, 'The right arrow must move the card track right.');
+brandShowcaseAssert(strpos($js, "prev.addEventListener('click'") !== false && strpos($js, 'move(-1, event);') !== false, 'The left arrow must move the card track left.');
+brandShowcaseAssert(strpos($js, "next.addEventListener('click'") !== false && strpos($js, 'move(1, event);') !== false, 'The right arrow must move the card track right.');
 brandShowcaseAssert(strpos($home, '/assets/js/brand-showcase.js') !== false, 'Homepage must load the brand carousel script when the carousel is active.');
 
 echo "Brand showcase carousel checks passed." . PHP_EOL;
