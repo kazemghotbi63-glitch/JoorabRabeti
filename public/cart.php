@@ -903,6 +903,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw new RuntimeException('برای ادامه سفارش، ابتدا شماره موبایل گیرنده را با کد پیامکی تأیید کنید.');
                 }
 
+                // Resolve referral attribution inside the order transaction; never trust a posted marketer ID.
+                $salesMarketerId = null;
+                $salesReferralCode = null;
+                $commissionPlanId = null;
+                $sessionMarketerId = (int)($_SESSION['sales_referral_marketer_id'] ?? 0);
+                $sessionReferralCode = strtoupper(trim((string)($_SESSION['sales_referral_code'] ?? '')));
+                $referralAt = (int)($_SESSION['sales_referral_at'] ?? 0);
+                if ($sessionMarketerId > 0 && $sessionReferralCode !== ''
+                    && preg_match('/^[A-Z0-9]{6,24}$/', $sessionReferralCode)
+                    && $referralAt >= time() - (30 * 86400)
+                    && $sessionMarketerId !== $userId) {
+                    $refStmt = $db->prepare("SELECT user_id, referral_code FROM marketer_profiles WHERE user_id=? AND referral_code=? AND status='active' FOR UPDATE");
+                    $refStmt->execute([$sessionMarketerId, $sessionReferralCode]);
+                    $validReferral = $refStmt->fetch(PDO::FETCH_ASSOC);
+                    if ($validReferral) {
+                        $salesMarketerId = (int)$validReferral['user_id'];
+                        $salesReferralCode = (string)$validReferral['referral_code'];
+                        $planStmt = $db->query("SELECT id FROM commission_plans WHERE status='active' ORDER BY version_no DESC LIMIT 1 FOR UPDATE");
+                        $activePlanId = $planStmt->fetchColumn();
+                        $commissionPlanId = $activePlanId !== false ? (int)$activePlanId : null;
+                    }
+                }
+
                 $orderNumber = generate_unique_number($db, 'ORD', 'orders', 'order_number');
                 $shippingFee = (int)($ship['fee'] ?? 0);
                 $total       = $finalSubtotal + $shippingFee;
@@ -918,8 +941,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (order_number, user_id, company_id, status, payment_expires_at, shipping_method,
                      subtotal, discount_total, shipping_fee, total,
                      shipping_name, shipping_mobile, shipping_province,
-                     shipping_city, shipping_address, shipping_postal)
-                    VALUES (?,?,?,?,DATE_ADD(NOW(), INTERVAL 2 HOUR),?,?,?,?,?,?,?,?,?,?,?)
+                     shipping_city, shipping_address, shipping_postal,
+                     sales_marketer_id, referral_code_snapshot, commission_plan_id)
+                    VALUES (?,?,?,?,DATE_ADD(NOW(), INTERVAL 2 HOUR),?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 ");
                 $insOrder->execute([
                     $orderNumber,
@@ -937,6 +961,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $addr['city'],
                     $finalShippingAddress,
                     $addr['postal_code'],
+                    $salesMarketerId,
+                    $salesReferralCode,
+                    $commissionPlanId,
                 ]);
 
                 $orderId = (int)$db->lastInsertId();
@@ -1102,7 +1129,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['checkout_shipping'],
                     $_SESSION['guest_checkout_address'],
                     $_SESSION['checkout_verified_mobile'],
-                    $_SESSION['checkout_verified_at']
+                    $_SESSION['checkout_verified_at'],
+                    $_SESSION['sales_referral_marketer_id'],
+                    $_SESSION['sales_referral_code'],
+                    $_SESSION['sales_referral_at']
                 );
 
                 header('Location: /payment?order=' . urlencode($orderNumber));
