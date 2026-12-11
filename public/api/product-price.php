@@ -51,14 +51,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
     exit;
 }
 
-/* F-36: قیمت‌گذاری سطح گروه مشتری فقط برای حساب‌های واردشده —
-   اوراکل قیمت عمومی بدون احراز هویت، ساختار تخفیف‌های عمده را لو می‌دهد */
-require_once ROOT_PATH . '/config/auth.php';
-if (!is_customer_logged_in() && !is_admin_logged_in()) {
-    http_response_code(401);
-    echo json_encode(['ok' => false, 'error' => 'برای مشاهدهٔ قیمت وارد حساب خود شوید'], JSON_UNESCAPED_UNICODE);
-    exit;
-}
+/* مهمان فقط قیمت عمومی گروه regular را می‌بیند؛ تخفیف اختصاصی گروه‌های مشتری افشا نمی‌شود. */
 
 /* ============================================================
  * اعتبارسنجی ورودی
@@ -109,7 +102,7 @@ try {
     /* ============================================================
      * محاسبه قیمت
      * ============================================================ */
-    $userGroup = current_user_group();
+    $userGroup = is_customer_logged_in() ? current_user_group() : 'regular';
     $pricing   = PricingService::calculate(db(), $id, $qty, $userGroup);
     $groupData = PricingService::getGroup(db(), $userGroup);
 
