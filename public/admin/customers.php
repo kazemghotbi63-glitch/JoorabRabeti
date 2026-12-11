@@ -51,6 +51,19 @@ $groupLabels = [
     'gold'    => 'طلایی',
 ];
 
+$statusLabels = [
+    'pending' => 'در انتظار تأیید',
+    'active' => 'فعال',
+    'suspended' => 'معلق',
+    'rejected' => 'رد شده',
+];
+$groupBadges = [
+    'regular' => '#e0e0e0',
+    'bronze' => '#cd7f32',
+    'silver' => '#a8a8a8',
+    'gold' => '#d4af37',
+];
+
 /* ─── عملیات مدیریتی ─── */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -71,6 +84,99 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Throwable $e) {
             error_log('[admin/customers] mark-seen failed: ' . $e->getMessage());
             $_SESSION['flash_error'] = 'ثبت وضعیت دیده‌شدن انجام نشد؛ دوباره تلاش کنید.';
+        }
+        header('Location: /admin/customers');
+        exit;
+    }
+
+    /* مدیریت وضعیت و شرایط همکاری شرکت‌ها */
+    $companyId = (int)($_POST['id'] ?? 0);
+    $companyStatusMap = [
+        'approve' => 'active',
+        'reject' => 'rejected',
+        'suspend' => 'suspended',
+        'activate' => 'active',
+    ];
+    if ($companyId > 0 && isset($companyStatusMap[$action])) {
+        $db->beginTransaction();
+        try {
+            $lock = $db->prepare("SELECT id FROM companies WHERE id=? FOR UPDATE");
+            $lock->execute([$companyId]);
+            if (!$lock->fetchColumn()) throw new RuntimeException('شرکت موردنظر پیدا نشد.');
+            $db->prepare("UPDATE companies SET status=?, approved_at=NOW() WHERE id=?")
+                ->execute([$companyStatusMap[$action], $companyId]);
+            $db->prepare("
+                INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
+                VALUES (?, ?, 'company', ?, ?)
+            ")->execute([$adminId, 'customer.company_' . $action, $companyId, $ip]);
+            $db->commit();
+            $_SESSION['flash_success'] = 'وضعیت شرکت به‌روزرسانی شد.';
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) $db->rollBack();
+            error_log('[admin/customers] company status update failed: ' . $e->getMessage());
+            $_SESSION['flash_error'] = 'تغییر وضعیت شرکت انجام نشد.';
+        }
+        header('Location: /admin/customers');
+        exit;
+    }
+
+    if ($companyId > 0 && $action === 'update_company') {
+        $group = (string)($_POST['customer_group'] ?? 'regular');
+        if (!array_key_exists($group, $groupLabels)) $group = 'regular';
+        $creditLimit = max(0, (int)($_POST['credit_limit'] ?? 0));
+        $dueDays = max(0, (int)($_POST['due_days'] ?? 0));
+        $paymentTerms = trim((string)($_POST['payment_terms'] ?? 'prepaid'));
+        if (mb_strlen($paymentTerms) > 30) $paymentTerms = mb_substr($paymentTerms, 0, 30);
+        $internalNotes = trim((string)($_POST['internal_notes'] ?? ''));
+        if (mb_strlen($internalNotes) > 5000) $internalNotes = mb_substr($internalNotes, 0, 5000);
+
+        $db->beginTransaction();
+        try {
+            $lock = $db->prepare("SELECT id FROM companies WHERE id=? FOR UPDATE");
+            $lock->execute([$companyId]);
+            if (!$lock->fetchColumn()) throw new RuntimeException('شرکت موردنظر پیدا نشد.');
+            $db->prepare("
+                UPDATE companies
+                SET customer_group=?, credit_limit=?, due_days=?, payment_terms=?, internal_notes=?
+                WHERE id=?
+            ")->execute([$group, $creditLimit, $dueDays, $paymentTerms, $internalNotes !== '' ? $internalNotes : null, $companyId]);
+            // Keep every customer account attached to this company aligned with the company pricing tier.
+            $db->prepare("
+                UPDATE users u
+                INNER JOIN company_users cu ON cu.user_id=u.id
+                SET u.customer_group=?, u.group_upgraded_at=NOW()
+                WHERE cu.company_id=? AND u.role='customer'
+            ")->execute([$group, $companyId]);
+            $db->prepare("
+                INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
+                VALUES (?, 'company.update_terms', 'company', ?, ?)
+            ")->execute([$adminId, $companyId, $ip]);
+            $db->commit();
+            $_SESSION['flash_success'] = 'سطح، سقف اعتبار و شرایط پرداخت شرکت ذخیره شد.';
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) $db->rollBack();
+            error_log('[admin/customers] company terms update failed: ' . $e->getMessage());
+            $_SESSION['flash_error'] = 'ذخیره شرایط شرکت انجام نشد.';
+        }
+        header('Location: /admin/customers?updated=' . $companyId);
+        exit;
+    }
+
+    if ($action === 'toggle_user_active') {
+        $userId = (int)($_POST['user_id'] ?? 0);
+        if ($userId > 0) {
+            $stmt = $db->prepare("SELECT is_active FROM users WHERE id=? AND role='customer' LIMIT 1");
+            $stmt->execute([$userId]);
+            $current = $stmt->fetchColumn();
+            if ($current !== false) {
+                $newActive = (int)$current ? 0 : 1;
+                $db->prepare("UPDATE users SET is_active=? WHERE id=? AND role='customer'")->execute([$newActive, $userId]);
+                $db->prepare("
+                    INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
+                    VALUES (?, ?, 'user', ?, ?)
+                ")->execute([$adminId, $newActive ? 'customer.activate_user' : 'customer.deactivate_user', $userId, $ip]);
+                $_SESSION['flash_success'] = $newActive ? 'ورود مشتری فعال شد.' : 'ورود مشتری غیرفعال شد.';
+            }
         }
         header('Location: /admin/customers');
         exit;
@@ -225,6 +331,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+/* شرکت‌ها، مدیران، اعضا و شرایط اعتبار/پرداخت */
+$companies = $db->query("
+    SELECT c.*,
+        (SELECT u.full_name FROM company_users cu JOIN users u ON u.id=cu.user_id
+         WHERE cu.company_id=c.id AND cu.role='owner' LIMIT 1) AS owner_name,
+        (SELECT u.id FROM company_users cu JOIN users u ON u.id=cu.user_id
+         WHERE cu.company_id=c.id AND cu.role='owner' LIMIT 1) AS owner_user_id,
+        (SELECT u.mobile FROM company_users cu JOIN users u ON u.id=cu.user_id
+         WHERE cu.company_id=c.id AND cu.role='owner' LIMIT 1) AS owner_mobile,
+        (SELECT u.is_active FROM company_users cu JOIN users u ON u.id=cu.user_id
+         WHERE cu.company_id=c.id AND cu.role='owner' LIMIT 1) AS owner_is_active,
+        (SELECT COUNT(*) FROM company_users cu WHERE cu.company_id=c.id) AS user_count
+    FROM companies c
+    ORDER BY (c.status='pending') DESC, c.id DESC
+")->fetchAll(PDO::FETCH_ASSOC);
+
 /* همه حساب‌های مشتریان حقیقی و حقوقی در یک فهرست */
 $customers = $db->query("
     SELECT
@@ -235,7 +357,8 @@ $customers = $db->query("
         u.customer_type,
         u.customer_group,
         u.total_purchased_jin,
-        u.created_at
+        u.created_at,
+        u.is_active
     FROM users u
     WHERE u.role = 'customer'
     ORDER BY u.id DESC
@@ -299,6 +422,74 @@ ob_start();
 .customer-group-form .btn{flex:0 0 auto}
 @media(max-width:720px){.customers-admin-table{font-size:10px}.customers-admin-table th,.customers-admin-table td{padding:6px 4px!important}.customer-group-form{flex-direction:column;align-items:stretch}.customer-group-form select,.customer-group-form .btn{width:100%}}
 </style>
+<?php if (!empty($companies)): ?>
+<section class="admin-card" style="margin-bottom:20px;">
+    <h2 style="font-size:1rem;margin:0 0 12px;">شرکت‌ها، اعتبار و شرایط پرداخت</h2>
+    <div class="admin-table-wrap" style="overflow-x:auto;">
+        <table class="admin-table" style="min-width:1120px;">
+            <thead><tr>
+                <th>شرکت / فروشگاه</th><th>مدیر و اعضا</th><th>گروه قیمت</th>
+                <th>سقف اعتبار</th><th>مهلت و شرایط پرداخت</th><th>وضعیت</th><th>عملیات</th>
+            </tr></thead>
+            <tbody>
+            <?php foreach ($companies as $company): ?>
+                <?php $companyGroup = array_key_exists((string)$company['customer_group'], $groupLabels) ? (string)$company['customer_group'] : 'regular'; ?>
+                <tr>
+                    <td>
+                        <b><?= htmlspecialchars((string)$company['name']) ?></b><br>
+                        <small><?= function_exists('to_jalali') ? htmlspecialchars(fa_digits(to_jalali((string)$company['created_at']))) : htmlspecialchars((string)$company['created_at']) ?></small>
+                    </td>
+                    <td>
+                        <?= htmlspecialchars((string)($company['owner_name'] ?? '—')) ?>
+                        <div dir="ltr"><?= htmlspecialchars((string)($company['owner_mobile'] ?? '')) ?></div>
+                        <small><?= number_format((int)$company['user_count']) ?> عضو</small>
+                        <?php if (!empty($company['owner_user_id'])): ?>
+                            <form method="post" style="margin-top:5px;">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="do" value="toggle_user_active">
+                                <input type="hidden" name="user_id" value="<?= (int)$company['owner_user_id'] ?>">
+                                <button class="btn" type="submit" style="padding:4px 8px;font-size:.68rem;">
+                                    <?= !empty($company['owner_is_active']) ? 'غیرفعال‌کردن ورود مدیر' : 'فعال‌کردن ورود مدیر' ?>
+                                </button>
+                            </form>
+                        <?php endif; ?>
+                    </td>
+                    <td colspan="3">
+                        <form method="post" class="customer-group-form" style="display:grid;grid-template-columns:110px 110px 90px 110px minmax(160px,1fr) auto;gap:6px;align-items:center;">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="do" value="update_company">
+                            <input type="hidden" name="id" value="<?= (int)$company['id'] ?>">
+                            <select name="customer_group" aria-label="گروه قیمت شرکت">
+                                <?php foreach ($groupLabels as $key => $label): ?>
+                                    <option value="<?= htmlspecialchars($key) ?>" <?= $companyGroup === $key ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <input type="number" name="credit_limit" min="0" value="<?= (int)$company['credit_limit'] ?>" aria-label="سقف اعتبار">
+                            <input type="number" name="due_days" min="0" value="<?= (int)$company['due_days'] ?>" aria-label="مهلت پرداخت به روز">
+                            <input type="text" name="payment_terms" maxlength="30" value="<?= htmlspecialchars((string)($company['payment_terms'] ?? 'prepaid')) ?>" aria-label="شرایط پرداخت">
+                            <textarea name="internal_notes" rows="1" maxlength="5000" aria-label="یادداشت داخلی"><?= htmlspecialchars((string)($company['internal_notes'] ?? '')) ?></textarea>
+                            <button class="btn btn-orange" type="submit" style="padding:6px 10px;">ذخیره</button>
+                        </form>
+                    </td>
+                    <td><span class="admin-nav-badge"><?= htmlspecialchars($statusLabels[(string)$company['status']] ?? (string)$company['status']) ?></span></td>
+                    <td style="white-space:nowrap;">
+                        <?php if ($company['status'] === 'pending'): ?>
+                            <form method="post" style="display:inline;"><?= csrf_field() ?><input type="hidden" name="do" value="approve"><input type="hidden" name="id" value="<?= (int)$company['id'] ?>"><button class="btn btn-orange" type="submit">تأیید</button></form>
+                            <form method="post" style="display:inline;" onsubmit="return confirm('درخواست شرکت رد شود؟');"><?= csrf_field() ?><input type="hidden" name="do" value="reject"><input type="hidden" name="id" value="<?= (int)$company['id'] ?>"><button class="btn" type="submit">رد</button></form>
+                        <?php elseif ($company['status'] === 'active'): ?>
+                            <form method="post" style="display:inline;" onsubmit="return confirm('شرکت تعلیق شود؟');"><?= csrf_field() ?><input type="hidden" name="do" value="suspend"><input type="hidden" name="id" value="<?= (int)$company['id'] ?>"><button class="btn" type="submit">تعلیق</button></form>
+                        <?php else: ?>
+                            <form method="post" style="display:inline;"><?= csrf_field() ?><input type="hidden" name="do" value="activate"><input type="hidden" name="id" value="<?= (int)$company['id'] ?>"><button class="btn" type="submit">فعال‌سازی</button></form>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</section>
+<?php endif; ?>
+
 <div class="admin-table-wrap customers-table-wrap">
     <table class="admin-table customers-admin-table">
         <thead>
