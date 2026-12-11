@@ -18,8 +18,10 @@ $db = db();
 $filterAction = trim((string)($_GET['action'] ?? ''));
 $filterEntity = trim((string)($_GET['entity'] ?? ''));
 $filterUser   = (int)($_GET['user_id'] ?? 0);
-$filterFrom  = trim((string)($_GET['from'] ?? ''));
-$filterTo    = trim((string)($_GET['to'] ?? ''));
+$filterFromInput = trim((string)($_GET['from'] ?? ''));
+$filterToInput = trim((string)($_GET['to'] ?? ''));
+$filterFrom = $filterFromInput !== '' ? (jalali_input_to_gregorian($filterFromInput) ?? '') : '';
+$filterTo = $filterToInput !== '' ? (jalali_input_to_gregorian($filterToInput) ?? '') : '';
 
 $conditions = [];
 $params = [];
@@ -178,12 +180,12 @@ ob_start();
     </div>
     <div>
         <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">از:</label>
-        <input type="date" name="from" value="<?= htmlspecialchars($filterFrom) ?>"
+        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
             style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
     </div>
     <div>
         <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">تا:</label>
-        <input type="date" name="to" value="<?= htmlspecialchars($filterTo) ?>"
+        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
             style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
     </div>
     <button type="submit" class="btn btn-orange btn-sm">
