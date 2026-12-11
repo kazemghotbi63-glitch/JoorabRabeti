@@ -28,10 +28,14 @@ final class SalesCommissionCalculator
         if ($eligibleBaseAmount < 0 || $directMarketerId < 1) {
             throw new InvalidArgumentException('مبلغ مبنا یا شناسه بازاریاب معتبر نیست.');
         }
-        if (in_array($directMarketerId, $uplineMarketerIds, true)) {
+        $presentUplines = array_values(array_filter(
+            array_map('intval', $uplineMarketerIds),
+            static fn(int $id): bool => $id > 0
+        ));
+        if (in_array($directMarketerId, $presentUplines, true)) {
             throw new InvalidArgumentException('بازاریاب مستقیم نمی‌تواند در زنجیره بالادستی خودش تکرار شود.');
         }
-        if (count($uplineMarketerIds) !== count(array_unique($uplineMarketerIds))) {
+        if (count($presentUplines) !== count(array_unique($presentUplines))) {
             throw new InvalidArgumentException('شناسه تکراری در زنجیره بازاریابان مجاز نیست.');
         }
 
