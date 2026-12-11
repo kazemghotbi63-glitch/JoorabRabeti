@@ -26,6 +26,8 @@ declare(strict_types=1);
  * این کلاس stateless است؛ PDO به‌عنوان ورودی گرفته می‌شود.
  */
 
+require_once __DIR__ . '/SalesCommissionService.php';
+
 final class OrderLifecycleService
 {
     /** کمکی برای جلوگیری از وابستگی دایره‌ای با RefundService در pending refund. */
