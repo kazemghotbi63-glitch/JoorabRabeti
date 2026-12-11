@@ -28,8 +28,7 @@ if (!$__found) {
     http_response_code(500);
     echo json_encode([
         'ok' => false, 
-        'error' => 'فایل bootstrap.php پیدا نشد. لطفاً مسیر پوشه config را بررسی کنید.',
-        'debug_paths' => $__bp // برای دیباگ (بعداً حذف کنید)
+        'error' => 'سرویس موقتاً در دسترس نیست.'
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -129,12 +128,24 @@ try {
     if (!preg_match('/^09\d{9}$/', $mobile)) {
         json_response(['ok' => false, 'error' => 'شماره موبایل صحیح نیست.'], 422);
     }
-    if (strlen($password) < 4) {
-        json_response(['ok' => false, 'error' => 'رمز عبور باید حداقل ۴ کاراکتر باشد.'], 422);
+    if (!preg_match('/^\\d{4}$/', $password)) {
+        json_response(['ok' => false, 'error' => 'رمز عبور باید دقیقاً ۴ رقم باشد.'], 422);
     }
     if ($password !== $password2) {
         json_response(['ok' => false, 'error' => 'تکرار رمز عبور صحیح نیست.'], 422);
     }
+
+    // جلوگیری از ثبت‌نام انبوه: محدودیت مستقل برای IP و شماره موبایل.
+    $registrationIp = (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+    if (
+        rate_limit_exceeded('register_ip', $registrationIp, 10, 3600) ||
+        rate_limit_exceeded('register_mobile', $mobile, 3, 3600)
+    ) {
+        header('Retry-After: 3600');
+        json_response(['ok' => false, 'error' => 'تعداد درخواست‌های ثبت‌نام بیش از حد مجاز است. یک ساعت دیگر دوباره تلاش کنید.'], 429);
+    }
+    rate_limit_hit('register_ip', $registrationIp);
+    rate_limit_hit('register_mobile', $mobile);
 
     $result = register_customer(
         $fullName,
@@ -150,12 +161,21 @@ try {
         json_response($result, 409);
     }
 
+    $pendingRef = strtoupper(trim((string)($_SESSION['pending_marketer_ref'] ?? '')));
+    $pendingType = (string)($_SESSION['pending_marketer_type'] ?? '');
+    $redirect = '/?registered=1';
+    if (in_array($pendingType, ['marketer', 'assistant'], true)) {
+        $redirect = '/marketer?type=' . rawurlencode($pendingType);
+        if ($pendingRef !== '' && preg_match('/^[A-Z0-9]{6,24}$/', $pendingRef)) {
+            $redirect .= '&ref=' . rawurlencode($pendingRef);
+        }
+    }
     json_response([
         'ok'       => true,
         'role'     => 'customer',
         'name'     => $result['name'] ?? $fullName,
         'id'       => $result['id']   ?? null,
-        'redirect' => '/'
+        'redirect' => $redirect
     ], 200);
 } catch (PDOException $e) {
     error_log('REGISTER PDO ERROR: ' . $e->getMessage());

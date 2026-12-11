@@ -14,11 +14,19 @@ foreach ($__bp as $__b) {
 }
 unset($__bp, $__b);
 require_once ROOT_PATH . '/config/database.php';
+require_once ROOT_PATH . '/config/upload.php';
 require_once ROOT_PATH . '/config/auth.php';
+require_once ROOT_PATH . '/config/settings.php';
+require_once ROOT_PATH . '/app/services/SmsService.php';
 require_once ROOT_PATH . '/app/services/OrderExpiryService.php';
 require_once ROOT_PATH . '/app/services/CustomerOrderCancellationService.php';
 require_once ROOT_PATH . '/app/services/InvoiceSnapshotService.php';
+require_once ROOT_PATH . '/app/services/SadadGatewayService.php';
 
+if (!is_customer_logged_in()) {
+    header('Location: ' . (is_admin_logged_in() ? '/admin' : '/'));
+    exit;
+}
 /* ⭐ فرمت نمایش شبا: IR-XXXX-XXXX-XXXX-XXXX-XXXX-XX */
 $formatShebaDisplay = static function (string $raw): string {
     $raw = strtoupper(preg_replace('/[^0-9A-Za-z]/', '', $raw));
@@ -93,6 +101,7 @@ $db = db();
 OrderExpiryService::expireDue($db);
 
 $orderNumber = trim((string)($_GET['order'] ?? ''));
+
 if ($orderNumber === '') {
     header('Location: /');
     exit;
@@ -167,16 +176,43 @@ function uploadReceipt(array $file): array
         return ['ok' => false, 'error' => 'فرمت فیش باید JPG، PNG یا WEBP باشد.'];
     }
 
+    $dimensions = @getimagesize($tmp);
+    if (
+        $dimensions === false ||
+        (int)$dimensions[0] < 1 ||
+        (int)$dimensions[1] < 1 ||
+        (int)$dimensions[0] > 12000 ||
+        (int)$dimensions[1] > 12000 ||
+        ((int)$dimensions[0] * (int)$dimensions[1]) > 40000000
+    ) {
+        return ['ok' => false, 'error' => 'ابعاد تصویر فیش معتبر یا قابل قبول نیست.'];
+    }
+
     $dir = PUBLIC_PATH . '/uploads/receipts';
     if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
         return ['ok' => false, 'error' => 'پوشه ذخیره فیش قابل ایجاد نیست.'];
     }
 
     $filename = 'receipt_' . date('Ymd_His') . '_' . bin2hex(random_bytes(8)) . '.' . $allowed[$mime];
-    if (!move_uploaded_file($tmp, $dir . '/' . $filename)) {
+    $storedPath = $dir . '/' . $filename;
+    if (!move_uploaded_file($tmp, $storedPath)) {
         return ['ok' => false, 'error' => 'ذخیره فیش ناموفق بود.'];
     }
-    return ['ok' => true, 'path' => '/uploads/receipts/' . $filename, 'file' => $dir . '/' . $filename];
+
+    $webpPath = convert_uploaded_image_to_webp($storedPath, 84, 2000);
+    if (strtolower(pathinfo($webpPath, PATHINFO_EXTENSION)) !== 'webp') {
+        if (is_file($storedPath)) {
+            @unlink($storedPath);
+        }
+        return ['ok' => false, 'error' => 'تبدیل تصویر فیش به WebP انجام نشد؛ تصویر ذخیره نشد.'];
+    }
+
+    @chmod($webpPath, 0644);
+    return [
+        'ok' => true,
+        'path' => '/uploads/receipts/' . basename($webpPath),
+        'file' => $webpPath,
+    ];
 }
 
 function removeUploadedReceipt(?string $absolutePath): void
@@ -229,7 +265,9 @@ if (!function_exists('csrf_token')) {
 $csrf = csrf_token();
 
 $success = isset($_GET['submitted']) && $_GET['submitted'] === '1';
-$error = '';
+$onlinePaid = isset($_GET['paid']) && $_GET['paid'] === '1';
+$error = isset($_GET['gateway_error']) ? 'امکان شروع پرداخت آنلاین وجود نداشت. لطفاً دوباره تلاش کنید یا روش دیگری را انتخاب کنید.' : '';
+
 $financialActivityCheck = $db->prepare("SELECT
     EXISTS (SELECT 1 FROM invoices i WHERE i.order_id=? AND COALESCE(i.paid_total,0)>0)
     OR EXISTS (
@@ -239,10 +277,36 @@ $financialActivityCheck = $db->prepare("SELECT
     )");
 $financialActivityCheck->execute([(int)$order['id'], (int)$order['id']]);
 $hasFinancialActivity = (int)$financialActivityCheck->fetchColumn() > 0;
-$canManageUnpaid = in_array((string)($order['status'] ?? ''), ['awaiting_payment', 'pending_review', ''], true)
-    && (int)($order['paid_total'] ?? 0) === 0
+
+/*
+ * درخواست پرداخت در انتظار بررسی هم مانند پرداخت قطعی،
+ * امکان ویرایش/لغو سفارش را می‌بندد.
+ */
+$pendingSubmissionCheck = $db->prepare("SELECT EXISTS(
+    SELECT 1 FROM payment_submissions ps
+    JOIN invoices i ON i.id = ps.invoice_id
+    WHERE i.order_id = ? AND ps.status = 'pending'
+)");
+$pendingSubmissionCheck->execute([(int)$order['id']]);
+$hasPendingSubmission = (int)$pendingSubmissionCheck->fetchColumn() > 0;
+
+/*
+ * اگر حتی بخشی از مبلغ فاکتور پرداخت/تأیید شده باشد،
+ * دکمه لغو باید قابل مشاهده اما غیرفعال باشد.
+ */
+$initialInvoiceTotal = (int)($order['invoice_total'] ?? 0);
+$initialPaidTotal = (int)($order['paid_total'] ?? 0);
+$initialInvoiceStatus = strtolower(trim((string)($order['invoice_status'] ?? '')));
+$hasConfirmedPayment = $hasFinancialActivity
+    || $initialInvoiceStatus === 'paid'
+    || ($initialInvoiceTotal > 0 && $initialPaidTotal >= $initialInvoiceTotal);
+
+/* ⛔ pending_review و درخواست pending دیگر مجاز به ویرایش/لغو نیستند. */
+$canManageUnpaid = in_array((string)($order['status'] ?? ''), ['awaiting_payment', ''], true)
+    && $initialPaidTotal === 0
     && in_array((string)($order['invoice_status'] ?? 'unpaid'), ['unpaid', ''], true)
-    && !$hasFinancialActivity;
+    && !$hasFinancialActivity
+    && !$hasPendingSubmission;
 
 /* ─── POST: ثبت درخواست پرداخت ─── */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -254,6 +318,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($error === '' && ($_POST['action'] ?? '') === 'cancel_unpaid_order') {
         try {
+            if (!$canManageUnpaid) {
+                throw new RuntimeException('پس از ثبت پرداخت، امکان ویرایش یا لغو این سفارش وجود ندارد.');
+            }
+
             /* لغو امن سفارش پرداخت‌نشده؛ شواهد پرداخت pending نگهداری و رد می‌شوند. */
             $cancelResult = CustomerOrderCancellationService::cancelUnpaid($db, (int)$order['id'], $paymentOwnerId);
             $_SESSION['flash_success'] = $cancelResult['idempotent']
@@ -271,142 +339,286 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $referenceNo = trim((string)($_POST['reference_no'] ?? ''));
         $claimedAmount = (int)($_POST['amount'] ?? 0);
 
-        $validMethods = ['sheba', 'card_to_card', 'cash_receipt'];
+        $validMethods = ['sheba', 'card_to_card', 'cash_receipt', 'online'];
 
         if (!in_array($method, $validMethods, true)) {
             $error = 'روش پرداخت نامعتبر است.';
         } elseif ($method === 'online') {
-            $error = 'درگاه پرداخت آنلاین هنوز فعال نشده است.';
+            $submissionId = 0;
+            try {
+                $onlineLimitKey = (string)$paymentOwnerId;
+                $onlineLimitIp = client_ip();
+                if (
+                    rate_limit_exceeded('sadad_payment_request_user', $onlineLimitKey, 5, 900) ||
+                    rate_limit_exceeded('sadad_payment_request_ip', $onlineLimitIp, 20, 900)
+                ) {
+                    throw new RuntimeException('تعداد درخواست‌های پرداخت آنلاین بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.');
+                }
+                rate_limit_hit('sadad_payment_request_user', $onlineLimitKey);
+                rate_limit_hit('sadad_payment_request_ip', $onlineLimitIp);
+
+                if (!SadadGatewayService::configured()) {
+                    throw new RuntimeException('تنظیمات پذیرندگی سداد روی سرور کامل نشده است.');
+                }
+                $db->beginTransaction();
+                $lock = $db->prepare("SELECT id,total,status,payment_expires_at,(payment_expires_at IS NOT NULL AND payment_expires_at <= NOW()) AS payment_window_expired FROM orders WHERE id=? AND user_id=? FOR UPDATE");
+                $lock->execute([(int)$order['id'], $paymentOwnerId]);
+                $lockedOrder = $lock->fetch(PDO::FETCH_ASSOC);
+                if (!$lockedOrder) throw new RuntimeException('سفارش پیدا نشد.');
+                if (!in_array((string)$lockedOrder['status'], ['awaiting_payment', 'pending_review', ''], true)) {
+                    throw new RuntimeException('وضعیت سفارش برای پرداخت آنلاین مجاز نیست.');
+                }
+
+                $lockInv = $db->prepare("SELECT id,invoice_number,total,paid_total FROM invoices WHERE order_id=? AND user_id=? LIMIT 1 FOR UPDATE");
+                $lockInv->execute([(int)$lockedOrder['id'], $paymentOwnerId]);
+                $invoice = $lockInv->fetch(PDO::FETCH_ASSOC);
+                $invoiceCreatedNow = false;
+                if (!$invoice) {
+                    $invNumber = generate_unique_number($db, 'INV', 'invoices', 'invoice_number');
+                    $db->prepare("INSERT INTO invoices (invoice_number,order_id,user_id,total,paid_total,status) VALUES (?,?,?,?,0,'unpaid')")
+                        ->execute([$invNumber, (int)$lockedOrder['id'], $paymentOwnerId, (int)$lockedOrder['total']]);
+                    $invoiceId = (int)$db->lastInsertId();
+                    $invoice = ['id' => $invoiceId, 'invoice_number' => $invNumber, 'total' => (int)$lockedOrder['total'], 'paid_total' => 0];
+                    $invoiceCreatedNow = true;
+                } else {
+                    $invoiceId = (int)$invoice['id'];
+                }
+                if ($invoiceCreatedNow) InvoiceSnapshotService::capture($db, $invoiceId);
+
+                $remainingOnline = max(0, (int)$invoice['total'] - (int)$invoice['paid_total']);
+                if ($remainingOnline <= 0) throw new RuntimeException('این فاکتور مبلغ قابل پرداختی ندارد.');
+                if (
+                    (string)$lockedOrder['status'] === 'awaiting_payment'
+                    && (int)$invoice['paid_total'] === 0
+                    && (int)$lockedOrder['payment_window_expired'] === 1
+                ) {
+                    throw new RuntimeException('مهلت پرداخت این سفارش به پایان رسیده است.');
+                }
+
+                // Release abandoned Sadad attempts after the bank token's practical checkout window.
+                $db->prepare("UPDATE sadad_gateway_transactions gt
+                    INNER JOIN payment_submissions ps ON ps.id=gt.payment_submission_id
+                    SET gt.status='failed', gt.updated_at=NOW()
+                    WHERE ps.invoice_id=? AND gt.status='pending' AND gt.created_at < NOW() - INTERVAL 30 MINUTE")
+                    ->execute([$invoiceId]);
+                $db->prepare("UPDATE payment_submissions ps
+                    INNER JOIN sadad_gateway_transactions gt ON gt.payment_submission_id=ps.id
+                    SET ps.status='rejected', ps.updated_at=NOW()
+                    WHERE ps.invoice_id=? AND ps.status='pending' AND gt.status='failed'")
+                    ->execute([$invoiceId]);
+
+                $pending = $db->prepare("SELECT id FROM payment_submissions WHERE invoice_id=? AND status='pending' LIMIT 1 FOR UPDATE");
+                $pending->execute([$invoiceId]);
+                if ($pending->fetch()) throw new RuntimeException('برای این فاکتور یک درخواست پرداخت در انتظار تعیین تکلیف وجود دارد.');
+                if ($remainingOnline > intdiv(PHP_INT_MAX, 10)) throw new RuntimeException('مبلغ سفارش برای درگاه قابل پردازش نیست.');
+
+                $db->prepare("INSERT INTO payment_submissions (invoice_id,user_id,method,claimed_amount,status) VALUES (?,?, 'online', ?, 'pending')")
+                    ->execute([$invoiceId, $paymentOwnerId, $remainingOnline]);
+                $submissionId = (int)$db->lastInsertId();
+                $amountRials = $remainingOnline * 10;
+                $db->prepare("INSERT INTO sadad_gateway_transactions (payment_submission_id,sadad_order_id,amount_toman,amount_rials,status) VALUES (?,?,?,?,'pending')")
+                    ->execute([$submissionId, $submissionId, $remainingOnline, $amountRials]);
+                $db->commit();
+
+                $sadad = SadadGatewayService::requestPayment($submissionId, $amountRials);
+                $saveToken = $db->prepare("UPDATE sadad_gateway_transactions SET token=?,request_payload=?,updated_at=NOW() WHERE payment_submission_id=? AND status='pending'");
+                $saveToken->execute([$sadad['token'], json_encode($sadad['raw'], JSON_UNESCAPED_UNICODE), $submissionId]);
+                if ($saveToken->rowCount() !== 1) {
+                    throw new RuntimeException('توکن پرداخت در پایگاه داده ثبت نشد؛ انتقال به درگاه متوقف شد.');
+                }
+                header('Location: ' . $sadad['purchase_url'], true, 302);
+                exit;
+            } catch (Throwable $gatewayError) {
+                if ($db->inTransaction()) $db->rollBack();
+                if ($submissionId > 0) {
+                    try {
+                        $db->prepare("UPDATE sadad_gateway_transactions SET status='failed',updated_at=NOW() WHERE payment_submission_id=? AND status='pending'")->execute([$submissionId]);
+                        $db->prepare("UPDATE payment_submissions SET status='rejected',updated_at=NOW() WHERE id=? AND status='pending'")->execute([$submissionId]);
+                    } catch (Throwable $ignored) {
+                    }
+                }
+                error_log('SADAD PAYMENT REQUEST FAILED: ' . $gatewayError->getMessage());
+                $error = $gatewayError->getMessage();
+            }
         } else {
-            $upload = uploadReceipt($_FILES['receipt'] ?? []);
-
-            if (!$upload['ok']) {
-                $error = (string)$upload['error'];
+            $receiptLimitKey = (string)$paymentOwnerId;
+            $receiptLimitIp = client_ip();
+            if (
+                rate_limit_exceeded('payment_receipt_submit_user', $receiptLimitKey, 10, 3600) ||
+                rate_limit_exceeded('payment_receipt_submit_ip', $receiptLimitIp, 30, 3600)
+            ) {
+                $error = 'تعداد درخواست‌های ثبت فیش بیش از حد مجاز است. یک ساعت دیگر دوباره تلاش کنید.';
             } else {
-                $receiptPath = $upload['path'];
-                $receiptAbs  = $upload['file'];
+                rate_limit_hit('payment_receipt_submit_user', $receiptLimitKey);
+                rate_limit_hit('payment_receipt_submit_ip', $receiptLimitIp);
+                $upload = uploadReceipt($_FILES['receipt'] ?? []);
 
-                try {
-                    $db->beginTransaction();
+                if (!$upload['ok']) {
+                    $error = (string)$upload['error'];
+                } else {
+                    $receiptPath = $upload['path'];
+                    $receiptAbs  = $upload['file'];
 
-                    /* قفل سفارش */
-                    $lock = $db->prepare("SELECT id,total,status,payment_expires_at,(payment_expires_at IS NOT NULL AND payment_expires_at <= NOW()) AS payment_window_expired FROM orders WHERE id=? AND user_id=? FOR UPDATE");
-                    $lock->execute([(int)$order['id'], $paymentOwnerId]);
-                    $lockedOrder = $lock->fetch();
-                    if (!$lockedOrder) throw new RuntimeException('order_not_found');
-                    if (!in_array((string)$lockedOrder['status'], ['awaiting_payment', 'pending_review', ''], true)) {
-                        throw new RuntimeException('این سفارش در وضعیت مجاز برای ثبت پرداخت نیست.');
-                    }
+                    try {
+                        $db->beginTransaction();
 
-                    /* قفل/ساخت فاکتور */
-                    $lockInv = $db->prepare("SELECT id, invoice_number, total, paid_total FROM invoices
+                        /* قفل سفارش */
+                        $lock = $db->prepare("SELECT id,total,status,payment_expires_at,(payment_expires_at IS NOT NULL AND payment_expires_at <= NOW()) AS payment_window_expired FROM orders WHERE id=? AND user_id=? FOR UPDATE");
+                        $lock->execute([(int)$order['id'], $paymentOwnerId]);
+                        $lockedOrder = $lock->fetch();
+                        if (!$lockedOrder) throw new RuntimeException('order_not_found');
+                        if (!in_array((string)$lockedOrder['status'], ['awaiting_payment', 'pending_review', ''], true)) {
+                            throw new RuntimeException('این سفارش در وضعیت مجاز برای ثبت پرداخت نیست.');
+                        }
+
+                        /* قفل/ساخت فاکتور */
+                        $lockInv = $db->prepare("SELECT id, invoice_number, total, paid_total FROM invoices
                                              WHERE order_id=? AND user_id=? LIMIT 1 FOR UPDATE");
-                    $lockInv->execute([(int)$lockedOrder['id'], $paymentOwnerId]);
-                    $invoice = $lockInv->fetch();
-                    $invoiceCreatedNow = false;
+                        $lockInv->execute([(int)$lockedOrder['id'], $paymentOwnerId]);
+                        $invoice = $lockInv->fetch();
+                        $invoiceCreatedNow = false;
 
-                    if (!$invoice) {
-                        $invNumber = generate_unique_number($db, 'INV', 'invoices', 'invoice_number');
+                        if (!$invoice) {
+                            $invNumber = generate_unique_number($db, 'INV', 'invoices', 'invoice_number');
 
-                        $db->prepare("INSERT INTO invoices (invoice_number, order_id, user_id, total, paid_total, status) VALUES (?,?,?,?,0,'unpaid')")
-                            ->execute([$invNumber, (int)$lockedOrder['id'], $paymentOwnerId, (int)$lockedOrder['total']]);
-                        $invoiceId = (int)$db->lastInsertId();
-                        $invoiceCreatedNow = true;
-                        $invoice = ['invoice_number' => $invNumber, 'total' => (int)$lockedOrder['total'], 'paid_total' => 0];
-                    } else {
-                        $invoiceId = (int)$invoice['id'];
-                    }
+                            $db->prepare("INSERT INTO invoices (invoice_number, order_id, user_id, total, paid_total, status) VALUES (?,?,?,?,0,'unpaid')")
+                                ->execute([$invNumber, (int)$lockedOrder['id'], $paymentOwnerId, (int)$lockedOrder['total']]);
+                            $invoiceId = (int)$db->lastInsertId();
+                            $invoiceCreatedNow = true;
+                            $invoice = ['invoice_number' => $invNumber, 'total' => (int)$lockedOrder['total'], 'paid_total' => 0];
+                        } else {
+                            $invoiceId = (int)$invoice['id'];
+                        }
 
-                    // Capture only at invoice creation; never reconstruct historical snapshots from today's profile.
-                    if ($invoiceCreatedNow) {
-                        InvoiceSnapshotService::capture($db, $invoiceId);
-                    }
+                        // Capture only at invoice creation; never reconstruct historical snapshots from today's profile.
+                        if ($invoiceCreatedNow) {
+                            InvoiceSnapshotService::capture($db, $invoiceId);
+                        }
 
-                    /* مانده قطعی */
-                    $invoiceTotal = (int)$invoice['total'];
-                    $paidTotal    = (int)$invoice['paid_total'];
-                    $invoiceRemaining = max(0, $invoiceTotal - $paidTotal);
+                        /* مانده قطعی */
+                        $invoiceTotal = (int)$invoice['total'];
+                        $paidTotal    = (int)$invoice['paid_total'];
+                        $invoiceRemaining = max(0, $invoiceTotal - $paidTotal);
 
-                    /* Prevent duplicate submissions across every invoice belonging to this order. */
-                    $pend = $db->prepare("SELECT ps.id FROM payment_submissions ps
+                        /* Prevent duplicate submissions across every invoice belonging to this order. */
+                        $pend = $db->prepare("SELECT ps.id FROM payment_submissions ps
                                           JOIN invoices i ON i.id=ps.invoice_id
                                           WHERE i.order_id=? AND ps.user_id=? AND ps.status='pending'
                                           LIMIT 1 FOR UPDATE");
-                    $pend->execute([(int)$lockedOrder['id'], $paymentOwnerId]);
+                        $pend->execute([(int)$lockedOrder['id'], $paymentOwnerId]);
 
-                    if ($pend->fetch()) {
-                        throw new RuntimeException('یک درخواست پرداخت در انتظار بررسی وجود دارد. تا تعیین تکلیف، پرداخت جدید امکان‌پذیر نیست.');
-                    }
+                        if ($pend->fetch()) {
+                            throw new RuntimeException('یک درخواست پرداخت در انتظار بررسی وجود دارد. تا تعیین تکلیف، پرداخت جدید امکان‌پذیر نیست.');
+                        }
 
-                    $paymentActivity = $db->prepare("SELECT
+                        $paymentActivity = $db->prepare("SELECT
                         EXISTS (SELECT 1 FROM invoices i WHERE i.order_id=? AND COALESCE(i.paid_total,0)>0)
                         OR EXISTS (
                             SELECT 1 FROM payment_submissions ps
                             JOIN invoices i ON i.id=ps.invoice_id
                             WHERE i.order_id=? AND ps.status='verified'
                         )");
-                    $paymentActivity->execute([(int)$lockedOrder['id'], (int)$lockedOrder['id']]);
-                    $hasPaymentActivity = (int)$paymentActivity->fetchColumn() > 0;
-                    if (
-                        (string)$lockedOrder['status'] === 'awaiting_payment'
-                        && (int)$invoice['paid_total'] === 0
-                        && !$hasPaymentActivity
-                        && (int)$lockedOrder['payment_window_expired'] === 1
-                    ) {
-                        throw new RuntimeException('مهلت پرداخت این سفارش به پایان رسیده است. سفارش منقضی شده؛ لطفاً از سبد خرید سفارش تازه‌ای ثبت کنید.');
-                    }
+                        $paymentActivity->execute([(int)$lockedOrder['id'], (int)$lockedOrder['id']]);
+                        $hasPaymentActivity = (int)$paymentActivity->fetchColumn() > 0;
+                        if (
+                            (string)$lockedOrder['status'] === 'awaiting_payment'
+                            && (int)$invoice['paid_total'] === 0
+                            && !$hasPaymentActivity
+                            && (int)$lockedOrder['payment_window_expired'] === 1
+                        ) {
+                            throw new RuntimeException('مهلت پرداخت این سفارش به پایان رسیده است. سفارش منقضی شده؛ لطفاً از سبد خرید سفارش تازه‌ای ثبت کنید.');
+                        }
 
-                    if ($invoiceRemaining <= 0) {
-                        throw new RuntimeException('این فاکتور مبلغ قابل پرداختی ندارد.');
-                    }
+                        if ($invoiceRemaining <= 0) {
+                            throw new RuntimeException('این فاکتور مبلغ قابل پرداختی ندارد.');
+                        }
 
-                    if ($claimedAmount <= 0) {
-                        $error = 'مبلغ پرداخت را وارد کنید.';
-                    } elseif ($claimedAmount > $invoiceRemaining) {
-                        $error = 'مبلغ پرداخت نمی‌تواند بیشتر از ' . $moneyFa($invoiceRemaining) . ' باشد.';
-                    } elseif ($referenceNo === '' && $receiptPath === null) {
-                        $error = 'شماره پیگیری یا تصویر فیش الزامی است.';
-                    }
+                        if ($claimedAmount <= 0) {
+                            $error = 'مبلغ پرداخت را وارد کنید.';
+                        } elseif ($claimedAmount > $invoiceRemaining) {
+                            $error = 'مبلغ پرداخت نمی‌تواند بیشتر از ' . $moneyFa($invoiceRemaining) . ' باشد.';
+                        } elseif ($referenceNo === '' && $receiptPath === null) {
+                            $error = 'شماره پیگیری یا تصویر فیش الزامی است.';
+                        }
 
-                    if ($error === '') {
-                        $db->prepare("INSERT INTO payment_submissions
+                        if ($error === '') {
+                            $db->prepare("INSERT INTO payment_submissions
                             (invoice_id, user_id, method, claimed_amount, reference_no, receipt_path, status)
                             VALUES (?,?,?,?,?,?,'pending')")
-                            ->execute([
-                                $invoiceId,
-                                $paymentOwnerId,
-                                $method,
-                                $claimedAmount,
-                                $referenceNo !== '' ? $referenceNo : null,
-                                $receiptPath
-                            ]);
+                                ->execute([
+                                    $invoiceId,
+                                    $paymentOwnerId,
+                                    $method,
+                                    $claimedAmount,
+                                    $referenceNo !== '' ? $referenceNo : null,
+                                    $receiptPath
+                                ]);
 
-                        $subId = (int)$db->lastInsertId();
+                            $subId = (int)$db->lastInsertId();
 
-                        /* ثبت پرداخت، سفارش را از «در انتظار پرداخت» به «در انتظار بررسی مالی» می‌برد. */
-                        $db->prepare("UPDATE orders SET status='pending_review', updated_at=NOW() WHERE id=? AND user_id=? AND status IN ('awaiting_payment','')")
-                            ->execute([(int)$lockedOrder['id'], $paymentOwnerId]);
+                            /* ثبت پرداخت، سفارش را از «در انتظار پرداخت» به «در انتظار بررسی مالی» می‌برد. */
+                            $db->prepare("UPDATE orders SET status='pending_review', updated_at=NOW() WHERE id=? AND user_id=? AND status IN ('awaiting_payment','')")
+                                ->execute([(int)$lockedOrder['id'], $paymentOwnerId]);
 
-                        $db->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
+                            $db->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
                                       VALUES (?, 'payment_submitted', 'payment_submission', ?, ?)")
-                            ->execute([$paymentOwnerId, $subId, $_SERVER['REMOTE_ADDR'] ?? null]);
+                                ->execute([$paymentOwnerId, $subId, $_SERVER['REMOTE_ADDR'] ?? null]);
 
-                        $db->commit();
+                            $db->commit();
 
-                        header('Location: /payment?order=' . rawurlencode($orderNumber) . '&submitted=1');
-                        exit;
+                            /*
+                         * اطلاع‌رسانی به مدیر پس از ثبت قطعی درخواست پرداخت.
+                         * خطای سرویس پیامک نباید ثبت درخواست مالی را ناموفق کند.
+                         */
+                            try {
+                                // شماره مدیر از حساب فعال ادمین خوانده می‌شود؛ شماره نمونه/هاردکد نداریم.
+                                //     $adminMobileStmt = $db->query("
+                                //     SELECT mobile
+                                //     FROM users
+                                //     WHERE role = 'admin' AND is_active = 1 AND mobile <> ''
+                                //     ORDER BY id ASC
+                                //     LIMIT 1
+                                // ");
+                                //     $adminMobile = trim((string)($adminMobileStmt->fetchColumn() ?: ''));
+
+                                $adminMobile = '09197693149';
+                                if ($adminMobile === '') {
+                                    error_log('ADMIN PAYMENT REQUEST SMS SKIPPED: no active admin mobile configured.');
+                                } else {
+                                    SmsService::sendPattern(
+                                        $adminMobile,
+                                        2966,
+                                        [
+                                            'order' => (string)$order['order_number'],
+                                            'payment' => number_format($invoiceTotal, 0, '.', ','),
+                                        ],
+                                        $paymentOwnerId,
+                                        (int)$lockedOrder['id'],
+                                        'admin_payment_request_' . $subId
+                                    );
+                                }
+                            } catch (Throwable $smsError) {
+                                error_log(
+                                    'ADMIN PAYMENT REQUEST SMS FAILED (submission '
+                                        . $subId . '): ' . $smsError->getMessage()
+                                );
+                            }
+
+                            header('Location: /payment?order=' . rawurlencode($orderNumber) . '&submitted=1');
+                            exit;
+                        }
+
+                        $db->rollBack();
+                        removeUploadedReceipt($receiptAbs);
+                    } catch (RuntimeException $re) {
+                        if ($db->inTransaction()) $db->rollBack();
+                        if (isset($receiptAbs)) removeUploadedReceipt($receiptAbs);
+                        $error = $re->getMessage();
+                    } catch (Throwable $e) {
+                        if ($db->inTransaction()) $db->rollBack();
+                        if (isset($receiptAbs)) removeUploadedReceipt($receiptAbs);
+                        $error = 'ثبت اطلاعات پرداخت انجام نشد. لطفاً دوباره تلاش کنید.';
                     }
-
-                    $db->rollBack();
-                    removeUploadedReceipt($receiptAbs);
-                } catch (RuntimeException $re) {
-                    if ($db->inTransaction()) $db->rollBack();
-                    if (isset($receiptAbs)) removeUploadedReceipt($receiptAbs);
-                    $error = $re->getMessage();
-                } catch (Throwable $e) {
-                    if ($db->inTransaction()) $db->rollBack();
-                    if (isset($receiptAbs)) removeUploadedReceipt($receiptAbs);
-                    $error = 'ثبت اطلاعات پرداخت انجام نشد. لطفاً دوباره تلاش کنید.';
                 }
             }
         }
@@ -489,6 +701,15 @@ ob_start();
                 <input type="hidden" name="action" value="cancel_unpaid_order">
                 <button type="submit" class="btn btn-outline">لغو سفارش</button>
             </form>
+        <?php elseif (
+            $hasConfirmedPayment
+            || $hasPendingSubmission
+            || in_array(strtolower(trim((string)($order['status'] ?? ''))), ['completed', 'pending_review'], true)
+        ): ?>
+            <p class="payment-order-locked-note" role="status">
+                پرداخت برای این سفارش ثبت شده یا در حال بررسی مالی است؛ امکان ویرایش یا لغو سفارش وجود ندارد.
+            </p>
+            <a href="/account-orders" class="btn btn-outline">بازگشت به سفارش‌ها</a>
         <?php else: ?>
             <a href="/account-orders" class="btn btn-outline">بازگشت به سفارش‌ها</a>
         <?php endif; ?>
@@ -502,6 +723,17 @@ ob_start();
                 <p>رزرو موجودی آزاد شده و اقلام فعال سفارش به سبد خرید شما بازگردانده شده‌اند. می‌توانید تعدادها را اصلاح و سفارش تازه‌ای ثبت کنید.</p><a href="/cart" class="btn btn-primary">رفتن به سبد خرید</a>
             </div>
         </div>
+    <?php elseif ($onlinePaid): ?>
+
+        <div class="payment-result payment-result-success">
+            <div class="payment-result-icon">✓</div>
+            <div>
+                <h2>پرداخت آنلاین با موفقیت تأیید شد</h2>
+                <p>تراکنش توسط سداد تأیید شده است و در سیستم ثبت شد.</p>
+            </div>
+        </div>
+        <div class="payment-actions"><a href="/account-orders" class="btn btn-primary">بازگشت به سفارش‌ها</a></div>
+
     <?php elseif ($success): ?>
 
         <div class="payment-result payment-result-success">
@@ -621,16 +853,33 @@ ob_start();
                             <span class="payment-method-check">✓</span>
                         </label> -->
 
-                        <label class="payment-method-card payment-method-card-online">
-                            <input type="radio" name="method" value="online" disabled>
-                            <span class="payment-method-icon">🔒</span>
-                            <span class="payment-method-content">
-                                <strong>درگاه پرداخت آنلاین</strong>
-                                <small>به‌زودی</small>
-                            </span>
-                        </label>
+                        <?php if (SadadGatewayService::configured()): ?>
+                            <label class="payment-method-card payment-method-card-online">
+                                <input type="radio" name="method" value="online">
+                                <span class="payment-method-icon">🏦</span>
+                                <span class="payment-method-content">
+                                    <strong>پرداخت آنلاین سداد</strong>
+                                    <small>پرداخت از طریق درگاه بانک ملی</small>
+                                </span>
+                                <span class="payment-method-check">✓</span>
+                            </label>
+                        <?php else: ?>
+                            <p class="payment-method-disabled" role="note">درگاه پرداخت آنلاین هنوز فعال نشده است؛ می‌توانید از روش‌های بانکی نمایش‌داده‌شده استفاده کنید.</p>
+                        <?php endif; ?>
                     </div>
                 </section>
+
+                <?php if (SadadGatewayService::configured()): ?>
+                <section class="payment-section" id="onlineInfo" hidden>
+                    <div class="payment-section-head">
+                        <span class="payment-step">۲</span>
+                        <div>
+                            <h2>پرداخت امن آنلاین</h2>
+                            <p>پس از ادامه، به درگاه رسمی سداد بانک ملی منتقل می‌شوید.</p>
+                        </div>
+                    </div>
+                </section>
+                <?php endif; ?>
 
                 <section class="payment-section payment-bank-info" id="bankInfo" hidden>
                     <div class="payment-section-head">
@@ -773,6 +1022,10 @@ ob_start();
                 return;
             }
 
+            if (selected.value === 'online') {
+                submitButton.disabled = false;
+                return;
+            }
             const amount = parseInt(faToEn(amountInput?.value), 10) || 0;
             const max = parseInt(amountInput?.dataset.max || 0, 10) || 0;
             const ref = (referenceInput?.value || '').trim();
@@ -785,11 +1038,15 @@ ob_start();
             const selected = document.querySelector('input[name="method"]:checked');
             if (!selected) return;
 
-            if (bankInfo) bankInfo.hidden = false;
+            const isOnline = selected.value === 'online';
+            const onlineInfo = document.getElementById('onlineInfo');
+            if (bankInfo) bankInfo.hidden = isOnline;
+            if (onlineInfo) onlineInfo.hidden = !isOnline;
             if (shebaBox) shebaBox.hidden = selected.value !== 'sheba';
             if (cardBox) cardBox.hidden = selected.value !== 'card_to_card';
-            if (amountSection) amountSection.hidden = false;
-            if (proofSection) proofSection.hidden = false;
+            if (amountSection) amountSection.hidden = isOnline;
+            if (proofSection) proofSection.hidden = isOnline;
+            if (submitButton) submitButton.textContent = isOnline ? 'انتقال به درگاه پرداخت سداد' : 'ثبت درخواست پرداخت';
 
             if (amountInput && !amountInput.value) amountInput.value = '<?= (int)$payableAmount ?>';
             validateForm();

@@ -6,6 +6,26 @@
  */
 class ShippingService
 {
+    /** نشانی ثابت محل تحویل حضوری؛ هم‌راستا با محل «فروشگاه» در صفحه تماس. */
+    public const PICKUP_ADDRESS = 'بازار بزرگ تهران، بازار عباس‌آباد، سرای لطفی‌پور، پلاک ۲۲';
+
+    /**
+     * پیک فقط برای شهر تهران فعال است؛ صرفاً استان تهران کافی نیست.
+     * نام‌های متداول شهر برای سازگاری با آدرس‌های قدیمی نرمال می‌شوند.
+     */
+    public static function isPeykAvailable(string $province, string $city): bool
+    {
+        $normalize = static function ($value): string {
+            $value = trim((string)$value);
+            $value = str_replace(['ي', 'ك', '‌'], ['ی', 'ک', ' '], $value);
+            $value = preg_replace('/\s+/u', ' ', $value);
+            return trim((string)$value);
+        };
+
+        return $normalize($province) === 'تهران'
+            && in_array($normalize($city), ['تهران', 'شهر تهران', 'شهرستان تهران'], true);
+    }
+
     /* ═══════════════════════════════════════════════════════════
        ۱) Zone Resolution
        ═══════════════════════════════════════════════════════════ */
@@ -156,7 +176,7 @@ class ShippingService
             return max(0, (int)($s['ship_fee_peyk_tehran'] ?? 80000));
         }
         if ($method === 'in_person') {
-            return max(0, (int)($s['ship_fee_in_person'] ?? 0));
+            return 0; // تحویل حضوری طبق سیاست فروشگاه همیشه رایگان است.
         }
 
         $base = max(0, (int)($s["ship_fee_{$method}_base"] ?? 0));
@@ -319,7 +339,19 @@ class ShippingService
         string $zone,
         bool $isTehran
     ): array {
-        // ۱) ارسال رایگان — برای همه روش‌ها اعمال می‌شود (طبق تیک‌های ادمین)
+        // تحویل حضوری ذاتاً بدون هزینه حمل است و نباید با «ارسال رایگان» یا پرداخت در محل اشتباه شود.
+        if ($method === 'in_person') {
+            return [
+                'fee'               => 0,
+                'calc_mode'         => 'pickup',
+                'calc_base_amount'  => null,
+                'calc_tier_min'     => null,
+                'calc_tier_max'     => null,
+                'calc_free_rule_id' => null,
+            ];
+        }
+
+        // ۱) ارسال رایگان — برای روش‌هایی که در قانون ادمین مجاز شده‌اند.
         $free = self::checkFreeShipping($db, $method, $orderAmount, $unitCounts);
         if ($free['is_free']) {
             return [
@@ -489,23 +521,30 @@ class ShippingService
 
     public static function loadBookedCounts(PDO $db, string $fromDate, string $toDate): array
     {
-        try {
-            $stmt = $db->prepare("
-                SELECT shipping_date, shipping_slot, COUNT(*) AS cnt
-                FROM orders
-                WHERE shipping_date BETWEEN ? AND ?
-                  AND status NOT IN ('cancelled','returned')
-                GROUP BY shipping_date, shipping_slot
-            ");
-            $stmt->execute([$fromDate, $toDate]);
-            $out = [];
-            foreach ($stmt->fetchAll() as $row) {
-                $out[$row['shipping_date'] . '|' . $row['shipping_slot']] = (int)$row['cnt'];
-            }
-            return $out;
-        } catch (Throwable $e) {
-            return [];
+        if (!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $fromDate)
+            || !preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $toDate)
+            || $fromDate > $toDate) {
+            throw new InvalidArgumentException('بازهٔ تاریخ ارسال نامعتبر است.');
         }
+
+        // Count actual shipment records; orders has no shipping_date/shipping_slot columns.
+        $stmt = $db->prepare("
+            SELECT s.delivery_date AS shipping_date,
+                   s.slot_label AS shipping_slot,
+                   COUNT(*) AS cnt
+            FROM order_shipments AS s
+            INNER JOIN orders AS o ON o.id = s.order_id
+            WHERE s.delivery_date BETWEEN ? AND ?
+              AND o.status NOT IN ('cancelled', 'returned')
+            GROUP BY s.delivery_date, s.slot_label
+        ");
+        $stmt->execute([$fromDate, $toDate]);
+
+        $out = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $out[$row['shipping_date'] . '|' . $row['shipping_slot']] = (int)$row['cnt'];
+        }
+        return $out;
     }
 
     /* ═══════════════════════════════════════════════════════════
@@ -525,6 +564,7 @@ class ShippingService
         $origin   = self::getOrigin($db);
         $zone     = self::resolveZone($db, $province);
         $isTehran = (trim($province) === trim($origin['province']));
+        $isPeykAvailable = self::isPeykAvailable($province, $city);
 
         $windowDays = max(1, (int)($s['ship_window_days'] ?? 7));
         $cutoff     = (string)($s['ship_cutoff_time'] ?? '16:00');
@@ -541,8 +581,8 @@ class ShippingService
 
         $maxPairsPeyk = max(0, (int)($s['ship_max_pairs_peyk'] ?? 100));
         $peykBlocked  = $pairQty > $maxPairsPeyk;
-        $warning      = $peykBlocked
-            ? "تعداد جفت سفارش ({$pairQty}) از سقف پیک ({$maxPairsPeyk}) بیشتر است؛ پیک موتوری حذف شد. لطفاً پست/تیپاکس/باربری را انتخاب کنید."
+        $warning      = ($isPeykAvailable && $peykBlocked)
+            ? "تعداد جفت سفارش ({$pairQty}) از سقف پیک ({$maxPairsPeyk}) بیشتر است؛ لطفاً پست، تیپاکس یا باربری را انتخاب کنید."
             : null;
 
         $methods = [];
@@ -553,7 +593,7 @@ class ShippingService
         };
 
         // ۱) پیک
-        if ($isTehran && !$peykBlocked) {
+        if ($isPeykAvailable && !$peykBlocked) {
             $slots = [
                 (string)($s['ship_slot_peyk_1'] ?? '10:00-13:00'),
                 (string)($s['ship_slot_peyk_2'] ?? '13:00-16:00'),
@@ -579,92 +619,64 @@ class ShippingService
             ];
         }
 
-        // ۲) پست
-        $postSlots = [(string)($s['ship_post_hours_start'] ?? '10:00') . '-' . (string)($s['ship_post_hours_end'] ?? '17:00')];
+        // ۲) پست — تاریخ و ساعت انتخابی نداریم؛ زمان رسیدن به مقصد تابع شرکت حمل است.
         $calc = $resolve('post');
         $methods['post'] = [
-            'label'    => $isTehran ? 'پست تهران' : 'پست شهرستان',
-            'fee'      => $calc['fee'],
-            'calc'     => $calc,
-            'estimate' => 'تحویل ۲ تا ۵ روز کاری',
-            'days'     => self::buildDays(
-                'post',
-                (int)($s['ship_prep_minutes_post'] ?? 180),
-                $postSlots,
-                (int)($s['ship_capacity_post'] ?? 20),
-                $windowDays,
-                $cutoff,
-                $holidays,
-                $booked
-            ),
+            'label'          => $isTehran ? 'پست تهران' : 'پست شهرستان',
+            'fee'            => $calc['fee'],
+            'calc'           => $calc,
+            'estimate'       => 'تحویل مرسوله به شرکت حمل حداکثر تا ۷۲ ساعت کاری پس از تأیید سفارش؛ زمان رسیدن به مقصد تابع شرکت حمل است.',
+            'shipment_label' => 'ارسال تا ۷۲ ساعت کاری',
+            'days'            => [],
         ];
 
-        // ۳) تیپاکس
-        $tipaxSlots = [(string)($s['ship_tipax_hours_start'] ?? '09:00') . '-' . (string)($s['ship_tipax_hours_end'] ?? '18:00')];
+        // ۳) تیپاکس — بدون وعده تاریخ/ساعت تحویل توسط رابطی.
         $calc = $resolve('tipax');
         $methods['tipax'] = [
-            'label'    => $isTehran ? 'تیپاکس تهران' : 'تیپاکس شهرستان',
-            'fee'      => $calc['fee'],
-            'calc'     => $calc,
-            'estimate' => 'تحویل ۱ تا ۳ روز کاری',
-            'days'     => self::buildDays(
-                'tipax',
-                (int)($s['ship_prep_minutes_tipax'] ?? 120),
-                $tipaxSlots,
-                999,
-                $windowDays,
-                $cutoff,
-                $holidays,
-                $booked
-            ),
+            'label'          => $isTehran ? 'تیپاکس تهران' : 'تیپاکس شهرستان',
+            'fee'            => $calc['fee'],
+            'calc'           => $calc,
+            'estimate'       => 'تحویل مرسوله به تیپاکس حداکثر تا ۷۲ ساعت کاری پس از تأیید سفارش؛ زمان رسیدن به مقصد تابع تیپاکس است.',
+            'shipment_label' => 'ارسال تا ۷۲ ساعت کاری',
+            'days'            => [],
         ];
 
-        // ۴) باربری
-        $barbariSlots = [(string)($s['ship_barbari_hours_start'] ?? '08:00') . '-' . (string)($s['ship_barbari_hours_end'] ?? '16:00')];
+        // ۴) باربری — بدون تاریخ و ساعت قطعی؛ هماهنگی مقصد با باربری انجام می‌شود.
         $calc = $resolve('barbari');
         $methods['barbari'] = [
-            'label'    => $isTehran ? 'باربری تهران' : 'باربری شهرستان',
-            'fee'      => $calc['fee'],
-            'calc'     => $calc,
-            'estimate' => 'تحویل ۳ تا ۷ روز کاری',
-            'days'     => self::buildDays(
-                'barbari',
-                (int)($s['ship_prep_minutes_barbari'] ?? 240),
-                $barbariSlots,
-                999,
+            'label'          => $isTehran ? 'باربری تهران' : 'باربری شهرستان',
+            'fee'            => $calc['fee'],
+            'calc'           => $calc,
+            'estimate'       => 'تحویل بار به شرکت باربری حداکثر تا ۷۲ ساعت کاری پس از تأیید سفارش؛ زمان رسیدن تابع باربری است.',
+            'shipment_label' => 'ارسال تا ۷۲ ساعت کاری',
+            'days'            => [],
+        ];
+
+        // ۵) تحویل حضوری — برای تمام شهرها؛ مشتری به فروشگاه مراجعه می‌کند.
+        $inPersonSlots = [
+            (string)($s['ship_slot_in_person_1'] ?? '10:00-13:00'),
+            (string)($s['ship_slot_in_person_2'] ?? '16:00-19:00'),
+        ];
+        $inPersonSlots = array_values(array_filter($inPersonSlots, static fn($v) => $v !== ''));
+        $calc = $resolve('in_person');
+        $methods['in_person'] = [
+            'label'          => 'تحویل حضوری از فروشگاه',
+            'fee'            => 0,
+            'calc'           => $calc,
+            'estimate'       => 'بدون هزینه ارسال؛ پس از آماده‌سازی سفارش برای هماهنگی مراجعه اطلاع‌رسانی می‌شود.',
+            'shipment_label' => 'تحویل حضوری از فروشگاه',
+            'pickup_address' => self::PICKUP_ADDRESS,
+            'days'            => self::buildDays(
+                'in_person',
+                (int)($s['ship_prep_minutes_in_person'] ?? 120),
+                $inPersonSlots,
+                (int)($s['ship_capacity_in_person'] ?? 6),
                 $windowDays,
                 $cutoff,
                 $holidays,
                 $booked
             ),
         ];
-
-        // ۵) حضوری
-        if ($isTehran) {
-            $inPersonSlots = [
-                (string)($s['ship_slot_in_person_1'] ?? '10:00-13:00'),
-                (string)($s['ship_slot_in_person_2'] ?? '16:00-19:00'),
-            ];
-            $inPersonSlots = array_values(array_filter($inPersonSlots, static fn($v) => $v !== ''));
-            $calc = $resolve('in_person');
-            $methods['in_person'] = [
-                'label'    => 'تحویل حضوری (انبار)',
-                'fee'      => $calc['fee'],
-                'calc'     => $calc,
-                'estimate' => '',
-
-                'days'     => self::buildDays(
-                    'in_person',
-                    (int)($s['ship_prep_minutes_in_person'] ?? 120),
-                    $inPersonSlots,
-                    (int)($s['ship_capacity_in_person'] ?? 6),
-                    $windowDays,
-                    $cutoff,
-                    $holidays,
-                    $booked
-                ),
-            ];
-        }
 
         // ── مرتب‌سازی: پیک اول، بعد بقیه از ارزان به گران
         uasort($methods, static function ($a, $b) {

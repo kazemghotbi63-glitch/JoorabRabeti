@@ -26,6 +26,20 @@ require_admin();
 $db = db();
 $adminId = (int)($_SESSION['admin_id'] ?? 0);
 
+/* جدول تراکنش سداد در بعضی دیتابیس‌های قدیمی هنوز با migration 077 ساخته نشده است. */
+$hasSadadGatewayTable = false;
+try {
+    $sadadTableCheck = $db->prepare("
+        SELECT COUNT(*)
+        FROM information_schema.tables
+        WHERE table_schema = DATABASE() AND table_name = ?
+    ");
+    $sadadTableCheck->execute(['sadad_gateway_transactions']);
+    $hasSadadGatewayTable = (int)$sadadTableCheck->fetchColumn() > 0;
+} catch (Throwable $e) {
+    $hasSadadGatewayTable = false;
+}
+
 /* ═══════════ Helpers ═══════════ */
 
 $h = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
@@ -330,7 +344,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
 
         try {
-
             $db->beginTransaction();
 
             $stmt = $db->prepare("
@@ -353,6 +366,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException(
                     'پرداخت پیدا نشد.'
                 );
+            }
+            if (($sub['method'] ?? '') === 'online') {
+                throw new RuntimeException('پرداخت درگاه فقط از طریق تأیید خودکار سداد نهایی می‌شود.');
             }
 
             if ($sub['status'] !== 'pending') {
@@ -516,7 +532,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
 
         try {
-
             $db->beginTransaction();
 
             $stmt = $db->prepare("
@@ -543,6 +558,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException(
                     'پرداخت پیدا نشد.'
                 );
+            }
+            if (($sub['method'] ?? '') === 'online') {
+                throw new RuntimeException('اصلاح پرداخت درگاه فقط از مسیر تطبیق تراکنش سداد مجاز است.');
             }
 
             if (
@@ -636,9 +654,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db->commit();
 
             /*
-             * اصلاح مبلغ، پرداخت تازه‌ای نیست؛ پیامک تأیید پرداخت فقط
-             * در مسیر verify_payment و پس از Commit ارسال می‌شود.
+             * سپس SMS فقط اگر همین عملیات باعث
+             * pending_review → processing شده باشد.
              */
+            $sendOrderApprovedSms($fin);
 
             header(
                 'Location: /admin/payments?success='
@@ -686,7 +705,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
 
         try {
-
             $db->beginTransaction();
 
             $stmt = $db->prepare("
@@ -708,6 +726,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException(
                     'پرداخت پیدا نشد.'
                 );
+            }
+            if (($sub['method'] ?? '') === 'online') {
+                throw new RuntimeException('پرداخت درگاه فقط از طریق تأیید خودکار سداد نهایی می‌شود.');
             }
 
             if ($sub['status'] !== 'pending') {
@@ -1138,6 +1159,12 @@ ob_start();
 
 <div class="finc">
 
+    <?php if (!$hasSadadGatewayTable): ?>
+        <div class="finc-alert err">
+            ⚠️ جدول تراکنش‌های درگاه سداد هنوز در دیتابیس ساخته نشده است. برای فعال‌شدن نمایش و تطبیق پرداخت‌های آنلاین، فایل database/077_sadad_gateway_transactions.sql را یک‌بار در دیتابیس اجرا کنید.
+        </div>
+    <?php endif; ?>
+
     <?php if ($success): ?>
         <div class="finc-alert ok">
             ✅ <?= $h($success) ?>
@@ -1290,27 +1317,43 @@ ob_start();
 
         /* پرداخت‌های این فاکتور */
 
-        $stmt = $db->prepare("
-            SELECT
-                ps.*,
-                v.verified_amount,
-                v.status AS v_status,
-                v.note AS v_note,
-                v.verified_at,
-                vu.full_name AS verifier_name
-            FROM payment_submissions ps
-
-            LEFT JOIN payment_verifications v
-                ON v.payment_submission_id = ps.id
-
-            LEFT JOIN users vu
-                ON vu.id = v.verified_by
-
-            WHERE ps.invoice_id = ?
-
-            ORDER BY ps.id DESC
-        ");
-
+        if ($hasSadadGatewayTable) {
+            $paymentSql = "
+                SELECT
+                    ps.*,
+                    COALESCE(v.verified_amount, CASE WHEN gt.status='verified' THEN gt.amount_toman END) AS verified_amount,
+                    COALESCE(v.status, CASE WHEN gt.status='verified' THEN 'verified' END) AS v_status,
+                    COALESCE(v.note, CASE WHEN gt.status='verified' THEN 'تأیید خودکار از درگاه سداد' END) AS v_note,
+                    COALESCE(v.verified_at, gt.verified_at) AS verified_at,
+                    COALESCE(vu.full_name, CASE WHEN gt.status='verified' THEN 'درگاه سداد' END) AS verifier_name,
+                    gt.retrieval_ref_no,
+                    gt.system_trace_no
+                FROM payment_submissions ps
+                LEFT JOIN payment_verifications v ON v.payment_submission_id = ps.id
+                LEFT JOIN sadad_gateway_transactions gt ON gt.payment_submission_id = ps.id
+                LEFT JOIN users vu ON vu.id = v.verified_by
+                WHERE ps.invoice_id = ?
+                ORDER BY ps.id DESC
+            ";
+        } else {
+            $paymentSql = "
+                SELECT
+                    ps.*,
+                    v.verified_amount AS verified_amount,
+                    v.status AS v_status,
+                    v.note AS v_note,
+                    v.verified_at AS verified_at,
+                    vu.full_name AS verifier_name,
+                    NULL AS retrieval_ref_no,
+                    NULL AS system_trace_no
+                FROM payment_submissions ps
+                LEFT JOIN payment_verifications v ON v.payment_submission_id = ps.id
+                LEFT JOIN users vu ON vu.id = v.verified_by
+                WHERE ps.invoice_id = ?
+                ORDER BY ps.id DESC
+            ";
+        }
+        $stmt = $db->prepare($paymentSql);
         $stmt->execute([$invId]);
 
         $subs = $stmt->fetchAll();
@@ -1763,6 +1806,9 @@ ob_start();
                     <?php if (
                         $s['status'] === 'pending'
                     ): ?>
+                        <?php if (($s['method'] ?? '') === 'online'): ?>
+                            <div role="status" style="font-size:11px;line-height:1.8;color:#667085;padding:8px 10px;background:#f8fafc;border-radius:8px;">پرداخت آنلاین در انتظار تأیید خودکار سداد است؛ بررسی دستی مجاز نیست.</div>
+                        <?php else: ?>
 
                         <form
                             method="post"
@@ -1852,6 +1898,7 @@ ob_start();
 
                         </form>
 
+                        <?php endif; ?>
                     <?php endif; ?>
 
                     <?php if (
@@ -1860,6 +1907,7 @@ ob_start();
                             ['verified', 'adjusted'],
                             true
                         )
+                        && $s['method'] !== 'online'
                         && $canAdjust
                     ): ?>
 

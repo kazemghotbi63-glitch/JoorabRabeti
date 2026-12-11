@@ -120,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $stats = $db->query("SELECT COUNT(*) total, SUM(status='pending') pending, SUM(status='active') active, SUM(status='suspended') suspended FROM marketer_profiles")->fetch() ?: [];
 $marketers = $db->query("
-    SELECT mp.user_id, mp.referral_code, mp.parent_marketer_id, mp.status, mp.created_at,
+    SELECT mp.user_id, mp.referral_code, mp.profile_type, mp.parent_marketer_id, mp.status, mp.created_at,
            u.full_name, u.mobile, parent.full_name AS parent_name,
            COALESCE(w.balance,0) AS wallet_balance
     FROM marketer_profiles mp
@@ -201,9 +201,9 @@ ob_start();
 <section class="admin-card" style="margin-top:20px">
   <h2>بازاریابان و ساختار زیرمجموعه</h2>
   <p class="admin-muted">تأیید عضویت فقط دسترسی بازاریابی را فعال می‌کند؛ عضوگیری به‌تنهایی پورسانت ندارد.</p>
-  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>بازاریاب</th><th>موبایل</th><th>کد معرف</th><th>معرف بالادست</th><th>کیف پول (تومان)</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>همکار</th><th>نوع همکاری</th><th>موبایل</th><th>کد معرفی</th><th>معرف بالادست</th><th>کیف پول (تومان)</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
   <?php foreach($marketers as $m): ?><tr>
-    <td><?= $h($m['full_name']) ?> <small>#<?= (int)$m['user_id'] ?></small></td><td dir="ltr"><?= $h($m['mobile']) ?></td><td dir="ltr"><?= $h($m['referral_code']) ?></td><td><?= $h($m['parent_name'] ?: '—') ?></td><td><?= number_format((int)$m['wallet_balance']) ?></td><td><?= $h($labels[$m['status']] ?? $m['status']) ?></td>
+    <td><?= $h($m['full_name']) ?> <small>#<?= (int)$m['user_id'] ?></small></td><td><?= $m['profile_type'] === 'assistant' ? 'دستیار بازاریاب' : 'بازاریاب' ?></td><td dir="ltr"><?= $h($m['mobile']) ?></td><td dir="ltr"><?= $h($m['referral_code']) ?></td><td><?= $h($m['parent_name'] ?: '—') ?></td><td><?= $m['profile_type'] === 'assistant' ? '—' : number_format((int)$m['wallet_balance']) ?></td><td><?= $h($labels[$m['status']] ?? $m['status']) ?></td>
     <td><form method="post" style="display:flex;gap:6px;flex-wrap:wrap"><?= csrf_field() ?><input type="hidden" name="do" value="change_status"><input type="hidden" name="marketer_id" value="<?= (int)$m['user_id'] ?>">
       <?php if($m['status']==='pending' || $m['status']==='suspended'): ?><button class="btn btn-primary" name="status" value="active" type="submit">تأیید / فعال</button><?php endif; ?>
       <?php if($m['status']==='active'): ?><button class="btn btn-secondary" name="status" value="suspended" type="submit">تعلیق</button><?php endif; ?>

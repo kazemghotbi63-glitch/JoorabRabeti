@@ -12,6 +12,10 @@ $checks = [
     'quick order is a public page and does not force customer login' =>
         !str_contains($page, 'is_customer_logged_in()') &&
         str_contains($page, 'require ROOT_PATH . \'/views/layouts/main.php\''),
+    'quick order retains its one-button selected-items action' =>
+        str_contains($page, 'id="qoAddSelected"') &&
+        str_contains($page, "button.addEventListener('click'") &&
+        str_contains($page, 'selectedRows'),
     'product search uses parameterized SQL and searches product code' =>
         str_contains($page, 'db()->prepare($sql)') &&
         str_contains($page, 'OR p.code LIKE ?'),
@@ -32,13 +36,19 @@ $checks = [
     'cart mutations use the existing CSRF-protected cart API' =>
         str_contains($page, "'X-CSRF-Token': csrfToken") &&
         str_contains($api, 'verify_csrf();'),
-    'cart API revalidates MOQ and available stock for updates' =>
-        str_contains($api, '$targetQty < $minimumQty') &&
+    'cart API revalidates MOQ and available stock for both guest and customer updates' =>
+        str_contains($api, '$targetQty < $product[\'moq\']') &&
+        str_contains($api, '$targetQty > $availableStock') &&
+        str_contains($api, '$targetQty < $moq') &&
         str_contains($api, '$targetQty > $availableStock'),
     'quick order route is registered and discoverable in navigation' =>
         str_contains($htaccess, 'RewriteRule ^quick-order/?$') &&
         str_contains($layout, 'href="/quick-order"') &&
         str_contains($layout, 'سفارش سریع'),
+    'assistant order context is validated against its parent marketer' =>
+        str_contains($page, "profile_type,parent_marketer_id,status") &&
+        str_contains($page, "profile_type'] === 'assistant'") &&
+        str_contains($page, '$contextMarketerId'),
     'quick order has a responsive mobile layout' =>
         str_contains($css, '@media (max-width: 760px)') &&
         str_contains($css, '.qo-table tbody'),

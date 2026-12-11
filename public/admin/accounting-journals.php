@@ -9,9 +9,12 @@ require_admin();
 $db=db();
 $h=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
 $money=static fn($v)=>number_format((int)$v).' تومان';
-$from=(string)($_GET['from']??date('Y-m-01'));
-$to=(string)($_GET['to']??date('Y-m-d'));
-foreach(['from','to'] as $key){$value=$$key;if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$value))$$key=$key==='from'?date('Y-m-01'):date('Y-m-d');}
+$fromInput=trim((string)($_GET['from']??''));
+$toInput=trim((string)($_GET['to']??''));
+$from=$fromInput!==''?jalali_input_to_gregorian($fromInput):null;
+$to=$toInput!==''?jalali_input_to_gregorian($toInput):null;
+if(!$from)$from=date('Y-m-01');
+if(!$to)$to=date('Y-m-d');
 $totals=$db->prepare("SELECT COUNT(*) journal_count,COALESCE(SUM(total_debit),0) debit,COALESCE(SUM(total_credit),0) credit
  FROM accounting_journals WHERE status IN ('posted','reversed') AND journal_date BETWEEN ? AND ?");
 $totals->execute([$from,$to]);$summary=$totals->fetch(PDO::FETCH_ASSOC)?:[];
@@ -38,8 +41,8 @@ ob_start();
 <p class="muted">نمایش حساب‌ها، گردش بدهکار/بستانکار و اسناد ثبت‌شده. این صفحه در فاز ۰۶۴ فقط‌خواندنی است.</p>
 <div class="note"><b>مهم:</b> ساختار دفتر کل ایجاد شده، اما رویدادهای قدیمی فروش و پرداخت هنوز به‌صورت خودکار سندگذاری نشده‌اند. تا زمان تأیید نگاشت حساب‌ها و تطبیق افتتاحیه، مانده این صفحه را مانده قطعی شرکت تلقی نکنید.</div>
 <form class="filters" method="get">
- <div><label>از تاریخ</label><input type="date" name="from" value="<?= $h($from) ?>"></div>
- <div><label>تا تاریخ</label><input type="date" name="to" value="<?= $h($to) ?>"></div>
+ <div><label>از تاریخ (شمسی)</label><input type="text" inputmode="numeric" name="from" placeholder="۱۴۰۵/۰۹/۰۱" value="<?= $h(jalali_input_value($from)) ?>"></div>
+ <div><label>تا تاریخ (شمسی)</label><input type="text" inputmode="numeric" name="to" placeholder="۱۴۰۵/۰۹/۳۰" value="<?= $h(jalali_input_value($to)) ?>"></div>
  <button>اعمال بازه</button>
 </form>
 <div class="cards">
@@ -54,7 +57,7 @@ ob_start();
 <section><h2>اسناد حسابداری</h2>
 <?php if(!$journals):?><div class="empty">در این بازه سندی ثبت نشده است. اسناد تاریخی به‌صورت خودکار ساخته نمی‌شوند.</div><?php else:?>
 <div class="wrap"><table><thead><tr><th>شماره سند</th><th>تاریخ</th><th>شرح</th><th>منبع</th><th>وضعیت</th><th>بدهکار</th><th>بستانکار</th><th>ثبت‌کننده</th></tr></thead><tbody>
-<?php foreach($journals as $j):?><tr><td><bdi dir="ltr"><?= $h($j['journal_number']) ?></bdi></td><td><?= $h($j['journal_date']) ?></td><td><?= $h($j['description']) ?></td><td><?= $h($j['source_type'].' / '.($j['source_id']??'—')) ?></td><td><?= $h($j['status']) ?></td><td><?= $money($j['total_debit']) ?></td><td><?= $money($j['total_credit']) ?></td><td><?= $h($j['creator_name']??'—') ?></td></tr><?php endforeach;?>
+<?php foreach($journals as $j):?><tr><td><bdi dir="ltr"><?= $h($j['journal_number']) ?></bdi></td><td><?= $h(jdate_fa($j['journal_date'])) ?></td><td><?= $h($j['description']) ?></td><td><?= $h($j['source_type'].' / '.($j['source_id']??'—')) ?></td><td><?= $h($j['status']) ?></td><td><?= $money($j['total_debit']) ?></td><td><?= $money($j['total_credit']) ?></td><td><?= $h($j['creator_name']??'—') ?></td></tr><?php endforeach;?>
 </tbody></table></div><?php endif;?>
 </section>
 <p class="muted">این دفتر گزارش مدیریتی است؛ برای استفاده رسمی، نگاشت حساب‌ها، افتتاحیه، اسناد معکوس و اتصال اتوماتیک رویدادها باید در فازهای بعدی تست و تأیید شود.</p>

@@ -262,7 +262,7 @@ ob_start();
             <?php else: ?>
                 <?php foreach ($orders as $o): ?>
                     <?php
-                    $methodLabels = ['peyk' => 'پیک', 'post' => 'پست', 'in_person' => 'حضوری'];
+                    $methodLabels = ['peyk' => 'پیک', 'post' => 'پست', 'tipax' => 'تیپاکس', 'barbari' => 'باربری', 'in_person' => 'تحویل حضوری'];
                     $shipMethod = $o['ship_method'] ?? $o['shipping_method'] ?? '';
                     $methodLabel = $methodLabels[$shipMethod] ?? '—';
                     $isPacked = in_array($o['status'], ['packed'], true) || $o['fulfillment_status'] === 'packed';

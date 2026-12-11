@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/SalesCommissionService.php';
+
 /**
  * Rabeti Phase 059 — bank refund instruction workflow.
  *
@@ -239,6 +241,7 @@ final class RefundPaymentInstructionService
                 $requestId,
             ]);
             $transactionId = (int)$db->lastInsertId();
+            SalesCommissionService::reverseForRefund($db, (int)$row['invoice_id'], $transactionId);
 
             $upd = $db->prepare("
                 UPDATE refund_payment_instructions

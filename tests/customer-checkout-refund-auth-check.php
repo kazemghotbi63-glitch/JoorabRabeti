@@ -33,7 +33,9 @@ foreach ($files as $name => $path) {
 }
 
 $assert(
-    str_contains($source['login_api'], 'WHERE mobile = ?') &&
+    str_contains($source['login_api'], 'attempt_customer_login($mobile, $password)') &&
+    str_contains($source['auth_service'], 'WHERE mobile = ?') &&
+    str_contains($source['auth_service'], "AND role = 'customer'") &&
     !str_contains($source['login_api'], 'national_code = ?'),
     'customer login queries mobile only'
 );
@@ -119,8 +121,9 @@ $assert(
 $assert(
     !str_contains($source['auth_layout'], 'data-utype=') &&
     str_contains($source['auth_layout'], 'name="company_name" autocomplete="organization">') &&
-    str_contains($source['auth_layout'], 'حداقل ۴ کاراکتر'),
-    'auth modal has unified registration and optional company name'
+    str_contains($source['auth_layout'], 'pattern="[0-9]{4}" maxlength="4"') &&
+    str_contains($source['auth_layout'], 'نام فروشگاه / واحد تجاری (اختیاری)'),
+    'auth modal has unified registration, optional company name and four-digit PIN'
 );
 $assert(
     str_contains($source['refund_page'], 'class="rbt-iban-entry"') &&
@@ -129,10 +132,11 @@ $assert(
     'refund IBAN field shows IR prefix and groups digits automatically'
 );
 $assert(
-    str_contains($source['auth_service'], 'strlen($d[\'password\'] ?? \'\') < 4') &&
-    str_contains($source['register_api'], 'strlen($password) < 4') &&
+    str_contains($source['auth_service'], "preg_match('/^\\\\d{4}$/', \$password)") &&
+    str_contains($source['register_page'], "preg_match('/^\\\\d{4}$/', \$password)") &&
+    str_contains($source['register_api'], "preg_match('/^\\\\d{4}$/', \$password)") &&
     str_contains($source['refund_page'], 'شماره شبا ناقص است'),
-    'registration enforces four-character passwords and refund form validates IBAN length and checksum'
+    'registration enforces exactly four numeric PIN digits and refund form validates IBAN length and checksum'
 );
 
 $method = new ReflectionMethod(RefundRequestService::class, 'normalizeIban');

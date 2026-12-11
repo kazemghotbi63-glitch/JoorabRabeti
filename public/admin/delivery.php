@@ -201,9 +201,13 @@ $stmt = $db->prepare("
         s.method AS ship_method, s.fee AS ship_fee, s.delivery_date, s.slot_label,
         s.tracking_code, s.carrier, s.shipped_at, s.delivered_at, s.return_reason,
         s.ship_city, s.ship_address, s.ship_mobile, s.ship_name,
-        s.peyk_name, s.peyk_mobile, s.peyk_company,
-        s.courier_company,
-        s.store_name, s.store_code, s.ready_at
+        s.carrier_contact_name AS peyk_name,
+        s.carrier_contact_mobile AS peyk_mobile,
+        s.carrier AS peyk_company,
+        s.carrier AS courier_company,
+        s.pickup_store_name AS store_name,
+        s.pickup_store_code AS store_code,
+        CASE WHEN s.method = 'in_person' THEN s.shipped_at ELSE NULL END AS ready_at
     FROM orders o
     INNER JOIN order_shipments s ON s.order_id = o.id
     LEFT JOIN users u ON u.id = o.user_id

@@ -8,6 +8,7 @@ foreach ($__bp as $__b) { if (is_file($__b)) { require_once $__b; break; } }
 unset($__bp, $__b);
 require_once ROOT_PATH . '/config/database.php';
 require_once ROOT_PATH . '/config/auth.php';
+require_once ROOT_PATH . '/app/services/CsvExporter.php';
 require_once ROOT_PATH . '/app/services/OrderService.php';
 
 require_admin();
@@ -17,8 +18,10 @@ $db = db();
 /* ─── فیلترها ─── */
 $filterProduct = (int)($_GET['product_id'] ?? 0);
 $filterType    = trim((string)($_GET['type'] ?? ''));
-$filterFrom   = trim((string)($_GET['from'] ?? ''));
-$filterTo     = trim((string)($_GET['to'] ?? ''));
+$filterFromInput = trim((string)($_GET['from'] ?? ''));
+$filterToInput = trim((string)($_GET['to'] ?? ''));
+$filterFrom = $filterFromInput !== '' ? (jalali_input_to_gregorian($filterFromInput) ?? '') : '';
+$filterTo = $filterToInput !== '' ? (jalali_input_to_gregorian($filterToInput) ?? '') : '';
 
 $conditions = [];
 $params = [];
@@ -45,11 +48,8 @@ $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
 /* ─── CSV export ─── */
 $export = ($_GET['export'] ?? '') === 'csv';
 if ($export) {
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="inventory-movements-' . date('Y-m-d') . '.csv"');
-    $out = fopen('php://output', 'w');
-    fprintf($out, "\xEF\xBB\xBF"); // BOM for Excel UTF-8
-    fputcsv($out, ['شناسه', 'محصول', 'کد', 'نوع', 'مقدار', 'موجودی فیزیکی', 'رزرو', 'غیرقابل فروش', 'مرجع', 'سفارش', 'دلیل', 'کاربر', 'زمان', 'IP']);
+    $csv = new CsvExporter('inventory-movements-' . date('Y-m-d'));
+    $csv->header(['شناسه', 'محصول', 'کد', 'نوع', 'مقدار', 'موجودی فیزیکی', 'رزرو', 'غیرقابل فروش', 'مرجع', 'سفارش', 'دلیل', 'کاربر', 'زمان', 'IP']);
 }
 
 /* ─── صفحه‌بندی ─── */
@@ -87,7 +87,7 @@ $pageTitle  = 'گردش موجودی';
 
 if ($export) {
     foreach ($movements as $m) {
-        fputcsv($out, [
+        $csv->row([
             $m['id'],
             $m['product_name'],
             $m['product_code'],
@@ -104,8 +104,7 @@ if ($export) {
             $m['ip'],
         ]);
     }
-    fclose($out);
-    exit;
+    $csv->end();
 }
 
 ob_start();
@@ -155,13 +154,13 @@ ob_start();
 
     <div>
         <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">از تاریخ:</label>
-        <input type="date" name="from" value="<?= htmlspecialchars($filterFrom) ?>"
+        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
             style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
     </div>
 
     <div>
         <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">تا تاریخ:</label>
-        <input type="date" name="to" value="<?= htmlspecialchars($filterTo) ?>"
+        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
             style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
     </div>
 

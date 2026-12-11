@@ -1,19 +1,32 @@
-# Local environment and secrets
+# ═══════════════════════════════════════════════════════════
+#  .gitignore — پروژهٔ رابطی (JoorabRabeti)
+#  F-05: جلوگیری از نشت secrets و باینری‌ها به تاریخچهٔ گیت
+# ═══════════════════════════════════════════════════════════
+
+# محیط و secrets — هرگز commit نشود
 .env
 .env.*
 !.env.example
 
-# Dependencies and generated runtime data
+# وابستگی‌های کامپوزر — با composer install ساخته می‌شوند
 /vendor/
-/node_modules/
-/storage/
-/logs/
-*.log
-*.tmp
-*.cache
 
-# Local editor and OS files
+# آرشیوها و باینری‌های موقت
+app.zip
+*.zip
+
+# لاگ‌ها و فایل‌های زمان اجرا
+*.log
+public/uploads/thumbs/
+public/uploads/thumbs/**
+
+# سیستم‌عامل و ادیتور
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
+*.swp
+
+# ابزارهای موقت/قدیمی که نباید در Web Root قرار بگیرند
+/public/convert-webp.php
+/public/optimize-images.php

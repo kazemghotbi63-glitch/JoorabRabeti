@@ -8,6 +8,7 @@ foreach ($__bp as $__b) { if (is_file($__b)) { require_once $__b; break; } }
 unset($__bp, $__b);
 require_once ROOT_PATH . '/config/database.php';
 require_once ROOT_PATH . '/config/auth.php';
+require_once ROOT_PATH . '/app/services/CsvExporter.php';
 
 require_admin();
 
@@ -17,8 +18,10 @@ $db = db();
 $filterAction = trim((string)($_GET['action'] ?? ''));
 $filterEntity = trim((string)($_GET['entity'] ?? ''));
 $filterUser   = (int)($_GET['user_id'] ?? 0);
-$filterFrom  = trim((string)($_GET['from'] ?? ''));
-$filterTo    = trim((string)($_GET['to'] ?? ''));
+$filterFromInput = trim((string)($_GET['from'] ?? ''));
+$filterToInput = trim((string)($_GET['to'] ?? ''));
+$filterFrom = $filterFromInput !== '' ? (jalali_input_to_gregorian($filterFromInput) ?? '') : '';
+$filterTo = $filterToInput !== '' ? (jalali_input_to_gregorian($filterToInput) ?? '') : '';
 
 $conditions = [];
 $params = [];
@@ -67,11 +70,8 @@ $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
 /* ─── CSV export ─── */
 $export = ($_GET['export'] ?? '') === 'csv';
 if ($export) {
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="audit-' . date('Y-m-d') . '.csv"');
-    $out = fopen('php://output', 'w');
-    fprintf($out, "\xEF\xBB\xBF");
-    fputcsv($out, ['شناسه', 'زمان', 'کاربر', 'عملیات', 'موجودیت', 'شناسه موجودیت', 'IP']);
+    $csv = new CsvExporter('audit-' . date('Y-m-d'));
+    $csv->header(['شناسه', 'زمان', 'کاربر', 'عملیات', 'دلیل', 'موجودیت', 'شناسه موجودیت', 'IP', 'context']);
 }
 
 $perPage = $export ? 100000 : 100;
@@ -97,8 +97,7 @@ $activeMenu = 'system-audit';
 $pageTitle  = 'رویدادها';
 
 if ($export) {
-    // هدر CSV با ستون‌های جدید reason/context
-    fputcsv($out, ['شناسه', 'زمان', 'کاربر', 'عملیات', 'دلیل', 'موجودیت', 'شناسه موجودیت', 'IP', 'context']);
+    // خروجی با خنثی‌سازی فرمول‌های صفحه‌گسترده در CsvExporter
     foreach ($logs as $l) {
         $ctx = '';
         if (!empty($l['context'])) {
@@ -114,7 +113,7 @@ if ($export) {
                 $ctx = (string)$l['context'];
             }
         }
-        fputcsv($out, [
+        $csv->row([
             $l['id'],
             $l['created_at'],
             $l['user_name'] ?? '—',
@@ -126,8 +125,7 @@ if ($export) {
             $ctx,
         ]);
     }
-    fclose($out);
-    exit;
+    $csv->end();
 }
 
 ob_start();
@@ -182,12 +180,12 @@ ob_start();
     </div>
     <div>
         <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">از:</label>
-        <input type="date" name="from" value="<?= htmlspecialchars($filterFrom) ?>"
+        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
             style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
     </div>
     <div>
         <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">تا:</label>
-        <input type="date" name="to" value="<?= htmlspecialchars($filterTo) ?>"
+        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
             style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
     </div>
     <button type="submit" class="btn btn-orange btn-sm">

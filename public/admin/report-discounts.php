@@ -28,49 +28,46 @@ $finRange = fin_dateRange();
 $h = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 $money = static fn($v): string => number_format((int)$v) . ' تومان';
 
-/* ═══ تخفیف در سطح آیتم + سطح سفارش
-   BUG FIX: legacy checkout.php (قبل از تسویه با checkout-review.php)
-   order_items با base_unit_price=0 ایجاد می‌کرد، که باعث می‌شد تخفیف‌ها
-   گم شوند. اصلاح: تخفیف آیتم را بر اساس discount_amount * qty محاسبه کن
-   (این فیلد در legacy هم 0 است ولی در سفارش‌های جدید درست است).
-   اگر base_unit_price > 0 و > unit_price: (base-unit)*qty
-   در غیر این صورت: discount_amount * qty (که در جدید همان مقدار است)
-   در legacy هم 0 خواهد بود (که درست است — تخفیفی نبوده).
-═══ */
+/* تخفیف‌های آیتمی از مبلغ نهایی ذخیره‌شده در order_items خوانده می‌شوند.
+   orders.discount_total در این پروژه جمع تخفیف اقلام است؛ بنابراین فقط
+   اختلاف آن با تخفیف‌های آیتمی (در صورت وجود تخفیف مستقل سفارش) گزارش می‌شود
+   تا مبلغ تخفیف دوباره شمرده نشود.
+*/
 $stmt = $db->prepare("
-    SELECT 
-        i.invoice_number, 
+    SELECT
+        i.invoice_number,
         i.issued_at,
-        u.full_name, 
+        u.full_name,
         u.company_name,
         u.customer_group AS buyer_group,
         o.order_number,
-        o.order_number,
         COALESCE(
-            (SELECT SUM(
-                (oi.group_discount_percent / 100) * oi.base_unit_price * oi.qty
-            ) FROM order_items oi WHERE oi.order_id = o.id AND oi.group_discount_percent > 0),
+            (SELECT SUM(oi.discount_amount)
+             FROM order_items oi
+             WHERE oi.order_id = o.id AND oi.discount_source = 'group'),
             0
         ) AS group_discount_amount,
         COALESCE(
-            (SELECT SUM(
-                (oi.tier_discount_percent / 100) * oi.base_unit_price * oi.qty
-            ) FROM order_items oi WHERE oi.order_id = o.id AND oi.tier_discount_percent > 0),
+            (SELECT SUM(oi.discount_amount)
+             FROM order_items oi
+             WHERE oi.order_id = o.id AND oi.discount_source = 'tier'),
             0
         ) AS tier_discount_amount,
         COALESCE(
-            (SELECT SUM(
-                CASE 
-                    WHEN oi.discount_source = 'group' 
-                        THEN (oi.group_discount_percent / 100) * oi.base_unit_price * oi.qty
-                    WHEN oi.discount_source = 'tier'  
-                        THEN (oi.tier_discount_percent / 100) * oi.base_unit_price * oi.qty
-                    ELSE 0
-                END
-            ) FROM order_items oi WHERE oi.order_id = o.id),
+            (SELECT SUM(oi.discount_amount)
+             FROM order_items oi
+             WHERE oi.order_id = o.id),
             0
         ) AS total_discount_amount,
-        o.discount_amount AS order_discount
+        GREATEST(
+            0,
+            COALESCE(o.discount_total, 0) - COALESCE(
+                (SELECT SUM(oi.discount_amount)
+                 FROM order_items oi
+                 WHERE oi.order_id = o.id),
+                0
+            )
+        ) AS order_discount
     FROM invoices i
     INNER JOIN orders o ON o.id = i.order_id
     INNER JOIN users u ON u.id = i.user_id

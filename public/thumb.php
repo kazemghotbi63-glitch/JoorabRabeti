@@ -71,6 +71,10 @@ function r6_log(string $reason, string $detail = ''): void
     if (!is_dir($dir)) {
         @mkdir($dir, 0775, true);
     }
+    /* چرخش لاگ (F-17): بیش از ۲۵۶ کیلوبایت → نسخهٔ .old تا فایل لاگ بی‌کران رشد نکند */
+    if (is_file($LOG_FILE) && (int)@filesize($LOG_FILE) > 262144) {
+        @rename($LOG_FILE, $LOG_FILE . '.old');
+    }
     @file_put_contents(
         $LOG_FILE,
         date('Y-m-d H:i:s') . ' | ' . $reason . ($detail !== '' ? ' | ' . $detail : '') . PHP_EOL,
@@ -139,7 +143,15 @@ function r6_not_found(string $f): void
 
 /* ───────── حالت عیب‌یابی:  /thumb.php?debug=1  ───────── */
 if ($debug) {
-    header('Content-Type: text/plain; charset=utf-8');
+    if (
+        ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
+        && isset($_POST['purge'])
+    ) {
+        verify_csrf();
+    }
+
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>Rabeti thumbnail diagnostics</title><body><pre>';
     echo "RABETI thumb.php v4 — diagnosis\n";
     echo str_repeat('=', 56) . "\n";
     echo "PHP version        : " . PHP_VERSION . "\n";
@@ -155,8 +167,12 @@ if ($debug) {
     echo "GD WebP encode     : " . (function_exists('imagewebp') ? 'yes' : 'NO  (original files will be served)') . "\n";
     echo "cached thumbs      : " . ((is_dir($CACHE_DIR) && ($n = count((array)@glob($CACHE_DIR . '/*.webp')))) ? (string)$n : '0') . "\n";
 
-    /* پاکسازی کامل کش:  /thumb.php?debug=1&purge=1 */
-    if (isset($_GET['purge']) && is_dir($CACHE_DIR)) {
+    /* Cache purge is a state-changing action: accept POST only after CSRF validation above. */
+    if (
+        ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
+        && isset($_POST['purge'])
+        && is_dir($CACHE_DIR)
+    ) {
         $purged = 0;
         foreach ((array)@glob($CACHE_DIR . '/*.webp') as $cf) {
             if (@unlink($cf)) {
@@ -175,7 +191,7 @@ if ($debug) {
     $lines = @file($LOG_FILE, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     if (is_array($lines) && count($lines) > 0) {
         foreach (array_slice($lines, -20) as $ln) {
-            echo "  " . $ln . "\n";
+            echo "  " . htmlspecialchars($ln, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "\n";
         }
     } else {
         echo "  (empty — no events logged)\n";
@@ -201,6 +217,11 @@ if ($debug) {
     if ($found === 0) {
         echo "  (no image found under uploads/products|categories|brand|banners)\n";
     }
+    echo "</pre>\n";
+    echo '<form method="post" action="/thumb.php?debug=1" style="padding:12px 0">';
+    echo csrf_field();
+    echo '<button type="submit" name="purge" value="1">پاک‌سازی کش تصاویر</button>';
+    echo '</form></body></html>';
     exit;
 }
 
@@ -215,11 +236,17 @@ if ($srcPath === null) {
 }
 
 $ext = strtolower(pathinfo($srcPath, PATHINFO_EXTENSION));
-if (!in_array($ext, $ALLOWED_EXT, true)) {
-    r6_emit_file($srcPath);   /* پسوند عجیب؟ همان اصلی بده، سایت نشکند */
+
+/* ⭐ امنیتی (F-01): خروجی thumb.php فقط برای «تصویر معتبر» مجاز است.
+ * هم پسوند باید در whitelist باشد و هم امضای واقعی فایل با getimagesize تأیید شود؛
+ * در نتیجه درخواست‌هایی مثل thumb.php?f=cart.php یا f=.htaccess هرگز سورس را
+ * دانلود نمی‌کنند و 404 می‌گیرند. تصاویر معتبر مثل قبل سرو می‌شوند. */
+$dim = @getimagesize($srcPath);
+if (!in_array($ext, $ALLOWED_EXT, true) || $dim === false) {
+    r6_log('non-image-blocked-404', $f . ' [' . $ext . ']');
+    r6_not_found($f);
 }
 
-$dim = @getimagesize($srcPath);
 $srcMime = (is_array($dim) && !empty($dim['mime'])) ? $dim['mime'] : null;
 
 /* اگر تصویر اصلی کوچک‌تر از w است، بزرگ‌نمایی بی‌معناست → اما فقط وقتی

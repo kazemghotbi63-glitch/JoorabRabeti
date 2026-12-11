@@ -39,7 +39,14 @@ final class AccountingJournalService
         }
         if($totalDebit<=0 || $totalDebit!==$totalCredit) throw new RuntimeException('سند تراز نیست؛ جمع بدهکار و بستانکار باید برابر و بیشتر از صفر باشد.');
 
-        $db->beginTransaction();
+        $ownsTransaction = !$db->inTransaction();
+        $savepoint = 'accounting_journal_post';
+        if ($ownsTransaction) {
+            $db->beginTransaction();
+        } else {
+            $db->exec('SAVEPOINT ' . $savepoint);
+        }
+
         try {
             // Validate active accounts while the transaction is open.
             $ids=array_values(array_unique(array_column($clean,'account_id')));
@@ -53,7 +60,14 @@ final class AccountingJournalService
                 $existing=$db->prepare("SELECT id FROM accounting_journals WHERE source_type=? AND source_id=? LIMIT 1 FOR UPDATE");
                 $existing->execute([$sourceType,$sourceId]);
                 $existingId=(int)$existing->fetchColumn();
-                if($existingId>0){$db->commit();return $existingId;}
+                if ($existingId > 0) {
+                    if ($ownsTransaction) {
+                        $db->commit();
+                    } else {
+                        $db->exec('RELEASE SAVEPOINT ' . $savepoint);
+                    }
+                    return $existingId;
+                }
             }
             $number='JV-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(4)));
             $insert=$db->prepare("INSERT INTO accounting_journals
@@ -69,8 +83,27 @@ final class AccountingJournalService
                 $lineStmt->execute([$journalId,$line['account_id'],$line['line_no'],$line['description'],
                     $line['debit'],$line['credit'],$line['invoice_id'],$line['order_id'],$line['customer_id']]);
             }
-            $db->commit();return $journalId;
-        }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
+            if ($ownsTransaction) {
+                $db->commit();
+            } else {
+                $db->exec('RELEASE SAVEPOINT ' . $savepoint);
+            }
+            return $journalId;
+        } catch (Throwable $e) {
+            if ($ownsTransaction) {
+                if ($db->inTransaction()) {
+                    $db->rollBack();
+                }
+            } else {
+                try {
+                    $db->exec('ROLLBACK TO SAVEPOINT ' . $savepoint);
+                    $db->exec('RELEASE SAVEPOINT ' . $savepoint);
+                } catch (Throwable $rollbackError) {
+                    error_log('ACCOUNTING JOURNAL SAVEPOINT ROLLBACK FAILED: ' . $rollbackError->getMessage());
+                }
+            }
+            throw $e;
+        }
     }
 
     public static function reverse(PDO $db,int $journalId,int $adminId,string $reason): int

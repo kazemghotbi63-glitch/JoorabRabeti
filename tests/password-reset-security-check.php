@@ -6,19 +6,33 @@ $checks = [
     'config/auth.php' => [
         'password_hash($code, PASSWORD_DEFAULT)',
         'code_hash',
-        'VALUES (?, ?, ?, ?, NULL, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))',
+        'information_schema.COLUMNS',
+        "COLUMN_NAME IN ('token', 'code')",
+        '$legacyNullable[\'token\'] ? null',
+        '$legacyNullable[\'code\'] ? null',
+        'VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))',
+    ],
+    'public/assets/js/app.js' => [
+        '!/^\\d{4}$/.test(p1)',
+    ],
+    'views/layouts/main.php' => [
+        'id="loginPassword" dir="ltr"',
+        'pattern="[0-9]{4}" maxlength="4"',
     ],
     'public/api/forgot-password.php' => [
         'password_verify($code, (string)$candidate[\'code_hash\'])',
         'FOR UPDATE',
         'code_hash = NULL',
         'password.reset',
-        "channel = 'sms'",
+        "channel !== 'sms'",
+        "role = 'customer'",
+        "is_active = 1",
+        'code_hash IS NOT NULL',
     ],
-    'database/077_password_reset_code_hashes.sql' => [
-        'ADD COLUMN code_hash VARCHAR(255)',
-        'SET used_at = NOW(), code = NULL',
-        'MODIFY code VARCHAR(6) NULL',
+    'database/084_password_resets_hash.sql' => [
+        'ADD COLUMN `code_hash` VARCHAR(255)',
+        'SET `used_at` = NOW()',
+        'MODIFY `code` VARCHAR(6) NULL',
     ],
     '.gitignore' => [
         '.env',

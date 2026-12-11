@@ -41,6 +41,17 @@ $rawBudget = isset($_GET['budget']) && is_scalar($_GET['budget']) ? $normalizeDi
 $budget = ctype_digit($rawBudget) ? (int)$rawBudget : 0;
 $budget = min($budget, 5000000000);
 $hasBudget = $rawBudget !== '' && $budget >= 100000;
+$genderFilter = isset($_GET['gender']) && is_scalar($_GET['gender']) ? (string)$_GET['gender'] : 'all';
+if (!in_array($genderFilter, ['all', 'women', 'men', 'kids'], true)) $genderFilter = 'all';
+$genderLabels = ['all' => 'همه گروه‌ها', 'women' => 'زنانه', 'men' => 'مردانه', 'kids' => 'بچگانه'];
+$genderSql = '';
+if ($genderFilter === 'women') {
+    $genderSql = " AND (c.name LIKE '%زنانه%' OR parent.name LIKE '%زنانه%' OR c.name LIKE '%بانوان%' OR parent.name LIKE '%بانوان%')";
+} elseif ($genderFilter === 'men') {
+    $genderSql = " AND (c.name LIKE '%مردانه%' OR parent.name LIKE '%مردانه%' OR c.name LIKE '%آقایان%' OR parent.name LIKE '%آقایان%' OR c.name LIKE '%اقایان%' OR parent.name LIKE '%اقایان%')";
+} elseif ($genderFilter === 'kids') {
+    $genderSql = " AND (c.name LIKE '%بچگانه%' OR parent.name LIKE '%بچگانه%' OR c.name LIKE '%بچه گانه%' OR parent.name LIKE '%بچه گانه%' OR c.name LIKE '%بچه%' OR parent.name LIKE '%بچه%' OR c.name LIKE '%کودک%' OR parent.name LIKE '%کودک%' OR c.name LIKE '%نوزاد%' OR parent.name LIKE '%نوزاد%' OR c.name LIKE '%نوجوان%' OR parent.name LIKE '%نوجوان%' OR c.name LIKE '%دخترانه%' OR parent.name LIKE '%دخترانه%' OR c.name LIKE '%پسرانه%' OR parent.name LIKE '%پسرانه%')";
+}
 $maxProducts = isset($_GET['items']) && is_scalar($_GET['items']) ? (int)$_GET['items'] : 6;
 $maxProducts = max(3, min(12, $maxProducts));
 
@@ -66,24 +77,23 @@ if ($hasBudget) {
         LEFT JOIN categories parent ON parent.id = c.parent_id AND parent.is_active = 1
         LEFT JOIN inventory inv ON inv.product_id = p.id
         LEFT JOIN (
-            SELECT oi.product_id, SUM(oi.qty) AS total_sold
+            SELECT oi.product_id, SUM(GREATEST(0, oi.qty - COALESCE(oi.qty_cancelled, 0))) AS total_sold
             FROM order_items oi
             INNER JOIN orders o ON o.id = oi.order_id
-            WHERE o.status IN ('delivered', 'shipped', 'shipped-pik', 'shipped-post')
-              AND oi.qty_cancelled = 0
-            GROUP BY oi.product_id
+            WHERE o.status IN ('delivered', 'shipped', 'shipped-pik', 'shipped-post', 'shipped-tipax', 'shipped-barbari')
+              GROUP BY oi.product_id
         ) sold ON sold.product_id = p.id
         LEFT JOIN (
-            SELECT oi.product_id, SUM(oi.qty) AS personal_sold
+            SELECT oi.product_id, SUM(GREATEST(0, oi.qty - COALESCE(oi.qty_cancelled, 0))) AS personal_sold
             FROM order_items oi
             INNER JOIN orders o ON o.id = oi.order_id
             WHERE o.user_id = ?
-              AND o.status IN ('delivered', 'shipped', 'shipped-pik', 'shipped-post')
-              AND oi.qty_cancelled = 0
-            GROUP BY oi.product_id
+              AND o.status IN ('delivered', 'shipped', 'shipped-pik', 'shipped-post', 'shipped-tipax', 'shipped-barbari')
+              GROUP BY oi.product_id
         ) personal ON personal.product_id = p.id
         WHERE p.is_active = 1
           AND p.status = 'active'
+          {$genderSql}
         ORDER BY personal_sales_score DESC, sales_score DESC, p.id DESC
         LIMIT 120
     ";
@@ -193,6 +203,14 @@ ob_start();
                 <?php endforeach; ?>
             </select>
         </div>
+        <div class="sc-gender-field">
+            <label for="scGender">گروه محصولات</label>
+            <select id="scGender" name="gender">
+                <?php foreach ($genderLabels as $genderKey => $genderLabel): ?>
+                    <option value="<?= $h($genderKey) ?>" <?= $genderFilter === $genderKey ? 'selected' : '' ?>><?= $h($genderLabel) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
         <button type="submit">ساخت ترکیب پیشنهادی</button>
     </form>
 
@@ -215,6 +233,7 @@ ob_start();
                 <form method="get" action="/smart-cart" class="sc-category-allocation" id="scCategoryAllocation">
                     <input type="hidden" name="budget" value="<?= (int)$budget ?>">
                     <input type="hidden" name="items" value="<?= (int)$maxProducts ?>">
+                    <input type="hidden" name="gender" value="<?= $h($genderFilter) ?>">
                     <div class="sc-allocation-heading">
                         <div>
                             <strong>بودجه‌ات را بین دسته‌ها تقسیم کن</strong>
@@ -235,7 +254,7 @@ ob_start();
                     </div>
                     <div class="sc-allocation-actions">
                         <button type="submit" class="sc-apply-allocation">اعمال تقسیم بودجه و ساخت ترکیب</button>
-                        <a class="sc-reset-allocation" href="/smart-cart?budget=<?= (int)$budget ?>&amp;items=<?= (int)$maxProducts ?>">تقسیم مساوی</a>
+                        <a class="sc-reset-allocation" href="/smart-cart?budget=<?= (int)$budget ?>&amp;items=<?= (int)$maxProducts ?>&amp;gender=<?= $h($genderFilter) ?>">تقسیم مساوی</a>
                     </div>
                 </form>
             <?php endif; ?>

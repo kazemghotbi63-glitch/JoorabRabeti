@@ -2872,6 +2872,154 @@ body.admin-menu-fixed {
   .admin-control-link { padding: 11px; }
 }
 
+/* =========================================================
+   RABETI ADMIN — warm premium palette + editorial consistency
+   ========================================================= */
+:root {
+  --admin-bg: #f7f3ed;
+  --admin-surface: #fffdfa;
+  --admin-surface-soft: #f5efe6;
+  --admin-primary: #60442f;
+  --admin-primary-dark: #38291f;
+  --admin-primary-soft: #f0e7dc;
+  --admin-accent: #bd8a45;
+  --admin-accent-soft: #f7eedf;
+  --admin-text: #33271f;
+  --admin-text-soft: #76675b;
+  --admin-text-muted: #9a8d80;
+  --admin-border: #e9dfd3;
+  --admin-border-strong: #d8c8b5;
+  --admin-success: #39765b;
+  --admin-success-soft: #eaf3ed;
+  --admin-warning: #a87527;
+  --admin-warning-soft: #fbf2df;
+  --admin-danger: #ad5148;
+  --admin-danger-soft: #f8ece9;
+  --admin-info: #54788a;
+  --admin-info-soft: #eaf1f3;
+  --admin-shadow-sm: 0 2px 12px rgba(77, 52, 31, .045);
+  --admin-shadow-md: 0 10px 32px rgba(77, 52, 31, .085);
+}
+.admin-body { background:var(--admin-bg); color:var(--admin-text); }
+.admin-sidebar {
+  background:linear-gradient(165deg,#493426 0%,#30231c 100%);
+  box-shadow:-8px 0 30px rgba(52,35,23,.12);
+}
+.admin-sidebar-head { border-bottom-color:rgba(255,244,228,.12); }
+.admin-nav-section-head { color:rgba(255,246,234,.72); }
+.admin-nav-section-head:hover,
+.admin-nav-section.is-open > .admin-nav-section-head { background:rgba(255,255,255,.075); color:#fffaf2; }
+.admin-nav-group-label { color:rgba(255,239,218,.56); }
+.admin-nav-link { color:rgba(255,247,237,.82); }
+.admin-nav-link:hover { background:rgba(255,255,255,.085); border-color:rgba(255,255,255,.08); }
+.admin-nav-link.is-active {
+  background:linear-gradient(115deg,#c99a58,#a97839);
+  border-color:rgba(255,255,255,.18);
+  color:#fff;
+  box-shadow:0 6px 18px rgba(24,15,9,.2);
+}
+.admin-nav-section-badge { background:#c99a58; color:#2f2117; }
+.admin-nav-badge { background:rgba(217,180,120,.24); color:#fff8ed; }
+.admin-topbar { background:rgba(255,253,250,.96); border-bottom-color:var(--admin-border); }
+.admin-user-avatar { background:linear-gradient(145deg,#8a6544,#4d3525); }
+.admin-view-site:hover,.admin-soft-action:hover { color:var(--admin-primary); border-color:#c8a77c; }
+.admin-page-intro h1,.admin-section-head h2 { color:var(--admin-primary-dark); }
+.admin-kicker,.admin-section-link { color:#a97839; }
+.admin-card,.stat-card,.admin-table-wrap { border-color:var(--admin-border); background:var(--admin-surface); }
+.admin-table th { background:#f6f0e8; color:#6c5847; }
+.admin-table td { border-bottom-color:#f0e8de; }
+.admin-control-center {
+  background:radial-gradient(circle at 100% 0%,rgba(189,138,69,.13),transparent 36%),
+    linear-gradient(135deg,#fffdfa 0%,#f7f0e6 100%);
+}
+.admin-control-link:hover { border-color:rgba(164,119,61,.38); }
+.admin-control-link-icon { background:#f0e7dc; color:#60442f; }
+.admin-control-link:nth-child(2) .admin-control-link-icon { background:#f7eedf; color:#a97839; }
+
+/* صفحات تحریریه و شبکه اجتماعی نیز از زبان بصری مشترک استفاده کنند. */
+.mag-admin .mag-card { background:var(--admin-surface)!important; border-color:var(--admin-border)!important; border-radius:16px!important; box-shadow:var(--admin-shadow-sm); }
+.mag-admin .mag-btn { background:var(--admin-primary)!important; color:#fff!important; border-radius:9px!important; }
+.mag-admin .mag-btn:hover { background:var(--admin-primary-dark)!important; }
+.mag-admin .mag-table th { background:#f6f0e8; color:#6c5847; }
+.mag-admin .mag-table th,.mag-admin .mag-table td { border-bottom-color:var(--admin-border); }
+.mag-admin .mag-seo { background:#f5efe6; }
+.admin-content .admin-card { box-shadow:var(--admin-shadow-sm); }
+.admin-content .admin-table-wrap { border-radius:14px; }
+@media(max-width:900px) {
+  .admin-sidebar { box-shadow:-12px 0 34px rgba(38,25,16,.22); }
+  .admin-topbar { background:rgba(255,253,250,.98); }
+}
+@media(max-width:620px) {
+  .admin-content { padding:18px 14px; }
+  .admin-page-intro { align-items:flex-start; flex-direction:column; gap:12px; }
+}
+
+/* Admin missing sections / social content responsiveness */
+@media(max-width:1100px) {
+  .admin-content .admin-card form[enctype="multipart/form-data"] {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:620px) {
+  .admin-content .admin-card form[enctype="multipart/form-data"] {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .admin-content .admin-card form[enctype="multipart/form-data"] button[type="submit"] { width:100%; }
+  .admin-content .admin-table { min-width:680px; }
+}
+
+
+/* =========================================================
+   منوی مدیریت: تفکیک واضح سرشاخه‌ها از زیرشاخه‌ها
+   ========================================================= */
+.admin-nav-section {
+  margin-bottom: 9px;
+}
+.admin-nav-section > .admin-nav-section-head {
+  min-height: 44px;
+  padding: 0 12px;
+  color: #e2f3ff;
+  background: rgba(14, 116, 144, 0.20);
+  border: 1px solid rgba(103, 232, 249, 0.16);
+  border-right: 3px solid #38bdf8;
+  border-radius: 9px;
+}
+.admin-nav-section > .admin-nav-section-head:hover {
+  color: #fff;
+  background: rgba(14, 116, 144, 0.34);
+}
+.admin-nav-section.is-open > .admin-nav-section-head {
+  color: #fff;
+  background: rgba(14, 116, 144, 0.42);
+  border-color: rgba(103, 232, 249, 0.30);
+  border-right-color: #67e8f9;
+}
+.admin-nav-section .admin-nav-section-inner {
+  margin-top: 5px;
+  padding: 4px 7px 5px 0;
+  border-right: 1px solid rgba(148, 163, 184, 0.28);
+}
+.admin-nav-section .admin-nav-link {
+  min-height: 37px;
+  margin: 2px 0;
+  padding: 0 13px 0 9px;
+  color: rgba(226, 232, 240, 0.78);
+  background: rgba(15, 23, 42, 0.22);
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+.admin-nav-section .admin-nav-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.09);
+}
+.admin-nav-section .admin-nav-link.is-active {
+  color: #fff;
+  background: rgba(20, 184, 166, 0.22);
+  border-color: rgba(45, 212, 191, 0.30);
+  border-right: 3px solid #2dd4bf;
+}
+
+
 /* ── Admin navigation accessibility and discoverability ── */
 .admin-skip-link {
   position: fixed;

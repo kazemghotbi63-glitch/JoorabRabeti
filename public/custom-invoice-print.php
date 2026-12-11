@@ -69,27 +69,28 @@ if ($order === null) {
 }
 
 /* ───────── گارد دسترسی: ادمین / مالک / مهمان با کد+موبایل ───────── */
-$coAdmin = false;
-if (function_exists('is_admin')) {
-    try { $coAdmin = (bool)is_admin(); } catch (Throwable $e) { $coAdmin = false; }
-} elseif (function_exists('current_user_is_admin')) {
-    try { $coAdmin = (bool)current_user_is_admin(); } catch (Throwable $e) { $coAdmin = false; }
-}
-if (!$coAdmin) {
-    $role = strtolower((string)($_SESSION['user_role'] ?? $_SESSION['role'] ?? ''));
-    $coAdmin = in_array($role, ['admin', 'superadmin', '1', 'manager'], true)
-        || !empty($_SESSION['admin_id'])
-        || !empty($_SESSION['is_admin'])
-        || !empty($_SESSION['admin_logged_in']);
-}
+// Use the same canonical administrator guard as every other admin endpoint.
+$coAdmin = function_exists('is_admin_logged_in') && is_admin_logged_in();
 
 $uid      = co_current_user_id();
 $isOwner  = ($uid !== null && (int)($order['user_id'] ?? 0) === $uid);
-$isGuestOk = ($order['user_id'] === null
-    && $code !== ''
-    && hash_equals(strtoupper((string)$order['tracking_code']), $code)
-    && $mobile !== ''
-    && hash_equals((string)$order['mobile'], $mobile));
+$isGuestOk = false;
+
+if (!$coAdmin && !$isOwner) {
+    // Guest invoice verification is a public credential check; apply the same
+    // session + IP lookup limits as the custom-order tracking endpoint.
+    if (!co_rate_limit_ok()) {
+        http_response_code(429);
+        header('Retry-After: 600');
+        exit('تعداد تلاش‌های مشاهده سند زیاد است — ۱۰ دقیقه بعد دوباره تلاش کنید.');
+    }
+
+    $isGuestOk = ($order['user_id'] === null
+        && $code !== ''
+        && hash_equals(strtoupper((string)$order['tracking_code']), $code)
+        && $mobile !== ''
+        && hash_equals((string)$order['mobile'], $mobile));
+}
 
 if (!$coAdmin && !$isOwner && !$isGuestOk) {
     http_response_code(403);
@@ -129,7 +130,7 @@ $shopName    = (string)co_setting('invoice_shop_name', 'جوراب رابطی');
 $logoPath    = (string)co_setting('invoice_logo_path', '/Image/logo3.jpg');
 $validityDays = (int)co_setting('proforma_validity_days', 7);
 $validUntil  = (!$isFinal && $issueDate)
-    ? date('Y/m/d', strtotime((string)$issueDate) + $validityDays * 86400)
+    ? to_jalali(date('Y-m-d', strtotime((string)$issueDate) + $validityDays * 86400))
     : null;
 
 $items    = $order['items'] ?? [];
@@ -406,7 +407,7 @@ $docColor = $isFinal ? '#065f46' : '#9a3412';
     <div class="foot">
         <div>
             این سند توسط سیستم سفارشات اختصاصی <?= $h($shopName) ?> تولید شده است.<br>
-            تاریخ چاپ: <?= $h(date('Y/m/d H:i')) ?>
+            تاریخ چاپ: <?= $h(to_jalali(date('Y-m-d H:i:s'), true)) ?>
         </div>
         <div class="sign">
             مهر و امضای فروشنده

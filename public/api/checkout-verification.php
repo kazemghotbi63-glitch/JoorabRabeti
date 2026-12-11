@@ -100,24 +100,41 @@ if ($currentUserId > 0) {
     }
 }
 
-/* Assisted order: the active marketer stays signed in; buyer ownership is granted only after OTP. */
+/* Assisted order: keep the operator authenticated; buyer ownership is granted only after OTP.
+ * The sales owner and the person entering the order are different for assistants. */
 $assistedContext = $_SESSION['marketer_order_context'] ?? null;
 $assistedOrder = false;
 if (is_array($assistedContext)) {
     $contextMobile = checkoutOtpMobile((string)($assistedContext['buyer_mobile'] ?? ''));
     $contextMarketerId = (int)($assistedContext['marketer_id'] ?? 0);
+    $contextEnteredById = (int)($assistedContext['entered_by_marketer_id'] ?? 0);
+    $contextStartedAt = (int)($assistedContext['started_at'] ?? 0);
+
     if (
-        $currentUserId < 1 || $contextMarketerId !== $currentUserId
-        || (int)($assistedContext['started_at'] ?? 0) < time() - 3600
+        $currentUserId < 1
+        || $contextEnteredById !== $currentUserId
+        || $contextMarketerId < 1
+        || $contextStartedAt < time() - 3600
         || !hash_equals($contextMobile, $mobile)
     ) {
         checkoutOtpResponse(['ok' => false, 'error' => 'نشست سفارش نمایندگی منقضی یا نامعتبر است. دوباره از پنل بازاریاب شروع کنید.'], 409);
     }
-    $activeMarketer = $db->prepare("SELECT 1 FROM marketer_profiles WHERE user_id=? AND status='active' LIMIT 1");
-    $activeMarketer->execute([$currentUserId]);
-    if (!$activeMarketer->fetchColumn()) {
-        checkoutOtpResponse(['ok' => false, 'error' => 'دسترسی بازاریابی شما فعال نیست.'], 403);
+
+    $operatorStmt = $db->prepare("SELECT profile_type, parent_marketer_id, status FROM marketer_profiles WHERE user_id=? LIMIT 1");
+    $operatorStmt->execute([$currentUserId]);
+    $operator = $operatorStmt->fetch(PDO::FETCH_ASSOC);
+    $validOperator = $operator && $operator['status'] === 'active'
+        && (
+            ($operator['profile_type'] === 'marketer' && $contextMarketerId === $currentUserId)
+            || ($operator['profile_type'] === 'assistant' && (int)$operator['parent_marketer_id'] === $contextMarketerId)
+        );
+
+    $ownerStmt = $db->prepare("SELECT 1 FROM marketer_profiles WHERE user_id=? AND status='active' AND profile_type='marketer' LIMIT 1");
+    $ownerStmt->execute([$contextMarketerId]);
+    if (!$validOperator || !$ownerStmt->fetchColumn()) {
+        checkoutOtpResponse(['ok' => false, 'error' => 'دسترسی بازاریابی یا بازاریاب اصلی فعال نیست.'], 403);
     }
+
     if ($currentUser && hash_equals((string)$currentUser['mobile'], $mobile)) {
         checkoutOtpResponse(['ok' => false, 'error' => 'برای سفارش نمایندگی باید شماره موبایل مشتری دیگری را وارد کنید.'], 422);
     }

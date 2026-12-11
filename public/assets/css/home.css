@@ -105,8 +105,8 @@ main,
   margin-left: auto !important;
   margin-right: auto !important;
   width: 100%;
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-left: 4px;
+  padding-right: 4px;
   box-sizing: border-box;
 }
 
@@ -355,7 +355,7 @@ main,
   position: absolute;
   top: 8px;
   right: 8px;
-  background: #00666b;
+  background: #6b4a2f;
   color: #fff;
   padding: 3px 8px;
   border-radius: 999px;

@@ -21,6 +21,7 @@ $urls = [
     ['/custom-order', '0.7', 'monthly', null],
     ['/about',        '0.5', 'monthly', null],
     ['/contact',      '0.5', 'monthly', null],
+    ['/magazine',     '0.8', 'weekly',  null],
 ];
 
 try {
@@ -33,6 +34,19 @@ try {
 
     foreach ($categories as $slug) {
         $urls[] = ['/products?cat=' . rawurlencode($slug), '0.8', 'weekly', null];
+    }
+
+    $brandPages = db()->query("SELECT slug, updated_at FROM brand_profiles WHERE is_active = 1 AND has_landing_page = 1 AND slug IS NOT NULL AND TRIM(slug) <> '' ORDER BY sort_order, id")->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($brandPages as $brandPage) {
+        $brandSlug = (string)$brandPage['slug'];
+        if (preg_match('/^[a-zA-Z0-9\\-]+$/', $brandSlug)) {
+            $brandLastmod = null;
+            if (!empty($brandPage['updated_at'])) {
+                $brandTs = strtotime((string)$brandPage['updated_at']);
+                if ($brandTs !== false) $brandLastmod = date('c', $brandTs);
+            }
+            $urls[] = ['/brands/' . $brandSlug, '0.85', 'weekly', $brandLastmod];
+        }
     }
 
     $products = db()->query("
@@ -58,6 +72,30 @@ try {
     }
 } catch (Throwable $e) {
     error_log('sitemap: ' . $e->getMessage());
+}
+
+/* Published magazine articles are indexed independently so a missing optional module
+ * cannot prevent the product sitemap from being generated. */
+try {
+    $magazineArticles = db()->query("
+        SELECT slug, updated_at
+        FROM magazine_articles
+        WHERE status = 'published'
+          AND published_at IS NOT NULL
+          AND published_at <= NOW()
+        ORDER BY published_at DESC, id DESC
+    ")->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($magazineArticles as $row) {
+        $slug = (string)$row['slug'];
+        if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+            continue;
+        }
+        $ts = !empty($row['updated_at']) ? strtotime((string)$row['updated_at']) : false;
+        $urls[] = ['/magazine/' . $slug, '0.7', 'monthly', $ts ? date('c', $ts) : null];
+    }
+} catch (Throwable $e) {
+    error_log('sitemap magazine: ' . $e->getMessage());
 }
 
 header('Content-Type: application/xml; charset=utf-8');

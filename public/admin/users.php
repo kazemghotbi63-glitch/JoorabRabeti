@@ -18,9 +18,8 @@ $flashErr = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
-    $do = $_POST['do'] ?? '';
+    $do = (string)($_POST['do'] ?? '');
 
-    /* ۱) افزودن کاربر ادمین جدید */
     if ($do === 'create') {
         $fullName = trim((string)($_POST['full_name'] ?? ''));
         $mobile   = trim((string)($_POST['mobile'] ?? ''));
@@ -28,82 +27,115 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (mb_strlen($fullName) < 3) {
             $flashErr = 'نام و نام خانوادگی الزامی است';
-        } elseif (!preg_match('/^09\d{9}$/', $mobile)) {
+        } elseif (!preg_match('/^09\\d{9}$/', $mobile)) {
             $flashErr = 'شماره موبایل معتبر نیست';
-        } elseif (strlen($password) < 4) {
-            $flashErr = 'رمز عبور باید حداقل ۴ کاراکتر باشد';
+        } elseif (strlen($password) < 12) {
+            $flashErr = 'رمز عبور مدیر باید حداقل ۱۲ کاراکتر باشد';
         } else {
             try {
-                $stmt = $db->prepare("SELECT id FROM users WHERE mobile = ? LIMIT 1");
+                $db->beginTransaction();
+                $stmt = $db->prepare("SELECT id FROM users WHERE mobile = ? LIMIT 1 FOR UPDATE");
                 $stmt->execute([$mobile]);
                 if ($stmt->fetch()) {
+                    $db->rollBack();
                     $flashErr = 'این شماره موبایل قبلاً ثبت شده است';
                 } else {
                     $db->prepare("
                         INSERT INTO users (full_name, mobile, password_hash, role, is_active)
                         VALUES (?, ?, ?, 'admin', 1)
                     ")->execute([$fullName, $mobile, password_hash($password, PASSWORD_DEFAULT)]);
-
                     $newId = (int)$db->lastInsertId();
                     $db->prepare("
                         INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
                         VALUES (?, 'admin.user.create', 'user', ?, ?)
                     ")->execute([$adminId, $newId, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0']);
-
+                    $db->commit();
                     $flash = 'کاربر ادمین با موفقیت افزوده شد.';
                 }
             } catch (Throwable $e) {
-                $flashErr = $e->getMessage();
+                if ($db->inTransaction()) $db->rollBack();
+                error_log('[admin-users:create] ' . $e->getMessage());
+                $flashErr = 'افزودن کاربر ادمین انجام نشد. دوباره تلاش کنید.';
             }
         }
-    }
-
-    /* ۲) فعال/غیرفعال‌سازی کاربر ادمین */
-    if ($do === 'toggle_active') {
+    } elseif ($do === 'toggle_active') {
         $targetId = (int)($_POST['id'] ?? 0);
         if ($targetId === $adminId) {
             $flashErr = 'نمی‌توانید حساب خودتان را غیرفعال کنید';
+        } elseif ($targetId < 1) {
+            $flashErr = 'کاربر نامعتبر است.';
         } else {
-            $stmt = $db->prepare("SELECT is_active FROM users WHERE id = ? AND role = 'admin' LIMIT 1");
-            $stmt->execute([$targetId]);
-            $current = $stmt->fetchColumn();
-            if ($current !== false) {
-                $newActive = $current ? 0 : 1;
-                $db->prepare("UPDATE users SET is_active = ? WHERE id = ?")
-                    ->execute([$newActive, $targetId]);
-
-                $db->prepare("
-                    INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
-                    VALUES (?, ?, 'user', ?, ?)
-                ")->execute([
-                    $adminId,
-                    $newActive ? 'admin.user.activate' : 'admin.user.deactivate',
-                    $targetId,
-                    $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
-                ]);
-                $flash = $newActive ? 'کاربر فعال شد.' : 'کاربر غیرفعال شد.';
+            try {
+                $db->beginTransaction();
+                // قفل همه ادمین‌های فعال مانع غیرفعال‌سازی هم‌زمان آخرین مدیر می‌شود.
+                $activeRows = $db->query("SELECT id, is_active FROM users WHERE role = 'admin' FOR UPDATE")->fetchAll(PDO::FETCH_ASSOC);
+                $target = null;
+                $activeCount = 0;
+                foreach ($activeRows as $row) {
+                    if ((int)$row['is_active'] === 1) $activeCount++;
+                    if ((int)$row['id'] === $targetId) $target = $row;
+                }
+                if ($target === null) {
+                    $db->rollBack();
+                    $flashErr = 'کاربر ادمین پیدا نشد.';
+                } else {
+                    $newActive = (int)$target['is_active'] === 1 ? 0 : 1;
+                    if ($newActive === 0 && $activeCount <= 1) {
+                        $db->rollBack();
+                        $flashErr = 'غیرفعال‌سازی آخرین مدیر فعال مجاز نیست.';
+                    } else {
+                        $db->prepare("UPDATE users SET is_active = ? WHERE id = ? AND role = 'admin'")
+                            ->execute([$newActive, $targetId]);
+                        $db->prepare("
+                            INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
+                            VALUES (?, ?, 'user', ?, ?)
+                        ")->execute([
+                            $adminId,
+                            $newActive ? 'admin.user.activate' : 'admin.user.deactivate',
+                            $targetId,
+                            $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
+                        ]);
+                        $db->commit();
+                        $flash = $newActive ? 'کاربر فعال شد.' : 'کاربر غیرفعال شد.';
+                    }
+                }
+            } catch (Throwable $e) {
+                if ($db->inTransaction()) $db->rollBack();
+                error_log('[admin-users:toggle] ' . $e->getMessage());
+                $flashErr = 'تغییر وضعیت کاربر انجام نشد. دوباره تلاش کنید.';
             }
         }
-    }
-
-    /* ۳) تغییر رمز کاربر ادمین (توسط مدیر کل) */
-    if ($do === 'reset_password') {
-        $targetId  = (int)($_POST['id'] ?? 0);
-        $newPass   = (string)($_POST['new_password'] ?? '');
-        if (strlen($newPass) < 4) {
-            $flashErr = 'رمز جدید باید حداقل ۴ کاراکتر باشد';
-        } elseif ($targetId < 1) {
-            $flashErr = 'کاربر نامعتبر';
+    } elseif ($do === 'reset_password') {
+        $targetId = (int)($_POST['id'] ?? 0);
+        $newPass  = (string)($_POST['new_password'] ?? '');
+        if (strlen($newPass) < 12) {
+            $flashErr = 'رمز جدید مدیر باید حداقل ۱۲ کاراکتر باشد';
+        } elseif ($targetId < 1 || $targetId === $adminId) {
+            $flashErr = 'کاربر هدف نامعتبر است.';
         } else {
-            $db->prepare("UPDATE users SET password_hash = ? WHERE id = ? AND role = 'admin'")
-                ->execute([password_hash($newPass, PASSWORD_DEFAULT), $targetId]);
-
-            $db->prepare("
-                INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
-                VALUES (?, 'admin.user.reset_password', 'user', ?, ?)
-            ")->execute([$adminId, $targetId, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0']);
-
-            $flash = 'رمز عبور کاربر تغییر کرد.';
+            try {
+                $db->beginTransaction();
+                $stmt = $db->prepare("UPDATE users SET password_hash = ? WHERE id = ? AND role = 'admin'");
+                $stmt->execute([password_hash($newPass, PASSWORD_DEFAULT), $targetId]);
+                if ($stmt->rowCount() !== 1) {
+                    $db->rollBack();
+                    $flashErr = 'کاربر ادمین پیدا نشد.';
+                } else {
+                    // A previously issued password-reset OTP must not override an administrator reset.
+                    $db->prepare("UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL")
+                        ->execute([$targetId]);
+                    $db->prepare("
+                        INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
+                        VALUES (?, 'admin.user.reset_password', 'user', ?, ?)
+                    ")->execute([$adminId, $targetId, client_ip()]);
+                    $db->commit();
+                    $flash = 'رمز عبور کاربر تغییر کرد؛ کدهای بازیابی قبلی باطل شدند.';
+                }
+            } catch (Throwable $e) {
+                if ($db->inTransaction()) $db->rollBack();
+                error_log('[admin-users:reset] ' . $e->getMessage());
+                $flashErr = 'تغییر رمز عبور انجام نشد. دوباره تلاش کنید.';
+            }
         }
     }
 }
@@ -160,8 +192,8 @@ ob_start();
         </div>
 
         <div>
-            <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">رمز عبور (حداقل ۴ کاراکتر):</label>
-            <input type="password" name="password" required minlength="4"
+            <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">رمز عبور مدیر (حداقل ۱۲ کاراکتر):</label>
+            <input type="password" name="password" required minlength="12"
                 style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;">
         </div>
 
@@ -226,8 +258,8 @@ ob_start();
                                     <input type="hidden" name="do" value="reset_password">
                                     <input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
                                     <h3 style="margin:0 0 12px;">تغییر رمز: <?= htmlspecialchars($a['full_name']) ?></h3>
-                                    <input type="password" name="new_password" required minlength="4"
-                                        placeholder="رمز جدید (حداقل ۴ کاراکتر)"
+                                    <input type="password" name="new_password" required minlength="12"
+                                        placeholder="رمز جدید مدیر (حداقل ۱۲ کاراکتر)"
                                         style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;margin-bottom:12px;">
                                     <div style="text-align:left;">
                                         <button type="button" onclick="document.getElementById('reset-<?= (int)$a['id'] ?>').close()"

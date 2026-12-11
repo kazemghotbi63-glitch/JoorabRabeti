@@ -15,10 +15,12 @@ require_admin();
 $db = db();
 $h = static fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 $money = static fn($v) => number_format((int)$v) . ' تومان';
-$from = (string)($_GET['from'] ?? date('Y-m-01'));
-$to = (string)($_GET['to'] ?? date('Y-m-d'));
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) $from = date('Y-m-01');
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) $to = date('Y-m-d');
+$fromInput = trim((string)($_GET['from'] ?? ''));
+$toInput = trim((string)($_GET['to'] ?? ''));
+$from = $fromInput !== '' ? jalali_input_to_gregorian($fromInput) : null;
+$to = $toInput !== '' ? jalali_input_to_gregorian($toInput) : null;
+if (!$from) $from = date('Y-m-01');
+if (!$to) $to = date('Y-m-d');
 $toEnd = $to . ' 23:59:59';
 $journalTotals = $db->prepare("SELECT COALESCE(SUM(total_debit),0) debit,COALESCE(SUM(total_credit),0) credit,COUNT(*) journals
  FROM accounting_journals WHERE status='posted' AND journal_date BETWEEN ? AND ?");
@@ -81,12 +83,17 @@ CSS;
 ob_start();
 ?>
 <main class="r680">
+<style>
+<style>
+.r680{max-width:1250px;margin:auto;color:#182230}.r680 *{box-sizing:border-box}.r680 h1{font-size:1.4rem;margin:0 0 8px}.r680 h2{font-size:1.05rem;margin:22px 0 10px}.r680 .muted{color:#667085;font-size:.82rem;line-height:1.8}.r680 .note{padding:13px;border:1px solid #b2ddff;background:#eff8ff;border-radius:12px;line-height:1.9;margin:14px 0}.r680 .warn{padding:11px;border-radius:10px;background:#fffaeb;color:#93370d;margin:8px 0}.r680 .filters,.r680 .cards{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.r680 label{display:block;font-size:.8rem;margin-bottom:4px}.r680 input{padding:8px;border:1px solid #d0d5dd;border-radius:8px;min-height:38px}.r680 button{padding:9px 14px;border:0;border-radius:8px;background:#175cd3;color:white;font-weight:700}.r680 .metric{border:1px solid #e4e7ec;border-radius:12px;padding:13px;min-width:170px;background:#fff}.r680 .metric small{display:block;color:#667085}.r680 .metric b{display:block;margin-top:7px}.r680 .wrap{overflow:auto;border:1px solid #eaecf0;border-radius:12px;background:white}.r680 table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.8rem}.r680 th,.r680 td{text-align:right;padding:9px;border-bottom:1px solid #eaecf0}.r680 th{background:#f9fafb}.r680 .empty{padding:14px;border:1px dashed #d0d5dd;border-radius:10px;color:#667085}
+</style>
+</style>
     <h1>گزارش‌های دفتر کل، عملکرد و کنترل مالیاتی</h1>
     <p class="muted">فازهای ۰۶۸ و ۰۶۹ — گزارش بر مبنای اسناد posted و فیلدهای مالیاتی موجود در فاکتورها.</p>
     <div class="note"><b>محدودیت گزارش:</b> سود و زیان و تراز آزمایشی فقط بر اساس اسناد ثبت‌شده در دفتر کل محاسبه می‌شوند. تا وقتی افتتاحیه و اتصال همه رویدادهای قدیمی تکمیل و تطبیق نشده، این گزارش تصویر کامل و قطعی شرکت نیست. این صفحه هیچ صورتحسابی به سامانه مؤدیان ارسال نمی‌کند.</div>
     <form class="filters" method="get">
-        <div><label>از تاریخ میلادی</label><input type="date" name="from" value="<?= $h($from) ?>"></div>
-        <div><label>تا تاریخ میلادی</label><input type="date" name="to" value="<?= $h($to) ?>"></div>
+        <div><label>از تاریخ (شمسی)</label><input type="text" inputmode="numeric" name="from" placeholder="۱۴۰۵/۰۹/۰۱" value="<?= $h(jalali_input_value($from)) ?>"></div>
+        <div><label>تا تاریخ (شمسی)</label><input type="text" inputmode="numeric" name="to" placeholder="۱۴۰۵/۰۹/۳۰" value="<?= $h(jalali_input_value($to)) ?>"></div>
         <button>اعمال بازه</button>
     </form>
     <div class="cards">
@@ -167,7 +174,7 @@ ob_start();
                             <td><?= $money($m['total']) ?></td>
                             <td><?= $money($m['vat_amount']) ?></td>
                             <td><?= $h($m['status']) ?></td>
-                            <td><?= $h($m['issued_at']) ?></td>
+                            <td><?= $h(to_jalali((string)$m['issued_at'], true)) ?></td>
                         </tr><?php endforeach; ?>
                 </tbody>
             </table>

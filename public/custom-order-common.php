@@ -24,6 +24,8 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/config/upload.php';
+
 if (!function_exists('co_stages')) {
 
     /* ───────── CSRF اختصاصی ماژول (همیشه کار می‌کند) ───────── */
@@ -213,8 +215,15 @@ if (!function_exists('co_stages')) {
             return ['ok' => false, 'path' => null, 'error' => 'حجم فایل باید کمتر از ۴ مگابایت باشد'];
         }
         $info = @getimagesize($file['tmp_name']);
-        if ($info === false) {
-            return ['ok' => false, 'path' => null, 'error' => 'فایل ارسالی تصویر معتبر نیست'];
+        if (
+            $info === false ||
+            (int)$info[0] < 1 ||
+            (int)$info[1] < 1 ||
+            (int)$info[0] > 12000 ||
+            (int)$info[1] > 12000 ||
+            ((int)$info[0] * (int)$info[1]) > 40000000
+        ) {
+            return ['ok' => false, 'path' => null, 'error' => 'ابعاد تصویر معتبر یا قابل قبول نیست'];
         }
         $allowedMime = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
         if (!isset($allowedMime[$info['mime']])) {
@@ -241,12 +250,29 @@ if (!function_exists('co_stages')) {
             @file_put_contents($htaccess, $rules);
         }
 
-        $name = $prefix . '-' . bin2hex(random_bytes(8)) . '.' . $allowedMime[$info['mime']];
+        $sourceExt = $allowedMime[$info['mime']];
+        if ($sourceExt !== 'webp' && !function_exists('imagewebp')) {
+            return ['ok' => false, 'path' => null, 'error' => 'تبدیل WebP روی سرور فعال نیست؛ افزونه GD با پشتیبانی WebP لازم است'];
+        }
+
+        $name = $prefix . '-' . bin2hex(random_bytes(8)) . '.' . $sourceExt;
         $dest = $dir . '/' . $name;
         if (!@move_uploaded_file($file['tmp_name'], $dest)) {
             return ['ok' => false, 'path' => null, 'error' => 'ذخیره فایل ممکن نشد — دوباره تلاش کنید'];
         }
-        return ['ok' => true, 'path' => 'uploads/custom-orders/' . basename($dir) . '/' . $name, 'error' => null];
+
+        $finalPath = convert_uploaded_image_to_webp($dest, 84, 2000);
+        $finalExt = strtolower(pathinfo($finalPath, PATHINFO_EXTENSION));
+        if ($sourceExt !== 'webp' && $finalExt !== 'webp') {
+            @unlink($dest);
+            return ['ok' => false, 'path' => null, 'error' => 'تبدیل تصویر به WebP انجام نشد؛ تصویر ذخیره نشد'];
+        }
+
+        return [
+            'ok' => true,
+            'path' => 'uploads/custom-orders/' . basename($dir) . '/' . basename($finalPath),
+            'error' => null,
+        ];
     }
 
     /* ═══════════════════════════════════════════════════════════════
@@ -318,26 +344,46 @@ if (!function_exists('co_stages')) {
         $code   = strtoupper(trim($code));
         $mobile = co_en_digits(trim($mobile));
         if ($code === '' || !preg_match('/^09\d{9}$/', $mobile)) return null;
-        $stmt = db()->prepare('SELECT * FROM custom_orders WHERE tracking_code = ? AND mobile = ? LIMIT 1');
+        // Guest tracking is valid only for orders that have not been claimed by an account.
+        $stmt = db()->prepare('SELECT * FROM custom_orders WHERE tracking_code = ? AND mobile = ? AND user_id IS NULL LIMIT 1');
         $stmt->execute([$code, $mobile]);
         $row = $stmt->fetch();
         return $row !== false ? $row : null;
     }
 
-    /** یافتن سفارش برای کاربر لاگین (کد + user_id، بعد مسیر مهمان) */
+    /**
+     * Find an order for an authenticated customer.
+     * A tracking-code + mobile fallback is permitted only for an unclaimed guest order.
+     * It must never reveal an order already claimed by a different account.
+     */
     function co_find_order_for_user(string $code, string $mobile, ?int $uid): ?array
     {
         $code = strtoupper(trim($code));
         if ($code === '') return null;
-        if ($uid !== null && $uid > 0) {
-            try {
-                $stmt = db()->prepare('SELECT * FROM custom_orders WHERE tracking_code = ? AND user_id = ? LIMIT 1');
-                $stmt->execute([$code, $uid]);
-                $row = $stmt->fetch();
-                if ($row !== false) return $row;
-            } catch (Throwable $e) {}
+
+        if ($uid === null || $uid <= 0) {
+            return co_find_order($code, $mobile);
         }
-        return co_find_order($code, $mobile);
+
+        try {
+            $stmt = db()->prepare('SELECT * FROM custom_orders WHERE tracking_code = ? AND user_id = ? LIMIT 1');
+            $stmt->execute([$code, $uid]);
+            $row = $stmt->fetch();
+            if ($row !== false) {
+                return $row;
+            }
+        } catch (Throwable $e) {
+            error_log('[custom-order] owner lookup failed: ' . $e->getMessage());
+            return null;
+        }
+
+        // Guest lookup is allowed only while the order has no account owner.
+        $guestOrder = co_find_order($code, $mobile);
+        if ($guestOrder === null || $guestOrder['user_id'] !== null) {
+            return null;
+        }
+
+        return $guestOrder;
     }
 
     /** اتصال سفارش مهمان به حساب کاربری (ضد race — با شرط اتمیک و rowCount) */
@@ -393,21 +439,24 @@ if (!function_exists('co_stages')) {
     /* ───────── اتصال کاربر لاگین‌شده (سازگار با customer_id سایت) ───────── */
     function co_current_user_id(): ?int
     {
-        if (session_status() === PHP_SESSION_NONE) return null;
-        if (function_exists('is_customer_logged_in')) {
-            try {
-                if (is_customer_logged_in()) {
-                    $v = $_SESSION['customer_id'] ?? ($_SESSION['user_id'] ?? null);
-                    if (!empty($v) && is_numeric($v)) return (int)$v;
-                }
-            } catch (Throwable $e) {}
+        // Only the canonical customer-authentication guard may establish ownership.
+        // Legacy session aliases are untrusted here: they can survive role changes
+        // or be populated by unrelated modules and must never grant access to orders.
+        if (session_status() === PHP_SESSION_NONE || !function_exists('is_customer_logged_in')) {
+            return null;
         }
-        foreach (['customer_id', 'user_id', 'uid', 'member_id', 'account_id'] as $k) {
-            if (!empty($_SESSION[$k]) && is_numeric($_SESSION[$k])) {
-                return (int)$_SESSION[$k];
+        try {
+            if (!is_customer_logged_in()) {
+                return null;
             }
+        } catch (Throwable $e) {
+            return null;
         }
-        return null;
+
+        $customerId = $_SESSION['customer_id'] ?? null;
+        return is_numeric($customerId) && (int)$customerId > 0
+            ? (int)$customerId
+            : null;
     }
 
     /** پروفایل کاربر (نام/موبایل) برای پیش‌پرکردن فرم */
@@ -483,7 +532,8 @@ if (!function_exists('co_stages')) {
         try {
             $ts = strtotime($mysqlDatetime);
             if ($ts === false) return '—';
-            if (function_exists('jdate')) return jdate('Y/m/d H:i', $ts);
+            if (function_exists('to_jalali')) return function_exists('fa_digits') ? fa_digits(to_jalali($mysqlDatetime, true)) : to_jalali($mysqlDatetime, true);
+            if (function_exists('jdate_fa')) return jdate_fa($mysqlDatetime, true);
             return date('Y/m/d H:i', $ts);
         } catch (Throwable $e) {
             return '—';

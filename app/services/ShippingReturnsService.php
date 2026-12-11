@@ -435,6 +435,9 @@ final class ShippingReturnsService
         bool $sellable,
         ?int $adminId = null
     ): array {
+        if ($refundRequestId <= 0 || $adminId === null || $adminId <= 0) {
+            throw new InvalidArgumentException('شناسه درخواست یا مدیر نامعتبر است.');
+        }
         if ($qty <= 0) {
             throw new InvalidArgumentException("مقدار بازگشتی باید بیشتر از صفر باشد");
         }
@@ -452,17 +455,14 @@ final class ShippingReturnsService
             $refund = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!$refund) {
-                self::txRollback($db, $own);
                 throw new RuntimeException("درخواست بازگشت یافت نشد");
             }
             if ($refund['type'] !== 'return_after_ship' || !in_array((string)$refund['return_status'], ['requested', 'in_transit'], true)) {
-                self::txRollback($db, $own);
                 throw new RuntimeException('این درخواست هنوز در چرخه مجاز دریافت کالای مرجوعی نیست.');
             }
 
             /* دریافت تکراری رد می‌شود — وضعیت‌های received_* پایانی‌اند */
             if (in_array((string)$refund['return_status'], ['received_sellable', 'received_unsellable'], true)) {
-                self::txRollback($db, $own);
                 throw new RuntimeException(
                     "کالای برگشتی این درخواست قبلاً دریافت شده است ("
                     . (int)$refund['return_qty'] . " عدد). ثبت مجدد مجاز نیست."
@@ -473,39 +473,41 @@ final class ShippingReturnsService
             $appliedQty = $qty;
             $partial = false;
 
-            // تعیین سقف نسبت به مقدار تحویل‌شدهٔ قلم سفارش
-            if (!empty($refund['order_item_id'])) {
-                $stmt = $db->prepare("
-                    SELECT product_id, qty_delivered, qty_cancelled
-                    FROM order_items
-                    WHERE id = ? AND order_id = ?
-                    FOR UPDATE
-                ");
-                $stmt->execute([(int)$refund['order_item_id'], (int)$refund['order_id']]);
-                $item = $stmt->fetch(PDO::FETCH_ASSOC);
+            // Physical returns must be tied to a concrete delivered order item.
+            if (empty($refund['order_item_id'])) {
+                throw new RuntimeException('درخواست مرجوعی به قلم مشخص سفارش متصل نیست؛ دریافت انبار ممکن نیست.');
+            }
 
-                if ($item) {
-                    $productId = (int)$item['product_id'];
-                    /* سقف: مقدار تحویل‌شده (منهای مرجوعی‌های قبلی روی این قلم) */
-                    $returnedStmt = $db->prepare("
-                        SELECT COALESCE(SUM(return_qty), 0)
-                        FROM refund_requests
-                        WHERE order_item_id = ?
-                          AND return_status IN ('received_sellable', 'received_unsellable')
-                    ");
-                    $returnedStmt->execute([(int)$refund['order_item_id']]);
-                    $alreadyReturned = (int)$returnedStmt->fetchColumn();
-                    $cap = max(0, (int)$item['qty_delivered'] - $alreadyReturned);
-                    if ($appliedQty > $cap) {
-                        $partial = true;
-                        $appliedQty = $cap;
-                        if ($appliedQty <= 0) {
-                            self::txRollback($db, $own);
-                            throw new RuntimeException(
-                                'مقدار درخواستی بیش از مقدار تحویل‌شدهٔ این قلم است و مقدار باقی‌مانده صفر است.'
-                            );
-                        }
-                    }
+            $stmt = $db->prepare("
+                SELECT product_id, qty_delivered, qty_cancelled
+                FROM order_items
+                WHERE id = ? AND order_id = ?
+                FOR UPDATE
+            ");
+            $stmt->execute([(int)$refund['order_item_id'], (int)$refund['order_id']]);
+            $item = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$item || (int)$item['product_id'] <= 0) {
+                throw new RuntimeException('قلم سفارش یا محصول مرتبط با مرجوعی پیدا نشد.');
+            }
+
+            $productId = (int)$item['product_id'];
+            /* سقف: مقدار تحویل‌شده (منهای مرجوعی‌های قبلی روی این قلم) */
+            $returnedStmt = $db->prepare("
+                SELECT COALESCE(SUM(return_qty), 0)
+                FROM refund_requests
+                WHERE order_item_id = ?
+                  AND return_status IN ('received_sellable', 'received_unsellable')
+            ");
+            $returnedStmt->execute([(int)$refund['order_item_id']]);
+            $alreadyReturned = (int)$returnedStmt->fetchColumn();
+            $cap = max(0, (int)$item['qty_delivered'] - $alreadyReturned);
+            if ($appliedQty > $cap) {
+                $partial = true;
+                $appliedQty = $cap;
+                if ($appliedQty <= 0) {
+                    throw new RuntimeException(
+                        'مقدار درخواستی بیش از مقدار تحویل‌شدهٔ این قلم است و مقدار باقی‌مانده صفر است.'
+                    );
                 }
             }
 
@@ -522,43 +524,50 @@ final class ShippingReturnsService
                 $refundRequestId,
             ]);
 
-            // بروزرسانی موجودی + گردش کالا — فقط مقدار اعمال‌شده
-            if ($productId !== null && $productId > 0) {
-                $invStmt = $db->prepare("
-                    SELECT qty_physical, unsellable FROM inventory WHERE product_id = ? FOR UPDATE
-                ");
-                $invStmt->execute([$productId]);
-                $row = $invStmt->fetch(PDO::FETCH_ASSOC);
-
-                if ($row) {
-                    if ($sellable) {
-                        $db->prepare("UPDATE inventory SET qty_physical = qty_physical + ? WHERE product_id = ?")
-                            ->execute([$appliedQty, $productId]);
-                    } else {
-                        $db->prepare("UPDATE inventory SET unsellable = unsellable + ? WHERE product_id = ?")
-                            ->execute([$appliedQty, $productId]);
-                    }
-
-                    // ثبت در stock_movements
-                    $db->prepare("
-                        INSERT INTO stock_movements
-                        (product_id, movement_type, quantity, reference_type, reference_id,
-                         order_id, order_item_id, reason, created_by, ip)
-                        VALUES (?, ?, ?, 'refund', ?, NULL, ?, ?, ?, ?)
-                    ")->execute([
-                        $productId,
-                        $sellable ? 'return_sellable' : 'return_unsellable',
-                        $appliedQty,
-                        $refundRequestId,
-                        (int)$refund['order_item_id'],
-                        $sellable
-                            ? 'دریافت مرجوعی قابل فروش'
-                            : 'دریافت مرجوعی غیرقابل فروش (خسارت)',
-                        $adminId,
-                        $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
-                    ]);
-                }
+            // Update physical stock and its sellable/unsellable split atomically.
+            $invStmt = $db->prepare("
+                SELECT qty_physical, unsellable
+                FROM inventory
+                WHERE product_id = ?
+                FOR UPDATE
+            ");
+            $invStmt->execute([$productId]);
+            $row = $invStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$row) {
+                throw new RuntimeException('رکورد موجودی محصول مرجوعی پیدا نشد؛ دریافت کالا ثبت نشد.');
             }
+
+            if ($sellable) {
+                $db->prepare("UPDATE inventory SET qty_physical = qty_physical + ? WHERE product_id = ?")
+                    ->execute([$appliedQty, $productId]);
+            } else {
+                // qty_physical is total on-hand stock; unsellable is a subset.
+                $db->prepare("
+                    UPDATE inventory
+                    SET qty_physical = qty_physical + ?,
+                        unsellable = unsellable + ?
+                    WHERE product_id = ?
+                ")->execute([$appliedQty, $appliedQty, $productId]);
+            }
+
+            // ثبت در stock_movements
+            $db->prepare("
+                INSERT INTO stock_movements
+                (product_id, movement_type, quantity, reference_type, reference_id,
+                 order_id, order_item_id, reason, created_by, ip)
+                VALUES (?, ?, ?, 'refund', ?, NULL, ?, ?, ?, ?)
+            ")->execute([
+                $productId,
+                $sellable ? 'return_sellable' : 'return_unsellable',
+                $appliedQty,
+                $refundRequestId,
+                (int)$refund['order_item_id'],
+                $sellable
+                    ? 'دریافت مرجوعی قابل فروش'
+                    : 'دریافت مرجوعی غیرقابل فروش (خسارت)',
+                $adminId,
+                $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
+            ]);
 
             // audit
             $db->prepare("
@@ -619,7 +628,12 @@ final class ShippingReturnsService
                 $db->rollBack();
             }
         } elseif ($db->inTransaction()) {
-            $db->exec('ROLLBACK TO SAVEPOINT shipping_returns_tx');
+            try {
+                $db->exec('ROLLBACK TO SAVEPOINT shipping_returns_tx');
+                $db->exec('RELEASE SAVEPOINT shipping_returns_tx');
+            } catch (Throwable $e) {
+                error_log('SHIPPING RETURNS SAVEPOINT ROLLBACK FAILED: ' . $e->getMessage());
+            }
         }
     }
 
@@ -638,25 +652,58 @@ final class ShippingReturnsService
         string $reason,
         ?int $adminId = null
     ): bool {
-        $db->prepare("
-            UPDATE refund_requests
-            SET return_status = 'rejected',
-                return_reason = ?
-            WHERE id = ?
-        ")->execute([$reason, $refundRequestId]);
+        if ($refundRequestId <= 0 || $adminId === null || $adminId <= 0 || mb_strlen(trim($reason)) < 3) {
+            throw new InvalidArgumentException('شناسه درخواست، مدیر و دلیل رد معتبر الزامی است.');
+        }
 
-        $db->prepare("
-            INSERT INTO audit_logs
-            (user_id, action, reason, context, entity, entity_id, ip)
-            VALUES (?, 'refund.return_rejected', ?, ?, 'refund', ?, ?)
-        ")->execute([
-            $adminId,
-            'رد درخواست بازگشت',
-            json_encode(['reason' => $reason], JSON_UNESCAPED_UNICODE),
-            $refundRequestId,
-            $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
-        ]);
+        $own = self::txBegin($db);
+        try {
+            $stmt = $db->prepare("
+                SELECT id, type, return_status
+                FROM refund_requests
+                WHERE id = ?
+                FOR UPDATE
+            ");
+            $stmt->execute([$refundRequestId]);
+            $refund = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (
+                !$refund
+                || $refund['type'] !== 'return_after_ship'
+                || !in_array((string)$refund['return_status'], ['requested', 'in_transit'], true)
+            ) {
+                throw new RuntimeException('فقط درخواست مرجوعی کالای در انتظار یا در مسیر قابل رد است.');
+            }
 
-        return true;
+            $update = $db->prepare("
+                UPDATE refund_requests
+                SET return_status = 'rejected',
+                    return_reason = ?
+                WHERE id = ?
+                  AND type = 'return_after_ship'
+                  AND return_status IN ('requested', 'in_transit')
+            ");
+            $update->execute([trim($reason), $refundRequestId]);
+            if ($update->rowCount() !== 1) {
+                throw new RuntimeException('وضعیت درخواست مرجوعی تغییر کرده است؛ صفحه را تازه‌سازی کنید.');
+            }
+
+            $db->prepare("
+                INSERT INTO audit_logs
+                (user_id, action, reason, context, entity, entity_id, ip)
+                VALUES (?, 'refund.return_rejected', ?, ?, 'refund', ?, ?)
+            ")->execute([
+                $adminId,
+                'رد درخواست بازگشت',
+                json_encode(['reason' => trim($reason)], JSON_UNESCAPED_UNICODE),
+                $refundRequestId,
+                $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
+            ]);
+
+            self::txCommit($db, $own);
+            return true;
+        } catch (Throwable $e) {
+            self::txRollback($db, $own);
+            throw $e;
+        }
     }
 }

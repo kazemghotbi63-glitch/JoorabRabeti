@@ -5,15 +5,26 @@
 ServerSignature Off
 
 # -----------------------------------------------------
-#  1. HTTPS Redirect â€” production only
+#  1. Canonical host + HTTPS — local development is exempt.
+#     Never reflect an arbitrary Host header into a redirect (Host-header injection).
 # -----------------------------------------------------
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    RewriteCond %{HTTP_HOST} ^(www\.)?joorabrabeti\.ir$ [NC]
+    # Keep common local hosts (including development ports) on HTTP.
+    RewriteCond %{HTTP_HOST} !^(localhost(:[0-9]+)?|127\.0\.0\.1(:[0-9]+)?|\[::1\](:[0-9]+)?|[A-Za-z0-9-]+\.localhost(:[0-9]+)?|[A-Za-z0-9-]+\.test(:[0-9]+)?|[A-Za-z0-9-]+\.local(:[0-9]+)?)$ [NC]
+    RewriteCond %{HTTP_HOST} !^(joorabrabeti\.ir|www\.joorabrabeti\.ir)$ [NC]
+    RewriteRule ^ https://joorabrabeti.ir%{REQUEST_URI} [R=301,L]
+
+    # Normalize www to the canonical apex host.
+    RewriteCond %{HTTP_HOST} ^www\.joorabrabeti\.ir$ [NC]
+    RewriteRule ^ https://joorabrabeti.ir%{REQUEST_URI} [R=301,L]
+
+    # Force HTTPS only for the canonical production host.
+    # TLS-terminating proxies must set HTTPS=on at the server/vhost layer only after source-IP validation.
+    RewriteCond %{HTTP_HOST} ^joorabrabeti\.ir$ [NC]
     RewriteCond %{HTTPS} !=on
-    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
-    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    RewriteRule ^ https://joorabrabeti.ir%{REQUEST_URI} [R=301,L]
 </IfModule>
 
 # -----------------------------------------------------
@@ -25,11 +36,31 @@ ServerSignature Off
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
     
-    # HSTS â€” production only
+    # HSTS — production only
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
-    
+
     Header unset X-Powered-By
-    Header always set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'"
+
+    # F-13: CSP مؤثر — اسکریپت و استایل فقط از خود دامنه (inline موجود حفظ شده)،
+    # منابع خارجی و object/frame خارجی بسته است.
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://trustseal.enamad.ir; font-src 'self'; connect-src 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'self'"
+</IfModule>
+
+# -----------------------------------------------------
+#  2.1 Video MIME types — required for native HTML5 playback
+# -----------------------------------------------------
+<IfModule mod_mime.c>
+    AddType video/mp4 .mp4 .m4v
+    AddType video/webm .webm
+    AddType video/ogg .ogv .ogg
+    AddType video/quicktime .mov
+    AddType video/3gpp .3gp
+    AddType video/mpeg .mpeg .mpg
+    AddType video/x-matroska .mkv
+    AddType video/x-msvideo .avi
+    AddType video/x-ms-wmv .wmv
+    AddType video/x-flv .flv
+    AddType video/mp2t .ts .m2ts
 </IfModule>
 
 # -----------------------------------------------------
@@ -78,16 +109,19 @@ ServerSignature Off
 DirectoryIndex index.php index.html
 
 # -----------------------------------------------------
-#  7. Rewrite Rules (ط¨ظ‚غŒظ‡ ظ‡ظ…ظˆظ† ظ‚ط¨ظ„غŒ)
+#  7. Rewrite Rules (بقیه مثل قبلی)
 # -----------------------------------------------------
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
 
-    # ظپط§غŒظ„â€Œظ‡ط§غŒ ط®طµظˆطµغŒ (ظپغŒط´طŒ ع©ط§ط±طھ ظ…ظ„غŒطŒ ط±ط³غŒط¯) ظپظ‚ط· ط§ط² ظ…ط³غŒط± /file ط¨ط§ ع©ظ†طھط±ظ„ ط¯ط³طھط±ط³غŒ ط³ط±ظˆ ظ…غŒâ€Œط´ظˆظ†ط¯
+    # فایل‌های خصوصی (فیش، کارت ملی، رسید) فقط از مسیر /file با کنترل دسترسی سرو می‌شوند
     RewriteRule ^uploads/(receipts|custom-orders)/ - [F,L]
-    # ط§ط¬ط±ط§غŒ ط§ط³ع©ط±غŒظ¾طھ ط¯ط§ط®ظ„ uploads ظ…ظ…ظ†ظˆط¹
+    # اجرای اسکریپت داخل uploads ممنوع
     RewriteRule ^uploads/.*\.(php[0-9]?|phtml|phar|phps|cgi|pl|py|sh)$ - [F,L,NC]
+
+    # Public XML sitemap
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
@@ -127,10 +161,13 @@ DirectoryIndex index.php index.html
     RewriteRule ^admin/?$               admin/index.php [L,QSA]
     RewriteRule ^admin/([a-z\-]+)/?$    admin/$1.php [L,QSA]
 
-    # Customer-facing sales network and purchase referrals
-    RewriteRule ^marketer/?$           marketer.php [L,QSA]
-    RewriteRule ^marketer/order/?$     marketer-order.php [L,QSA]
-    RewriteRule ^referral/?$            referral.php [L,QSA]
+    # Rabeti Magazine — explicit routes before the generic product routes
+    RewriteRule ^magazine/?$ magazine.php [L,QSA]
+    RewriteRule ^magazine/category/([a-z0-9-]+)/?$ magazine.php?category=$1 [L,QSA]
+    RewriteRule ^magazine/([a-z0-9-]+)/?$ magazine-article.php?slug=$1 [L,QSA]
+
+    # Brand landing pages (must be before the general product catalog route)
+    RewriteRule ^brands/([a-zA-Z0-9\-]+)/?$ products.php?brand=$1 [L,QSA]
 
     # Product
     RewriteRule ^product/([a-zA-Z0-9\-]+)/?$ product.php?slug=$1 [L,QSA]
@@ -138,15 +175,22 @@ DirectoryIndex index.php index.html
     RewriteRule ^quick-order/?$        quick-order.php [L,QSA]
     RewriteRule ^smart-cart/?$         smart-cart.php [L,QSA]
 
+    # Customer-facing sales network and purchase referrals
+    RewriteRule ^marketer/?$           marketer.php [L,QSA]
+    RewriteRule ^marketer/order/?$     marketer-order.php [L,QSA]
+    RewriteRule ^referral/?$            referral.php [L,QSA]
+
     # Checkout
     RewriteRule ^cart/?$                cart.php [L,QSA]
-    RewriteRule ^checkout/?$            checkout.php [L,QSA]
-    RewriteRule ^checkout-address/?$    checkout-address.php [L,QSA]
-    RewriteRule ^checkout-shipping/?$   checkout-shipping.php [L,QSA]
-    RewriteRule ^checkout-review/?$     checkout-review.php [L,QSA]
-    RewriteRule ^order-success/?$       order-success.php [L,QSA]
+    # The current checkout is consolidated in cart.php; keep legacy URLs usable.
+    RewriteRule ^checkout/?$            /cart [R=302,L]
+    RewriteRule ^checkout-address/?$    /cart [R=302,L]
+    RewriteRule ^checkout-shipping/?$   /cart [R=302,L]
+    RewriteRule ^checkout-review/?$     /cart [R=302,L]
+    RewriteRule ^order-success/?$       /account-orders [R=302,L]
 
     # Payment
+    RewriteRule ^payment/callback/?$   payment-callback.php [L,QSA]
     RewriteRule ^payment/?$             payment.php [L,QSA]
     RewriteRule ^invoice-print/?$       invoice-print.php [L,QSA]
     RewriteRule ^invoice-pdf/?$         invoice-pdf.php [L,QSA]
@@ -154,6 +198,7 @@ DirectoryIndex index.php index.html
 
 
     # Account
+    RewriteRule ^account/profile/?$  account-profile.php [L,QSA]
     RewriteRule ^account-orders/?$      account-orders.php [L,QSA]
     RewriteRule ^refund-request/?$      refund-request.php [L,QSA]
     RewriteRule ^custom-order-track/?$      custom-order-track.php [L,QSA]
@@ -163,6 +208,8 @@ DirectoryIndex index.php index.html
     RewriteRule ^about/?$               about.php [L,QSA]
     RewriteRule ^contact/?$             contact.php [L,QSA]
     RewriteRule ^register/?$            register.php [L,QSA]
+    RewriteRule ^privacy/?$             privacy.php [L,QSA]
+    RewriteRule ^terms/?$               terms.php [L,QSA]
     RewriteRule ^api/reorder/?$         api/reorder.php [L,QSA]
     RewriteRule ^preview-invoice/?$      preview-invoice.php [L,QSA]
 </IfModule>

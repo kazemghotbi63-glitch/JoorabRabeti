@@ -26,6 +26,39 @@
     var paused = false;
     var currentMedia = null;
     var progressBars = [];
+    var videoFallback = null;
+
+    function clearVideoFallback() {
+      if (videoFallback && videoFallback.parentNode) videoFallback.parentNode.removeChild(videoFallback);
+      videoFallback = null;
+    }
+
+    function showManualVideoPlay() {
+      if (!currentMedia || currentMedia.tagName !== 'VIDEO' || videoFallback) return;
+      videoFallback = document.createElement('button');
+      videoFallback.type = 'button';
+      videoFallback.className = 'r6-story-video-play';
+      videoFallback.textContent = '▶ برای پخش ویدیو لمس کنید';
+      videoFallback.addEventListener('click', function (event) {
+        event.stopPropagation();
+        if (!currentMedia || currentMedia.tagName !== 'VIDEO') return;
+        var result = currentMedia.play();
+        if (result && typeof result.then === 'function') {
+          result.then(clearVideoFallback).catch(function () {
+            videoFallback.textContent = 'پخش ویدیو در این مرورگر ممکن نیست';
+          });
+        }
+      });
+      mediaHost.appendChild(videoFallback);
+    }
+
+    function showVideoPlaybackError() {
+      clearVideoFallback();
+      videoFallback = document.createElement('div');
+      videoFallback.className = 'r6-story-video-error';
+      videoFallback.textContent = 'این فرمت یا کدک ویدیو در مرورگر پشتیبانی نمی‌شود؛ MP4 با کدک H.264 یا WebM پیشنهاد می‌شود.';
+      mediaHost.appendChild(videoFallback);
+    }
 
     function alignTrack() {
       track.classList.toggle('is-centered', track.scrollWidth <= track.clientWidth + 1);
@@ -88,7 +121,7 @@
       modal.classList.remove('is-paused');
       if (currentMedia && currentMedia.tagName === 'VIDEO') {
         var playResult = currentMedia.play();
-        if (playResult && typeof playResult.catch === 'function') playResult.catch(function () {});
+        if (playResult && typeof playResult.catch === 'function') playResult.catch(showManualVideoPlay);
       } else {
         startImageTimer();
       }
@@ -154,6 +187,7 @@
       paused = false;
       modal.classList.remove('is-paused');
       currentMedia = null;
+      clearVideoFallback();
       mediaHost.replaceChildren();
       if (titleNode) titleNode.textContent = button.dataset.title || '';
       if (linkButton) {
@@ -190,8 +224,9 @@
         media.addEventListener('ended', function () {
           if (currentMedia === media) finishCurrentStory();
         });
+        media.addEventListener('playing', clearVideoFallback);
         media.addEventListener('error', function () {
-          if (currentMedia === media) updateProgress(0);
+          if (currentMedia === media) showVideoPlaybackError();
         });
       } else {
         media.alt = button.dataset.title || 'تصویر استوری';
@@ -212,7 +247,8 @@
         var playResult = media.play();
         if (playResult && typeof playResult.catch === 'function') {
           playResult.catch(function () {
-            // Mobile browsers may block autoplay. The visible tap zone starts playback.
+            // Some browsers block autoplay even for muted video; provide an explicit play control.
+            showManualVideoPlay();
           });
         }
       } else if (media.complete && media.naturalWidth > 0) {
@@ -241,6 +277,7 @@
         currentMedia.load();
       }
       currentMedia = null;
+      clearVideoFallback();
       mediaHost.replaceChildren();
       modal.hidden = true;
       modal.setAttribute('aria-hidden', 'true');
@@ -271,7 +308,7 @@
     var tapZone = modal.querySelector('.r6-story-modal-media');
     if (tapZone) {
       tapZone.addEventListener('click', function (event) {
-        if (event.target.closest('a,button,video[controls]')) return;
+        if (event.target.closest('a,button,video[controls],.r6-story-video-error')) return;
         var bounds = tapZone.getBoundingClientRect();
         var x = event.clientX - bounds.left;
         if (x < bounds.width * 0.35) renderStory(currentIndex - 1);

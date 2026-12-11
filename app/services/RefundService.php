@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/OrderLifecycleService.php';
-require_once __DIR__ . '/SalesCommissionService.php';
 
 /**
  * RefundService — تنها مسیر مجاز ثبت عودت وجه
@@ -75,19 +74,16 @@ final class RefundService
     /** جمع تعهدهای عودت هنوز تسویه‌نشده (refund_payable با status=pending). */
     public static function pendingRefundPayable(PDO $db, int $invoiceId): int
     {
-        try {
-            $stmt = $db->prepare("
-                SELECT COALESCE(SUM(amount), 0)
-                FROM financial_transactions
-                WHERE invoice_id = ?
-                  AND type = 'refund_payable'
-                  AND status = 'pending'
-            ");
-            $stmt->execute([$invoiceId]);
-            return (int)$stmt->fetchColumn();
-        } catch (Throwable $e) {
-            return 0;
-        }
+        // Fail closed: callers must roll back if pending refund liabilities cannot be read.
+        $stmt = $db->prepare("
+            SELECT COALESCE(SUM(amount), 0)
+            FROM financial_transactions
+            WHERE invoice_id = ?
+              AND type = 'refund_payable'
+              AND status = 'pending'
+        ");
+        $stmt->execute([$invoiceId]);
+        return (int)$stmt->fetchColumn();
     }
 
     /**
@@ -115,6 +111,12 @@ final class RefundService
         ?int $refundRequestId = null,
         string $note = ''
     ): array {
+        if ($adminId <= 0) {
+            throw new InvalidArgumentException('شناسه مدیر ثبت‌کننده نامعتبر است.');
+        }
+        if ($refundRequestId !== null && $refundRequestId <= 0) {
+            throw new InvalidArgumentException('شناسه درخواست عودت نامعتبر است.');
+        }
         if ($amount <= 0) {
             throw new InvalidArgumentException('مبلغ عودت باید بیشتر از صفر باشد.');
         }
@@ -163,9 +165,17 @@ final class RefundService
                 $reqStmt->execute([$refundRequestId]);
                 $requestRow = $reqStmt->fetch(PDO::FETCH_ASSOC);
 
-                if (!$requestRow || (int)$requestRow['invoice_id'] !== $invoiceId) {
+                if (
+                    !$requestRow
+                    || (int)$requestRow['invoice_id'] !== $invoiceId
+                    || (int)($requestRow['user_id'] ?? 0) !== (int)($invoice['user_id'] ?? 0)
+                    || !in_array((string)($requestRow['status'] ?? ''), ['pending', 'approved', 'partially_paid'], true)
+                    || (int)($requestRow['refund_amount'] ?? 0) <= 0
+                    || (int)($requestRow['paid_total'] ?? 0) < 0
+                    || (int)($requestRow['paid_total'] ?? 0) >= (int)($requestRow['refund_amount'] ?? 0)
+                ) {
                     $db->rollBack();
-                    throw new RuntimeException('درخواست عودت به این فاکتور تعلق ندارد.');
+                    throw new RuntimeException('درخواست عودت پیدا نشد، به این مشتری/فاکتور تعلق ندارد یا در وضعیت قابل پرداخت نیست.');
                 }
             } elseif ($refundRequestId === null) {
                 /* اگر شناسه داده نشد، درخواست pending فاکتور را پیدا و قفل کن */

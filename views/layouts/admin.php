@@ -23,8 +23,9 @@ $countCustom = $adminCount("SELECT COUNT(*) FROM custom_order_requests WHERE sta
 
 $countMessages = $adminCount("SELECT COUNT(*) FROM contact_messages WHERE status = 'new'");
 
+// شمارندهٔ مشتریان جدید: با باز کردن صفحه مشتریان تا آخرین شناسه دیده‌شده علامت می‌خورد.
 $lastSeenCustomerId = max(0, (int)($_SESSION['admin_seen_customer_id'] ?? 0));
-$countPendingCustomers = $adminCount("SELECT COUNT(*) FROM companies WHERE status = 'pending' AND id > " . $lastSeenCustomerId);
+$countNewCustomers = $adminCount("SELECT COUNT(*) FROM companies WHERE status = 'pending' AND id > " . $lastSeenCustomerId);
 
 // ═══ اعداد تفکیک‌شده برای هر دپارتمان (جدید) ═══
 $countFinancePending   = $adminCount("SELECT COUNT(*) FROM orders WHERE status = 'pending_review'");
@@ -206,6 +207,8 @@ $menuGroups = [
             ['key' => 'shipping',  'label' => 'پنل ارسال',       'url' => '/admin/shipping',     'icon' => 'inventory', 'badge' => $countShippingPending],
             ['key' => 'shipments', 'label' => 'گزارش ارسال',     'url' => '/admin/shipments',    'icon' => 'invoice'],
             ['key' => 'custom',    'label' => 'سفارش اختصاصی',  'url' => '/admin/custom-orders', 'icon' => 'custom',     'badge' => $countCustom],
+            ['key' => 'fulfillment', 'label' => 'آماده‌سازی سفارش‌ها', 'url' => '/admin/fulfillment', 'icon' => 'inventory'],
+            ['key' => 'delivery', 'label' => 'تحویل به مشتری', 'url' => '/admin/delivery', 'icon' => 'orders'],
         ],
     ],
     /* ── ۲. مالی ── */
@@ -237,7 +240,10 @@ $menuGroups = [
         'items' => [
             ['key' => 'accounting-journals', 'label' => 'دفاتر حسابداری', 'url' => '/admin/accounting-journals', 'icon' => 'invoice'],
             ['key' => 'financial-statements', 'label' => 'گزارش‌های مالی و مالیاتی', 'url' => '/admin/financial-statements', 'icon' => 'invoice'],
+            ['key' => 'tax-reconciliation', 'label' => 'تطبیق حسابداری و مالیاتی', 'url' => '/admin/tax-reconciliation', 'icon' => 'invoice'],
+            ['key' => 'accounting-operations-status', 'label' => 'وضعیت زیرساخت حسابداری', 'url' => '/admin/accounting-operations-status', 'icon' => 'settings'],
             ['key' => 'e2e-integrity-audit', 'label' => 'ممیزی یکپارچگی داده‌ها', 'url' => '/admin/e2e-integrity-audit', 'icon' => 'settings'],
+            ['key' => 'integrity-audit', 'label' => 'ممیزی یکپارچگی رابطی', 'url' => '/admin/integrity-audit', 'icon' => 'settings'],
             ['key' => 'security-readiness', 'label' => 'امنیت و آمادگی انتشار', 'url' => '/admin/security-readiness', 'icon' => 'settings'],
         ],
     ],
@@ -251,7 +257,9 @@ $menuGroups = [
         'items' => [
             ['key' => 'products',               'label' => 'محصولات',          'url' => '/admin/products',           'icon' => 'products'],
             ['key' => 'categories',             'label' => 'دسته‌بندی‌ها',     'url' => '/admin/categories',         'icon' => 'categories'],
-            ['key' => 'brand-settings',         'label' => 'تنظیمات برند',     'url' => '/admin/brand-settings',     'icon' => 'banner'],
+            ['key' => 'product-brands',          'label' => 'مدیریت برندهای محصولات', 'url' => '/admin/product-brands', 'icon' => 'banner'],
+            ['key' => 'brand-settings',         'label' => 'تنظیمات لوگو و تصاویر سایت', 'url' => '/admin/brand-settings', 'icon' => 'banner'],
+            ['key' => 'brand-pages',            'label' => 'صفحات اختصاصی برندها', 'url' => '/admin/brand-pages', 'icon' => 'banner'],
             ['key' => 'inventory-movements',     'label' => 'سود موجودی',        'url' => '/admin/inventory-movements', 'icon' => 'inventory'],
             ['key' => 'inventory-stock-in',      'label' => 'ورود کالا (رسید)', 'url' => '/admin/stock-in',            'icon' => 'inventory'],
             ['key' => 'inventory-stock-adjust',  'label' => 'اصلاح موجودی',     'url' => '/admin/stock-adjust',       'icon' => 'inventory'],
@@ -266,7 +274,7 @@ $menuGroups = [
         'label' => 'مشتریان و ارتباطات',
         'icon'  => 'customers',
         'items' => [
-            ['key' => 'customers', 'label' => 'مشتریان', 'url' => '/admin/customers', 'icon' => 'customers', 'badge' => $countPendingCustomers],
+            ['key' => 'customers', 'label' => 'مشتریان', 'url' => '/admin/customers', 'icon' => 'customers', 'badge' => $countNewCustomers],
             ['key' => 'messages',  'label' => 'پیام‌ها',  'url' => '/admin/messages',   'icon' => 'message',   'badge' => $countMessages],
         ],
     ],
@@ -283,6 +291,7 @@ $menuGroups = [
             ['key' => 'announcements', 'label' => 'نوار اعلان هوشمند',  'url' => '/admin/announcements', 'icon' => 'message'],
             ['key' => 'stories',       'label' => 'هایلایت‌های استوری', 'url' => '/admin/stories',       'icon' => 'banner'],
             ['key' => 'instagram',     'label' => 'گالری اینستاگرام',   'url' => '/admin/instagram',     'icon' => 'banner'],
+            ['key' => 'magazine',      'label' => 'مجله رابطی',          'url' => '/admin/magazine',      'icon' => 'banner'],
         ],
     ],
 
@@ -316,6 +325,24 @@ $menuGroups = [
     ],
 ];
 
+// ترتیب منو بر اساس جریان کاری روزانه؛ داشبورد همیشه در ابتدای فهرست می‌ماند.
+$menuOrder = [
+    'dashboard' => 0,
+    'sec-orders' => 10,
+    'sec-customers' => 20,
+    'sec-catalog' => 30,
+    'sec-marketing' => 40,
+    'sec-reports' => 50,
+    'sec-finance' => 60,
+    'sec-accounting' => 70,
+    'sec-system' => 80,
+];
+usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
+    $aKey = ($a['type'] ?? '') === 'link' ? 'dashboard' : (string)($a['key'] ?? '');
+    $bKey = ($b['type'] ?? '') === 'link' ? 'dashboard' : (string)($b['key'] ?? '');
+    return ($menuOrder[$aKey] ?? 999) <=> ($menuOrder[$bKey] ?? 999);
+});
+
 ?>
 <!doctype html>
 <html lang="fa" dir="rtl">
@@ -337,7 +364,7 @@ $menuGroups = [
         href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="/assets/css/admin.css?v=1014">
+    <link rel="stylesheet" href="/assets/css/admin.css?v=1018">
 
     <?php if (!empty($pageStyles)): ?>
         <!-- استایل‌های اختصاصی صفحه -->
@@ -633,8 +660,8 @@ $menuGroups = [
     </div>
 
 
-    <script src="/assets/js/jalali.js?v=1012"></script>
-    <script src="/assets/js/admin.js?v=1012"></script>
+    <script src="/assets/js/jalali.js?v=1015"></script>
+    <script src="/assets/js/admin.js?v=1014"></script>
 
 </body>
 

@@ -45,15 +45,24 @@
   }
 
   /* ══════════ آپدیت Badge سبد ══════════ */
-  window.updateCartBadges = function (count) {
+  window.updateCartBadges = function (count, snapshot) {
     if (count === undefined || count === null) return;
     ["cartBadge", "cartBadgeFloat", "cartBadgeBottom"].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
       el.textContent = enToFa(count);
-      el.style.removeProperty("display");
-      if (Number(count) > 0) el.classList.add("has-count");
+      if (Number(count) > 0) {
+        el.style.removeProperty("display");
+        el.classList.add("has-count");
+      } else {
+        el.style.display = "none";
+        el.classList.remove("has-count");
+      }
     });
+    // داده قطعی پاسخ API مستقیماً به خلاصه سبد شناور می‌رسد.
+    window.dispatchEvent(new CustomEvent("rabeti:cart-updated", {
+      detail: snapshot && snapshot.ok ? snapshot : null
+    }));
   };
 
   /* ══════════ ۱. کشوی منو ══════════ */
@@ -371,6 +380,10 @@
           window.location.href = data.redirect || "/admin";
           return;
         }
+        if (data.redirect && data.redirect !== "/") {
+          window.location.href = data.redirect;
+          return;
+        }
         try {
           sessionStorage.setItem("__restore_scroll", String(window.scrollY));
         } catch (e) {}
@@ -414,8 +427,8 @@
         return showFormError(err, "نام و نام خانوادگی را وارد کنید.");
       if (!/^09\d{9}$/.test(mobile))
         return showFormError(err, "شماره موبایل صحیح نیست.");
-      if (password.length < 4)
-        return showFormError(err, "رمز عبور باید حداقل ۴ کاراکتر باشد.");
+      if (!/^\d{4}$/.test(password))
+        return showFormError(err, "رمز عبور باید دقیقاً ۴ رقم باشد.");
       if (password !== password2)
         return showFormError(err, "تکرار رمز عبور صحیح نیست.");
 
@@ -450,7 +463,7 @@
           return;
         }
         window.closeAuthModal();
-        window.location.href = "/?registered=1";
+        window.location.href = data.redirect || "/?registered=1";
       } catch (errObj) {
         console.error("REGISTER_ERROR:", errObj);
         showFormError(err, "ارتباط با سرویس ثبت‌نام برقرار نشد.");
@@ -583,7 +596,7 @@
 
       if (code.length !== 6)
         return window.showToast("⚠️ کد ۶ رقمی را وارد کنید");
-      if (p1.length < 4) return window.showToast("⚠️ رمز جدید حداقل ٤ کاراکتر");
+      if (!/^\d{4}$/.test(p1)) return window.showToast("⚠️ رمز جدید باید دقیقاً ۴ رقم باشد");
       if (p1 !== p2) return window.showToast("⚠️ تکرار رمز صحیح نیست");
 
       if (btn) {

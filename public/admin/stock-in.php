@@ -31,13 +31,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $flashErr = 'دلیل ورود کالا الزامی است (حداقل ۳ کاراکتر)';
     } else {
         try {
+            $db->beginTransaction();
             OrderService::stockIn($db, $productId, $qty, $reason, $adminId);
             $db->prepare("
                 INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
                 VALUES (?, 'inventory.stock_in', 'product', ?, ?)
             ")->execute([$adminId, $productId, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0']);
+            $db->commit();
             $flash = number_format($qty) . ' عدد به موجودی محصول اضافه شد.';
         } catch (Throwable $e) {
+            if ($db->inTransaction()) $db->rollBack();
             $flashErr = $e->getMessage();
         }
     }
@@ -79,42 +82,169 @@ ob_start();
     </div>
 <?php endif; ?>
 
-<form method="post" style="background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:20px;max-width:600px;">
+<form method="post" class="stock-product-form">
     <?= csrf_field() ?>
 
-    <div style="margin-bottom:14px;">
-        <label style="font-size:.82rem;font-weight:700;display:block;margin-bottom:6px;">محصول:</label>
-        <select name="product_id" required
-            style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;font-size:.82rem;">
-            <option value="">— انتخاب کنید —</option>
-            <?php foreach ($products as $p): ?>
-                <option value="<?= (int)$p['id'] ?>">
-                    <?= htmlspecialchars($p['code']) ?> — <?= htmlspecialchars($p['name']) ?>
-                    (موجودی فعلی: <?= number_format((int)($p['qty_physical'] > 0 ? $p['qty_physical'] : $p['qty_available_legacy'])) ?>)
-                </option>
-            <?php endforeach; ?>
-        </select>
+    <div class="stock-picker-field">
+        <label for="stockInProductSearch">محصول موردنظر:</label>
+        <div class="stock-picker">
+            <input type="search" id="stockInProductSearch" autocomplete="off"
+                placeholder="نام یا کد محصول را تایپ کنید و از نتایج انتخاب کنید…"
+                role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="stockInProductResults">
+            <input type="hidden" name="product_id" id="stockInProductId" required>
+            <div class="stock-picker-results" id="stockInProductResults" role="listbox" hidden>
+                <?php foreach ($products as $p): ?>
+                    <?php
+                    $productLabel = (string)$p['code'] . ' — ' . (string)$p['name'];
+                    $currentQty = (int)($p['qty_physical'] > 0 ? $p['qty_physical'] : $p['qty_available_legacy']);
+                    ?>
+                    <button type="button" class="stock-picker-option" role="option"
+                        data-id="<?= (int)$p['id'] ?>"
+                        data-search="<?= htmlspecialchars($productLabel, ENT_QUOTES, 'UTF-8') ?>"
+                        data-label="<?= htmlspecialchars($productLabel, ENT_QUOTES, 'UTF-8') ?>">
+                        <span><?= htmlspecialchars($productLabel, ENT_QUOTES, 'UTF-8') ?></span>
+                        <small>موجودی فعلی: <?= number_format($currentQty) ?></small>
+                    </button>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <small class="stock-picker-help" id="stockInProductStatus">برای جست‌وجو، نام یا کد محصول را وارد کنید.</small>
+        <div class="stock-selected" id="stockInSelected" hidden>
+            <span>محصول انتخاب‌شده:</span>
+            <b id="stockInSelectedLabel"></b>
+            <button type="button" id="stockInClear" aria-label="تغییر محصول">تغییر</button>
+        </div>
     </div>
 
-    <div style="margin-bottom:14px;">
-        <label style="font-size:.82rem;font-weight:700;display:block;margin-bottom:6px;">مقدار ورودی:</label>
-        <input type="number" name="qty" required min="1"
-            style="width:200px;padding:8px 10px;border:1px solid #ddd;border-radius:6px;font-size:.82rem;">
+    <div class="stock-picker-field">
+        <label for="stockInQty">مقدار ورودی:</label>
+        <input type="number" name="qty" id="stockInQty" required min="1" class="stock-number-input">
+    </div>
+    <div class="stock-picker-field">
+        <label for="stockInReason">دلیل ورود (الزامی):</label>
+        <input type="text" name="reason" id="stockInReason" required maxlength="255"
+            placeholder="مثلاً: رسید از تولیدکننده‌ی X، شماره رسید #۱۲۳" class="stock-full-input">
     </div>
 
-    <div style="margin-bottom:14px;">
-        <label style="font-size:.82rem;font-weight:700;display:block;margin-bottom:6px;">دلیل ورود (الزامی):</label>
-        <input type="text" name="reason" required maxlength="255"
-            placeholder="مثلاً: رسید از تولیدکننده‌ی X، شماره رسید #۱۲۳"
-            style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;font-size:.82rem;">
-    </div>
-
-    <button type="submit"
-        style="padding:10px 22px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700;"
-        onclick="return confirm('تأیید ورود کالا؟');">
+    <button type="submit" class="stock-submit"
+        onclick="return document.getElementById('stockInProductId').value !== '' && confirm('تأیید ورود کالا؟');">
         ثبت رسید
     </button>
 </form>
+
+<style>
+.stock-product-form{background:#fff;border:1px solid var(--card-border,#e2e8f0);border-radius:14px;padding:20px;max-width:720px;display:grid;gap:16px}
+.stock-picker-field{display:grid;gap:7px;min-width:0}
+.stock-picker-field>label{font-size:.84rem;font-weight:800;color:#334155}
+.stock-picker{position:relative}
+.stock-picker input[type=search],.stock-full-input,.stock-number-input{width:100%;min-height:42px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:inherit;font-size:.86rem;box-sizing:border-box}
+.stock-number-input{max-width:220px}
+.stock-picker-results{position:absolute;z-index:30;top:calc(100% + 5px);right:0;left:0;max-height:300px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 12px 30px rgba(15,23,42,.14);padding:5px}
+.stock-picker-results[hidden],.stock-selected[hidden]{display:none}
+.stock-picker-option{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:10px;border:0;border-radius:7px;background:#fff;color:#1f2937;text-align:right;font:inherit;cursor:pointer}
+.stock-picker-option:hover,.stock-picker-option:focus{background:#eff6ff;outline:none}
+.stock-picker-option small{color:#64748b;white-space:nowrap}
+.stock-picker-help{color:#64748b;font-size:.75rem}
+.stock-selected{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:9px;font-size:.8rem}
+.stock-selected b{color:#065f46}
+.stock-selected button{margin-right:auto;border:0;background:transparent;color:#0f766e;font:inherit;font-weight:800;cursor:pointer}
+.stock-submit{justify-self:start;padding:10px 22px;background:var(--teal-700,#0f766e);color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:800}
+</style>
+
+<script>
+(function () {
+    const search = document.getElementById('stockInProductSearch');
+    const hidden = document.getElementById('stockInProductId');
+    const results = document.getElementById('stockInProductResults');
+    const status = document.getElementById('stockInProductStatus');
+    const selected = document.getElementById('stockInSelected');
+    const selectedLabel = document.getElementById('stockInSelectedLabel');
+    const clear = document.getElementById('stockInClear');
+    if (!search || !hidden || !results) return;
+
+    const options = Array.from(results.querySelectorAll('.stock-picker-option'));
+    let activeIndex = -1;
+
+    function normalize(value) {
+        return String(value || '').toLocaleLowerCase('fa')
+            .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').trim();
+    }
+
+    function closeResults() {
+        results.hidden = true;
+        search.setAttribute('aria-expanded', 'false');
+        activeIndex = -1;
+    }
+
+    function choose(option) {
+        if (!option) return;
+        hidden.value = option.dataset.id || '';
+        search.value = option.dataset.label || option.textContent.trim();
+        selectedLabel.textContent = search.value;
+        selected.hidden = false;
+        status.textContent = 'محصول انتخاب شد. برای تغییر، دکمه «تغییر» را بزنید.';
+        closeResults();
+    }
+
+    function render() {
+        if (hidden.value) { closeResults(); return; }
+        const query = normalize(search.value);
+        if (!query) {
+            results.hidden = true;
+            search.setAttribute('aria-expanded', 'false');
+            status.textContent = 'برای جست‌وجو، نام یا کد محصول را وارد کنید.';
+            return;
+        }
+        let shown = 0;
+        options.forEach(function (option) {
+            const match = normalize(option.dataset.search).includes(query);
+            option.hidden = !match;
+            if (match) shown++;
+        });
+        Array.from(results.children).forEach(function (el) { if (el.hidden) el.style.display = 'none'; else el.style.display = ''; });
+        results.hidden = shown === 0;
+        search.setAttribute('aria-expanded', shown > 0 ? 'true' : 'false');
+        status.textContent = shown
+            ? shown.toLocaleString('fa-IR') + ' نتیجه پیدا شد؛ یک مورد را انتخاب کنید.'
+            : 'محصولی با این نام یا کد پیدا نشد.';
+        activeIndex = -1;
+    }
+
+    search.addEventListener('input', function () {
+        hidden.value = '';
+        selected.hidden = true;
+        render();
+    });
+    search.addEventListener('focus', render);
+    search.addEventListener('keydown', function (event) {
+        const visible = options.filter(function (o) { return !o.hidden; });
+        if (event.key === 'ArrowDown' && visible.length) {
+            event.preventDefault();
+            activeIndex = Math.min(activeIndex + 1, visible.length - 1);
+            visible[activeIndex].focus();
+        } else if (event.key === 'Escape') {
+            closeResults();
+        } else if (event.key === 'Enter' && visible.length === 1) {
+            event.preventDefault();
+            choose(visible[0]);
+        }
+    });
+    options.forEach(function (option) {
+        option.addEventListener('click', function () { choose(option); });
+    });
+    clear.addEventListener('click', function () {
+        hidden.value = '';
+        search.value = '';
+        selected.hidden = true;
+        status.textContent = 'برای جست‌وجو، نام یا کد محصول را وارد کنید.';
+        search.focus();
+    });
+    document.addEventListener('click', function (event) {
+        if (!event.target.closest('.stock-picker')) closeResults();
+    });
+})();
+</script>
 
 <?php
 $content = ob_get_clean();

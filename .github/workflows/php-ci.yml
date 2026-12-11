@@ -45,6 +45,8 @@ jobs:
 
       - name: Test homepage story highlights
         run: php tests/story-highlights-check.php
+      - name: Test brand showcase carousel
+        run: php tests/brand-showcase-check.php
 
       - name: Test storefront accessibility
         run: php tests/storefront-accessibility-check.php
@@ -54,6 +56,8 @@ jobs:
 
       - name: Test B2B quick order
         run: php tests/quick-order-check.php
+      - name: Test guest shopping and one-click order flows
+        run: php tests/guest-shopping-one-click-check.php
       - name: Test product guest cart flow
         run: php tests/product-guest-cart-check.php
       - name: Test product retail calculator
@@ -76,17 +80,24 @@ jobs:
       - name: Test referral order attribution
         run: php tests/sales-referral-attribution-check.php
 
+      - name: Test marketer assistant registration and order attribution
+        run: php tests/marketer-assistant-check.php
+
       - name: Test sales network settlement and assisted orders
         run: php tests/sales-network-settlement-check.php
 
       - name: Test admin navigation accessibility
         run: php tests/admin-navigation-accessibility-check.php
+      - name: Test company and customer administration
+        run: php tests/admin-company-customer-management-check.php
 
       - name: Test guest checkout security
         run: php tests/guest-checkout-security-check.php
 
       - name: Test cart quantity validation security
         run: php tests/cart-api-quantity-security-check.php
+      - name: Test server-side price calculation and tampering resistance
+        run: php tests/price-tampering-security-check.php
 
       - name: Test password reset security
         run: php tests/password-reset-security-check.php
@@ -108,11 +119,22 @@ jobs:
 
       - name: Test customer checkout, refund and authentication changes
         run: php tests/customer-checkout-refund-auth-check.php
+      - name: Test Sadad opt-in safety
+        run: php tests/sadad-disabled-by-default-check.php
+      - name: Test Sadad callback server-side verification
+        run: php tests/sadad-callback-verification-check.php
+      - name: Test Jalali conversion and visible date consistency
+        run: php tests/jalali-date-consistency-check.php
+      - name: Test migration prefix and Sadad audit integrity
+        run: php tests/migration-prefix-integrity-check.php
+      - name: Test custom-order admin idempotency
+        run: php tests/custom-order-admin-idempotency-check.php
 
       - name: Check storefront JavaScript syntax
         run: |
           node --check public/assets/js/app.js
           node --check public/assets/js/story-highlights.js
+          node --check public/assets/js/brand-showcase.js
           node --check public/assets/js/search-autocomplete.js
           node --check public/assets/js/categories-premium.js
           node --check public/assets/js/admin.js

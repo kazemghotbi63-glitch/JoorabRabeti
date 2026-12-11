@@ -51,6 +51,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
     exit;
 }
 
+/* مهمان فقط قیمت عمومی گروه regular را می‌بیند؛ تخفیف اختصاصی گروه‌های مشتری افشا نمی‌شود. */
+
 /* ============================================================
  * اعتبارسنجی ورودی
  * ============================================================ */
@@ -100,7 +102,7 @@ try {
     /* ============================================================
      * محاسبه قیمت
      * ============================================================ */
-    $userGroup = current_user_group();
+    $userGroup = is_customer_logged_in() ? current_user_group() : 'regular';
     $pricing   = PricingService::calculate(db(), $id, $qty, $userGroup);
     $groupData = PricingService::getGroup(db(), $userGroup);
 

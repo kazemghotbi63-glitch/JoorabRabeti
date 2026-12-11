@@ -332,6 +332,36 @@ final class SmsService
     /**
      * ایجاد Log اولیه
      */
+    /**
+     * Remove OTPs and credentials from the SMS audit payload without changing
+     * the variables sent to the SMS provider.
+     *
+     * @param array<string|int, mixed> $variables
+     * @return array<string|int, mixed>
+     */
+    public static function sanitizeLogVariables(array $variables): array
+    {
+        $safe = [];
+        foreach ($variables as $key => $value) {
+            $normalized = (string)$key;
+            $normalized = preg_replace('/([a-z0-9])([A-Z])/', '$1_$2', $normalized) ?? $normalized;
+            $normalized = strtolower($normalized);
+            $normalized = preg_replace('/[^a-z0-9]+/', '_', $normalized) ?? $normalized;
+            $normalized = trim($normalized, '_');
+
+            if (
+                preg_match('/(^|_)(code|otp|token|password|pass|pin|secret|api_key|authorization|credential|bearer)(_|$)/', $normalized) ||
+                str_contains($normalized, 'passcode')
+            ) {
+                continue;
+            }
+
+            $safe[$key] = $value;
+        }
+
+        return $safe;
+    }
+
     private static function createLog(
         ?int $userId,
         ?int $orderId,
@@ -355,8 +385,11 @@ final class SmsService
                 (?, ?, ?, ?, ?, ?, 'pending')
         ");
 
+        // کدهای یک‌بارمصرف و اسرار هرگز در لاگ پیامک ذخیره نشوند.
+        $safeVariables = self::sanitizeLogVariables($variables);
+
         $variablesJson = json_encode(
-            $variables,
+            $safeVariables,
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
         );
 

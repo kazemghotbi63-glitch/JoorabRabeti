@@ -9,18 +9,29 @@ if (!is_customer_logged_in()) { header('Location: /'); exit; }
 
 $db = db();
 $marketerId = (int)$_SESSION['customer_id'];
-$stmt = $db->prepare("SELECT referral_code FROM marketer_profiles WHERE user_id=? AND status='active' LIMIT 1");
+$stmt = $db->prepare("
+    SELECT mp.profile_type, mp.parent_marketer_id, mp.referral_code,
+           parent.referral_code AS parent_referral_code, parent.status AS parent_status
+    FROM marketer_profiles mp
+    LEFT JOIN marketer_profiles parent ON parent.user_id=mp.parent_marketer_id
+    WHERE mp.user_id=? AND mp.status='active' LIMIT 1
+");
 $stmt->execute([$marketerId]);
-$referralCode = (string)($stmt->fetchColumn() ?: '');
-if ($referralCode === '') { http_response_code(403); exit('دسترسی فقط برای بازاریاب فعال مجاز است.'); }
+$profile = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$profile) { http_response_code(403); exit('دسترسی فقط برای همکار فعال مجاز است.'); }
+$isAssistant = $profile['profile_type'] === 'assistant';
+$salesMarketerId = $isAssistant ? (int)$profile['parent_marketer_id'] : $marketerId;
+$referralCode = $isAssistant ? (string)($profile['parent_referral_code'] ?? '') : (string)$profile['referral_code'];
+if ($salesMarketerId < 1 || $referralCode === '' || ($isAssistant && $profile['parent_status'] !== 'active')) {
+    http_response_code(403);
+    exit('بازاریاب اصلی این دستیار فعال نیست.');
+}
 
 $activeCommissionPlan = $db->query("SELECT id FROM commission_plans WHERE status='active' ORDER BY version_no DESC LIMIT 1")->fetchColumn();
-$error = $activeCommissionPlan !== false ? '' : 'مدیر هنوز طرح پورسانت فعالی تعریف نکرده است؛ ثبت سفارش بازاریاب پس از فعال‌سازی طرح امکان‌پذیر می‌شود.';
+$hasActiveCommissionPlan = $activeCommissionPlan !== false;
+$error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
-    if ($activeCommissionPlan === false) {
-        $error = 'مدیر هنوز طرح پورسانت فعالی تعریف نکرده است؛ ثبت سفارش بازاریاب پس از فعال‌سازی طرح امکان‌پذیر می‌شود.';
-    } else {
     $buyerName = trim((string)($_POST['buyer_name'] ?? ''));
     $mobile = strtr(trim((string)($_POST['buyer_mobile'] ?? '')), ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9']);
     $mobile = preg_replace('/[\s\-]/', '', $mobile) ?? $mobile;
@@ -37,7 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'سبد فعلی حساب شما خالی نیست. ابتدا اقلام قبلی را بررسی و خالی کنید تا با سفارش مشتری مخلوط نشوند.';
         } else {
             $_SESSION['marketer_order_context'] = [
-                'marketer_id' => $marketerId,
+                'marketer_id' => $salesMarketerId,
+                'entered_by_marketer_id' => $marketerId,
                 'buyer_mobile' => $mobile,
                 'buyer_name' => $buyerName,
                 'started_at' => time(),
@@ -61,7 +73,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
     }
-    }
 }
 $h = static fn($v) => htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $pageTitle = 'ثبت سفارش برای مشتری';
@@ -69,7 +80,8 @@ $activeMenu = '';
 ob_start();
 ?>
 <main class="container" style="max-width:760px;margin:28px auto;padding:0 16px;direction:rtl">
- <header style="margin-bottom:18px"><p style="color:#9a7842;font-weight:800">پنل بازاریاب رابطی</p><h1>ثبت سفارش برای مشتری</h1><p>شما کالاها و نشانی را وارد می‌کنید؛ شماره موبایل مشتری باید با رمز یک‌بارمصرف پیامکی تأیید شود. سفارش و فاکتور به نام خود مشتری صادر می‌شود و پورسانت فروش به حساب شما منتسب خواهد شد.</p></header>
+ <header style="margin-bottom:18px"><p style="color:#9a7842;font-weight:800">پنل <?= $isAssistant ? 'دستیار بازاریاب' : 'بازاریاب' ?> رابطی</p><h1>ثبت سفارش برای مشتری</h1><p>شما کالاها و نشانی را وارد می‌کنید؛ شماره موبایل مشتری باید با رمز یک‌بارمصرف پیامکی تأیید شود. سفارش و فاکتور به نام خود مشتری صادر می‌شود و مالک فروش به بازاریاب اصلی منتسب خواهد شد.</p></header>
+ <?php if (!$hasActiveCommissionPlan): ?><div role="status" style="padding:12px;background:#fff8e8;color:#76551f;border-radius:12px;margin-bottom:14px">در حال حاضر طرح پورسانت فعالی وجود ندارد؛ سفارش ثبت می‌شود و انتساب فروش حفظ خواهد شد، اما تا زمان تصویب و فعال‌سازی طرح، کمیسیونی محاسبه یا تسویه نمی‌شود.</div><?php endif; ?>
  <?php if($error!==''): ?><div role="alert" style="padding:12px;background:#fff0ed;color:#963c31;border-radius:12px;margin-bottom:14px"><?= $h($error) ?></div><?php endif; ?>
  <form method="post" style="padding:20px;background:#fff;border:1px solid #e8dfd1;border-radius:16px;display:grid;gap:12px">
   <?= csrf_field() ?>

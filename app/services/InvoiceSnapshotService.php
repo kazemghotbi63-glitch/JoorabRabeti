@@ -72,8 +72,7 @@ final class InvoiceSnapshotService
             }
             $buyerType = (string)($tax['taxpayer_type'] ?? (($invoice['customer_type'] ?? 'real') === 'legal' ? 'legal' : 'individual'));
 
-            // Guest customers have no company/address-book record. Preserve the
-            // verified order delivery address in the immutable buyer snapshot.
+            // Guest buyers have no company address book; preserve the verified delivery snapshot.
             $buyerProvince = trim((string)($location['province'] ?? ''));
             $buyerCity = trim((string)($location['city'] ?? ''));
             $buyerAddress = trim((string)($location['address'] ?? ''));

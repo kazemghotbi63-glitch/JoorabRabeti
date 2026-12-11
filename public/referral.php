@@ -5,6 +5,7 @@ foreach ($__bp as $__b) { if (is_file($__b)) { require_once $__b; break; } }
 unset($__bp, $__b);
 require_once ROOT_PATH . '/config/database.php';
 require_once ROOT_PATH . '/config/auth.php';
+$db = db();
 
 $code = strtoupper(trim((string)($_GET['code'] ?? '')));
 if (!preg_match('/^[A-Z0-9]{6,24}$/', $code)) {
@@ -13,7 +14,7 @@ if (!preg_match('/^[A-Z0-9]{6,24}$/', $code)) {
     exit;
 }
 try {
-    $stmt = db()->prepare("SELECT user_id, referral_code FROM marketer_profiles WHERE referral_code=? AND status='active' LIMIT 1");
+    $stmt = db()->prepare("SELECT user_id, referral_code FROM marketer_profiles WHERE referral_code=? AND status='active' AND profile_type='marketer' LIMIT 1");
     $stmt->execute([$code]);
     $marketer = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$marketer) {

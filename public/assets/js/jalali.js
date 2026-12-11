@@ -110,3 +110,119 @@
     startOfWeek, endOfWeek, startOfMonth, endOfMonth, toFaDigits, toEnDigits, format, formatDateTime, weekLabel
   };
 })(window.BPM = window.BPM || {});
+
+
+/* ورودی‌های تاریخ در رابط کاربری شمسی‌اند؛ مقدار ارسالی به سرور همچنان ISO میلادی است. */
+(function () {
+  'use strict';
+  function installJalaliDateInputs() {
+    const J = window.BPM && window.BPM.jalali;
+    if (!J) return;
+
+    const digits = value => J.toEnDigits(String(value || '').trim());
+    const pad = value => String(value).padStart(2, '0');
+
+    function validJalali(y, m, d) {
+      return y >= 1200 && y <= 1600 && m >= 1 && m <= 12 && d >= 1 && d <= J.monthLength(y, m);
+    }
+
+    function parseDate(value) {
+      const input = digits(value).replace(/[.\-]/g, '/');
+      let match = input.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+      if (!match) return null;
+      const y = Number(match[1]), m = Number(match[2]), d = Number(match[3]);
+      if (y >= 1900) {
+        const iso = y + '-' + pad(m) + '-' + pad(d);
+        const date = new Date(y, m - 1, d, 12);
+        return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d ? iso : null;
+      }
+      if (!validJalali(y, m, d)) return null;
+      const iso = J.jalaliToISO(y, m, d);
+      const back = J.isoToJalali(iso);
+      return back.jy === y && back.jm === m && back.jd === d ? iso : null;
+    }
+
+    function formatDate(iso) {
+      return J.format(iso);
+    }
+
+    function enhance(input) {
+      if (input.dataset.jalaliEnhanced === '1') return;
+      const originalType = input.type;
+      if (originalType !== 'date' && originalType !== 'datetime-local') return;
+      const isDateTime = originalType === 'datetime-local';
+      const originalValue = input.value;
+      input.dataset.jalaliEnhanced = '1';
+      input.dataset.jalaliType = originalType;
+      input.type = 'text';
+      input.removeAttribute('min');
+      input.removeAttribute('max');
+      input.setAttribute('inputmode', 'numeric');
+      input.setAttribute('autocomplete', 'off');
+      input.setAttribute('spellcheck', 'false');
+      input.setAttribute('dir', 'ltr');
+      input.classList.add('jalali-date-input');
+      input.placeholder = isDateTime ? '۱۴۰۵/۰۹/۱۷ ۱۴:۳۰' : '۱۴۰۵/۰۹/۱۷';
+      input.title = isDateTime ? 'تاریخ شمسی و ساعت؛ نمونه ۱۴۰۵/۰۹/۱۷ ۱۴:۳۰' : 'تاریخ شمسی؛ نمونه ۱۴۰۵/۰۹/۱۷';
+
+      if (originalValue) {
+        const parts = originalValue.split('T');
+        const iso = parts[0];
+        if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+          input.value = formatDate(iso) + (isDateTime && parts[1] ? ' ' + J.toFaDigits(parts[1].slice(0, 5)) : '');
+        }
+      }
+
+      input.addEventListener('input', () => input.setCustomValidity(''));
+      input.addEventListener('blur', () => {
+        const raw = digits(input.value);
+        if (!raw) return;
+        const match = raw.match(/^(.*?)(?:T|\s+)(\d{1,2}:\d{2})$/);
+        const datePart = isDateTime ? (match ? match[1] : raw.replace(/[Tt].*$/, '')) : raw;
+        const iso = parseDate(datePart);
+        if (iso) {
+          input.value = formatDate(iso) + (isDateTime && match ? ' ' + J.toFaDigits(match[2]) : '');
+        }
+      });
+      input.addEventListener('change', () => input.setCustomValidity(''));
+    }
+
+    function prepareForm(form) {
+      const inputs = Array.from(form.querySelectorAll('input[data-jalali-enhanced="1"]'));
+      for (const input of inputs) {
+        const raw = digits(input.value);
+        if (!raw) continue;
+        const isDateTime = input.dataset.jalaliType === 'datetime-local';
+        const match = isDateTime ? raw.match(/^(.*?)(?:T|\s+)(\d{1,2}:\d{2})$/) : null;
+        const datePart = isDateTime ? (match ? match[1] : raw.replace(/[Tt].*$/, '')) : raw;
+        const iso = parseDate(datePart);
+        if (!iso || (isDateTime && !match)) {
+          input.setCustomValidity('تاریخ را به‌صورت شمسی و معتبر وارد کنید؛ نمونه: ۱۴۰۵/۰۹/۱۷' + (isDateTime ? ' ۱۴:۳۰' : ''));
+          input.reportValidity();
+          input.focus();
+          return false;
+        }
+        input.setCustomValidity('');
+        input.value = iso + (isDateTime ? 'T' + digits(match[2]) : '');
+      }
+      return true;
+    }
+
+    document.querySelectorAll('input[type="date"], input[type="datetime-local"]').forEach(enhance);
+    document.querySelectorAll('form').forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!prepareForm(form)) event.preventDefault();
+      }, true);
+    });
+
+    const style = document.createElement('style');
+    style.textContent = '.jalali-date-input{direction:ltr;text-align:left;unicode-bidi:plaintext;font-variant-numeric:tabular-nums}.jalali-date-input::placeholder{opacity:.65}';
+    document.head.appendChild(style);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', installJalaliDateInputs, { once: true });
+  } else {
+    installJalaliDateInputs();
+  }
+})();

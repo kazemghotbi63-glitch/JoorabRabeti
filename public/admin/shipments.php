@@ -71,8 +71,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 /* ─── فیلترها ─── */
 $filterStatus = trim((string)($_GET['status'] ?? ''));
-$filterFrom = trim((string)($_GET['from'] ?? ''));
-$filterTo = trim((string)($_GET['to'] ?? ''));
+$filterFromInput = trim((string)($_GET['from'] ?? ''));
+$filterToInput = trim((string)($_GET['to'] ?? ''));
+$filterFrom = $filterFromInput !== '' ? (jalali_input_to_gregorian($filterFromInput) ?? '') : '';
+$filterTo = $filterToInput !== '' ? (jalali_input_to_gregorian($filterToInput) ?? '') : '';
 
 $conditions = ["o.status IN ('shipped-pik', 'shipped-post', 'shipped-tipax', 'shipped-barbari', 'delivered', 'shipped')"];
 $params = [];
@@ -254,11 +256,11 @@ ob_start();
     </div>
     <div>
         <label>از تاریخ:</label>
-        <input type="date" name="from" value="<?= $h($filterFrom) ?>">
+        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= $h(jalali_input_value($filterFrom)) ?>">
     </div>
     <div>
         <label>تا تاریخ:</label>
-        <input type="date" name="to" value="<?= $h($filterTo) ?>">
+        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= $h(jalali_input_value($filterTo)) ?>">
     </div>
     <div style="display:flex; align-items:flex-end;">
         <button type="submit">فیلتر</button>
@@ -299,10 +301,10 @@ ob_start();
                     <tr>
                         <td><a href="/admin/order-detail?id=<?= (int)$s['id'] ?>" style="color:#0f172a; font-weight:600;"><?= $h($s['order_number']) ?></a></td>
                         <td><?= $h($s['customer_name']) ?><br><span dir="ltr" style="font-size:0.7rem; color:#94a3b8;"><?= $h($s['customer_mobile']) ?></span></td>
-                        <td style="text-transform:uppercase;"><?= $h($s['shipping_method'] ?? '—') ?></td>
+                        <td><?= $h(['peyk' => 'پیک', 'post' => 'پست', 'tipax' => 'تیپاکس', 'barbari' => 'باربری', 'in_person' => 'تحویل حضوری'][(string)($s['shipping_method'] ?? '')] ?? '—') ?></td>
                         <td><?= number_format((float)$s['total']) ?> ت</td>
                         <td><span class="badge-status <?= $badgeClass ?>"><?= $statusLabel ?></span></td>
-                        <td style="font-size:0.75rem; color:#64748b;"><?= $h($s['created_at']) ?></td>
+                        <td style="font-size:0.75rem; color:#64748b;"><?= $h(jdate_fa($s['created_at'], true)) ?></td>
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>

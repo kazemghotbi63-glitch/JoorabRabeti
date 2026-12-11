@@ -10,7 +10,7 @@ if (!class_exists('SmsService', false)) {
 final class OrderSmsService
 {
     /**
-     * ارسال پیامک تأیید پرداخت پس از تأیید مالی (Pattern 3040)
+     * ارسال پیامک تأیید سفارش پس از ثبت قطعی پرداخت (Pattern 3040)
      */
     public static function orderApproved(int $orderId, array $fin = []): array
     {
@@ -26,14 +26,9 @@ final class OrderSmsService
             throw new RuntimeException('شماره موبایل مشتری برای ارسال پیامک پیدا نشد.');
         }
 
-        $patternId = Setting::getInt('sms_pattern_order_approved', 3040);
-        if ($patternId <= 0) {
-            throw new RuntimeException('Pattern تأیید پرداخت تنظیم نشده است.');
-        }
-        $paymentSubmissionId = (int)($fin['payment_submission_id'] ?? 0);
-        $uniqueEvent = $paymentSubmissionId > 0
-            ? 'order_payment_confirmed_' . $paymentSubmissionId
-            : 'order_payment_confirmed_order_' . $orderId;
+        // The customer-provided approved template is fixed to 3040 (order, payment).
+        $patternId = 3040;
+        $uniqueEvent = 'order_confirmed_' . $orderId;
 
         if (self::alreadySent($orderId, $uniqueEvent, $patternId)) {
             return ['success' => true, 'skipped' => true, 'reason' => 'already_sent'];
@@ -42,7 +37,7 @@ final class OrderSmsService
         return SmsService::sendPattern(
             $mobile,
             $patternId,
-            self::orderApprovedVariables($order, $fin, $patternId),
+            self::orderApprovedVariables($order),
             (int)$order['user_id'],
             $orderId,
             $uniqueEvent
@@ -171,37 +166,23 @@ final class OrderSmsService
      */
     private static function resolveMobile(array $order): string
     {
-        $mobile = trim((string)($order['user_mobile'] ?? ''));
+        // The verified delivery/recipient mobile is the number the customer supplied at checkout.
+        $mobile = trim((string)($order['shipping_mobile'] ?? ''));
         if ($mobile !== '') {
             return $mobile;
         }
-        return trim((string)($order['shipping_mobile'] ?? ''));
+        return trim((string)($order['user_mobile'] ?? ''));
     }
 
     /**
-     * متغیرهای Pattern تأیید پرداخت ۳۰۴۰؛ نام‌ها دقیقاً مطابق پنل هستند.
+     * متغیرهای الگوی ۳۰۴۰ دقیقاً مطابق پنل پیامک: order و payment.
+     * payment مبلغ نهایی سفارش است، نه مبلغ یک قسط/تراکنش جزئی.
      */
-    private static function orderApprovedVariables(array $order, array $fin = [], int $patternId = 3040): array
+    private static function orderApprovedVariables(array $order): array
     {
-        if ($patternId === 3040) {
-            $payment = (float)($fin['payment_amount'] ?? $fin['paid'] ?? 0);
-            return [
-                'order'   => self::clamp(self::toEnglishDigits((string)$order['order_number']), 30),
-                'payment' => self::clamp(self::formatMoney($payment), 30),
-            ];
-        }
-
-        // Preserve the existing configured template contract (for example pattern 2685).
-        $paid = (float)($fin['paid'] ?? 0);
-        $remaining = (float)($fin['remaining'] ?? 0);
-        $statusText = $remaining > 0 ? 'بدهکار' : ($remaining < 0 ? 'بستانکار' : 'تسویه شده');
-
         return [
-            'ORDER'     => (string)$order['order_number'],
-            'DATE'      => self::jalaliDate(),
-            'PAID'      => self::formatMoney($paid),
-            'REMAINING' => self::formatMoney(abs($remaining)),
-            'STATUS'    => $statusText,
+            'order'   => self::clamp(self::toEnglishDigits((string)$order['order_number']), 30),
+            'payment' => self::clamp(self::formatMoney((float)($order['total'] ?? 0)), 30),
         ];
     }
 

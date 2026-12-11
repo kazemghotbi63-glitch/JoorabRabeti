@@ -1,21 +1,6 @@
 <?php
 /* ════ RABETI-CUSTOM-ORDER | نسخه: v4 | 2026-10-30 | جدیدترین نسخه (LATEST) ════ */
 
-/**
- * سفارش تولید اختصاصی — v4
- * تغییرات v4 نسبت به v3:
- *   • ⭐ به‌روزرسانی متن مراحل مطابق روال جدید ۱۱ مرحله‌ای
- *     (ثبت → تایید و پیش‌فاکتور → پیش‌پرداخت ۳۰٪ → نمونه → تایید نمونه →
- *      تسویه → تولید انبوه → کنترل کیفیت → ارسال → تحویل + فاکتور نهایی)
- *   • توافق‌نامه و کد ملی به مرحله‌ی «اختیاری» تبدیل شد (در صورت نیاز ادمین فعال می‌کند)
- *   • منطق ثبت درخواست کاملاً دست‌نخورده باقی مانده (طبق درخواست: «تا اینجا مشکلی نیست»)
- *
- * حفظ شده از v3:
- *   • ثبت سفارش فقط برای کاربران عضو (مهمان کارت ورود/ثبت‌نام می‌بیند)
- *   • پیش‌پرکردن نام/موبایل از پروفایل، نوار حساب کاربری، لینک پیگیری بدون کد
- *   • چند-آیتمی، ارجاع از صفحه محصول، آپلود طرح/لوگو (درگ‌اند‌دراپ)
- */
-
 declare(strict_types=1);
 
 /* Auto-detect bootstrap (local + host) */
@@ -42,7 +27,7 @@ $saved     = false;
 $trackCode = '';
 $trackUrl  = '';
 
-/* ── کاربر جاری (ثبت سفارش فقط برای اعضا) ── */
+/* کاربر جاری اختیاری است؛ سفارش اختصاصی برای مهمان هم با نام و موبایل ثبت می‌شود. */
 $uid = co_current_user_id();
 $profile = co_user_profile($uid);
 
@@ -101,10 +86,6 @@ if (!$oldItems) {
 
 /* ═══════════ پردازش (POST) — کاملاً محافظت‌شده ═══════════ */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    if ($uid === null) {
-        $errors['auth'] = 'ثبت سفارش اختصاصی فقط برای کاربران عضو است — ابتدا وارد حساب خود شوید یا ثبت‌نام کنید';
-    }
 
     if (!$errors) {
         try {
@@ -210,7 +191,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     : 'درخواست تولید اختصاصی')
                     . ' — ' . count($items) . ' ردیف، جمع ' . number_format($totalQty) . ' جفت'
                     . ($logo['path'] !== null ? ' — طرح/لوگو پیوست شد' : '')
-                    . ' — ثبت با حساب کاربری'
+                    . ' — ثبت با ' . ($uid !== null ? 'حساب کاربری' : 'مهمان')
             );
 
             /* ⭐ v5.1: ذخیره‌ی جمع کل جفت‌ها در ستون total_qty (اگر migration اجرا شده باشد) */
@@ -235,10 +216,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 /* خطای آپلود قبلاً در $errors ثبت شده */
             } elseif (co_is_missing_table($e)) {
                 $errors['general'] = 'جدول‌های ماژول هنوز ساخته نشده‌اند — فایل custom-order-schema-migration-v5.sql را یک‌بار در phpMyAdmin اجرا کنید';
-                $errors['debug']   = $e->getMessage();
+                error_log('[custom-order] schema error: ' . $e->getMessage());
             } else {
                 $errors['general'] = 'ثبت درخواست ممکن نشد — لطفاً دوباره تلاش کنید';
-                $errors['debug']   = $e->getMessage();
+                error_log('[custom-order] submission error: ' . $e->getMessage());
             }
         }
     }
@@ -276,56 +257,32 @@ ob_start();
             شماره پیگیری شما: <b class="coi-track"><?= $h($trackCode) ?></b>
         </p>
         <p class="section-sub" style="margin-bottom:24px;">
-            پیشرفت مراحل را هر لحظه در صفحه‌ی پیگیری ببینید — چون با حساب خودتان ثبت کرده‌اید،
-            این سفارش در «پیگیری سفارش اختصاصی» بدون وارد کردن کد هم فهرست می‌شود
+            پیشرفت مراحل را در صفحه‌ی پیگیری ببینید.
+            <?php if ($uid !== null): ?>
+                این سفارش در فهرست حساب کاربری شما هم نمایش داده می‌شود.
+            <?php else: ?>
+                برای پیگیری سفارش مهمان، کد پیگیری و شماره موبایلی را که ثبت کرده‌اید وارد کنید.
+            <?php endif; ?>
         </p>
         <a href="<?= $h($trackUrl) ?>" class="btn btn-orange">پیگیری مراحل سفارش ←</a>
         <a href="/" class="btn btn-ghost" style="margin-right:8px;">بازگشت به صفحه اصلی</a>
-    </div>
-
-<?php elseif ($uid === null): ?>
-
-    <?php if (isset($errors['auth']) || isset($errors['general'])): ?>
-        <div class="form-alert">⚠️ <?= $h($errors['auth'] ?? $errors['general']) ?></div>
-    <?php endif; ?>
-
-    <div class="empty-state co-auth-card">
-        <div class="empty-icon">🔐</div>
-        <h2>ثبت سفارش اختصاصی فقط برای کاربران عضو</h2>
-        <p class="section-sub" style="max-width:560px;">
-            برای اینکه بتوانید مراحل سفارش (پیش‌فاکتور، پیش‌پرداخت، تایید نمونه و تسویه) را آنلاین پیگیری کنید،
-            سفارش باید با حساب کاربری ثبت شود. ورود یا ثبت‌نام کمتر از یک دقیقه طول می‌کشد.
-        </p>
-        <div class="co-auth-benefits">
-            <span>✔ پیگیری آنلاین همه‌ی مراحل بدون وارد کردن کد</span>
-            <span>✔ مشاهده پیش‌فاکتور و آپلود رسید پیش‌پرداخت و تسویه</span>
-            <span>✔ تایید یا درخواست اصلاح نمونه از پنل پیگیری</span>
-            <span>✔ اتصال سفارش‌های قبلی (حتی مهمان) به حساب شما</span>
-        </div>
-        <button type="button" class="btn btn-orange" data-auth-open="login">ورود / ثبت‌نام ←</button>
-        <p class="field-hint" style="margin-top:12px;">
-            قبلاً به‌عنوان مهمان سفارش داده‌اید؟ پس از ورود، صفحه‌ی
-            <a href="/custom-order-track"><b>پیگیری سفارش اختصاصی</b></a>
-            را باز کنید و کد پیگیری + موبایل را وارد کنید تا سفارش به حساب شما متصل شود.
-        </p>
     </div>
 
 <?php else: ?>
 
     <?php if (isset($errors['general'])): ?>
         <div class="form-alert">⚠️ <?= $h($errors['general']) ?></div>
-        <?php if (!empty($errors['debug'])): ?>
-            <details class="co-debug">
-                <summary>جزئیات فنی خطا (اگر پشتیبانی خواست، همین را بفرستید)</summary>
-                <code dir="ltr"><?= $h($errors['debug']) ?></code>
-            </details>
-        <?php endif; ?>
     <?php endif; ?>
 
     <div class="coi-userbar">
         <span class="coi-userbar-ico" aria-hidden="true">👤</span>
-        ثبت با حساب کاربری شما<b><?= $profile['name'] !== '' ? ' — ' . $h($profile['name']) : '' ?></b>
-        <a href="/custom-order-track">پیگیری سفارش‌های من (بدون نیاز به کد) ←</a>
+        <?php if ($uid !== null): ?>
+            ثبت با حساب کاربری شما<b><?= $profile['name'] !== '' ? ' — ' . $h($profile['name']) : '' ?></b>
+            <a href="/custom-order-track">پیگیری سفارش‌های من (بدون نیاز به کد) ←</a>
+        <?php else: ?>
+            ثبت سفارش بدون ساخت حساب کاربری؛ برای پیگیری، کد سفارش و شماره موبایل را نگه دارید.
+            <a href="/custom-order-track">پیگیری سفارش با کد و موبایل ←</a>
+        <?php endif; ?>
     </div>
 
     <form class="co-form" id="coForm" method="post" action="" enctype="multipart/form-data" novalidate>
@@ -462,5 +419,5 @@ ob_start();
 <?php
 $content = ob_get_clean();
 // custom-order.css: قوانین فرم سفارش سفارشی — فقط صفحه custom-order
-$pageCss = ['/assets/css/custom-order.css?v=1005'];
+$pageCss = ['/assets/css/custom-order.css?v=1020'];
 require ROOT_PATH . '/views/layouts/main.php';

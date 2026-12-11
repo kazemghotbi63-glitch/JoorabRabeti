@@ -29,12 +29,11 @@ $success = isset($_GET['saved']) ? 'تغییرات با موفقیت ذخیره 
 $parseDate = static function ($value, string $label): ?string {
     $value = trim((string)$value);
     if ($value === '') return null;
-    $date = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $value);
-    $problems = DateTimeImmutable::getLastErrors();
-    if (!$date || ($problems !== false && ($problems['warning_count'] > 0 || $problems['error_count'] > 0))) {
-        throw new InvalidArgumentException($label . ' معتبر نیست.');
+    $date = jalali_input_to_gregorian($value, true);
+    if (!$date) {
+        throw new InvalidArgumentException($label . ' باید به شکل شمسی ۱۴۰۵/۰۹/۲۰ ۱۲:۰۰ وارد شود.');
     }
-    return $date->format('Y-m-d H:i:s');
+    return $date;
 };
 
 $validateLink = static function ($value): ?string {
@@ -250,11 +249,11 @@ ob_start();
                         </div>
                         <div class="ann-field">
                             <label>شروع نمایش (اختیاری)</label>
-                            <input type="datetime-local" name="starts_at" value="<?= $h($message['starts_at'] ? date('Y-m-d\TH:i',strtotime($message['starts_at'])) : '') ?>">
+                            <input type="text" inputmode="numeric" name="starts_at" placeholder="۱۴۰۵/۰۹/۲۰ ۱۲:۰۰" value="<?= $h(jalali_input_value((string)($message['starts_at'] ?? ''), true)) ?>">
                         </div>
                         <div class="ann-field">
                             <label>پایان نمایش (اختیاری)</label>
-                            <input type="datetime-local" name="ends_at" value="<?= $h($message['ends_at'] ? date('Y-m-d\TH:i',strtotime($message['ends_at'])) : '') ?>">
+                            <input type="text" inputmode="numeric" name="ends_at" placeholder="۱۴۰۵/۰۹/۲۰ ۱۲:۰۰" value="<?= $h(jalali_input_value((string)($message['ends_at'] ?? ''), true)) ?>">
                         </div>
                     </div>
                     <div class="ann-inline" style="margin-top:14px">
@@ -300,11 +299,11 @@ ob_start();
                     </div>
                     <div class="ann-field">
                         <label>شروع نمایش (اختیاری)</label>
-                        <input type="datetime-local" name="starts_at">
+                        <input type="text" inputmode="numeric" name="starts_at" placeholder="۱۴۰۵/۰۹/۲۰ ۱۲:۰۰">
                     </div>
                     <div class="ann-field">
                         <label>پایان نمایش (اختیاری)</label>
-                        <input type="datetime-local" name="ends_at">
+                        <input type="text" inputmode="numeric" name="ends_at" placeholder="۱۴۰۵/۰۹/۲۰ ۱۲:۰۰">
                     </div>
                 </div>
                 <div class="ann-inline" style="margin-top:14px"><button class="ann-btn" type="submit">افزودن پیام</button></div>

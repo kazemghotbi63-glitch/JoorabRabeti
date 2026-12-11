@@ -20,97 +20,15 @@ require_admin();
 $db = db();
 $h  = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 
-/* ─── ساخت جدول settings ─── */
+/* ساختار جداول فقط از طریق migration رسمی 087 مدیریت می‌شود؛ هیچ DDL در زمان نمایش صفحه اجرا نمی‌شود. */
 try {
-    $db->query("SELECT 1 FROM settings LIMIT 1");
-} catch (Throwable $e) {
-    $db->exec("CREATE TABLE IF NOT EXISTS settings (
-        `key` VARCHAR(80) PRIMARY KEY,
-        `value` TEXT NULL,
-        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-}
-
-/* ─── ساخت جدول وزن محصولات ─── */
-try {
-    $db->query("SELECT 1 FROM product_weights LIMIT 1");
-} catch (Throwable $e) {
-    $db->exec("CREATE TABLE IF NOT EXISTS product_weights (
-        product_id INT UNSIGNED NOT NULL PRIMARY KEY,
-        grams_per_unit INT UNSIGNED NOT NULL DEFAULT 0,
-        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-}
-
-/* ─── ساخت جدول منطقه‌بندی استان‌ها ─── */
-try {
-    $db->query("SELECT 1 FROM shipping_zones LIMIT 1");
-} catch (Throwable $e) {
-    $db->exec("CREATE TABLE IF NOT EXISTS shipping_zones (
-        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-        province VARCHAR(60) NOT NULL,
-        zone ENUM('near','far','very_far') NOT NULL DEFAULT 'far',
-        UNIQUE KEY uk_province (province)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-}
-
-/* ═══════════════════════════════════════════════════════════
-   Migration v3: پلکان + قوانین رایگان + ستون‌های snapshot
-   ═══════════════════════════════════════════════════════════ */
-
-/* ۱) جدول پلکان هزینه پست */
-try {
-    $db->query("SELECT 1 FROM shipping_post_tiers LIMIT 1");
-} catch (Throwable $e) {
-    $db->exec("CREATE TABLE IF NOT EXISTS shipping_post_tiers (
-        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-        min_amount BIGINT UNSIGNED NOT NULL DEFAULT 0,
-        max_amount BIGINT UNSIGNED NULL,
-        fee BIGINT UNSIGNED NOT NULL DEFAULT 0,
-        sort_order INT NOT NULL DEFAULT 0,
-        INDEX idx_min (min_amount)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-}
-
-/* ۲) جدول قوانین ارسال رایگان */
-try {
-    $db->query("SELECT 1 FROM shipping_free_rules LIMIT 1");
-} catch (Throwable $e) {
-    $db->exec("CREATE TABLE IF NOT EXISTS shipping_free_rules (
-        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-        rule_type ENUM('amount','unit') NOT NULL,
-        threshold BIGINT UNSIGNED NOT NULL DEFAULT 0,
-        unit_name VARCHAR(30) NULL,
-        methods_json VARCHAR(200) NOT NULL DEFAULT '[\"all\"]',
-        is_active TINYINT(1) NOT NULL DEFAULT 1,
-        sort_order INT NOT NULL DEFAULT 0,
-        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-}
-
-/* ۳) seed پلکان پیش‌فرض */
-try {
-    $cnt = (int)$db->query("SELECT COUNT(*) FROM shipping_post_tiers")->fetchColumn();
-    if ($cnt === 0) {
-        $db->exec("INSERT INTO shipping_post_tiers (min_amount, max_amount, fee, sort_order) VALUES
-            (0,       2000000, 200000, 1),
-            (2000000, 4000000, 250000, 2)");
+    foreach (['settings', 'product_weights', 'shipping_zones', 'shipping_post_tiers', 'shipping_free_rules'] as $requiredTable) {
+        $db->query("SELECT 1 FROM `{$requiredTable}` LIMIT 1");
     }
-} catch (Throwable $e) { /* نادیده */
-}
-
-/* ۴) ستون‌های snapshot در order_shipments */
-try {
-    $cols = $db->query("SHOW COLUMNS FROM order_shipments LIKE 'calc_mode'")->fetchAll();
-    if (!$cols) {
-        $db->exec("ALTER TABLE order_shipments
-            ADD COLUMN calc_mode VARCHAR(20) NULL DEFAULT NULL COMMENT 'free|tier|factor|weight|none',
-            ADD COLUMN calc_base_amount BIGINT UNSIGNED NULL DEFAULT NULL,
-            ADD COLUMN calc_tier_min BIGINT UNSIGNED NULL DEFAULT NULL,
-            ADD COLUMN calc_tier_max BIGINT UNSIGNED NULL DEFAULT NULL,
-            ADD COLUMN calc_free_rule_id INT UNSIGNED NULL DEFAULT NULL");
-    }
-} catch (Throwable $e) { /* نادیده */
+} catch (Throwable $e) {
+    error_log('[shipping-settings] schema not ready: ' . $e->getMessage());
+    http_response_code(503);
+    exit('ساختار تنظیمات ارسال آماده نیست. لطفاً Migration شماره 087 را اجرا کنید.');
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -125,14 +43,12 @@ $fields = [
     ['key' => 'ship_max_pairs_peyk', 'label' => 'حداکثر جفت برای پیک', 'type' => 'number', 'group' => 'محدودیت پیک'],
     ['key' => 'ship_fee_peyk_tehran',    'label' => 'هزینه پیک (تهران)',  'type' => 'number', 'group' => 'هزینه‌ها — پیک'],
     ['key' => 'ship_capacity_peyk',      'label' => 'ظرفیت پیک هر بازه',  'type' => 'number', 'group' => 'هزینه‌ها — پیک'],
-    ['key' => 'ship_fee_in_person',      'label' => 'هزینه حضوری',        'type' => 'number', 'group' => 'هزینه‌ها — حضوری'],
-    ['key' => 'ship_capacity_in_person', 'label' => 'ظرفیت حضوری هر بازه', 'type' => 'number', 'group' => 'هزینه‌ها — حضوری'],
+    ['key' => 'ship_capacity_in_person', 'label' => 'ظرفیت تحویل حضوری در هر بازه', 'type' => 'number', 'group' => 'ظرفیت تحویل حضوری'],
     ['key' => 'ship_fee_post_base',        'label' => 'هزینه ثابت پست (fallback)', 'type' => 'number', 'group' => 'هزینه‌ها — پست'],
     ['key' => 'ship_rate_post_tehran',     'label' => 'نرخ هر کیلو پست تهران',    'type' => 'number', 'group' => 'هزینه‌ها — پست'],
     ['key' => 'ship_rate_post_near',       'label' => 'نرخ هر کیلو پست نزدیک',    'type' => 'number', 'group' => 'هزینه‌ها — پست'],
     ['key' => 'ship_rate_post_far',        'label' => 'نرخ هر کیلو پست دور',      'type' => 'number', 'group' => 'هزینه‌ها — پست'],
     ['key' => 'ship_rate_post_very_far',   'label' => 'نرخ هر کیلو پست خیلی دور', 'type' => 'number', 'group' => 'هزینه‌ها — پست'],
-    ['key' => 'ship_capacity_post',        'label' => 'ظرفیت روزانه پست',         'type' => 'number', 'group' => 'هزینه‌ها — پست'],
     ['key' => 'ship_fee_tipax_base',       'label' => 'هزینه ثابت تیپاکس',           'type' => 'number', 'group' => 'هزینه‌ها — تیپاکس'],
     ['key' => 'ship_rate_tipax_tehran',    'label' => 'نرخ هر کیلو تیپاکس تهران',    'type' => 'number', 'group' => 'هزینه‌ها — تیپاکس'],
     ['key' => 'ship_rate_tipax_near',      'label' => 'نرخ هر کیلو تیپاکس نزدیک',    'type' => 'number', 'group' => 'هزینه‌ها — تیپاکس'],
@@ -146,21 +62,12 @@ $fields = [
     ['key' => 'ship_cutoff_time',            'label' => 'ساعت cutoff سفارش',        'type' => 'text',   'group' => 'زمان‌بندی'],
     ['key' => 'ship_prep_minutes_peyk',      'label' => 'آماده‌سازی پیک (دقیقه)',    'type' => 'number', 'group' => 'زمان‌بندی'],
     ['key' => 'ship_prep_minutes_in_person', 'label' => 'آماده‌سازی حضوری (دقیقه)', 'type' => 'number', 'group' => 'زمان‌بندی'],
-    ['key' => 'ship_prep_minutes_post',      'label' => 'آماده‌سازی پست (دقیقه)',   'type' => 'number', 'group' => 'زمان‌بندی'],
-    ['key' => 'ship_prep_minutes_tipax',     'label' => 'آماده‌سازی تیپاکس (دقیقه)', 'type' => 'number', 'group' => 'زمان‌بندی'],
-    ['key' => 'ship_prep_minutes_barbari',   'label' => 'آماده‌سازی باربری (دقیقه)', 'type' => 'number', 'group' => 'زمان‌بندی'],
     ['key' => 'ship_window_days',            'label' => 'پنجره نمایش (روز)',        'type' => 'number', 'group' => 'زمان‌بندی'],
     ['key' => 'ship_slot_peyk_1', 'label' => 'بازه ۱ پیک', 'type' => 'text', 'group' => 'بازه‌های پیک'],
     ['key' => 'ship_slot_peyk_2', 'label' => 'بازه ۲ پیک', 'type' => 'text', 'group' => 'بازه‌های پیک'],
     ['key' => 'ship_slot_peyk_3', 'label' => 'بازه ۳ پیک', 'type' => 'text', 'group' => 'بازه‌های پیک'],
     ['key' => 'ship_slot_in_person_1', 'label' => 'بازه ۱ حضوری', 'type' => 'text', 'group' => 'بازه‌های حضوری'],
     ['key' => 'ship_slot_in_person_2', 'label' => 'بازه ۲ حضوری', 'type' => 'text', 'group' => 'بازه‌های حضوری'],
-    ['key' => 'ship_post_hours_start',   'label' => 'شروع ساعات پست',   'type' => 'text', 'group' => 'ساعات سرویس‌های حمل'],
-    ['key' => 'ship_post_hours_end',     'label' => 'پایان ساعات پست',  'type' => 'text', 'group' => 'ساعات سرویس‌های حمل'],
-    ['key' => 'ship_tipax_hours_start',  'label' => 'شروع ساعات تیپاکس', 'type' => 'text', 'group' => 'ساعات سرویس‌های حمل'],
-    ['key' => 'ship_tipax_hours_end',    'label' => 'پایان ساعات تیپاکس', 'type' => 'text', 'group' => 'ساعات سرویس‌های حمل'],
-    ['key' => 'ship_barbari_hours_start', 'label' => 'شروع ساعات باربری', 'type' => 'text', 'group' => 'ساعات سرویس‌های حمل'],
-    ['key' => 'ship_barbari_hours_end',  'label' => 'پایان ساعات باربری', 'type' => 'text', 'group' => 'ساعات سرویس‌های حمل'],
     ['key' => 'site_announce', 'label' => 'متن نوار اعلان سایت', 'type' => 'text', 'group' => 'اعلان سایت'],
 ];
 
@@ -191,14 +98,12 @@ $defaults = [
     'ship_max_pairs_peyk' => '100',
     'ship_fee_peyk_tehran' => '80000',
     'ship_capacity_peyk' => '8',
-    'ship_fee_in_person' => '0',
     'ship_capacity_in_person' => '6',
     'ship_fee_post_base' => '20000',
     'ship_rate_post_tehran' => '15000',
     'ship_rate_post_near' => '20000',
     'ship_rate_post_far' => '30000',
     'ship_rate_post_very_far' => '45000',
-    'ship_capacity_post' => '20',
     'ship_fee_tipax_base' => '30000',
     'ship_rate_tipax_tehran' => '18000',
     'ship_rate_tipax_near' => '25000',
@@ -212,21 +117,12 @@ $defaults = [
     'ship_cutoff_time' => '16:00',
     'ship_prep_minutes_peyk' => '60',
     'ship_prep_minutes_in_person' => '120',
-    'ship_prep_minutes_post' => '180',
-    'ship_prep_minutes_tipax' => '120',
-    'ship_prep_minutes_barbari' => '240',
     'ship_window_days' => '7',
     'ship_slot_peyk_1' => '10:00-13:00',
     'ship_slot_peyk_2' => '13:00-16:00',
     'ship_slot_peyk_3' => '16:00-19:00',
     'ship_slot_in_person_1' => '10:00-13:00',
     'ship_slot_in_person_2' => '16:00-19:00',
-    'ship_post_hours_start' => '10:00',
-    'ship_post_hours_end' => '17:00',
-    'ship_tipax_hours_start' => '09:00',
-    'ship_tipax_hours_end' => '18:00',
-    'ship_barbari_hours_start' => '08:00',
-    'ship_barbari_hours_end' => '16:00',
     'site_announce' => 'ارسال رایگان برای سفارش‌های بالای ۱۰ میلیون تومان',
     'ship_mode_tier_enabled' => '0',
     'ship_mode_factor_enabled' => '0',

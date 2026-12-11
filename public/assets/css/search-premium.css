@@ -16,7 +16,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafb 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #fffdf9 100%);
   border-radius: 24px;
   padding: 6px;
   box-shadow:
@@ -106,7 +106,7 @@
 }
 
 .rp-search-input::placeholder {
-  color: #9aa6ad;
+  color: #9a8b78;
   font-weight: 400;
 }
 
@@ -306,7 +306,7 @@
   gap: 16px;
   padding: 14px 20px;
   margin-bottom: 22px;
-  background: linear-gradient(135deg, #f8fafb 0%, #eef4f5 100%);
+  background: linear-gradient(135deg, #f8fafb 0%, #f5ead1 100%);
   border-radius: 16px;
   border: 1px solid rgba(107, 74, 47, 0.08);
   box-shadow:

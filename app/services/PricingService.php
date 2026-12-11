@@ -46,6 +46,9 @@ final class PricingService
     /** مضرب گرد کردن قیمت (تومان) */
     private const ROUND_FACTOR = 1000;
 
+    /** Keep every priced item above zero even after rounding. */
+    private const MAX_DISCOUNT_PERCENT = 99.99;
+
     /** گروه‌هایی که تخفیف سطح می‌گیرند (پله‌ای برایشان اعمال نمی‌شود) */
     private const TIER_GROUP_CODES = ['bronze', 'silver', 'gold'];
 
@@ -71,7 +74,7 @@ final class PricingService
             self::$groupsCache[$row['code']] = [
                 'code'             => $row['code'],
                 'name'             => $row['name'],
-                'discount_percent' => (float)$row['discount_percent'],
+                'discount_percent' => self::normalizeDiscountPercent((float)$row['discount_percent']),
                 'min_purchase_jin' => (int)$row['min_purchase_jin'],
                 'sort_order'       => (int)$row['sort_order'],
             ];
@@ -148,7 +151,7 @@ final class PricingService
 
         return array_map(static fn($r) => [
             'min_qty'          => (int)$r['min_qty'],
-            'discount_percent' => (float)$r['discount_percent'],
+            'discount_percent' => self::normalizeDiscountPercent((float)$r['discount_percent']),
         ], $rows);
     }
 
@@ -165,7 +168,7 @@ final class PricingService
         if ($price <= 0) {
             return 0;
         }
-        return (int)(round($price / self::ROUND_FACTOR) * self::ROUND_FACTOR);
+        return max(self::ROUND_FACTOR, (int)(round($price / self::ROUND_FACTOR) * self::ROUND_FACTOR));
     }
 
     /* ═══════════════════════════════════════════════════════════════
@@ -212,8 +215,7 @@ final class PricingService
         /* ─── ۱) تخفیف سطح مشتری ─── */
         if ($isTierGroup && $group['discount_percent'] > 0) {
             $discountPercent = (float)$group['discount_percent'];
-            $rawPrice        = (int)round($basePrice * (1 - $discountPercent / 100));
-            $unitPrice       = self::roundPrice($rawPrice);
+            $unitPrice       = self::priceAfterDiscount($basePrice, $discountPercent);
             $source          = 'group';
 
             $customerMessage = sprintf(
@@ -234,8 +236,7 @@ final class PricingService
             }
 
             if ($tierApplied !== null && $discountPercent > 0) {
-                $rawPrice  = (int)round($basePrice * (1 - $discountPercent / 100));
-                $unitPrice = self::roundPrice($rawPrice);
+                $unitPrice = self::priceAfterDiscount($basePrice, $discountPercent);
                 $source    = 'tier';
 
                 $customerMessage = sprintf(
@@ -339,6 +340,27 @@ final class PricingService
         return $pairQty > 0 && $pairQty < self::CART_MIN_PAIR_QTY;
     }
     
+    /** Clamp persisted/configured discounts to a safe range. */
+    private static function normalizeDiscountPercent(float $percent): float
+    {
+        if (!is_finite($percent)) {
+            return 0.0;
+        }
+        return max(0.0, min(self::MAX_DISCOUNT_PERCENT, $percent));
+    }
+
+    /** Apply a discount without ever producing a free/zero-priced item. */
+    private static function priceAfterDiscount(int $basePrice, float $discountPercent): int
+    {
+        if ($basePrice <= 0) {
+            return 0;
+        }
+
+        $safePercent = self::normalizeDiscountPercent($discountPercent);
+        $rawPrice = max(1, (int)round($basePrice * (1 - $safePercent / 100)));
+        return min($basePrice, self::roundPrice($rawPrice));
+    }
+
     private static function formatPercent(float $p): string
     {
         $rounded = round($p, 2);

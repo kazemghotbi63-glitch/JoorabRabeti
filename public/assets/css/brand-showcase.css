@@ -1,0 +1,335 @@
+/* Rabeti — brand showcase: image-led cards with overlay */
+.r6-brand-showcase {
+  position: relative;
+  max-width: 1280px;
+  margin: 30px auto 38px;
+  padding: clamp(20px, 2.7vw, 32px);
+  border: 1px solid rgba(168, 138, 69, 0.28);
+  border-radius: 26px;
+  background:
+    radial-gradient(
+      ellipse at 12% 0%,
+      rgba(245, 234, 209, 0.68),
+      transparent 42%
+    ),
+    linear-gradient(135deg, #fffdf9 0%, #f8f1e7 56%, #f4ecdf 100%);
+  box-shadow: 0 16px 42px rgba(74, 44, 26, 0.08);
+  direction: rtl;
+  overflow: hidden;
+}
+.r6-brand-showcase:before {
+  content: "";
+  position: absolute;
+  inset: 0 8% auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(201, 169, 97, 0.75),
+    transparent
+  );
+}
+.r6-brand-showcase__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.r6-brand-showcase__heading {
+  min-width: 0;
+}
+.r6-brand-showcase__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #a4774e;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.r6-brand-showcase__eyebrow:before {
+  content: "";
+  width: 20px;
+  height: 1px;
+  background: #c9a961;
+}
+.r6-brand-showcase__heading h2 {
+  margin: 0 0 4px;
+  color: #4a2c1a;
+  font-size: clamp(19px, 2vw, 25px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.r6-brand-showcase__heading p {
+  margin: 0;
+  color: #887561;
+  font-size: 12px;
+  line-height: 1.9;
+}
+.r6-brand-showcase__controls {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 8px;
+  right: 8px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  direction: ltr;
+}
+.r6-brand-showcase__arrow {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  padding: 0;
+  pointer-events: auto;
+  border: 1px solid #e4d4c0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  color: #805a39;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    color 0.25s,
+    transform 0.25s;
+  box-shadow: 0 4px 12px rgba(74, 44, 26, 0.06);
+}
+.r6-brand-showcase__arrow:hover:not(:disabled) {
+  background: #6b4a2f;
+  color: #fff;
+  border-color: #6b4a2f;
+  transform: translateY(-2px);
+}
+.r6-brand-showcase__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.r6-brand-showcase__arrow[hidden] {
+  display: none !important;
+}
+
+.r6-brand-showcase__viewport {
+  position: relative;
+  overflow: hidden;
+  overflow-y: hidden;
+  direction: ltr;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  scroll-behavior: auto;
+  cursor: default;
+  touch-action: pan-y;
+  outline-offset: 5px;
+  mask-image: none;
+}
+.r6-brand-showcase__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.r6-brand-showcase__track {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: stretch;
+  gap: 16px;
+  width: max-content;
+  min-width: 100%;
+  padding: 5px 3px 12px;
+  direction: rtl;
+}
+
+/* کارت تمام‌عکس با overlay */
+.r6-brand-showcase__card {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 var(--r6-brand-card-width, clamp(220px, 23vw, 290px));
+  width: var(--r6-brand-card-width, clamp(220px, 23vw, 290px));
+  aspect-ratio: 4/5;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border: 1px solid rgba(168, 138, 69, 0.3);
+  border-radius: 20px;
+  background: linear-gradient(155deg, #3d2518, #2b1a10);
+  text-decoration: none;
+  box-shadow: 0 8px 22px rgba(76, 51, 29, 0.12);
+  transition:
+    transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.35s,
+    border-color 0.35s;
+}
+.r6-brand-showcase__card:hover,
+.r6-brand-showcase__card:focus-visible {
+  transform: translateY(-6px);
+  border-color: rgba(232, 199, 127, 0.85);
+  box-shadow: 0 20px 40px rgba(43, 26, 16, 0.28);
+  outline: none;
+}
+.r6-brand-showcase__image {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+}
+.r6-brand-showcase__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+    filter 0.4s;
+}
+.r6-brand-showcase__card:hover .r6-brand-showcase__image img {
+  transform: scale(1.07);
+  filter: saturate(1.08);
+}
+.r6-brand-showcase__fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 64px;
+  font-weight: 900;
+  color: #e8c77f;
+  background: radial-gradient(circle at 50% 35%, #5a3d28, #2b1a10 75%);
+}
+/* گرادیان خوانایی پایین کارت */
+.r6-brand-showcase__card:after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 0;
+  height: 58%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(24, 14, 8, 0.55) 45%,
+    rgba(24, 14, 8, 0.88)
+  );
+  pointer-events: none;
+}
+.r6-brand-showcase__name {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 0 16px;
+  text-align: right;
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.7;
+  color: #fdf6e9;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.r6-brand-showcase__link {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 16px 15px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #e8c77f;
+  line-height: 1.7;
+}
+.r6-brand-showcase__link span {
+  display: inline-block;
+  transition: transform 0.25s;
+}
+.r6-brand-showcase__card:hover .r6-brand-showcase__link span {
+  transform: translateX(-5px);
+}
+
+/* حالت گرید برای تعداد کم — با کلاس is-grid روی سکشن فعال می‌شود */
+.r6-brand-showcase.is-grid .r6-brand-showcase__controls {
+  display: none;
+}
+.r6-brand-showcase.is-grid .r6-brand-showcase__viewport {
+  overflow: visible;
+  mask-image: none;
+  cursor: default;
+}
+.r6-brand-showcase.is-grid .r6-brand-showcase__track {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+.r6-brand-showcase.is-grid .r6-brand-showcase__card {
+  flex: none;
+  width: auto;
+  max-width: 340px;
+  justify-self: stretch;
+}
+
+@media (max-width: 600px) {
+  .r6-brand-showcase {
+    margin: 20px 10px 27px;
+    padding: 17px 12px 14px;
+    border-radius: 19px;
+  }
+  .r6-brand-showcase__head {
+    margin-bottom: 13px;
+  }
+  .r6-brand-showcase__heading h2 {
+    font-size: 18px;
+  }
+  .r6-brand-showcase__heading p {
+    font-size: 10px;
+  }
+  .r6-brand-showcase__controls {
+    display: flex;
+    left: 5px;
+    right: 5px;
+    gap: 6px;
+  }
+  .r6-brand-showcase__arrow {
+    width: 34px;
+    height: 34px;
+    font-size: 22px;
+  }
+  .r6-brand-showcase__viewport {
+    mask-image: none;
+  }
+  .r6-brand-showcase__track {
+    gap: 11px;
+  }
+  .r6-brand-showcase__card {
+    border-radius: 16px;
+  }
+  .r6-brand-showcase__name {
+    font-size: 14px;
+    padding: 0 12px;
+  }
+  .r6-brand-showcase__link {
+    font-size: 10px;
+    padding: 3px 12px 12px;
+  }
+  .r6-brand-showcase.is-grid .r6-brand-showcase__track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+  .r6-brand-showcase.is-grid .r6-brand-showcase__card {
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r6-brand-showcase__card,
+  .r6-brand-showcase__arrow,
+  .r6-brand-showcase__image img,
+  .r6-brand-showcase__link span {
+    transition: none !important;
+  }
+  .r6-brand-showcase__viewport {
+    scroll-behavior: auto !important;
+  }
+}
