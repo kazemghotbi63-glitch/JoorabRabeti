@@ -26,6 +26,11 @@ $checks = [
     'guest checkout remains enabled in the existing cart page' =>
         str_contains($cartPage, '$isGuestCheckout = !$isCustomer || $isGuestAccount') &&
         str_contains($cartPage, 'checkout_verified_mobile'),
+    'guest cart subtotal is calculated from authoritative regular pricing' =>
+        str_contains($api, "PricingService::calculate($db, (int)$productId, (int)$qty, 'regular')"),
+    'guest cart count and floating summary appear only when items exist' =>
+        str_contains($layout, "elseif (!\$isAdmin && !empty(\$_SESSION['guest_cart'])") &&
+        str_contains($layout, "($isCustomer || $cartCount > 0)"),
 ];
 
 $failed = [];
