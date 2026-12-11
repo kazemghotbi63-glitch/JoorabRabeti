@@ -23,5 +23,5 @@
 
 /* Keep product cards steady while cart quantities and server prices update. */
 .rabeti-cart{min-height:40px;}
-.prod-card [data-price-box]{min-height:58px;display:flex;flex-direction:column;justify-content:center;}
+.prod-card [data-price-box]{min-height:58px;}
 .prod-card .prod-price-now,.prod-card [data-price-final]{white-space:nowrap;}
