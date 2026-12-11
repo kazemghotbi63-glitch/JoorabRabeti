@@ -139,24 +139,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $publishedAt = null;
             if ($dateInput !== '') {
-                // Admin enters Jalali date/time; the database continues storing Gregorian DATETIME.
-                $normalizedInput = str_replace(['—', 'T'], ' ', $dateInput);
-                $normalizedInput = preg_replace('/\s+/u', ' ', trim($normalizedInput)) ?? trim($normalizedInput);
-                if (
-                    preg_match('/^(\d{4}[\/\.-]\d{1,2}[\/\.-]\d{1,2})\s+((?:[01]\d|2[0-3]):[0-5]\d)$/', $normalizedInput, $dateParts)
-                    && (int)substr($dateParts[1], 0, 4) >= 1200
-                    && (int)substr($dateParts[1], 0, 4) <= 1599
-                ) {
-                    $gregorianDate = jalali_to_gregorian($dateParts[1]);
-                    if (!$gregorianDate) throw new RuntimeException('تاریخ شمسی انتشار معتبر نیست.');
-                    $publishedAt = $gregorianDate . ' ' . $dateParts[2] . ':00';
-                } else {
-                    // Accept the old ISO value during the transition, but show Jalali in the UI.
-                    $date = DateTime::createFromFormat('Y-m-d\TH:i', $normalizedInput)
-                        ?: DateTime::createFromFormat('Y-m-d H:i', $normalizedInput);
-                    if (!$date) throw new RuntimeException('تاریخ انتشار باید به شکل شمسی ۱۴۰۵/۰۹/۲۰ ۱۲:۰۰ وارد شود.');
-                    $publishedAt = $date->format('Y-m-d H:i:s');
-                }
+                $publishedAt = jalali_input_to_gregorian($dateInput, true);
+                if (!$publishedAt) throw new RuntimeException('تاریخ انتشار باید به شکل شمسی ۱۴۰۵/۰۹/۲۰ ۱۲:۰۰ وارد شود.');
             }
             if ($status === 'published' && !$publishedAt) $publishedAt = date('Y-m-d H:i:s');
             if ($status === 'scheduled' && (!$publishedAt || strtotime($publishedAt) <= time())) throw new RuntimeException('برای زمان‌بندی، تاریخ آینده وارد کنید.');
@@ -233,7 +217,7 @@ ob_start();
                 <aside>
                     <div class="mag-field"><label>دسته‌بندی</label><select name="category_id"><option value="">بدون دسته</option><?php foreach ($categories as $category): ?><option value="<?=(int)$category['id']?>" <?=(int)$article['category_id']===(int)$category['id']?'selected':''?>><?=$h($category['name'])?></option><?php endforeach; ?></select></div>
                     <div class="mag-field"><label>وضعیت</label><select name="status"><option value="draft" <?=$article['status']==='draft'?'selected':''?>>پیش‌نویس</option><option value="published" <?=$article['status']==='published'?'selected':''?>>منتشرشده</option><option value="scheduled" <?=$article['status']==='scheduled'?'selected':''?>>زمان‌بندی‌شده</option></select></div>
-                    <div class="mag-field"><label>زمان انتشار (شمسی)</label><input type="text" name="published_at" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۰ ۱۲:۰۰" value="<?=$article['published_at']?$h(str_replace(' — ', ' ', to_jalali((string)$article['published_at'], true))):''?>"><small>فرمت: سال/ماه/روز ساعت:دقیقه. برای انتشار فوری، وضعیت منتشرشده و زمان را خالی بگذارید.</small></div>
+                    <div class="mag-field"><label>زمان انتشار (شمسی)</label><input type="text" name="published_at" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۰ ۱۲:۰۰" value="<?=$h(jalali_input_value((string)($article['published_at'] ?? ''), true))?>"><small>فرمت: سال/ماه/روز ساعت:دقیقه. برای انتشار فوری، وضعیت منتشرشده و زمان را خالی بگذارید.</small></div>
                     <div class="mag-field"><label>نویسنده</label><input name="author_name" maxlength="120" value="<?=$h($article['author_name'])?>"></div>
                     <div class="mag-field"><label>تصویر شاخص (حداکثر ۴ مگابایت)</label><input type="file" name="cover_image" accept=".jpg,.jpeg,.png,.webp"><?php if ($article['cover_image']): ?><p><img src="<?=$h($article['cover_image'])?>" alt="" style="max-width:160px;max-height:90px;object-fit:cover"></p><?php endif; ?></div>
                     <div class="mag-field"><label>متن جایگزین تصویر</label><input name="cover_alt" maxlength="220" value="<?=$h($article['cover_alt'])?>"></div>
