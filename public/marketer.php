@@ -88,10 +88,20 @@ ob_start();
       <p>معرف بالادست: <?= $h($profile['parent_name'] ?: 'بدون معرف') ?></p>
       <p>کد اختصاصی شما: <strong dir="ltr"><?= $h($profile['referral_code']) ?></strong></p>
       <?php if($profile['status']==='active'): ?>
-        <label for="invite-link">پیوند دعوت دستیار / بازاریاب</label>
-        <input id="invite-link" readonly value="<?= $h(SITE_URL . '/marketer?ref=' . rawurlencode($profile['referral_code'])) ?>" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0">
-        <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('invite-link').value)" style="padding:10px 16px;border:0;border-radius:10px;background:#9a7842;color:#fff">کپی پیوند دعوت</button>
-      <?php else: ?><p>پس از تأیید مدیر، امکان دعوت زیرمجموعه فعال می‌شود.</p><?php endif; ?>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+          <div>
+            <label for="sales-link">پیوند معرفی برای خرید مشتری</label>
+            <input id="sales-link" readonly value="<?= $h(SITE_URL . '/referral?code=' . rawurlencode($profile['referral_code'])) ?>" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0">
+            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('sales-link').value)" style="padding:10px 16px;border:0;border-radius:10px;background:#9a7842;color:#fff">کپی لینک خرید</button>
+          </div>
+          <div>
+            <label for="invite-link">پیوند دعوت دستیار / بازاریاب</label>
+            <input id="invite-link" readonly value="<?= $h(SITE_URL . '/marketer?ref=' . rawurlencode($profile['referral_code'])) ?>" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0">
+            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('invite-link').value)" style="padding:10px 16px;border:0;border-radius:10px;background:#9a7842;color:#fff">کپی لینک همکاری</button>
+          </div>
+        </div>
+        <p>خرید مشتری از لینک اول به نام شما ثبت می‌شود. ثبت‌نام بازاریاب از لینک دوم فقط ساختار زیرمجموعه را مشخص می‌کند و بابت عضوگیری پورسانتی پرداخت نمی‌شود.</p>
+      <?php else: ?><p>پس از تأیید مدیر، امکان دعوت زیرمجموعه و معرفی خرید فعال می‌شود.</p><?php endif; ?>
     </section>
     <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff">
       <h2>زیرمجموعه‌های مستقیم (<?= count($children) ?>)</h2>
