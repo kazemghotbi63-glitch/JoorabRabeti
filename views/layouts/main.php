@@ -623,6 +623,15 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                 </div>
             </form>
 
+            <?php if (!$isAdmin): ?>
+                <nav class="r6-desktop-nav" aria-label="منوی اصلی">
+                    <a href="/products">محصولات</a>
+                    <a href="/smart-cart">خرید هوشمند</a>
+                    <a href="/custom-order">سفارش اختصاصی</a>
+                    <a href="/contact">ارتباط با ما</a>
+                </nav>
+            <?php endif; ?>
+
             <div class="header-left">
 
                 <a href="/cart" class="header-action-btn" title="سبد خرید" aria-label="سبد خرید">
