@@ -7,9 +7,9 @@ $needles = [
     "WHERE ip = ?",
     "success = 0",
     "NOW() - INTERVAL 15 MINUTE",
-    "rate_limit_exceeded('admin_login_mobile', $mobile, 5, 900)",
-    "rate_limit_exceeded('admin_login_ip', $ip, 15, 900)",
-    "rate_limit_hit('admin_login_mobile', $mobile)",
+    "rate_limit_exceeded('admin_login_mobile', \$mobile, 5, 900)",
+    "rate_limit_exceeded('admin_login_ip', \$ip, 15, 900)",
+    "rate_limit_hit('admin_login_mobile', \$mobile)",
     '[$mobile]',
 ];
 $missing = [];
