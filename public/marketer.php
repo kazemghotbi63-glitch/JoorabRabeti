@@ -104,7 +104,8 @@ ob_start();
 </main>
 <?php
 $content = ob_get_clean();
-$pageStyles = <<<'HTML'
+$pageContent = ob_get_clean();
+$styles = <<<'STYLE'
 <style>
 .marketer-wrap{max-width:980px;margin:32px auto;padding:0 16px;direction:rtl}
 .marketer-head{margin-bottom:22px}.marketer-head p:first-child{color:#9a7842;font-weight:800}
@@ -115,5 +116,6 @@ $pageStyles = <<<'HTML'
 .marketer-table{width:100%;border-collapse:collapse;min-width:420px}.marketer-table th,.marketer-table td{padding:11px;border-bottom:1px solid #eee7dc;text-align:right}
 @media(max-width:600px){.marketer-wrap{margin:18px auto}.marketer-panel{padding:16px;border-radius:14px}.marketer-head h1{font-size:23px}}
 </style>
-HTML;
+STYLE;
+$content = $styles . $pageContent;
 require ROOT_PATH . '/views/layouts/main.php';
