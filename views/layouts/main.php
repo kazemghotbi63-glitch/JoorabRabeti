@@ -641,11 +641,13 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                         <div class="header-user-vip" style="display: flex; align-items: center; gap: 8px;">
                             <span class="header-account-name"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
                             <a href="/account/profile" class="header-account-btn">پروفایل من</a>
+                            <a href="/marketer" class="header-account-btn">دعوت به همکاری</a>
 
 
                         </div>
                         <a href="/api/logout?t=<?= urlencode(logout_token()) ?>" class="header-account-logout">خروج</a>
                     <?php else: ?>
+                        <a href="/marketer" class="header-account-btn">دعوت به همکاری</a>
                         <button type="button" class="r-btn r-btn-outline auth-trigger" data-auth-open="login">
                             ورود / ثبت‌نام
                         </button>
@@ -768,6 +770,11 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 
             <?php endif; ?>
 
+
+            <a href="/marketer" class="r6-drawer-link">
+                <span class="r6-link-icon" aria-hidden="true">✦</span>
+                <span class="r6-link-text">دعوت به همکاری</span>
+            </a>
 
             <!-- مجله رابطی -->
             <a href="/magazine" class="r6-drawer-link">
