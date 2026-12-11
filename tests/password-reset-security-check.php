@@ -8,6 +8,13 @@ $checks = [
         'code_hash',
         'VALUES (?, ?, ?, ?, '', ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))',
     ],
+    'public/assets/js/app.js' => [
+        '!/^\\d{4}$/.test(p1)',
+    ],
+    'views/layouts/main.php' => [
+        'id="loginPassword" dir="ltr"',
+        'pattern="[0-9]{4}" maxlength="4"',
+    ],
     'public/api/forgot-password.php' => [
         'password_verify($code, (string)$candidate[\'code_hash\'])',
         'FOR UPDATE',
