@@ -73,6 +73,9 @@ jobs:
       - name: Test sales network portal and admin
         run: php tests/sales-network-portal-check.php
 
+      - name: Test referral order attribution
+        run: php tests/sales-referral-attribution-check.php
+
       - name: Test admin navigation accessibility
         run: php tests/admin-navigation-accessibility-check.php
 
