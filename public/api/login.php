@@ -112,8 +112,18 @@ if (!empty($_SESSION['guest_cart']) && is_array($_SESSION['guest_cart'])) {
     }
 }
 
+$pendingRef = strtoupper(trim((string)($_SESSION['pending_marketer_ref'] ?? '')));
+$pendingType = (string)($_SESSION['pending_marketer_type'] ?? '');
+$redirect = '/';
+if (in_array($pendingType, ['marketer', 'assistant'], true)) {
+    $redirect = '/marketer?type=' . rawurlencode($pendingType);
+    if ($pendingRef !== '' && preg_match('/^[A-Z0-9]{6,24}$/', $pendingRef)) {
+        $redirect .= '&ref=' . rawurlencode($pendingRef);
+    }
+}
 $respond([
     'ok' => true,
     'role' => 'customer',
-    'name' => (string)($_SESSION['customer_name'] ?? $login['name'] ?? 'کاربر')
+    'name' => (string)($_SESSION['customer_name'] ?? $login['name'] ?? 'کاربر'),
+    'redirect' => $redirect
 ]);
