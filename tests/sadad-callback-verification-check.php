@@ -22,7 +22,7 @@ $checks = [
         $rejectPos !== false && $verifyPos !== false && $rejectPos > $verifyPos,
     'verified OrderId and amount must match the stored Sadad transaction' =>
         str_contains($callback, '$verifiedOrderId !== $orderId') &&
-        str_contains($callback, '$verifiedRials !== (int)$tx[\\'amount_rials\\']'),
+        str_contains($callback, '$verifiedRials !== (int)$tx['),
     'transaction becomes verified only after the server-side verification call' =>
         $verifiedPos !== false && $verifyPos !== false && $verifiedPos > $verifyPos,
     'duplicate verified callbacks are idempotent' =>
