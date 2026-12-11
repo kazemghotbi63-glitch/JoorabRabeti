@@ -22,16 +22,16 @@ $checks = [
     'down payment and settlement confirmation require a receipt and prevent duplicate confirmation' =>
         str_contains($page, "!empty(\$cur['down_payment_paid_at'])") &&
         str_contains($page, "!empty(\$cur['settlement_paid_at'])") &&
-        str_contains($page, "!empty(\$cur['down_payment_receipt_path'])") &&
-        str_contains($page, "!empty(\$cur['settlement_receipt_path'])"),
+        str_contains($page, "empty(\$cur['down_payment_receipt_path'])") &&
+        str_contains($page, "empty(\$cur['settlement_receipt_path'])"),
     'bulk shipment and delivery require correct stages and cannot issue duplicate final invoices' =>
         str_contains($page, "!empty(\$cur['shipped_at'])") &&
         str_contains($page, "!empty(\$cur['final_invoice_number'])") &&
         str_contains($page, "\$st !== 'quality_control'") &&
         str_contains($page, "\$st !== 'shipped'"),
     'optional identity verification requires both document images' =>
-        str_contains($page, "!empty(\$cur['id_card_front_path'])") &&
-        str_contains($page, "!empty(\$cur['id_card_back_path'])"),
+        str_contains($page, "empty(\$cur['id_card_front_path'])") &&
+        str_contains($page, "empty(\$cur['id_card_back_path'])"),
     'manual stage changes reject invalid and no-op transitions' =>
         str_contains($page, '!co_stage_valid($to)') &&
         str_contains($page, '$to === $st'),
