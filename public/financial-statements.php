@@ -15,10 +15,12 @@ require_admin();
 $db = db();
 $h = static fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 $money = static fn($v) => number_format((int)$v) . ' تومان';
-$from = (string)($_GET['from'] ?? date('Y-m-01'));
-$to = (string)($_GET['to'] ?? date('Y-m-d'));
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) $from = date('Y-m-01');
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) $to = date('Y-m-d');
+$fromInput = trim((string)($_GET['from'] ?? ''));
+$toInput = trim((string)($_GET['to'] ?? ''));
+$from = $fromInput !== '' ? jalali_input_to_gregorian($fromInput) : null;
+$to = $toInput !== '' ? jalali_input_to_gregorian($toInput) : null;
+if (!$from) $from = date('Y-m-01');
+if (!$to) $to = date('Y-m-d');
 $toEnd = $to . ' 23:59:59';
 $journalTotals = $db->prepare("SELECT COALESCE(SUM(total_debit),0) debit,COALESCE(SUM(total_credit),0) credit,COUNT(*) journals
  FROM accounting_journals WHERE status='posted' AND journal_date BETWEEN ? AND ?");
@@ -85,8 +87,8 @@ ob_start();
     <p class="muted">فازهای ۰۶۸ و ۰۶۹ — گزارش بر مبنای اسناد posted و فیلدهای مالیاتی موجود در فاکتورها.</p>
     <div class="note"><b>محدودیت گزارش:</b> سود و زیان و تراز آزمایشی فقط بر اساس اسناد ثبت‌شده در دفتر کل محاسبه می‌شوند. تا وقتی افتتاحیه و اتصال همه رویدادهای قدیمی تکمیل و تطبیق نشده، این گزارش تصویر کامل و قطعی شرکت نیست. این صفحه هیچ صورتحسابی به سامانه مؤدیان ارسال نمی‌کند.</div>
     <form class="filters" method="get">
-        <div><label>از تاریخ میلادی</label><input type="date" name="from" value="<?= $h($from) ?>"></div>
-        <div><label>تا تاریخ میلادی</label><input type="date" name="to" value="<?= $h($to) ?>"></div>
+        <div><label>از تاریخ (شمسی)</label><input type="text" inputmode="numeric" name="from" placeholder="۱۴۰۵/۰۹/۰۱" value="<?= $h(jalali_input_value($from)) ?>"></div>
+        <div><label>تا تاریخ (شمسی)</label><input type="text" inputmode="numeric" name="to" placeholder="۱۴۰۵/۰۹/۳۰" value="<?= $h(jalali_input_value($to)) ?>"></div>
         <button>اعمال بازه</button>
     </form>
     <div class="cards">
