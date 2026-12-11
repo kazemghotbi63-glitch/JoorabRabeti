@@ -142,7 +142,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Admin enters Jalali date/time; the database continues storing Gregorian DATETIME.
                 $normalizedInput = str_replace(['—', 'T'], ' ', $dateInput);
                 $normalizedInput = preg_replace('/\s+/u', ' ', trim($normalizedInput)) ?? trim($normalizedInput);
-                if (preg_match('/^(\d{4}[\/\.-]\d{1,2}[\/\.-]\d{1,2})\s+((?:[01]\d|2[0-3]):[0-5]\d)$/', $normalizedInput, $dateParts)) {
+                if (
+                    preg_match('/^(\d{4}[\/\.-]\d{1,2}[\/\.-]\d{1,2})\s+((?:[01]\d|2[0-3]):[0-5]\d)$/', $normalizedInput, $dateParts)
+                    && (int)substr($dateParts[1], 0, 4) >= 1200
+                    && (int)substr($dateParts[1], 0, 4) <= 1599
+                ) {
                     $gregorianDate = jalali_to_gregorian($dateParts[1]);
                     if (!$gregorianDate) throw new RuntimeException('تاریخ شمسی انتشار معتبر نیست.');
                     $publishedAt = $gregorianDate . ' ' . $dateParts[2] . ':00';
