@@ -198,7 +198,7 @@ if ($step === 'reset') {
             if ($candidate && password_verify($code, (string)$candidate['code_hash'])) {
                 $consume = $db->prepare("
                     UPDATE password_resets
-                    SET used_at = NOW(), code_hash = NULL, code = NULL
+                    SET used_at = NOW(), code_hash = NULL
                     WHERE id = ? AND used_at IS NULL
                 ");
                 $consume->execute([(int)$candidate['id']]);
