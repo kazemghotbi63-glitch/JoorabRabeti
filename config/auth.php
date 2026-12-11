@@ -462,8 +462,8 @@ function register_customer(
     if (!preg_match('/^09\\d{9}$/', $mobile)) {
         return ['ok' => false, 'error' => 'شماره موبایل صحیح نیست.'];
     }
-    if (!preg_match('/^\\d{4}$/', $password)) {
-        return ['ok' => false, 'error' => 'رمز عبور باید دقیقاً ۴ رقم باشد.'];
+    if (!preg_match('/^\\d{4,}$/', $password)) {
+        return ['ok' => false, 'error' => 'رمز عبور باید حداقل ۴ رقم باشد.'];
     }
     if ($postalCode !== '' && (!ctype_digit($postalCode) || strlen($postalCode) !== 10)) {
         return ['ok' => false, 'error' => 'کد پستی باید ۱۰ رقم باشد.'];
@@ -733,8 +733,8 @@ function register_user_full(array $d): array
     if (!preg_match('/^09\\d{9}$/', $mobile)) {
         return ['ok' => false, 'error' => 'شماره موبایل صحیح نیست.'];
     }
-    if (!preg_match('/^\\d{4}$/', (string)($d['password'] ?? ''))) {
-        return ['ok' => false, 'error' => 'رمز عبور باید دقیقاً ۴ رقم باشد.'];
+    if (!preg_match('/^\\d{4,}$/', (string)($d['password'] ?? ''))) {
+        return ['ok' => false, 'error' => 'رمز عبور باید حداقل ۴ رقم باشد.'];
     }
     if (($d['password'] ?? '') !== ($d['password2'] ?? '')) {
         return ['ok' => false, 'error' => 'تکرار رمز عبور صحیح نیست.'];
