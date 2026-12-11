@@ -1,0 +1,102 @@
+<?php
+/* Customer-facing marketer application and referral dashboard. */
+$__bp = [__DIR__ . '/../sock-b2b/config/bootstrap.php', __DIR__ . '/../config/bootstrap.php'];
+foreach ($__bp as $__b) { if (is_file($__b)) { require_once $__b; break; } }
+unset($__bp, $__b);
+require_once ROOT_PATH . '/config/database.php';
+require_once ROOT_PATH . '/config/auth.php';
+
+if (!is_customer_logged_in()) {
+    $_SESSION['flash_error'] = 'برای درخواست همکاری ابتدا وارد حساب مشتری خود شوید.';
+    header('Location: /');
+    exit;
+}
+$db = db();
+$userId = (int)$_SESSION['customer_id'];
+$h = static function ($value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
+$error = '';
+$success = '';
+$prefillCode = strtoupper(trim((string)($_GET['ref'] ?? '')));
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['do'] ?? '') === 'apply') {
+    verify_csrf();
+    $referral = strtoupper(trim((string)($_POST['referral_code'] ?? '')));
+    if ($referral !== '' && !preg_match('/^[A-Z0-9]{6,24}$/', $referral)) {
+        $error = 'کد معرف معتبر نیست.';
+    } else {
+        try {
+            $db->beginTransaction();
+            $exists = $db->prepare("SELECT user_id FROM marketer_profiles WHERE user_id=? FOR UPDATE");
+            $exists->execute([$userId]);
+            if ($exists->fetchColumn()) throw new RuntimeException('برای حساب شما قبلاً درخواست بازاریابی ثبت شده است.');
+            $parentId = null;
+            if ($referral !== '') {
+                $parent = $db->prepare("SELECT user_id FROM marketer_profiles WHERE referral_code=? AND status='active' LIMIT 1 FOR UPDATE");
+                $parent->execute([$referral]);
+                $parentId = $parent->fetchColumn();
+                if (!$parentId || (int)$parentId === $userId) throw new RuntimeException('کد معرف پیدا نشد یا فعال نیست.');
+                $parentId = (int)$parentId;
+            }
+            $code = 'RB' . strtoupper(bin2hex(random_bytes(6)));
+            $insert = $db->prepare("INSERT INTO marketer_profiles (user_id, referral_code, parent_marketer_id, status) VALUES (?, ?, ?, 'pending')");
+            $insert->execute([$userId, $code, $parentId]);
+            $db->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, ip) VALUES (?, 'marketer.application.created', 'marketer', ?, ?)")
+                ->execute([$userId, $userId, (string)($_SERVER['REMOTE_ADDR'] ?? '')]);
+            $db->commit();
+            $success = 'درخواست همکاری ثبت شد و پس از تأیید مدیر فعال می‌شود.';
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) $db->rollBack();
+            $error = $e instanceof RuntimeException ? $e->getMessage() : 'ثبت درخواست انجام نشد. لطفاً دوباره تلاش کنید.';
+            if (!($e instanceof RuntimeException)) error_log('[marketer-application] ' . $e->getMessage());
+        }
+    }
+}
+$stmt = $db->prepare("SELECT mp.*, parent.full_name AS parent_name FROM marketer_profiles mp LEFT JOIN marketer_profiles pp ON pp.user_id=mp.parent_marketer_id LEFT JOIN users parent ON parent.id=pp.user_id WHERE mp.user_id=? LIMIT 1");
+$stmt->execute([$userId]);
+$profile = $stmt->fetch();
+$children = [];
+if ($profile) {
+    $stmt = $db->prepare("SELECT u.full_name, u.mobile, mp.status, mp.created_at FROM marketer_profiles mp JOIN users u ON u.id=mp.user_id WHERE mp.parent_marketer_id=? ORDER BY mp.created_at DESC LIMIT 100");
+    $stmt->execute([$userId]);
+    $children = $stmt->fetchAll();
+}
+$pageTitle = 'دعوت به همکاری';
+$activeMenu = '';
+ob_start();
+?>
+<main class="container" style="max-width:980px;margin:36px auto;padding:0 16px;direction:rtl">
+  <header style="margin-bottom:22px"><p style="color:#9a7842;font-weight:800">همکاری با رابطی</p><h1>دعوت به همکاری و بازاریابی</h1><p>با فروش واقعی محصولات رابطی پورسانت دریافت کنید. عضویت افراد جدید به‌تنهایی هیچ پورسانتی ندارد.</p></header>
+  <?php if($error!==''): ?><div role="alert" style="padding:12px;background:#fff0ed;border-radius:12px;color:#963c31"><?= $h($error) ?></div><?php endif; ?>
+  <?php if($success!==''): ?><div role="status" style="padding:12px;background:#edf8f0;border-radius:12px;color:#236b40"><?= $h($success) ?></div><?php endif; ?>
+  <?php if(!$profile): ?>
+    <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff">
+      <h2>درخواست عضویت در شبکه فروش</h2><p>اگر از طرف بازاریاب دیگری دعوت شده‌اید، کد معرف او را وارد کنید. در غیر این صورت این قسمت را خالی بگذارید.</p>
+      <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="apply">
+        <label for="referral_code">کد معرف (اختیاری)</label>
+        <input id="referral_code" name="referral_code" value="<?= $h($prefillCode) ?>" maxlength="24" autocomplete="off" style="display:block;width:100%;max-width:360px;padding:13px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0 16px">
+        <button type="submit" style="padding:13px 22px;border:0;border-radius:11px;background:#9a7842;color:#fff;font-weight:800">ثبت درخواست همکاری</button>
+      </form>
+    </section>
+  <?php else: ?>
+    <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff;margin-bottom:18px">
+      <h2>وضعیت همکاری: <?= $h(['pending'=>'در انتظار تأیید مدیر','active'=>'فعال','suspended'=>'معلق','closed'=>'بسته'][$profile['status']] ?? $profile['status']) ?></h2>
+      <p>معرف بالادست: <?= $h($profile['parent_name'] ?: 'بدون معرف') ?></p>
+      <p>کد اختصاصی شما: <strong dir="ltr"><?= $h($profile['referral_code']) ?></strong></p>
+      <?php if($profile['status']==='active'): ?>
+        <label for="invite-link">پیوند دعوت دستیار / بازاریاب</label>
+        <input id="invite-link" readonly value="<?= $h(SITE_URL . '/marketer?ref=' . rawurlencode($profile['referral_code'])) ?>" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0">
+        <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('invite-link').value)" style="padding:10px 16px;border:0;border-radius:10px;background:#9a7842;color:#fff">کپی پیوند دعوت</button>
+      <?php else: ?><p>پس از تأیید مدیر، امکان دعوت زیرمجموعه فعال می‌شود.</p><?php endif; ?>
+    </section>
+    <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff">
+      <h2>زیرمجموعه‌های مستقیم (<?= count($children) ?>)</h2>
+      <div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>نام</th><th>موبایل</th><th>وضعیت</th></tr></thead><tbody>
+      <?php foreach($children as $child): ?><tr><td><?= $h($child['full_name']) ?></td><td dir="ltr"><?= $h($child['mobile']) ?></td><td><?= $h(['pending'=>'در انتظار','active'=>'فعال','suspended'=>'معلق','closed'=>'بسته'][$child['status']] ?? $child['status']) ?></td></tr><?php endforeach; ?>
+      <?php if(!$children): ?><tr><td colspan="3">هنوز زیرمجموعه‌ای ثبت نشده است.</td></tr><?php endif; ?>
+      </tbody></table></div>
+    </section>
+  <?php endif; ?>
+</main>
+<?php
+$content = ob_get_clean();
+require ROOT_PATH . '/views/layouts/app.php';
