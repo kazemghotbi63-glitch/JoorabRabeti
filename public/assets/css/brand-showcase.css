@@ -79,7 +79,7 @@
   justify-content: space-between;
   gap: 8px;
   pointer-events: none;
-  direction: rtl;
+  direction: ltr;
 }
 .r6-brand-showcase__arrow {
   display: grid;
