@@ -14,7 +14,8 @@ $stmt->execute([$marketerId]);
 $referralCode = (string)($stmt->fetchColumn() ?: '');
 if ($referralCode === '') { http_response_code(403); exit('دسترسی فقط برای بازاریاب فعال مجاز است.'); }
 
-$error = '';
+$activeCommissionPlan = $db->query("SELECT id FROM commission_plans WHERE status='active' ORDER BY version_no DESC LIMIT 1")->fetchColumn();
+$error = $activeCommissionPlan !== false ? '' : 'مدیر هنوز طرح پورسانت فعالی تعریف نکرده است؛ ثبت سفارش بازاریاب پس از فعال‌سازی طرح امکان‌پذیر می‌شود.';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $buyerName = trim((string)($_POST['buyer_name'] ?? ''));
