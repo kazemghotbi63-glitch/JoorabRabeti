@@ -62,6 +62,8 @@ $checks = [
     'marketers and assistants see only their permitted order history with Jalali dates' =>
         str_contains($portal, 'WHERE o.entered_by_marketer_id=? AND o.sales_marketer_id=?') &&
         str_contains($portal, 'order_sales_network_snapshots') &&
+        str_contains($portal, 'operator_name') &&
+        str_contains($portal, 'ثبت‌کننده') &&
         str_contains($portal, 'to_jalali(') &&
         str_contains($portal, 'سفارش‌هایی که ثبت کرده‌اید'),
     'admin can distinguish assistant from lead marketer' =>
