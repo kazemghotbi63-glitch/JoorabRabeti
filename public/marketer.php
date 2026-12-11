@@ -11,7 +11,9 @@ if (!is_customer_logged_in()) {
     if ($incomingReferral !== '' && preg_match('/^[A-Z0-9]{6,24}$/', $incomingReferral)) {
         $_SESSION['pending_marketer_ref'] = $incomingReferral;
     }
-    $_SESSION['flash_error'] = 'برای درخواست همکاری ابتدا وارد حساب مشتری خود شوید؛ کد معرف شما حفظ شده است.';
+    $incomingType = (string)($_GET['type'] ?? 'marketer');
+    $_SESSION['pending_marketer_type'] = in_array($incomingType, ['marketer', 'assistant'], true) ? $incomingType : 'marketer';
+    $_SESSION['flash_error'] = 'برای همکاری، ابتدا وارد حساب خود شوید؛ کد معرفی و نوع همکاری شما حفظ شده است.';
     header('Location: /');
     exit;
 }
@@ -21,6 +23,8 @@ $h = static function ($value): string { return htmlspecialchars((string)$value, 
 $error = '';
 $success = '';
 $prefillCode = strtoupper(trim((string)($_GET['ref'] ?? $_SESSION['pending_marketer_ref'] ?? '')));
+$requestedProfileType = (string)($_GET['type'] ?? $_SESSION['pending_marketer_type'] ?? 'marketer');
+if (!in_array($requestedProfileType, ['marketer', 'assistant'], true)) $requestedProfileType = 'marketer';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['do'] ?? '') === 'request_withdrawal') {
     verify_csrf();
@@ -33,9 +37,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['do'] ?? '') === 'r
             throw new InvalidArgumentException('مبلغ، شماره شبای ۲۶ کاراکتری و نام صاحب حساب را صحیح وارد کنید.');
         }
         $db->beginTransaction();
-        $lock = $db->prepare("SELECT status FROM marketer_profiles WHERE user_id=? FOR UPDATE");
+        $lock = $db->prepare("SELECT status,profile_type FROM marketer_profiles WHERE user_id=? FOR UPDATE");
         $lock->execute([$userId]);
-        if ($lock->fetchColumn() !== 'active') throw new RuntimeException('فقط بازاریاب فعال می‌تواند درخواست برداشت ثبت کند.');
+        $lockedProfile = $lock->fetch(PDO::FETCH_ASSOC);
+        if (!$lockedProfile || $lockedProfile['status'] !== 'active' || $lockedProfile['profile_type'] !== 'marketer') {
+            throw new RuntimeException('درخواست برداشت فقط برای بازاریاب فعال مجاز است؛ دستیار از کیف پول بازاریاب اصلی استفاده نمی‌کند.');
+        }
         $balanceStmt = $db->prepare("SELECT COALESCE(SUM(CASE WHEN entry_type IN ('commission_credit','manual_adjustment') THEN amount ELSE -amount END),0) FROM marketer_wallet_entries WHERE marketer_id=?");
         $balanceStmt->execute([$userId]);
         $balance = (int)$balanceStmt->fetchColumn();
@@ -60,8 +67,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['do'] ?? '') === 'r
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['do'] ?? '') === 'apply') {
     verify_csrf();
     $referral = strtoupper(trim((string)($_POST['referral_code'] ?? '')));
-    if ($referral !== '' && !preg_match('/^[A-Z0-9]{6,24}$/', $referral)) {
-        $error = 'کد معرف معتبر نیست.';
+    $profileType = (string)($_POST['profile_type'] ?? $requestedProfileType);
+    if (!in_array($profileType, ['marketer', 'assistant'], true)) $profileType = 'marketer';
+    if (($profileType === 'assistant' && $referral === '') || ($referral !== '' && !preg_match('/^[A-Z0-9]{6,24}$/', $referral))) {
+        $error = $profileType === 'assistant' ? 'دستیار بازاریاب باید با کد دعوت یک بازاریاب فعال ثبت‌نام کند.' : 'کد معرف معتبر نیست.';
     } else {
         try {
             $db->beginTransaction();
@@ -70,20 +79,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['do'] ?? '') === 'a
             if ($exists->fetchColumn()) throw new RuntimeException('برای حساب شما قبلاً درخواست بازاریابی ثبت شده است.');
             $parentId = null;
             if ($referral !== '') {
-                $parent = $db->prepare("SELECT user_id FROM marketer_profiles WHERE referral_code=? AND status='active' LIMIT 1 FOR UPDATE");
+                $parent = $db->prepare("SELECT user_id FROM marketer_profiles WHERE referral_code=? AND status='active' AND profile_type='marketer' LIMIT 1 FOR UPDATE");
                 $parent->execute([$referral]);
                 $parentId = $parent->fetchColumn();
                 if (!$parentId || (int)$parentId === $userId) throw new RuntimeException('کد معرف پیدا نشد یا فعال نیست.');
                 $parentId = (int)$parentId;
             }
             $code = 'RB' . strtoupper(bin2hex(random_bytes(6)));
-            $insert = $db->prepare("INSERT INTO marketer_profiles (user_id, referral_code, parent_marketer_id, status) VALUES (?, ?, ?, 'pending')");
-            $insert->execute([$userId, $code, $parentId]);
+            $insert = $db->prepare("INSERT INTO marketer_profiles (user_id, referral_code, profile_type, parent_marketer_id, status) VALUES (?, ?, ?, ?, 'pending')");
+            $insert->execute([$userId, $code, $profileType, $parentId]);
             $db->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, ip) VALUES (?, 'marketer.application.created', 'marketer', ?, ?)")
                 ->execute([$userId, $userId, (string)($_SERVER['REMOTE_ADDR'] ?? '')]);
             $db->commit();
-            unset($_SESSION['pending_marketer_ref']);
-            $success = 'درخواست همکاری ثبت شد و پس از تأیید مدیر فعال می‌شود.';
+            unset($_SESSION['pending_marketer_ref'], $_SESSION['pending_marketer_type']);
+            $success = $profileType === 'assistant'
+                ? 'درخواست همکاری به‌عنوان دستیار بازاریاب ثبت شد و پس از تأیید مدیر فعال می‌شود.'
+                : 'درخواست همکاری به‌عنوان بازاریاب ثبت شد و پس از تأیید مدیر فعال می‌شود.';
         } catch (Throwable $e) {
             if ($db->inTransaction()) $db->rollBack();
             $error = $e instanceof RuntimeException ? $e->getMessage() : 'ثبت درخواست انجام نشد. لطفاً دوباره تلاش کنید.';
@@ -96,14 +107,14 @@ $stmt->execute([$userId]);
 $profile = $stmt->fetch();
 $children = [];
 if ($profile) {
-    $stmt = $db->prepare("SELECT u.full_name, u.mobile, mp.status, mp.created_at FROM marketer_profiles mp JOIN users u ON u.id=mp.user_id WHERE mp.parent_marketer_id=? ORDER BY mp.created_at DESC LIMIT 100");
+    $stmt = $db->prepare("SELECT u.full_name, u.mobile, mp.profile_type, mp.status, mp.created_at FROM marketer_profiles mp JOIN users u ON u.id=mp.user_id WHERE mp.parent_marketer_id=? ORDER BY mp.created_at DESC LIMIT 100");
     $stmt->execute([$userId]);
     $children = $stmt->fetchAll();
 }
 $walletBalance = 0;
 $availableBalance = 0;
 $withdrawals = [];
-if ($profile) {
+if ($profile && $profile['profile_type'] === 'marketer') {
     $balanceStmt = $db->prepare("SELECT COALESCE(SUM(CASE WHEN entry_type IN ('commission_credit','manual_adjustment') THEN amount ELSE -amount END),0) FROM marketer_wallet_entries WHERE marketer_id=?");
     $balanceStmt->execute([$userId]);
     $walletBalance = (int)$balanceStmt->fetchColumn();
@@ -124,20 +135,26 @@ ob_start();
   <?php if($success!==''): ?><div role="status" style="padding:12px;background:#edf8f0;border-radius:12px;color:#236b40"><?= $h($success) ?></div><?php endif; ?>
   <?php if(!$profile): ?>
     <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff">
-      <h2>درخواست عضویت در شبکه فروش</h2><p>اگر از طرف بازاریاب دیگری دعوت شده‌اید، کد معرف او را وارد کنید. در غیر این صورت این قسمت را خالی بگذارید.</p>
+      <h2>درخواست همکاری با رابطی</h2><p>بازاریاب می‌تواند با یا بدون معرف درخواست همکاری بدهد؛ دستیار بازاریاب فقط با کد دعوت بازاریاب فعال ثبت‌نام می‌کند.</p>
       <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="apply">
-        <label for="referral_code">کد معرف (اختیاری)</label>
+        <label for="profile_type">نوع همکاری</label>
+        <select id="profile_type" name="profile_type" required style="display:block;width:100%;max-width:360px;padding:13px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0 16px">
+          <option value="marketer" <?= $requestedProfileType === 'marketer' ? 'selected' : '' ?>>بازاریاب</option>
+          <option value="assistant" <?= $requestedProfileType === 'assistant' ? 'selected' : '' ?>>دستیار بازاریاب</option>
+        </select>
+        <label for="referral_code">کد معرفی / دعوت <?= $requestedProfileType === 'assistant' ? '(الزامی)' : '(اختیاری)' ?></label>
         <input id="referral_code" name="referral_code" value="<?= $h($prefillCode) ?>" maxlength="24" autocomplete="off" style="display:block;width:100%;max-width:360px;padding:13px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0 16px">
         <button type="submit" style="padding:13px 22px;border:0;border-radius:11px;background:#9a7842;color:#fff;font-weight:800">ثبت درخواست همکاری</button>
       </form>
     </section>
   <?php else: ?>
     <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff;margin-bottom:18px">
-      <h2>وضعیت همکاری: <?= $h(['pending'=>'در انتظار تأیید مدیر','active'=>'فعال','suspended'=>'معلق','closed'=>'بسته'][$profile['status']] ?? $profile['status']) ?></h2>
-      <p>معرف بالادست: <?= $h($profile['parent_name'] ?: 'بدون معرف') ?></p>
-      <p>کد اختصاصی شما: <strong dir="ltr"><?= $h($profile['referral_code']) ?></strong></p>
+      <h2>وضعیت همکاری: <?= $h(['pending'=>'در انتظار تأیید مدیر','active'=>'فعال','suspended'=>'معلق','closed'=>'بسته'][$profile['status']] ?? $profile['status']) ?> — <?= $profile['profile_type'] === 'assistant' ? 'دستیار بازاریاب' : 'بازاریاب' ?></h2>
+      <p>بازاریاب اصلی / معرف: <?= $h($profile['parent_name'] ?: 'بدون معرف') ?></p>
+      <?php if ($profile['profile_type'] === 'marketer'): ?><p>کد اختصاصی شما: <strong dir="ltr"><?= $h($profile['referral_code']) ?></strong></p><?php endif; ?>
       <?php if($profile['status']==='active'): ?>
         <p><a href="/marketer/order" style="display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:11px;background:#9a7842;color:#fff;text-decoration:none;font-weight:800">ثبت سفارش برای مشتری</a></p>
+        <?php if ($profile['profile_type'] === 'marketer'): ?>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
           <div>
             <label for="sales-link">پیوند معرفی برای خرید مشتری</label>
@@ -145,15 +162,23 @@ ob_start();
             <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('sales-link').value)" style="padding:10px 16px;border:0;border-radius:10px;background:#9a7842;color:#fff">کپی لینک خرید</button>
           </div>
           <div>
-            <label for="invite-link">پیوند دعوت دستیار / بازاریاب</label>
-            <input id="invite-link" readonly value="<?= $h(SITE_URL . '/marketer?ref=' . rawurlencode($profile['referral_code'])) ?>" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0">
-            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('invite-link').value)" style="padding:10px 16px;border:0;border-radius:10px;background:#9a7842;color:#fff">کپی لینک همکاری</button>
+            <label for="assistant-invite-link">پیوند دعوت دستیار بازاریاب</label>
+            <input id="assistant-invite-link" readonly value="<?= $h(SITE_URL . '/marketer?ref=' . rawurlencode($profile['referral_code']) . '&type=assistant') ?>" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0">
+            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('assistant-invite-link').value)" style="padding:10px 16px;border:0;border-radius:10px;background:#9a7842;color:#fff">کپی لینک دعوت دستیار</button>
+          </div>
+          <div>
+            <label for="marketer-invite-link">پیوند دعوت بازاریاب زیرمجموعه</label>
+            <input id="marketer-invite-link" readonly value="<?= $h(SITE_URL . '/marketer?ref=' . rawurlencode($profile['referral_code']) . '&type=marketer') ?>" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0">
+            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('marketer-invite-link').value)" style="padding:10px 16px;border:0;border-radius:10px;background:#9a7842;color:#fff">کپی لینک دعوت بازاریاب</button>
           </div>
         </div>
-        <p>خرید مشتری از لینک اول به نام شما ثبت می‌شود. ثبت‌نام بازاریاب از لینک دوم فقط ساختار زیرمجموعه را مشخص می‌کند و بابت عضوگیری پورسانتی پرداخت نمی‌شود.</p>
-      <?php else: ?><p>پس از تأیید مدیر، امکان دعوت زیرمجموعه و معرفی خرید فعال می‌شود.</p><?php endif; ?>
+        <p>خرید مشتری از لینک معرفی به نام شما ثبت می‌شود. دستیار فقط سفارش را از طرف شما ثبت می‌کند؛ پورسانت مستقیم به حساب بازاریاب اصلی تعلق می‌گیرد و بابت عضوگیری پورسانتی پرداخت نمی‌شود.</p>
+        <?php else: ?>
+          <p>دسترسی دستیار محدود به ثبت سفارش برای مشتری است. پورسانت فروش به بازاریاب اصلی منتسب می‌شود و دستیار امکان برداشت یا دعوت زیرمجموعه ندارد.</p>
+        <?php endif; ?>
+      <?php else: ?><p>پس از تأیید مدیر، امکانات متناسب با نقش همکاری فعال می‌شود.</p><?php endif; ?>
     </section>
-    <?php if($profile['status']==='active'): ?>
+    <?php if($profile['status']==='active' && $profile['profile_type'] === 'marketer'): ?>
     <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff;margin-bottom:18px">
       <h2>کیف پول و درخواست برداشت</h2>
       <p>موجودی دفترکل: <strong><?= number_format($walletBalance) ?> تومان</strong> — قابل درخواست: <strong><?= number_format($availableBalance) ?> تومان</strong></p>
@@ -171,13 +196,15 @@ ob_start();
       </tbody></table></div>
     </section>
     <?php endif; ?>
+    <?php if ($profile['profile_type'] === 'marketer'): ?>
     <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff">
       <h2>زیرمجموعه‌های مستقیم (<?= count($children) ?>)</h2>
       <div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>نام</th><th>موبایل</th><th>وضعیت</th></tr></thead><tbody>
-      <?php foreach($children as $child): ?><tr><td><?= $h($child['full_name']) ?></td><td dir="ltr"><?= $h($child['mobile']) ?></td><td><?= $h(['pending'=>'در انتظار','active'=>'فعال','suspended'=>'معلق','closed'=>'بسته'][$child['status']] ?? $child['status']) ?></td></tr><?php endforeach; ?>
+      <?php foreach($children as $child): ?><tr><td><?= $h($child['full_name']) ?></td><td dir="ltr"><?= $h($child['mobile']) ?></td><td><?= $child['profile_type'] === 'assistant' ? 'دستیار' : 'بازاریاب' ?> — <?= $h(['pending'=>'در انتظار','active'=>'فعال','suspended'=>'معلق','closed'=>'بسته'][$child['status']] ?? $child['status']) ?></td></tr><?php endforeach; ?>
       <?php if(!$children): ?><tr><td colspan="3">هنوز زیرمجموعه‌ای ثبت نشده است.</td></tr><?php endif; ?>
       </tbody></table></div>
     </section>
+    <?php endif; ?>
   <?php endif; ?>
 </main>
 <?php
