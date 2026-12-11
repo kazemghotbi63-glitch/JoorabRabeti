@@ -166,7 +166,7 @@ elseif (!$isAdmin && !empty($_SESSION['guest_cart']) && is_array($_SESSION['gues
 }
 
 $layoutPageName = basename($_SERVER['PHP_SELF'] ?? '');
-$showDesktopCart = !$isAdmin && $cartCount > 0 && !in_array($layoutPageName, [
+$showDesktopCart = !$isAdmin && !in_array($layoutPageName, [
     'cart.php',
     'checkout.php',
     'payment.php',
@@ -645,18 +645,14 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                 <div class="header-account">
                     <?php if ($isAdmin): ?>
                         <a href="/admin" class="header-account-btn">پنل مدیریت</a>
-                        <a href="/admin/logout?t=<?= urlencode(logout_token()) ?>" class="header-account-logout">خروج</a>
                     <?php elseif ($isCustomer): ?>
                         <div class="header-user-vip" style="display: flex; align-items: center; gap: 8px;">
                             <span class="header-account-name"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
                             <a href="/account/profile" class="header-account-btn">پروفایل من</a>
-                            <a href="/marketer" class="header-account-btn">دعوت به همکاری</a>
 
 
                         </div>
-                        <a href="/api/logout?t=<?= urlencode(logout_token()) ?>" class="header-account-logout">خروج</a>
                     <?php else: ?>
-                        <a href="/marketer" class="header-account-btn">دعوت به همکاری</a>
                         <button type="button" class="r-btn r-btn-outline auth-trigger" data-auth-open="login">
                             ورود / ثبت‌نام
                         </button>
@@ -1088,7 +1084,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <div class="form-field">
                         <label for="loginPassword">رمز عبور (EN)</label>
                         <input type="password" name="password" id="loginPassword" dir="ltr"
-                            autocomplete="current-password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="دقیقاً ۴ رقم" required>
+                            autocomplete="current-password" inputmode="numeric" pattern="[0-9]{4,}" minlength="4" placeholder="حداقل ۴ رقم" required>
                     </div>
 
                     <button type="button" class="auth-forgot-link" id="forgotLink">
@@ -1132,7 +1128,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <div class="form-field">
                         <label>رمز عبور <i>*</i></label>
                         <input type="password" name="password" dir="ltr"
-                            autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="دقیقاً ۴ رقم" required>
+                            autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4,}" minlength="4" placeholder="دقیقاً ۴ رقم" required>
                     </div>
 
                     <div class="form-field">
