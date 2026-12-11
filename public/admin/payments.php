@@ -419,6 +419,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fin = $reconcile(
                 (int)$sub['invoice_id']
             );
+            $fin['payment_submission_id'] = $subId;
+            $fin['payment_amount'] = $actual;
 
             /* تاریخچه — با ستون‌های واقعی جدول */
             $db->prepare("
