@@ -20,6 +20,16 @@ require_once ROOT_PATH . '/config/auth.php';
 require_admin();
 
 $db = db();
+/* باز کردن صفحه مشتریان، اعلان‌های فعلی را دیده‌شده علامت می‌زند؛ وضعیت تأیید تغییر نمی‌کند. */
+try {
+    $seenCustomerId = (int)$db->query("SELECT COALESCE(MAX(id), 0) FROM companies")->fetchColumn();
+    $_SESSION['admin_seen_customer_id'] = max(
+        (int)($_SESSION['admin_seen_customer_id'] ?? 0),
+        $seenCustomerId
+    );
+} catch (Throwable $e) {
+    error_log('[admin-customers-seen] ' . $e->getMessage());
+}
 $newCustomerCount = 0;
 try {
     $seenStmt = $db->prepare("SELECT value FROM settings WHERE `key` = ? LIMIT 1");
