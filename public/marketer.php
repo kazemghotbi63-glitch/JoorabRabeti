@@ -122,6 +122,7 @@ if ($profile && $profile['status'] === 'active') {
         $orderStmt = $db->prepare("
             SELECT o.order_number, o.status, o.total, o.created_at, o.commission_plan_id,
                    buyer.full_name AS buyer_name,
+                   (SELECT operator.full_name FROM users operator WHERE operator.id=o.entered_by_marketer_id LIMIT 1) AS operator_name,
                    (SELECT i.status FROM invoices i WHERE i.order_id=o.id ORDER BY i.id DESC LIMIT 1) AS payment_status,
                    (SELECT i.paid_total FROM invoices i WHERE i.order_id=o.id ORDER BY i.id DESC LIMIT 1) AS paid_total
             FROM orders o
@@ -135,6 +136,7 @@ if ($profile && $profile['status'] === 'active') {
         $orderStmt = $db->prepare("
             SELECT o.order_number, o.status, o.total, o.created_at, o.commission_plan_id,
                    buyer.full_name AS buyer_name,
+                   (SELECT operator.full_name FROM users operator WHERE operator.id=o.entered_by_marketer_id LIMIT 1) AS operator_name,
                    (SELECT i.status FROM invoices i WHERE i.order_id=o.id ORDER BY i.id DESC LIMIT 1) AS payment_status,
                    (SELECT i.paid_total FROM invoices i WHERE i.order_id=o.id ORDER BY i.id DESC LIMIT 1) AS paid_total,
                    (SELECT COALESCE(SUM(sc.amount),0) FROM sales_commissions sc WHERE sc.order_id=o.id AND sc.marketer_id=?) AS marketer_commission
@@ -157,6 +159,10 @@ $orderStatusLabels = [
     'processing' => 'در حال آماده‌سازی',
     'ready_to_ship' => 'آماده ارسال',
     'shipped' => 'ارسال‌شده',
+    'shipped-pik' => 'تحویل به پیک',
+    'shipped-post' => 'تحویل به پست',
+    'shipped-tipax' => 'تحویل به تیپاکس',
+    'shipped-barbari' => 'تحویل به باربری',
     'delivered' => 'تحویل‌شده',
     'cancelled' => 'لغوشده',
     'expired' => 'منقضی‌شده',
@@ -240,12 +246,13 @@ ob_start();
       <p>در این فهرست، دستیار فقط سفارش‌های ثبت‌شده توسط خودش و بازاریاب سفارش‌های منتسب به زنجیره فروش خودش را می‌بیند.</p>
       <div style="overflow:auto">
         <table style="width:100%;border-collapse:collapse;min-width:760px">
-          <thead><tr><th>شماره سفارش</th><th>مشتری</th><th>مبلغ (تومان)</th><th>وضعیت سفارش</th><th>پرداخت</th><th>پورسانت</th><th>تاریخ</th></tr></thead>
+          <thead><tr><th>شماره سفارش</th><th>مشتری</th><th>ثبت‌کننده</th><th>مبلغ (تومان)</th><th>وضعیت سفارش</th><th>پرداخت</th><th>پورسانت</th><th>تاریخ</th></tr></thead>
           <tbody>
           <?php foreach($orders as $order): ?>
             <tr>
               <td dir="ltr"><?= $h($order['order_number']) ?></td>
               <td><?= $h($order['buyer_name']) ?></td>
+              <td><?= $h($order['operator_name'] ?? '—') ?></td>
               <td><?= number_format((int)$order['total']) ?></td>
               <td><?= $h($orderStatusLabels[$order['status']] ?? $order['status']) ?></td>
               <td><?= $h($paymentStatusLabels[$order['payment_status'] ?? ''] ?? 'ثبت‌نشده') ?></td>
@@ -263,7 +270,7 @@ ob_start();
               <td><?= $h(to_jalali((string)$order['created_at'], true)) ?></td>
             </tr>
           <?php endforeach; ?>
-          <?php if (!$orders): ?><tr><td colspan="7">هنوز سفارشی برای نمایش وجود ندارد.</td></tr><?php endif; ?>
+          <?php if (!$orders): ?><tr><td colspan="8">هنوز سفارشی برای نمایش وجود ندارد.</td></tr><?php endif; ?>
           </tbody>
         </table>
       </div>
