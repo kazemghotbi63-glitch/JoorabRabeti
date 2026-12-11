@@ -238,7 +238,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     $coreCssVersion = '1004';
     ?>
     <link rel="stylesheet" href="/assets/css/core.min.css?v=<?= $coreCssVersion ?>">
-    <link rel="stylesheet" href="/assets/css/header-search.css?v=1">
+    <link rel="stylesheet" href="/assets/css/header-search.css?v=2">
     <link rel="stylesheet" href="/assets/css/search-autocomplete.css?v=2">
     <link rel="stylesheet" href="/assets/css/storefront-elite.css?v=2">
     <?php if ($showDesktopCart): ?>
@@ -1412,7 +1412,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
         window.RABETI_AUTH = <?= $isLoggedIn ? 'true' : 'false' ?>;
     </script>
 
-    <script src="/assets/js/app.js?v=1019" defer></script>
+    <script src="/assets/js/app.js?v=1020" defer></script>
     <script src="/assets/js/search-autocomplete.js?v=2" defer></script>
 
     <!-- ═══ Toast ═══ -->
