@@ -113,7 +113,7 @@ final class SalesCommissionService
         $cumulativeRefund = (int)$refundStmt->fetchColumn();
         if ($cumulativeRefund < 1) return;
 
-        $commissions = $db->prepare("SELECT id,marketer_id,eligible_base_amount,amount,status FROM sales_commissions WHERE order_id=? AND status IN ('eligible','paid') FOR UPDATE");
+        $commissions = $db->prepare("SELECT id,marketer_id,eligible_base_amount,rate_bps,amount,status FROM sales_commissions WHERE order_id=? AND status IN ('eligible','paid') FOR UPDATE");
         $commissions->execute([$orderId]);
         $walletReversals = $db->prepare("SELECT COALESCE(SUM(amount),0) FROM marketer_wallet_entries WHERE commission_id=? AND entry_type='reversal_debit'");
         $insert = $db->prepare("INSERT INTO marketer_wallet_entries (marketer_id,commission_id,entry_type,amount,idempotency_key,description,created_by) VALUES (?,?,'reversal_debit',?,?,?,?)");
@@ -123,8 +123,9 @@ final class SalesCommissionService
             $original = (int)$commission['amount'];
             if ($base < 1 || $original < 1) continue;
             $refundedBase = min($base, $cumulativeRefund);
-            $target = intdiv($original, $base) * $refundedBase
-                + intdiv(($original % $base) * $refundedBase, $base);
+            $rateBps = (int)$commission['rate_bps'];
+            $target = intdiv($refundedBase, 10000) * $rateBps
+                + intdiv(($refundedBase % 10000) * $rateBps, 10000);
             $walletReversals->execute([(int)$commission['id']]);
             $already = (int)$walletReversals->fetchColumn();
             $delta = min($original - $already, max(0, $target - $already));
