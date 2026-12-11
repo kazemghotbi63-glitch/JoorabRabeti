@@ -47,7 +47,7 @@ $checks['public and admin financial statements display Jalali invoice dates'] =
 $checks['magazine editor accepts Jalali date/time and stores Gregorian'] =
     str_contains($adminMagazine, 'jalali_input_to_gregorian($dateInput, true)') &&
     str_contains($adminMagazine, 'type="text" name="published_at"') &&
-    str_contains($adminMagazine, 'to_jalali(') &&
+    str_contains($adminMagazine, 'jalali_input_value(') &&
     !str_contains($adminMagazine, 'type="datetime-local" name="published_at"');
 $checks['marketer order and withdrawal dates are Jalali'] = str_contains($marketer, 'to_jalali(');
 $checks['customer birth date is entered and displayed in Jalali'] =
