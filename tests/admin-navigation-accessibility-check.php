@@ -36,7 +36,7 @@ $checks = [
         str_contains($layout, "\$_SESSION['admin_seen_customer_id']") &&
         str_contains($layout, "status = 'pending' AND id > "),
     'admin CSS cache key is refreshed' =>
-        str_contains($layout, 'admin.css?v=1014'),
+        str_contains($layout, 'admin.css?v=1018'),
     'admin menu has visible focus and reduced-motion support' =>
         str_contains($css, '.admin-nav-section-head:focus-visible') &&
         str_contains($css, 'prefers-reduced-motion: reduce'),
