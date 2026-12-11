@@ -20,6 +20,8 @@ $portal = file_get_contents(__DIR__ . '/../public/marketer.php');
 $orderEntry = file_get_contents(__DIR__ . '/../public/marketer-order.php');
 $admin = file_get_contents(__DIR__ . '/../public/admin/sales-network.php');
 $migration = file_get_contents(__DIR__ . '/../database/079_sales_network_settlement.sql');
+$payment = file_get_contents(__DIR__ . '/../public/payment.php');
+$routes = file_get_contents(__DIR__ . '/../public/.htaccess');
 
 networkAssert(strpos($service, "status'] !== 'delivered'") !== false && strpos($service, '$paid < (int)$order[\'invoice_total\']') !== false, 'Commission must require delivered order and fully paid invoice.');
 networkAssert(strpos($service, 'order_sales_network_snapshots') !== false && strpos($cart, 'snapshotOrderChain') !== false, 'Order-time upline chain must be snapshotted.');
@@ -29,5 +31,10 @@ networkAssert(strpos($otp, 'marketer_order_customer_id') !== false && strpos($ot
 networkAssert(strpos($cart, '$orderUserId = $marketerOrderCustomerId') !== false && strpos($cart, '$enteredByMarketerId = $userId') !== false, 'Assisted orders must belong to the verified buyer and snapshot the entering marketer.');
 networkAssert(strpos($orderEntry, 'checkout-verification') === false && strpos($orderEntry, 'buyer_mobile') !== false, 'Order entry must collect buyer details and defer verification to checkout.');
 networkAssert(strpos($portal, 'request_withdrawal') !== false && strpos($admin, 'withdrawal_debit') !== false, 'Marketer withdrawal requests and admin ledger payout must be wired.');
+networkAssert(strpos($cart, 'order_customer_access_tokens') !== false && strpos($payment, 'order_customer_access_tokens') !== false && strpos($payment, '$paymentOwnerId') !== false, 'Assisted buyer payment must use a scoped expiring access token and buyer ownership.');
+networkAssert(strpos($routes, 'RewriteRule ^marketer/order/?
+networkAssert(strpos($migration, 'order_sales_network_snapshots') !== false && strpos($migration, 'marketer_withdrawal_requests') !== false, 'Settlement migration must add immutable hierarchy snapshots and withdrawal requests.');
+echo "Sales network settlement and assisted order checks passed." . PHP_EOL;
+) !== false, 'Marketer order-entry route must be registered.');
 networkAssert(strpos($migration, 'order_sales_network_snapshots') !== false && strpos($migration, 'marketer_withdrawal_requests') !== false, 'Settlement migration must add immutable hierarchy snapshots and withdrawal requests.');
 echo "Sales network settlement and assisted order checks passed." . PHP_EOL;
