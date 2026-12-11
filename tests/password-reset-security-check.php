@@ -6,7 +6,7 @@ $checks = [
     'config/auth.php' => [
         'password_hash($code, PASSWORD_DEFAULT)',
         'code_hash',
-        'VALUES (?, ?, ?, ?, '', ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))',
+        "VALUES (?, ?, ?, ?, '', ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))",
     ],
     'public/assets/js/app.js' => [
         '!/^\\d{4}$/.test(p1)',
@@ -21,6 +21,9 @@ $checks = [
         'code_hash = NULL',
         'password.reset',
         "channel !== 'sms'",
+        "role = 'customer'",
+        "is_active = 1",
+        'code_hash IS NOT NULL',
     ],
     'database/084_password_resets_hash.sql' => [
         'ADD COLUMN code_hash VARCHAR(255)',
