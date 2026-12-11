@@ -10,10 +10,20 @@ ServerSignature Off
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    RewriteCond %{HTTP_HOST} ^(www\.)?joorabrabeti\.ir$ [NC]
+    # Local development hosts stay on HTTP.
+    RewriteCond %{HTTP_HOST} !^(localhost(:[0-9]+)?|127\.0\.0\.1(:[0-9]+)?|\[::1\](:[0-9]+)?|[A-Za-z0-9-]+\.localhost(:[0-9]+)?|[A-Za-z0-9-]+\.test(:[0-9]+)?|[A-Za-z0-9-]+\.local(:[0-9]+)?)$ [NC]
+    RewriteCond %{HTTP_HOST} !^(joorabrabeti\.ir|www\.joorabrabeti\.ir)$ [NC]
+    RewriteRule ^ https://joorabrabeti.ir%{REQUEST_URI} [R=301,L]
+
+    # Normalize www to the canonical apex host.
+    RewriteCond %{HTTP_HOST} ^www\.joorabrabeti\.ir$ [NC]
+    RewriteRule ^ https://joorabrabeti.ir%{REQUEST_URI} [R=301,L]
+
+    # Do not trust a client-supplied X-Forwarded-Proto header.
+    # Trusted reverse proxies must normalize HTTPS at the vhost layer.
+    RewriteCond %{HTTP_HOST} ^joorabrabeti\.ir$ [NC]
     RewriteCond %{HTTPS} !=on
-    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
-    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    RewriteRule ^ https://joorabrabeti.ir%{REQUEST_URI} [R=301,L]
 </IfModule>
 
 # -----------------------------------------------------
@@ -29,7 +39,7 @@ ServerSignature Off
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
     
     Header unset X-Powered-By
-    Header always set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'"
+    Header always set Content-Security-Policy "img-src 'self' data: https://trustseal.enamad.ir; frame-ancestors 'self'; base-uri 'self'"
 </IfModule>
 
 # -----------------------------------------------------
