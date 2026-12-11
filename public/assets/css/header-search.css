@@ -233,3 +233,13 @@ body.is-products-page .r6-header-search {
     grid-template-areas: "brand actions";
   }
 }
+
+
+/* Desktop storefront navigation lives in the header; the drawer remains for touch/tablet. */
+.r6-desktop-nav{display:none}
+@media(min-width:1200px){
+  .header .hamburger{display:none!important}
+  .r6-desktop-nav{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1vw,16px);flex:0 0 auto;white-space:nowrap;direction:rtl}
+  .r6-desktop-nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 8px;border-radius:9px;color:#60452f;text-decoration:none;font-size:.76rem;font-weight:850;transition:background .16s ease,color .16s ease}
+  .r6-desktop-nav a:hover,.r6-desktop-nav a:focus-visible{background:#f5eee2;color:#3f2819}
+}
