@@ -133,8 +133,8 @@ $assert(
 );
 $assert(
     str_contains($source['auth_service'], "preg_match('/^\\\\d{4,}$/', \$password)") &&
-    str_contains($source['register_page'], "preg_match('/^\\\\d{4}$/', \$password)") &&
-    str_contains($source['register_api'], "preg_match('/^\\\\d{4}$/', \$password)") &&
+    str_contains($source['register_page'], "preg_match('/^\\\\d{4,}$/', \$password)") &&
+    str_contains($source['register_api'], "preg_match('/^\\\\d{4,}$/', \$password)") &&
     str_contains($source['refund_page'], 'شماره شبا ناقص است'),
     'registration enforces a minimum of four numeric PIN digits and refund form validates IBAN length and checksum'
 );
