@@ -124,14 +124,15 @@ function productCartRules(PDO $db, int $productId): array
                GREATEST(0, COALESCE(inv.qty_physical,0)-COALESCE(inv.reserved,0)-COALESCE(inv.unsellable,0)) AS stock
         FROM products p
         LEFT JOIN inventory inv ON inv.product_id=p.id
-        WHERE p.id=? LIMIT 1
+        WHERE p.id=? AND p.is_active=1 LIMIT 1
     ");
     $stmt->execute([$productId]);
     $product = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$product || !(int)$product['is_active']) cartJson(['ok'=>false,'error'=>'این محصول در دسترس نیست.'], 404);
     $product['moq'] = max(1, (int)$product['base_moq']);
     $product['stock'] = max(0, (int)$product['stock']);
-    if ($product['stock'] < $product['moq']) cartJson(['ok'=>false,'error'=>'موجودی محصول کمتر از حداقل سفارش است.'], 422);
+    $availableStock = $product['stock'];
+    if ($availableStock < $product['moq']) cartJson(['ok'=>false,'error'=>'موجودی محصول کمتر از حداقل سفارش است.'], 422);
     return $product;
 }
 
@@ -173,13 +174,13 @@ if (!$isCustomer) {
     $product = productCartRules($db,$productId);
     $cart = getGuestCart();
     $current = max(0,(int)($cart[$productId]??0));
-    $next = $action === 'add' ? $current + $qty : $qty;
-    if ($next < $product['moq']) cartJson(['ok'=>false,'error'=>'حداقل سفارش این محصول '.number_format($product['moq']).' عدد است.'],422);
-    if ($next > $product['stock']) cartJson(['ok'=>false,'error'=>'موجودی کافی نیست؛ حداکثر قابل سفارش '.number_format($product['stock']).' عدد است.'],422);
-    $cart[$productId] = $next;
+    $targetQty = $action === 'add' ? $current + $qty : $qty;
+    if ($targetQty < $product['moq']) cartJson(['ok'=>false,'error'=>'حداقل سفارش این محصول '.number_format($product['moq']).' عدد است.'],422);
+    if ($targetQty > $availableStock) cartJson(['ok'=>false,'error'=>'موجودی کافی نیست؛ حداکثر قابل سفارش '.number_format($availableStock).' عدد است.'],422);
+    $cart[$productId] = $targetQty;
     saveGuestCart($cart);
     cartJson(array_merge(
-        ['ok' => true, 'qty' => $next, 'msg' => 'به سبد اضافه شد.'],
+        ['ok' => true, 'qty' => $targetQty, 'msg' => 'به سبد اضافه شد.'],
         cartSnapshot($db, false, 0)
     ));
 }
@@ -196,7 +197,7 @@ try {
     $itemStmt->execute([$cartId,$productId]);
     $current = (int)($itemStmt->fetchColumn() ?: 0);
 
-    $productStmt = $db->prepare("SELECT id,base_moq,is_active FROM products WHERE id=? LIMIT 1 FOR UPDATE");
+    $productStmt = $db->prepare("SELECT id,base_moq,is_active FROM products WHERE id=? AND is_active=1 LIMIT 1 FOR UPDATE");
     $productStmt->execute([$productId]);
     $product = $productStmt->fetch(PDO::FETCH_ASSOC);
     if (!$product || !(int)$product['is_active']) throw new RuntimeException('این محصول در دسترس نیست.');
@@ -212,18 +213,19 @@ try {
     $stock = max(0,(int)($stockValue === false ? 0 : $stockValue));
     if ($stock < $moq) throw new RuntimeException('موجودی محصول کمتر از حداقل سفارش است.');
 
-    $next = $action === 'add' ? $current + $qty : $qty;
-    if ($next < $moq) throw new RuntimeException('حداقل سفارش این محصول '.number_format($moq).' عدد است.');
-    if ($next > $stock) throw new RuntimeException('موجودی کافی نیست؛ حداکثر قابل سفارش '.number_format($stock).' عدد است.');
+    $targetQty = $action === 'add' ? $current + $qty : $qty;
+    $availableStock = $stock;
+    if ($targetQty < $moq) throw new RuntimeException('حداقل سفارش این محصول '.number_format($moq).' عدد است.');
+    if ($targetQty > $availableStock) throw new RuntimeException('موجودی کافی نیست؛ حداکثر قابل سفارش '.number_format($availableStock).' عدد است.');
 
     if ($current > 0) {
-        $db->prepare("UPDATE cart_items SET qty=? WHERE cart_id=? AND product_id=?")->execute([$next,$cartId,$productId]);
+        $db->prepare("UPDATE cart_items SET qty=? WHERE cart_id=? AND product_id=?")->execute([$targetQty,$cartId,$productId]);
     } else {
-        $db->prepare("INSERT INTO cart_items (cart_id,product_id,qty) VALUES (?,?,?)")->execute([$cartId,$productId,$next]);
+        $db->prepare("INSERT INTO cart_items (cart_id,product_id,qty) VALUES (?,?,?)")->execute([$cartId,$productId,$targetQty]);
     }
     $db->commit();
     cartJson(array_merge(
-        ['ok' => true, 'qty' => $next, 'msg' => 'به سبد اضافه شد.'],
+        ['ok' => true, 'qty' => $targetQty, 'msg' => 'به سبد اضافه شد.'],
         cartSnapshot($db, true, $userId, $cartId)
     ));
 } catch (Throwable $e) {
