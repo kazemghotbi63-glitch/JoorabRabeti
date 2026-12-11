@@ -848,10 +848,11 @@ function enforce_session_validity(): void
         logout_session();
         return;
     }
+    $expectedRole = $isAdmin ? 'admin' : 'customer';
     if (
         !$row
         || !(int)$row['is_active']
-        || (string)($row['role'] ?? '') !== ($isAdmin ? 'admin' : 'customer')
+        || (string)($row['role'] ?? '') !== $expectedRole
         || !hash_equals((string)$_SESSION['pw_fp'], session_password_fingerprint((string)$row['password_hash']))
     ) {
         logout_session();
