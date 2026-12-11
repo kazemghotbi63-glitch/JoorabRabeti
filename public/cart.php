@@ -102,16 +102,28 @@ if ($isCustomer && $userId > 0) {
 $isGuestCheckout = !$isCustomer || $isGuestAccount;
 $marketerOrderMode = false;
 $marketerOrderCustomerId = 0;
+$marketerOrderSalesId = 0;
 $marketerOrderContext = $_SESSION['marketer_order_context'] ?? null;
 if (is_array($marketerOrderContext)) {
     $contextMarketerId = (int)($marketerOrderContext['marketer_id'] ?? 0);
+    $contextEnteredById = (int)($marketerOrderContext['entered_by_marketer_id'] ?? $userId);
     $contextStartedAt = (int)($marketerOrderContext['started_at'] ?? 0);
     $contextMobile = (string)($marketerOrderContext['buyer_mobile'] ?? '');
-    $activeMarketer = $db->prepare("SELECT 1 FROM marketer_profiles WHERE user_id=? AND status='active' LIMIT 1");
-    $activeMarketer->execute([$userId]);
-    if ($contextMarketerId === $userId && $contextStartedAt >= time() - 3600 && $activeMarketer->fetchColumn()) {
+    $operatorStmt = $db->prepare("SELECT profile_type,parent_marketer_id,status FROM marketer_profiles WHERE user_id=? LIMIT 1");
+    $operatorStmt->execute([$userId]);
+    $operatorProfile = $operatorStmt->fetch(PDO::FETCH_ASSOC);
+    $validOperator = $operatorProfile && $operatorProfile['status'] === 'active'
+        && $contextEnteredById === $userId
+        && (
+            ($operatorProfile['profile_type'] === 'marketer' && $contextMarketerId === $userId)
+            || ($operatorProfile['profile_type'] === 'assistant' && (int)$operatorProfile['parent_marketer_id'] === $contextMarketerId)
+        );
+    $ownerStmt = $db->prepare("SELECT 1 FROM marketer_profiles WHERE user_id=? AND status='active' AND profile_type='marketer' LIMIT 1");
+    $ownerStmt->execute([$contextMarketerId]);
+    if ($validOperator && $contextMarketerId > 0 && $contextStartedAt >= time() - 3600 && $ownerStmt->fetchColumn()) {
         $marketerOrderMode = true;
-        $isGuestCheckout = true; // use the buyer's one-time delivery snapshot, not the marketer's address book
+        $marketerOrderSalesId = $contextMarketerId;
+        $isGuestCheckout = true; // use the buyer's one-time delivery snapshot, not the operator's address book
         $marketerOrderCustomerId = (int)($_SESSION['marketer_order_customer_id'] ?? 0);
         if ($marketerOrderCustomerId > 0) {
             $buyerStmt = $db->prepare("SELECT id,mobile,customer_group,role,is_active FROM users WHERE id=? LIMIT 1");
@@ -934,12 +946,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         throw new RuntimeException('ابتدا شماره موبایل مشتری را با کد پیامکی تأیید کنید.');
                     }
                     $orderUserId = $marketerOrderCustomerId;
-                    $enteredByMarketerId = $userId;
-                    $marketerCheck = $db->prepare("SELECT referral_code FROM marketer_profiles WHERE user_id=? AND status='active' LIMIT 1 FOR UPDATE");
-                    $marketerCheck->execute([$userId]);
+                    $enteredByMarketerId = (int)($_SESSION['marketer_order_context']['entered_by_marketer_id'] ?? $userId);
+                    $marketerCheck = $db->prepare("SELECT referral_code FROM marketer_profiles WHERE user_id=? AND status='active' AND profile_type='marketer' LIMIT 1 FOR UPDATE");
+                    $marketerCheck->execute([$marketerOrderSalesId]);
                     $assistedReferralCode = $marketerCheck->fetchColumn();
-                    if (!$assistedReferralCode || $orderUserId === $userId) {
-                        throw new RuntimeException('بازاریاب یا مشتری سفارش معتبر نیست.');
+                    if (!$assistedReferralCode || $orderUserId === $enteredByMarketerId || $enteredByMarketerId !== $userId) {
+                        throw new RuntimeException('بازاریاب اصلی، دستیار یا مشتری سفارش معتبر نیست.');
                     }
                 }
 
@@ -972,7 +984,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $salesReferralCode = null;
                 $commissionPlanId = null;
                 if ($marketerOrderMode) {
-                    $salesMarketerId = $userId;
+                    $salesMarketerId = $marketerOrderSalesId;
                     $salesReferralCode = (string)$assistedReferralCode;
                     $planStmt = $db->query("SELECT id FROM commission_plans WHERE status='active' ORDER BY version_no DESC LIMIT 1 FOR UPDATE");
                     $activePlanId = $planStmt->fetchColumn();
