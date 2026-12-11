@@ -11,12 +11,13 @@ if (!is_string($callback)) {
 $verifyPos = strpos($callback, '$verified = SadadGatewayService::verify($token);');
 $rejectPos = strpos($callback, "UPDATE payment_submissions SET status='rejected'");
 $verifiedPos = strpos($callback, "SET status='verified'");
+$callbackEvidencePos = strpos($callback, 'callback_res_code=?, callback_payload=?');
 $checks = [
     'every callback is verified with Sadad server-side' => $verifyPos !== false,
     'callback ResCode is not trusted as a failure decision' => !str_contains($callback, 'if ($resCode !== 0)'),
     'callback evidence is persisted before server verification' =>
         strpos($callback, '$callbackEvidence = [') !== false &&
-        strpos($callback, 'callback_res_code=?, callback_payload=?') < $verifyPos,
+        $callbackEvidencePos !== false && $verifyPos !== false && $callbackEvidencePos < $verifyPos,
     'a payment submission is not rejected before server verification' =>
         $rejectPos !== false && $verifyPos !== false && $rejectPos > $verifyPos,
     'verified OrderId and amount must match the stored Sadad transaction' =>
@@ -25,7 +26,7 @@ $checks = [
     'transaction becomes verified only after the server-side verification call' =>
         $verifiedPos !== false && $verifyPos !== false && $verifiedPos > $verifyPos,
     'duplicate verified callbacks are idempotent' =>
-        str_contains($callback, "if ($tx['status'] === 'verified')"),
+        str_contains($callback, 'if ($tx[\\'status\\'] === \\'verified\\')'),
 ];
 
 $failed = [];
