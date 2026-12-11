@@ -127,16 +127,27 @@ if (is_array($marketerOrderContext)) {
 }
 OrderExpiryService::expireDue($db);
 $userGroup = current_user_group();
-if ($marketerOrderMode && $marketerOrderCustomerId > 0) {
-    $groupStmt = $db->prepare("SELECT customer_group FROM users WHERE id=? LIMIT 1");
-    $groupStmt->execute([$marketerOrderCustomerId]);
-    $buyerGroup = $groupStmt->fetchColumn();
-    if ($buyerGroup === false || $buyerGroup === null || $buyerGroup === '') {
-        $groupStmt = $db->prepare("SELECT c.customer_group FROM company_users cu JOIN companies c ON c.id=cu.company_id WHERE cu.user_id=? ORDER BY c.id DESC LIMIT 1");
-        $groupStmt->execute([$marketerOrderCustomerId]);
-        $buyerGroup = $groupStmt->fetchColumn();
+if ($marketerOrderMode) {
+    $buyerGroupUserId = $marketerOrderCustomerId;
+    if ($buyerGroupUserId < 1) {
+        // Preview the known buyer tier by mobile; final ownership is still blocked until OTP succeeds.
+        $previewBuyer = $db->prepare("SELECT id FROM users WHERE mobile=? AND role='customer' AND is_active=1 LIMIT 1");
+        $previewBuyer->execute([(string)($marketerOrderContext['buyer_mobile'] ?? '')]);
+        $buyerGroupUserId = (int)($previewBuyer->fetchColumn() ?: 0);
     }
-    $userGroup = is_string($buyerGroup) && $buyerGroup !== '' ? $buyerGroup : 'regular';
+    if ($buyerGroupUserId > 0) {
+        $groupStmt = $db->prepare("SELECT customer_group FROM users WHERE id=? LIMIT 1");
+        $groupStmt->execute([$buyerGroupUserId]);
+        $buyerGroup = $groupStmt->fetchColumn();
+        if ($buyerGroup === false || $buyerGroup === null || $buyerGroup === '') {
+            $groupStmt = $db->prepare("SELECT c.customer_group FROM company_users cu JOIN companies c ON c.id=cu.company_id WHERE cu.user_id=? ORDER BY c.id DESC LIMIT 1");
+            $groupStmt->execute([$buyerGroupUserId]);
+            $buyerGroup = $groupStmt->fetchColumn();
+        }
+        $userGroup = is_string($buyerGroup) && $buyerGroup !== '' ? $buyerGroup : 'regular';
+    } else {
+        $userGroup = 'regular';
+    }
 }
 $provincesList = iran_provinces();
 
