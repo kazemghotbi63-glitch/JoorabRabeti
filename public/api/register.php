@@ -128,8 +128,8 @@ try {
     if (!preg_match('/^09\d{9}$/', $mobile)) {
         json_response(['ok' => false, 'error' => 'شماره موبایل صحیح نیست.'], 422);
     }
-    if (!preg_match('/^\\d{4}$/', $password)) {
-        json_response(['ok' => false, 'error' => 'رمز عبور باید دقیقاً ۴ رقم باشد.'], 422);
+    if (!preg_match('/^\\d{4,}$/', $password)) {
+        json_response(['ok' => false, 'error' => 'رمز عبور باید حداقل ۴ رقم باشد.'], 422);
     }
     if ($password !== $password2) {
         json_response(['ok' => false, 'error' => 'تکرار رمز عبور صحیح نیست.'], 422);

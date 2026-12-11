@@ -15,7 +15,7 @@ final class SmartCartPlanner
     public static function plan(array $products, int $budget, int $maxProducts = 8, array $categoryBudgets = []): array
     {
         $budget = max(0, $budget);
-        $maxProducts = max(1, min(12, $maxProducts));
+        $maxProducts = max(1, min(60, $maxProducts));
         $groups = [];
 
         foreach ($products as $product) {

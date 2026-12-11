@@ -37,13 +37,20 @@ $normalizeDigits = static function ($value): string {
     ]);
 };
 
-$rawBudget = isset($_GET['budget']) && is_scalar($_GET['budget']) ? $normalizeDigits($_GET['budget']) : '';
-$budget = ctype_digit($rawBudget) ? (int)$rawBudget : 0;
-$budget = min($budget, 5000000000);
-$hasBudget = $rawBudget !== '' && $budget >= 100000;
+$packageOptions = [
+    'economic' => ['label' => 'اقتصادی', 'popular' => 20, 'new' => 5, 'total' => 25, 'description' => '۲۰ محصول پرفروش + ۵ محصول تازه'],
+    'balanced' => ['label' => 'متعادل', 'popular' => 30, 'new' => 10, 'total' => 40, 'description' => '۳۰ محصول پرفروش + ۱۰ محصول تازه'],
+    'professional' => ['label' => 'حرفه‌ای', 'popular' => 40, 'new' => 15, 'total' => 55, 'description' => '۴۰ محصول پرفروش + ۱۵ محصول تازه'],
+];
+$packageKey = isset($_GET['package']) && is_scalar($_GET['package']) ? (string)$_GET['package'] : 'economic';
+if (!isset($packageOptions[$packageKey])) $packageKey = 'economic';
+$package = $packageOptions[$packageKey];
 $genderFilter = isset($_GET['gender']) && is_scalar($_GET['gender']) ? (string)$_GET['gender'] : 'all';
 if (!in_array($genderFilter, ['all', 'women', 'men', 'kids'], true)) $genderFilter = 'all';
-$genderLabels = ['all' => 'همه گروه‌ها', 'women' => 'زنانه', 'men' => 'مردانه', 'kids' => 'بچگانه'];
+$genderLabels = ['all' => 'همه', 'women' => 'زنانه', 'men' => 'مردانه', 'kids' => 'بچگانه'];
+$budget = 5000000000;
+$hasBudget = true;
+$maxProducts = (int)$package['total'];
 $genderSql = '';
 if ($genderFilter === 'women') {
     $genderSql = " AND (c.name LIKE '%زنانه%' OR parent.name LIKE '%زنانه%' OR c.name LIKE '%بانوان%' OR parent.name LIKE '%بانوان%')";
@@ -63,7 +70,7 @@ $customerId = is_customer_logged_in() ? (int)($_SESSION['customer_id'] ?? 0) : 0
 if ($hasBudget) {
     $sql = "
         SELECT
-            p.id, p.code, p.name, p.slug, p.base_moq, p.base_price, p.unit,
+            p.id, p.code, p.name, p.slug, p.base_moq, p.base_price, p.unit, p.created_at,
             c.name AS category_name,
             COALESCE(parent.id, c.id) AS category_group_id,
             COALESCE(parent.name, c.name) AS category_group_name,
@@ -100,6 +107,21 @@ if ($hasBudget) {
     $productStmt = db()->prepare($sql);
     $productStmt->execute([$customerId]);
     $rows = $productStmt->fetchAll(PDO::FETCH_ASSOC);
+    // Add a newest-first window so recently added products are not hidden by bestseller ranking.
+    $newestSql = preg_replace(
+        '/ORDER BY personal_sales_score DESC, sales_score DESC, p.id DESC\s+LIMIT 120/',
+        'ORDER BY p.created_at DESC, p.id DESC LIMIT 160',
+        $sql
+    );
+    if (is_string($newestSql) && $newestSql !== $sql) {
+        $newestStmt = db()->prepare($newestSql);
+        $newestStmt->execute([$customerId]);
+        $rowsById = [];
+        foreach (array_merge($rows, $newestStmt->fetchAll(PDO::FETCH_ASSOC)) as $row) {
+            $rowsById[(int)$row['id']] = $row;
+        }
+        $rows = array_values($rowsById);
+    }
     $candidates = [];
 
     foreach ($rows as $row) {
@@ -173,7 +195,39 @@ if ($hasBudget) {
         $categoryBudgets[$categoryId] = $allocation;
     }
 
-    $plan = SmartCartPlanner::plan($candidates, $budget, $maxProducts, $categoryBudgets);
+    // Curate the requested package from best-selling and newest eligible products.
+    $popularCandidates = $candidates;
+    usort($popularCandidates, static function (array $a, array $b): int {
+        $personal = (int)$b['personal_sales_score'] <=> (int)$a['personal_sales_score'];
+        if ($personal !== 0) return $personal;
+        $sales = (int)$b['sales_score'] <=> (int)$a['sales_score'];
+        return $sales !== 0 ? $sales : ((int)$b['id'] <=> (int)$a['id']);
+    });
+    $popularSelected = array_slice($popularCandidates, 0, (int)$package['popular']);
+    $selectedIds = [];
+    foreach ($popularSelected as &$popularItem) {
+        $popularItem['is_new'] = 0;
+        $selectedIds[(int)$popularItem['id']] = true;
+    }
+    unset($popularItem);
+
+    $newestCandidates = $candidates;
+    usort($newestCandidates, static function (array $a, array $b): int {
+        $date = strcmp((string)($b['created_at'] ?? ''), (string)($a['created_at'] ?? ''));
+        return $date !== 0 ? $date : ((int)$b['id'] <=> (int)$a['id']);
+    });
+    $newSelected = [];
+    foreach ($newestCandidates as $newItem) {
+        $id = (int)$newItem['id'];
+        if (isset($selectedIds[$id])) continue;
+        $newItem['is_new'] = 1;
+        $newSelected[] = $newItem;
+        $selectedIds[$id] = true;
+        if (count($newSelected) >= (int)$package['new']) break;
+    }
+    $collectionCandidates = array_merge($popularSelected, $newSelected);
+    $collectionBudget = array_sum(array_map(static fn(array $item): int => (int)$item['line_total'], $collectionCandidates)) + 1;
+    $plan = SmartCartPlanner::plan($collectionCandidates, $collectionBudget, max(1, count($collectionCandidates)), []);
 }
 
 $pageTitle = 'سبد خرید هوشمند | رابطی';
@@ -185,84 +239,50 @@ ob_start();
 <section class="smart-cart-page">
     <header class="sc-hero">
         <span class="sc-eyebrow">ابزار هوشمند خرید عمده</span>
-        <h1>بودجه‌ات را مشخص کن؛ ترکیب خریدت را ببین</h1>
-        <p>رابطی با توجه به قیمت قابل اعمال برای شما، حداقل سفارش، موجودی فعلی و فروش واقعی کالاها یک ترکیب پیشنهادی و متنوع می‌سازد. <?php if ($customerId > 0): ?>سابقه خریدهای تحویل‌شده شما نیز در اولویت پیشنهاد لحاظ می‌شود.<?php else: ?>برای خرید مهمان، محبوبیت واقعی کالاها مبنای پیشنهاد است.<?php endif; ?></p>
+        <h1>مجموعه آماده انتخاب کن؛ خریدت را هوشمندانه بچین</h1>
+        <p>سه سطح مجموعه اقتصادی، متعادل و حرفه‌ای؛ هر کدام ترکیبی از پرفروش‌ترین‌ها و محصولات تازه. موجودی، حداقل سفارش و قیمت ویژه حساب شما پیش از پیشنهاد بررسی می‌شود.</p>
     </header>
 
-    <form method="get" action="/smart-cart" class="sc-budget-form">
-        <div class="sc-budget-field">
-            <label for="scBudget">بودجه خرید (تومان)</label>
-            <input id="scBudget" name="budget" type="text" inputmode="numeric" pattern="[0-9۰-۹٬, ]*"
-                value="<?= $hasBudget ? $numFa($budget) : '' ?>" placeholder="مثلاً ۱۵٬۰۰۰٬۰۰۰" required>
-        </div>
-        <div class="sc-count-field">
-            <label for="scItems">تعداد تنوع کالا</label>
-            <select id="scItems" name="items">
-                <?php foreach ([3,4,5,6,8,10,12] as $count): ?>
-                    <option value="<?= $count ?>" <?= $maxProducts === $count ? 'selected' : '' ?>><?= $numFa($count) ?> کالا</option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div class="sc-gender-field">
-            <label for="scGender">گروه محصولات</label>
-            <select id="scGender" name="gender">
-                <?php foreach ($genderLabels as $genderKey => $genderLabel): ?>
-                    <option value="<?= $h($genderKey) ?>" <?= $genderFilter === $genderKey ? 'selected' : '' ?>><?= $h($genderLabel) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <button type="submit">ساخت ترکیب پیشنهادی</button>
-    </form>
+    <nav class="sc-group-tabs" aria-label="انتخاب گروه محصولات">
+        <?php foreach ($genderLabels as $genderKey => $genderLabel): ?>
+            <a class="<?= $genderFilter === $genderKey ? 'is-active' : '' ?>" href="/smart-cart?package=<?= $h($packageKey) ?>&amp;gender=<?= $h($genderKey) ?>" <?= $genderFilter === $genderKey ? 'aria-current="page"' : '' ?>><?= $h($genderLabel) ?></a>
+        <?php endforeach; ?>
+    </nav>
 
-    <?php if ($rawBudget !== '' && !$hasBudget): ?>
-        <p class="sc-form-error" role="alert">بودجه را به‌صورت عددی و حداقل ۱۰۰٬۰۰۰ تومان وارد کنید.</p>
-    <?php endif; ?>
+    <section class="sc-package-section" aria-label="انتخاب مجموعه پیشنهادی رابطی">
+        <div class="sc-package-heading">
+            <span class="sc-eyebrow">RABETI SMART COLLECTION</span>
+            <h2>مجموعه پیشنهادی رابطی</h2>
+            <p>ترکیبی از محصولات پرفروش و تازه‌وارد، بر اساس موجودی و قیمت واقعی قابل سفارش شما.</p>
+        </div>
+        <div class="sc-package-grid">
+            <?php foreach ($packageOptions as $key => $option): ?>
+                <a class="sc-package-card <?= $packageKey === $key ? 'is-active' : '' ?>" href="/smart-cart?package=<?= $h($key) ?>&amp;gender=<?= $h($genderFilter) ?>" <?= $packageKey === $key ? 'aria-current="page"' : '' ?>>
+                    <span class="sc-package-name"><?= $h($option['label']) ?></span>
+                    <strong><?= $numFa($option['total']) ?> محصول</strong>
+                    <span><?= $h($option['description']) ?></span>
+                    <small><?= $numFa($option['popular']) ?> پرفروش · <?= $numFa($option['new']) ?> جدید</small>
+                </a>
+            <?php endforeach; ?>
+        </div>
+        <p class="sc-return-promise">با تضمین مرجوعی کالاهای فروش‌نرفته، طبق شرایط همکاری رابطی.</p>
+    </section>
 
     <?php if ($hasBudget): ?>
         <section class="sc-results" aria-labelledby="sc-results-title">
             <div class="sc-results-heading">
                 <div>
-                    <span class="sc-eyebrow">پیشنهاد بر پایه داده‌های واقعی</span>
+                    <span class="sc-eyebrow">مجموعه پیشنهادی رابطی</span>
                     <h2 id="sc-results-title">ترکیب پیشنهادی خرید</h2>
-                    <p>اولویت با کالاهای پرفروش‌تر در دسته‌های متنوع است؛ هر کالا با حداقل سفارش خودش محاسبه شده است.</p>
+                    <p>ترکیبی از محصولات پرفروش و تازه‌وارد با قیمت و موجودی قابل سفارش.</p>
                 </div>
                 <span class="sc-count"><?= $numFa(count($plan['items'])) ?> قلم</span>
             </div>
 
-            <?php if ($categoryOptions): ?>
-                <form method="get" action="/smart-cart" class="sc-category-allocation" id="scCategoryAllocation">
-                    <input type="hidden" name="budget" value="<?= (int)$budget ?>">
-                    <input type="hidden" name="items" value="<?= (int)$maxProducts ?>">
-                    <input type="hidden" name="gender" value="<?= $h($genderFilter) ?>">
-                    <div class="sc-allocation-heading">
-                        <div>
-                            <strong>بودجه‌ات را بین دسته‌ها تقسیم کن</strong>
-                            <p>اهرم هر دسته را با لمس جابه‌جا کن؛ سهم‌ها خودکار روی ۱۰۰٪ تنظیم می‌شوند.</p>
-                        </div>
-                        <span>مجموع <b id="scShareTotal">۱۰۰٪</b></span>
-                    </div>
-                    <div class="sc-allocation-list">
-                        <?php foreach ($categoryOptions as $categoryId => $categoryName): ?>
-                            <label class="sc-allocation-item" for="scShare<?= (int)$categoryId ?>">
-                                <span class="sc-allocation-name"><?= $h($categoryName) ?></span>
-                                <span class="sc-allocation-value"><b class="sc-share-value"><?= $numFa($categoryShares[$categoryId] ?? 0) ?>٪</b><small class="sc-share-money"><?= $moneyFa($categoryBudgets[$categoryId] ?? 0) ?></small></span>
-                                <input class="sc-share-slider" id="scShare<?= (int)$categoryId ?>" type="range" min="0" max="100" step="1"
-                                    name="share[<?= (int)$categoryId ?>]" value="<?= (int)($categoryShares[$categoryId] ?? 0) ?>"
-                                    data-budget="<?= (int)$budget ?>" aria-label="سهم بودجه <?= $h($categoryName) ?>">
-                            </label>
-                        <?php endforeach; ?>
-                    </div>
-                    <div class="sc-allocation-actions">
-                        <button type="submit" class="sc-apply-allocation">اعمال تقسیم بودجه و ساخت ترکیب</button>
-                        <a class="sc-reset-allocation" href="/smart-cart?budget=<?= (int)$budget ?>&amp;items=<?= (int)$maxProducts ?>&amp;gender=<?= $h($genderFilter) ?>">تقسیم مساوی</a>
-                    </div>
-                </form>
-            <?php endif; ?>
-
             <div class="sc-totals">
-                <div><span>بودجه شما</span><strong><?= $moneyFa($budget) ?></strong></div>
-                <div><span>جمع کالاهای پیشنهادی</span><strong><?= $moneyFa($plan['total']) ?></strong></div>
-                <div><span>بودجه باقی‌مانده</span><strong><?= $moneyFa($plan['remaining']) ?></strong></div>
+                <div><span>مجموعه انتخابی</span><strong><?= $h($package['label']) ?></strong></div>
+                <div><span>کالاهای قابل سفارش</span><strong><?= $numFa(count($plan['items'])) ?> از <?= $numFa($package['total']) ?></strong></div>
+                <div><span>ارزش تقریبی مجموعه</span><strong><?= $moneyFa($plan['total']) ?></strong></div>
             </div>
 
             <?php if ($plan['items']): ?>
@@ -273,7 +293,7 @@ ob_start();
                                 <img src="<?= $h($item['image_path']) ?>" alt="" loading="lazy" width="72" height="72">
                             <?php endif; ?>
                             <div class="sc-product-main">
-                                <span class="sc-category"><?= $h($item['category_group_name']) ?><?= (int)$item['personal_sales_score'] > 0 ? ' · خرید قبلی شما' : '' ?></span>
+                                <span class="sc-category"><?= $h($item['category_group_name']) ?><?= !empty($item['is_new']) ? ' · تازه‌وارد' : ' · پرفروش' ?><?= (int)$item['personal_sales_score'] > 0 ? ' · خرید قبلی شما' : '' ?></span>
                                 <a href="/product/<?= $h($item['slug']) ?>" class="sc-product-name"><?= $h($item['name']) ?></a>
                                 <span class="sc-code">کد <?= $h($item['code']) ?> · <?= $numFa($item['sales_score']) ?> عدد فروش ثبت‌شده</span>
                                 <span class="sc-product-meta">حداقل سفارش: <?= $numFa($item['moq']) ?> <?= $h($item['unit_label']) ?> · موجودی فعلی: <?= $numFa($item['stock']) ?></span>
@@ -299,11 +319,11 @@ ob_start();
                 </div>
             <?php endif; ?>
         </section>
-        <p class="sc-disclaimer">این ابزار پیشنهاددهنده است، نه تضمین بهترین ترکیب یا ثبت سفارش. امتیاز فروش از سفارش‌های ارسال‌شده و تحویل‌شده محاسبه شده است. هزینه ارسال، تخفیف‌های احتمالی سطح سبد و تغییرات بعدی موجودی در این برآورد نیست؛ قیمت و موجودی نهایی در سبد خرید و تسویه مجدداً محاسبه می‌شود.</p>
+        <p class="sc-disclaimer">این مجموعه از محصولات فعال، دارای موجودی و قیمت معتبر ساخته می‌شود. تعداد واقعی ممکن است با توجه به موجودی گروه انتخابی کمتر از تعداد بسته باشد. شرایط مرجوعی کالاهای فروش‌نرفته تابع ضوابط همکاری رابطی است؛ قیمت و موجودی نهایی در سبد و تسویه دوباره کنترل می‌شود.</p>
     <?php else: ?>
         <div class="sc-intro-note">
             <strong>چطور کار می‌کند؟</strong>
-            <p>بودجه و تعداد تنوع دلخواه را وارد کنید. پیشنهادها از محصولات فعال و قابل سفارش انتخاب می‌شوند و برای جلوگیری از تمرکز روی یک دسته، ترکیب تا حد امکان بین دسته‌های اصلی پخش می‌شود.</p>
+            <p>گروه محصولات و سطح مجموعه را انتخاب کنید. رابطی محصولات پرفروش و تازه‌وارد را با توجه به موجودی، حداقل سفارش و قیمت قابل اعمال مرتب می‌کند.</p>
         </div>
     <?php endif; ?>
 </section>
@@ -440,5 +460,5 @@ ob_start();
 </script>
 <?php
 $content = ob_get_clean();
-$pageCss = ['/assets/css/smart-cart.css?v=2'];
+$pageCss = ['/assets/css/smart-cart.css?v=3'];
 require ROOT_PATH . '/views/layouts/main.php';

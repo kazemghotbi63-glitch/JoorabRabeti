@@ -163,7 +163,7 @@ if ($step === 'reset') {
     $newPass  = (string)($_POST['new_password'] ?? '');
     $newPass2 = (string)($_POST['new_password2'] ?? '');
 
-    if (!preg_match('/^\\d{4}$/', $newPass)) {
+    if (!preg_match('/^\\d{4,}$/', $newPass)) {
         jsonOut(['ok' => false, 'error' => 'رمز جدید باید دقیقاً ۴ رقم باشد.'], 422);
     }
     if ($newPass !== $newPass2) {

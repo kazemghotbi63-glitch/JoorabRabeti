@@ -427,8 +427,8 @@
         return showFormError(err, "نام و نام خانوادگی را وارد کنید.");
       if (!/^09\d{9}$/.test(mobile))
         return showFormError(err, "شماره موبایل صحیح نیست.");
-      if (!/^\d{4}$/.test(password))
-        return showFormError(err, "رمز عبور باید دقیقاً ۴ رقم باشد.");
+      if (!/^\d{4,}$/.test(password))
+        return showFormError(err, "رمز عبور باید حداقل ۴ رقم باشد.");
       if (password !== password2)
         return showFormError(err, "تکرار رمز عبور صحیح نیست.");
 
@@ -596,7 +596,7 @@
 
       if (code.length !== 6)
         return window.showToast("⚠️ کد ۶ رقمی را وارد کنید");
-      if (!/^\d{4}$/.test(p1)) return window.showToast("⚠️ رمز جدید باید دقیقاً ۴ رقم باشد");
+      if (!/^\d{4,}$/.test(p1)) return window.showToast("⚠️ رمز جدید باید حداقل ۴ رقم باشد");
       if (p1 !== p2) return window.showToast("⚠️ تکرار رمز صحیح نیست");
 
       if (btn) {

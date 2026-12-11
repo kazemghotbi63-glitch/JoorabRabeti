@@ -18,11 +18,11 @@ $checks = [
         preg_match('~error_log\(.*?logout_session\(\);~s', $auth) === 1,
     'password fingerprint is still compared securely' =>
         str_contains($auth, 'hash_equals((string)$_SESSION[\'pw_fp\']'),
-    'customer PIN is exactly four digits in both registration entry points' =>
-        str_contains($registerPage, "preg_match('/^\\\\d{4}$/', \$password)") &&
-        str_contains($registerApi, "preg_match('/^\\\\d{4}$/', \$password)") &&
-        str_contains($registerPage, 'رمز عبور باید دقیقاً ۴ رقم باشد.') &&
-        str_contains($registerApi, 'رمز عبور باید دقیقاً ۴ رقم باشد.'),
+    'customer PIN has a four-digit minimum in both registration entry points' =>
+        str_contains($registerPage, "preg_match('/^\\\\d{4,}$/', \$password)") &&
+        str_contains($registerApi, "preg_match('/^\\\\d{4,}$/', \$password)") &&
+        str_contains($registerPage, 'رمز عبور باید حداقل ۴ رقم باشد.') &&
+        str_contains($registerApi, 'رمز عبور باید حداقل ۴ رقم باشد.'),
 ];
 
 $failed = [];

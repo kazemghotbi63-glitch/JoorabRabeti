@@ -166,7 +166,7 @@ elseif (!$isAdmin && !empty($_SESSION['guest_cart']) && is_array($_SESSION['gues
 }
 
 $layoutPageName = basename($_SERVER['PHP_SELF'] ?? '');
-$showDesktopCart = !$isAdmin && $cartCount > 0 && !in_array($layoutPageName, [
+$showDesktopCart = !$isAdmin && !in_array($layoutPageName, [
     'cart.php',
     'checkout.php',
     'payment.php',
@@ -238,7 +238,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     $coreCssVersion = '1004';
     ?>
     <link rel="stylesheet" href="/assets/css/core.min.css?v=<?= $coreCssVersion ?>">
-    <link rel="stylesheet" href="/assets/css/header-search.css?v=1">
+    <link rel="stylesheet" href="/assets/css/header-search.css?v=2">
     <link rel="stylesheet" href="/assets/css/search-autocomplete.css?v=2">
     <link rel="stylesheet" href="/assets/css/storefront-elite.css?v=2">
     <?php if ($showDesktopCart): ?>
@@ -623,6 +623,15 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                 </div>
             </form>
 
+            <?php if (!$isAdmin): ?>
+                <nav class="r6-desktop-nav" aria-label="منوی اصلی">
+                    <a href="/products">محصولات</a>
+                    <a href="/smart-cart">خرید هوشمند</a>
+                    <a href="/custom-order">سفارش اختصاصی</a>
+                    <a href="/contact">ارتباط با ما</a>
+                </nav>
+            <?php endif; ?>
+
             <div class="header-left">
 
                 <a href="/cart" class="header-action-btn" title="سبد خرید" aria-label="سبد خرید">
@@ -645,18 +654,14 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                 <div class="header-account">
                     <?php if ($isAdmin): ?>
                         <a href="/admin" class="header-account-btn">پنل مدیریت</a>
-                        <a href="/admin/logout?t=<?= urlencode(logout_token()) ?>" class="header-account-logout">خروج</a>
                     <?php elseif ($isCustomer): ?>
                         <div class="header-user-vip" style="display: flex; align-items: center; gap: 8px;">
                             <span class="header-account-name"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
                             <a href="/account/profile" class="header-account-btn">پروفایل من</a>
-                            <a href="/marketer" class="header-account-btn">دعوت به همکاری</a>
 
 
                         </div>
-                        <a href="/api/logout?t=<?= urlencode(logout_token()) ?>" class="header-account-logout">خروج</a>
                     <?php else: ?>
-                        <a href="/marketer" class="header-account-btn">دعوت به همکاری</a>
                         <button type="button" class="r-btn r-btn-outline auth-trigger" data-auth-open="login">
                             ورود / ثبت‌نام
                         </button>
@@ -779,11 +784,6 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 
             <?php endif; ?>
 
-
-            <a href="/marketer" class="r6-drawer-link">
-                <span class="r6-link-icon" aria-hidden="true">✦</span>
-                <span class="r6-link-text">دعوت به همکاری</span>
-            </a>
 
             <!-- مجله رابطی -->
             <a href="/magazine" class="r6-drawer-link">
@@ -1088,7 +1088,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <div class="form-field">
                         <label for="loginPassword">رمز عبور (EN)</label>
                         <input type="password" name="password" id="loginPassword" dir="ltr"
-                            autocomplete="current-password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="دقیقاً ۴ رقم" required>
+                            autocomplete="current-password" inputmode="numeric" pattern="[0-9]{4,}" minlength="4" placeholder="حداقل ۴ رقم" required>
                     </div>
 
                     <button type="button" class="auth-forgot-link" id="forgotLink">
@@ -1132,13 +1132,13 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <div class="form-field">
                         <label>رمز عبور <i>*</i></label>
                         <input type="password" name="password" dir="ltr"
-                            autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="دقیقاً ۴ رقم" required>
+                            autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4,}" minlength="4" placeholder="حداقل ۴ رقم" required>
                     </div>
 
                     <div class="form-field">
                         <label>تکرار رمز عبور <i>*</i></label>
                         <input type="password" name="password2" dir="ltr"
-                            autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
+                            autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4,}" minlength="4" required>
                     </div>
 
                 </form>
@@ -1202,11 +1202,11 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <div class="form-field">
                         <label>رمز عبور جدید</label>
                         <input type="password" id="forgotNewPass" dir="ltr"
-                            inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="دقیقاً ۴ رقم" required>
+                            inputmode="numeric" pattern="[0-9]{4,}" minlength="4" placeholder="حداقل ۴ رقم" required>
                     </div>
                     <div class="form-field">
                         <label>تکرار رمز عبور جدید</label>
-                        <input type="password" id="forgotNewPass2" dir="ltr" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
+                        <input type="password" id="forgotNewPass2" dir="ltr" inputmode="numeric" pattern="[0-9]{4,}" minlength="4" required>
                     </div>
 
                     <button type="button" class="btn btn-primary co-submit" id="forgotResetBtn">
@@ -1412,7 +1412,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
         window.RABETI_AUTH = <?= $isLoggedIn ? 'true' : 'false' ?>;
     </script>
 
-    <script src="/assets/js/app.js?v=1019" defer></script>
+    <script src="/assets/js/app.js?v=1020" defer></script>
     <script src="/assets/js/search-autocomplete.js?v=2" defer></script>
 
     <!-- ═══ Toast ═══ -->
