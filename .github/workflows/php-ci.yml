@@ -96,6 +96,8 @@ jobs:
 
       - name: Test cart quantity validation security
         run: php tests/cart-api-quantity-security-check.php
+      - name: Test server-side price calculation and tampering resistance
+        run: php tests/price-tampering-security-check.php
 
       - name: Test password reset security
         run: php tests/password-reset-security-check.php
