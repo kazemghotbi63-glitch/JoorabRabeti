@@ -10,6 +10,7 @@ $sharedCartJs = file_get_contents($root . '/public/assets/js/product-cart.js');
 $homePage = file_get_contents($root . '/public/index.php');
 $catalogPage = file_get_contents($root . '/public/products.php');
 $sharedControls = file_get_contents($root . '/views/product-cart-controls.php');
+$priceApi = file_get_contents($root . '/public/api/product-price.php');
 
 $checks = [
     'home and catalog share guest-enabled cart controls' =>
@@ -23,6 +24,9 @@ $checks = [
         !str_contains($sharedCartJs, 'requireLogin') &&
         !str_contains($sharedCartJs, 'RABETI_AUTH') &&
         str_contains($sharedCartJs, 'X-CSRF-Token'),
+    'guest dynamic pricing exposes only regular public prices' =>
+        str_contains($priceApi, "$userGroup = is_customer_logged_in() ? current_user_group() : 'regular'") &&
+        !str_contains($priceApi, 'برای مشاهدهٔ قیمت وارد حساب خود شوید'),
     'guest cart quantity is restored on product detail pages' =>
         str_contains($product, "\$_SESSION['guest_cart']") &&
         str_contains($product, "\$cartItemQty = max(0, (int)(\$guestCart[\$productId] ?? 0))"),
