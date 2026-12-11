@@ -201,7 +201,7 @@ ob_start();
 <section class="admin-card" style="margin-top:20px">
   <h2>بازاریابان و ساختار زیرمجموعه</h2>
   <p class="admin-muted">تأیید عضویت فقط دسترسی بازاریابی را فعال می‌کند؛ عضوگیری به‌تنهایی پورسانت ندارد.</p>
-  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>همکار</th><th>نوع همکاری</th><th>موبایل</th><th>کد معرفی<th>معرف بالادست</th><th>کیف پول (تومان)</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>همکار</th><th>نوع همکاری</th><th>موبایل</th><th>کد معرفی</th><th>معرف بالادست</th><th>کیف پول (تومان)</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
   <?php foreach($marketers as $m): ?><tr>
     <td><?= $h($m['full_name']) ?> <small>#<?= (int)$m['user_id'] ?></small></td><td><?= $m['profile_type'] === 'assistant' ? 'دستیار بازاریاب' : 'بازاریاب' ?></td><td dir="ltr"><?= $h($m['mobile']) ?></td><td dir="ltr"><?= $h($m['referral_code']) ?></td><td><?= $h($m['parent_name'] ?: '—') ?></td><td><?= number_format((int)$m['wallet_balance']) ?></td><td><?= $h($labels[$m['status']] ?? $m['status']) ?></td>
     <td><form method="post" style="display:flex;gap:6px;flex-wrap:wrap"><?= csrf_field() ?><input type="hidden" name="do" value="change_status"><input type="hidden" name="marketer_id" value="<?= (int)$m['user_id'] ?>">
