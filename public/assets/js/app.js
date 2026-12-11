@@ -380,6 +380,10 @@
           window.location.href = data.redirect || "/admin";
           return;
         }
+        if (data.redirect && data.redirect !== "/") {
+          window.location.href = data.redirect;
+          return;
+        }
         try {
           sessionStorage.setItem("__restore_scroll", String(window.scrollY));
         } catch (e) {}
