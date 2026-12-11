@@ -7,7 +7,11 @@ require_once ROOT_PATH . '/config/database.php';
 require_once ROOT_PATH . '/config/auth.php';
 
 if (!is_customer_logged_in()) {
-    $_SESSION['flash_error'] = 'برای درخواست همکاری ابتدا وارد حساب مشتری خود شوید.';
+    $incomingReferral = strtoupper(trim((string)($_GET['ref'] ?? '')));
+    if ($incomingReferral !== '' && preg_match('/^[A-Z0-9]{6,24}$/', $incomingReferral)) {
+        $_SESSION['pending_marketer_ref'] = $incomingReferral;
+    }
+    $_SESSION['flash_error'] = 'برای درخواست همکاری ابتدا وارد حساب مشتری خود شوید؛ کد معرف شما حفظ شده است.';
     header('Location: /');
     exit;
 }
@@ -16,7 +20,7 @@ $userId = (int)$_SESSION['customer_id'];
 $h = static function ($value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
 $error = '';
 $success = '';
-$prefillCode = strtoupper(trim((string)($_GET['ref'] ?? '')));
+$prefillCode = strtoupper(trim((string)($_GET['ref'] ?? $_SESSION['pending_marketer_ref'] ?? '')));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['do'] ?? '') === 'apply') {
     verify_csrf();
@@ -43,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['do'] ?? '') === 'a
             $db->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, ip) VALUES (?, 'marketer.application.created', 'marketer', ?, ?)")
                 ->execute([$userId, $userId, (string)($_SERVER['REMOTE_ADDR'] ?? '')]);
             $db->commit();
+            unset($_SESSION['pending_marketer_ref']);
             $success = 'درخواست همکاری ثبت شد و پس از تأیید مدیر فعال می‌شود.';
         } catch (Throwable $e) {
             if ($db->inTransaction()) $db->rollBack();
