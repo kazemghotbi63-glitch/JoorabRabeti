@@ -21,6 +21,12 @@ try {
         header('Location: /');
         exit;
     }
+    $activePlan = $db->query("SELECT id FROM commission_plans WHERE status='active' ORDER BY version_no DESC LIMIT 1")->fetchColumn();
+    if ($activePlan === false) {
+        $_SESSION['flash_error'] = 'طرح پورسانت فروش فعلاً فعال نیست؛ خرید با کد معرف پس از فعال‌سازی طرح امکان‌پذیر می‌شود.';
+        header('Location: /');
+        exit;
+    }
     $buyerId = (int)($_SESSION['customer_id'] ?? 0);
     if ($buyerId > 0 && $buyerId === (int)$marketer['user_id']) {
         unset($_SESSION['sales_referral_marketer_id'], $_SESSION['sales_referral_code'], $_SESSION['sales_referral_at']);
