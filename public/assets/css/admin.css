@@ -3018,3 +3018,101 @@ body.admin-menu-fixed {
   border-color: rgba(45, 212, 191, 0.30);
   border-right: 3px solid #2dd4bf;
 }
+
+
+/* ── Admin navigation accessibility and discoverability ── */
+.admin-skip-link {
+  position: fixed;
+  z-index: 10050;
+  top: 10px;
+  right: 10px;
+  transform: translateY(-160%);
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: #fff;
+  color: #172a3a;
+  font-weight: 850;
+  box-shadow: 0 8px 26px rgba(0,0,0,.24);
+}
+.admin-skip-link:focus {
+  transform: translateY(0);
+}
+.admin-content {
+  scroll-margin-top: 100px;
+}
+.admin-nav-search {
+  position: relative;
+  margin: 0 0 13px;
+}
+.admin-nav-search input {
+  width: 100%;
+  min-height: 43px;
+  padding: 9px 13px 9px 36px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 10px;
+  outline: 0;
+  background: rgba(255,255,255,.075);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+.admin-nav-search input::placeholder {
+  color: rgba(255,255,255,.48);
+}
+.admin-nav-search input:focus-visible {
+  border-color: #e7b66b;
+  outline: 3px solid rgba(231,182,107,.42);
+  outline-offset: 2px;
+}
+.admin-nav-search > span {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255,255,255,.65);
+  font-size: 20px;
+  line-height: 1;
+  pointer-events: none;
+}
+.admin-nav-no-results {
+  margin: 5px 4px 12px;
+  padding: 10px;
+  border: 1px dashed rgba(255,255,255,.18);
+  border-radius: 9px;
+  color: rgba(255,255,255,.65);
+  font-size: 11px;
+  text-align: center;
+}
+.admin-nav-section[hidden],
+.admin-nav-link[hidden] {
+  display: none !important;
+}
+.admin-nav-section-body[aria-hidden="true"] {
+  pointer-events: none;
+}
+.admin-nav-section-head:focus-visible,
+.admin-nav-link:focus-visible,
+.admin-sidebar-footer-link:focus-visible,
+.admin-view-site:focus-visible,
+.admin-soft-action:focus-visible,
+.admin-burger:focus-visible {
+  outline: 3px solid #f0bf74;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(240,191,116,.2);
+}
+.admin-nav-section-head,
+.admin-nav-link,
+.admin-sidebar-footer-link,
+.admin-burger {
+  min-height: 44px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar *,
+  .admin-main *,
+  .admin-overlay {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
