@@ -37,13 +37,20 @@ $normalizeDigits = static function ($value): string {
     ]);
 };
 
-$rawBudget = isset($_GET['budget']) && is_scalar($_GET['budget']) ? $normalizeDigits($_GET['budget']) : '';
-$budget = ctype_digit($rawBudget) ? (int)$rawBudget : 0;
-$budget = min($budget, 5000000000);
-$hasBudget = $rawBudget !== '' && $budget >= 100000;
+$packageOptions = [
+    'economic' => ['label' => 'اقتصادی', 'popular' => 20, 'new' => 5, 'total' => 25, 'description' => '۲۰ محصول پرفروش + ۵ محصول تازه'],
+    'balanced' => ['label' => 'متعادل', 'popular' => 30, 'new' => 10, 'total' => 40, 'description' => '۳۰ محصول پرفروش + ۱۰ محصول تازه'],
+    'professional' => ['label' => 'حرفه‌ای', 'popular' => 40, 'new' => 15, 'total' => 55, 'description' => '۴۰ محصول پرفروش + ۱۵ محصول تازه'],
+];
+$packageKey = isset($_GET['package']) && is_scalar($_GET['package']) ? (string)$_GET['package'] : 'economic';
+if (!isset($packageOptions[$packageKey])) $packageKey = 'economic';
+$package = $packageOptions[$packageKey];
 $genderFilter = isset($_GET['gender']) && is_scalar($_GET['gender']) ? (string)$_GET['gender'] : 'all';
 if (!in_array($genderFilter, ['all', 'women', 'men', 'kids'], true)) $genderFilter = 'all';
-$genderLabels = ['all' => 'همه گروه‌ها', 'women' => 'زنانه', 'men' => 'مردانه', 'kids' => 'بچگانه'];
+$genderLabels = ['all' => 'همه', 'women' => 'زنانه', 'men' => 'مردانه', 'kids' => 'بچگانه'];
+$budget = 5000000000;
+$hasBudget = true;
+$maxProducts = (int)$package['total'];
 $genderSql = '';
 if ($genderFilter === 'women') {
     $genderSql = " AND (c.name LIKE '%زنانه%' OR parent.name LIKE '%زنانه%' OR c.name LIKE '%بانوان%' OR parent.name LIKE '%بانوان%')";
@@ -63,7 +70,7 @@ $customerId = is_customer_logged_in() ? (int)($_SESSION['customer_id'] ?? 0) : 0
 if ($hasBudget) {
     $sql = "
         SELECT
-            p.id, p.code, p.name, p.slug, p.base_moq, p.base_price, p.unit,
+            p.id, p.code, p.name, p.slug, p.base_moq, p.base_price, p.unit, p.created_at,
             c.name AS category_name,
             COALESCE(parent.id, c.id) AS category_group_id,
             COALESCE(parent.name, c.name) AS category_group_name,
@@ -100,6 +107,21 @@ if ($hasBudget) {
     $productStmt = db()->prepare($sql);
     $productStmt->execute([$customerId]);
     $rows = $productStmt->fetchAll(PDO::FETCH_ASSOC);
+    // Add a newest-first window so recently added products are not hidden by bestseller ranking.
+    $newestSql = preg_replace(
+        '/ORDER BY personal_sales_score DESC, sales_score DESC, p.id DESC\s+LIMIT 120/',
+        'ORDER BY p.created_at DESC, p.id DESC LIMIT 160',
+        $sql
+    );
+    if (is_string($newestSql) && $newestSql !== $sql) {
+        $newestStmt = db()->prepare($newestSql);
+        $newestStmt->execute([$customerId]);
+        $rowsById = [];
+        foreach (array_merge($rows, $newestStmt->fetchAll(PDO::FETCH_ASSOC)) as $row) {
+            $rowsById[(int)$row['id']] = $row;
+        }
+        $rows = array_values($rowsById);
+    }
     $candidates = [];
 
     foreach ($rows as $row) {
@@ -173,7 +195,39 @@ if ($hasBudget) {
         $categoryBudgets[$categoryId] = $allocation;
     }
 
-    $plan = SmartCartPlanner::plan($candidates, $budget, $maxProducts, $categoryBudgets);
+    // Curate the requested package from best-selling and newest eligible products.
+    $popularCandidates = $candidates;
+    usort($popularCandidates, static function (array $a, array $b): int {
+        $personal = (int)$b['personal_sales_score'] <=> (int)$a['personal_sales_score'];
+        if ($personal !== 0) return $personal;
+        $sales = (int)$b['sales_score'] <=> (int)$a['sales_score'];
+        return $sales !== 0 ? $sales : ((int)$b['id'] <=> (int)$a['id']);
+    });
+    $popularSelected = array_slice($popularCandidates, 0, (int)$package['popular']);
+    $selectedIds = [];
+    foreach ($popularSelected as &$popularItem) {
+        $popularItem['is_new'] = 0;
+        $selectedIds[(int)$popularItem['id']] = true;
+    }
+    unset($popularItem);
+
+    $newestCandidates = $candidates;
+    usort($newestCandidates, static function (array $a, array $b): int {
+        $date = strcmp((string)($b['created_at'] ?? ''), (string)($a['created_at'] ?? ''));
+        return $date !== 0 ? $date : ((int)$b['id'] <=> (int)$a['id']);
+    });
+    $newSelected = [];
+    foreach ($newestCandidates as $newItem) {
+        $id = (int)$newItem['id'];
+        if (isset($selectedIds[$id])) continue;
+        $newItem['is_new'] = 1;
+        $newSelected[] = $newItem;
+        $selectedIds[$id] = true;
+        if (count($newSelected) >= (int)$package['new']) break;
+    }
+    $collectionCandidates = array_merge($popularSelected, $newSelected);
+    $collectionBudget = array_sum(array_map(static fn(array $item): int => (int)$item['line_total'], $collectionCandidates)) + 1;
+    $plan = SmartCartPlanner::plan($collectionCandidates, $collectionBudget, max(1, count($collectionCandidates)), []);
 }
 
 $pageTitle = 'سبد خرید هوشمند | رابطی';
