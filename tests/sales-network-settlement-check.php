@@ -25,7 +25,7 @@ networkAssert(strpos($service, "status'] !== 'delivered'") !== false && strpos($
 networkAssert(strpos($service, 'order_sales_network_snapshots') !== false && strpos($cart, 'snapshotOrderChain') !== false, 'Order-time upline chain must be snapshotted.');
 networkAssert(strpos($lifecycle, 'SalesCommissionService::accrueIfReady') !== false, 'Delivery lifecycle must trigger idempotent commission accrual.');
 networkAssert(strpos($refund, 'SalesCommissionService::reverseForRefund') !== false, 'Completed refunds must trigger proportional commission reversal.');
-networkAssert(strpos($otp, 'marketer_order_customer_id') !== false && strpos($otp, 'session_regenerate_id') < strpos($otp, 'if ($assistedOrder)') , 'Assisted OTP flow must preserve the marketer session and bind the buyer only after OTP.');
+networkAssert(strpos($otp, 'marketer_order_customer_id') !== false && strpos($otp, 'session_regenerate_id') > strpos($otp, 'if ($assistedOrder)') , 'Assisted OTP flow must preserve the marketer session and bind the buyer only after OTP.');
 networkAssert(strpos($cart, '$orderUserId = $marketerOrderCustomerId') !== false && strpos($cart, '$enteredByMarketerId = $userId') !== false, 'Assisted orders must belong to the verified buyer and snapshot the entering marketer.');
 networkAssert(strpos($orderEntry, 'checkout-verification') === false && strpos($orderEntry, 'buyer_mobile') !== false, 'Order entry must collect buyer details and defer verification to checkout.');
 networkAssert(strpos($portal, 'request_withdrawal') !== false && strpos($admin, 'withdrawal_debit') !== false, 'Marketer withdrawal requests and admin ledger payout must be wired.');
