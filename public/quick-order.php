@@ -65,11 +65,23 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $userGroup = current_user_group();
 $marketerOrderContext = $_SESSION['marketer_order_context'] ?? null;
 $assistedOrderMode = false;
-if (is_array($marketerOrderContext) && (int)($marketerOrderContext['marketer_id'] ?? 0) === (int)($_SESSION['customer_id'] ?? 0)
-    && (int)($marketerOrderContext['started_at'] ?? 0) >= time() - 3600) {
-    $activeMarketer = db()->prepare("SELECT 1 FROM marketer_profiles WHERE user_id=? AND status='active' LIMIT 1");
-    $activeMarketer->execute([(int)$_SESSION['customer_id']]);
-    if ($activeMarketer->fetchColumn()) {
+if (is_array($marketerOrderContext)) {
+    $contextMarketerId = (int)($marketerOrderContext['marketer_id'] ?? 0);
+    $contextEnteredById = (int)($marketerOrderContext['entered_by_marketer_id'] ?? ($_SESSION['customer_id'] ?? 0));
+    $operatorId = (int)($_SESSION['customer_id'] ?? 0);
+    $operatorStmt = db()->prepare("SELECT profile_type,parent_marketer_id,status FROM marketer_profiles WHERE user_id=? LIMIT 1");
+    $operatorStmt->execute([$operatorId]);
+    $operatorProfile = $operatorStmt->fetch(PDO::FETCH_ASSOC);
+    $validOperator = $operatorProfile && $operatorProfile['status'] === 'active'
+        && $contextEnteredById === $operatorId
+        && (
+            ($operatorProfile['profile_type'] === 'marketer' && $contextMarketerId === $operatorId)
+            || ($operatorProfile['profile_type'] === 'assistant' && (int)$operatorProfile['parent_marketer_id'] === $contextMarketerId)
+        );
+    $ownerStmt = db()->prepare("SELECT 1 FROM marketer_profiles WHERE user_id=? AND status='active' AND profile_type='marketer' LIMIT 1");
+    $ownerStmt->execute([$contextMarketerId]);
+    if ($validOperator && $contextMarketerId > 0 && $ownerStmt->fetchColumn()
+        && (int)($marketerOrderContext['started_at'] ?? 0) >= time() - 3600) {
         $assistedOrderMode = true;
         $buyerStmt = db()->prepare("SELECT id,customer_group FROM users WHERE mobile=? AND role='customer' AND is_active=1 LIMIT 1");
         $buyerStmt->execute([(string)($marketerOrderContext['buyer_mobile'] ?? '')]);
