@@ -1,0 +1,54 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$schema = file_get_contents($root . '/database/091_marketer_assistants.sql');
+$portal = file_get_contents($root . '/public/marketer.php');
+$order = file_get_contents($root . '/public/marketer-order.php');
+$cart = file_get_contents($root . '/public/cart.php');
+$referral = file_get_contents($root . '/public/referral.php');
+$register = file_get_contents($root . '/public/register.php');
+$admin = file_get_contents($root . '/public/admin/sales-network.php');
+$routes = file_get_contents($root . '/public/.htaccess');
+$layout = file_get_contents($root . '/views/layouts/main.php');
+
+$checks = [
+    'assistant is a distinct, backward-compatible profile type' =>
+        str_contains($schema, "ENUM('marketer','assistant') NOT NULL DEFAULT 'marketer'"),
+    'assistant application requires an active marketer invite code' =>
+        str_contains($portal, "($profileType === 'assistant' && $referral === '')") &&
+        str_contains($portal, "profile_type='marketer'"),
+    'marketers can generate a separate assistant invite link' =>
+        str_contains($portal, '&type=assistant') &&
+        str_contains($portal, 'پیوند دعوت دستیار بازاریاب'),
+    'assistant registration continues after four-digit PIN signup' =>
+        str_contains($register, "pending_marketer_type") &&
+        str_contains($register, "header('Location: ' . $target)"),
+    'assistant order operator is separated from commission owner' =>
+        str_contains($order, "'entered_by_marketer_id' => $marketerId") &&
+        str_contains($order, "'marketer_id' => $salesMarketerId"),
+    'assisted order validates operator and parent marketer server-side' =>
+        str_contains($cart, '$operatorProfile[\'profile_type\']') &&
+        str_contains($cart, '$marketerOrderSalesId') &&
+        str_contains($cart, '$salesMarketerId = $marketerOrderSalesId') &&
+        str_contains($cart, '$enteredByMarketerId = (int)'),
+    'assistant cannot use its internal code as a customer purchase referral' =>
+        str_contains($referral, "profile_type='marketer'"),
+    'admin can distinguish assistant from lead marketer' =>
+        str_contains($admin, 'mp.profile_type') &&
+        str_contains($admin, 'دستیار بازاریاب'),
+    'collaboration route is registered and visible in storefront navigation' =>
+        str_contains($routes, 'RewriteRule ^marketer/?$') &&
+        str_contains($layout, 'href="/marketer"'),
+];
+
+$failed = [];
+foreach ($checks as $label => $passed) {
+    echo ($passed ? "PASS: " : "FAIL: ") . $label . PHP_EOL;
+    if (!$passed) $failed[] = $label;
+}
+if ($failed) {
+    fwrite(STDERR, count($failed) . " marketer assistant checks failed." . PHP_EOL);
+    exit(1);
+}
+echo "Marketer assistant checks passed." . PHP_EOL;
