@@ -104,31 +104,16 @@ ob_start();
 </main>
 <?php
 $content = ob_get_clean();
-?>
-<!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= $h($pageTitle) ?> | رابطی</title>
-  <link rel="stylesheet" href="/assets/css/core.css">
-  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
-  <style>
-    body{margin:0;background:#f7f3eb;color:#3b352b;font-family:Vazirmatn,Tahoma,sans-serif}
-    .marketer-wrap{max-width:980px;margin:32px auto;padding:0 16px}
-    .marketer-head{margin-bottom:22px}.marketer-head p:first-child{color:#9a7842;font-weight:800}
-    .marketer-panel{padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff;margin-bottom:18px;box-shadow:0 12px 35px rgba(67,50,24,.04)}
-    .marketer-panel h2{margin-top:0}.marketer-input{display:block;width:100%;max-width:420px;padding:13px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0 16px;font:inherit}
-    .marketer-btn{padding:12px 20px;border:0;border-radius:11px;background:#9a7842;color:#fff;font:inherit;font-weight:800;cursor:pointer}
-    .marketer-alert{padding:12px;border-radius:12px;margin-bottom:14px}.marketer-error{background:#fff0ed;color:#963c31}.marketer-success{background:#edf8f0;color:#236b40}
-    .marketer-table{width:100%;border-collapse:collapse;min-width:420px}.marketer-table th,.marketer-table td{padding:11px;border-bottom:1px solid #eee7dc;text-align:right}
-    @media(max-width:600px){.marketer-wrap{margin:18px auto}.marketer-panel{padding:16px;border-radius:14px}.marketer-head h1{font-size:23px}}
-  </style>
-</head>
-<body>
-  <main class="marketer-wrap">
-    <nav style="display:flex;gap:14px;margin-bottom:20px"><a href="/">فروشگاه رابطی</a><a href="/account-orders">سفارش‌های من</a></nav>
-    <?= $content ?>
-  </main>
-</body>
-</html>
+$pageStyles = <<<'HTML'
+<style>
+.marketer-wrap{max-width:980px;margin:32px auto;padding:0 16px;direction:rtl}
+.marketer-head{margin-bottom:22px}.marketer-head p:first-child{color:#9a7842;font-weight:800}
+.marketer-panel{padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff;margin-bottom:18px;box-shadow:0 12px 35px rgba(67,50,24,.04)}
+.marketer-panel h2{margin-top:0}.marketer-input{display:block;width:100%;max-width:420px;padding:13px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0 16px;font:inherit}
+.marketer-btn{padding:12px 20px;border:0;border-radius:11px;background:#9a7842;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.marketer-alert{padding:12px;border-radius:12px;margin-bottom:14px}.marketer-error{background:#fff0ed;color:#963c31}.marketer-success{background:#edf8f0;color:#236b40}
+.marketer-table{width:100%;border-collapse:collapse;min-width:420px}.marketer-table th,.marketer-table td{padding:11px;border-bottom:1px solid #eee7dc;text-align:right}
+@media(max-width:600px){.marketer-wrap{margin:18px auto}.marketer-panel{padding:16px;border-radius:14px}.marketer-head h1{font-size:23px}}
+</style>
+HTML;
+require ROOT_PATH . '/views/layouts/main.php';
