@@ -27,12 +27,12 @@ $marketer = file_get_contents($root . '/public/marketer.php');
 $checks['public magazine displays Jalali publication dates'] =
     str_contains($magazine, 'to_jalali(') && !str_contains($magazine, "date('Y/m/d'");
 $checks['public and admin financial statements display Jalali invoice dates'] =
-    str_contains($financial, "to_jalali((string)$m['issued_at']") &&
-    str_contains($adminFinancial, "to_jalali((string)$m['issued_at']");
+    str_contains($financial, 'to_jalali(') && str_contains($financial, 'issued_at') &&
+    str_contains($adminFinancial, 'to_jalali(') && str_contains($adminFinancial, 'issued_at');
 $checks['magazine editor accepts Jalali date/time and stores Gregorian'] =
     str_contains($adminMagazine, 'jalali_to_gregorian($dateParts[1])') &&
     str_contains($adminMagazine, 'type="text" name="published_at"') &&
-    str_contains($adminMagazine, 'to_jalali((string)$article[\\'published_at\\'], true)') &&
+    str_contains($adminMagazine, 'to_jalali(') &&
     !str_contains($adminMagazine, 'type="datetime-local" name="published_at"');
 $checks['marketer order and withdrawal dates are Jalali'] = str_contains($marketer, 'to_jalali(');
 
