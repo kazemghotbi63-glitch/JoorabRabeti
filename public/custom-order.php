@@ -27,7 +27,7 @@ $saved     = false;
 $trackCode = '';
 $trackUrl  = '';
 
-/* ── کاربر جاری (ثبت سفارش فقط برای اعضا) ── */
+/* کاربر جاری اختیاری است؛ سفارش اختصاصی برای مهمان هم با نام و موبایل ثبت می‌شود. */
 $uid = co_current_user_id();
 $profile = co_user_profile($uid);
 
@@ -86,10 +86,6 @@ if (!$oldItems) {
 
 /* ═══════════ پردازش (POST) — کاملاً محافظت‌شده ═══════════ */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    if ($uid === null) {
-        $errors['auth'] = 'ثبت سفارش اختصاصی فقط برای کاربران عضو است — ابتدا وارد حساب خود شوید یا ثبت‌نام کنید';
-    }
 
     if (!$errors) {
         try {
@@ -261,38 +257,10 @@ ob_start();
             شماره پیگیری شما: <b class="coi-track"><?= $h($trackCode) ?></b>
         </p>
         <p class="section-sub" style="margin-bottom:24px;">
-            پیشرفت مراحل را هر لحظه در صفحه‌ی پیگیری ببینید — چون با حساب خودتان ثبت کرده‌اید،
-            این سفارش در «پیگیری سفارش اختصاصی» بدون وارد کردن کد هم فهرست می‌شود
+            پیشرفت مراحل را در صفحه‌ی پیگیری ببینید. $uid !== null
         </p>
         <a href="<?= $h($trackUrl) ?>" class="btn btn-orange">پیگیری مراحل سفارش ←</a>
         <a href="/" class="btn btn-ghost" style="margin-right:8px;">بازگشت به صفحه اصلی</a>
-    </div>
-
-<?php elseif ($uid === null): ?>
-
-    <?php if (isset($errors['auth']) || isset($errors['general'])): ?>
-        <div class="form-alert">⚠️ <?= $h($errors['auth'] ?? $errors['general']) ?></div>
-    <?php endif; ?>
-
-    <div class="empty-state co-auth-card">
-        <div class="empty-icon">🔐</div>
-        <h2>ثبت سفارش اختصاصی فقط برای کاربران عضو</h2>
-        <p class="section-sub" style="max-width:560px;">
-            برای اینکه بتوانید مراحل سفارش (پیش‌فاکتور، پیش‌پرداخت، تایید نمونه و تسویه) را آنلاین پیگیری کنید،
-            سفارش باید با حساب کاربری ثبت شود. ورود یا ثبت‌نام کمتر از یک دقیقه طول می‌کشد.
-        </p>
-        <div class="co-auth-benefits">
-            <span>✔ پیگیری آنلاین همه‌ی مراحل بدون وارد کردن کد</span>
-            <span>✔ مشاهده پیش‌فاکتور و آپلود رسید پیش‌پرداخت و تسویه</span>
-            <span>✔ تایید یا درخواست اصلاح نمونه از پنل پیگیری</span>
-            <span>✔ اتصال سفارش‌های قبلی (حتی مهمان) به حساب شما</span>
-        </div>
-        <button type="button" class="btn btn-orange" data-auth-open="login">ورود / ثبت‌نام ←</button>
-        <p class="field-hint" style="margin-top:12px;">
-            قبلاً به‌عنوان مهمان سفارش داده‌اید؟ پس از ورود، صفحه‌ی
-            <a href="/custom-order-track"><b>پیگیری سفارش اختصاصی</b></a>
-            را باز کنید و کد پیگیری + موبایل را وارد کنید تا سفارش به حساب شما متصل شود.
-        </p>
     </div>
 
 <?php else: ?>
@@ -303,8 +271,13 @@ ob_start();
 
     <div class="coi-userbar">
         <span class="coi-userbar-ico" aria-hidden="true">👤</span>
-        ثبت با حساب کاربری شما<b><?= $profile['name'] !== '' ? ' — ' . $h($profile['name']) : '' ?></b>
-        <a href="/custom-order-track">پیگیری سفارش‌های من (بدون نیاز به کد) ←</a>
+        <?php if ($uid !== null): ?>
+            ثبت با حساب کاربری شما<b><?= $profile['name'] !== '' ? ' — ' . $h($profile['name']) : '' ?></b>
+            <a href="/custom-order-track">پیگیری سفارش‌های من (بدون نیاز به کد) ←</a>
+        <?php else: ?>
+            ثبت سفارش بدون ساخت حساب کاربری؛ برای پیگیری، کد سفارش و شماره موبایل را نگه دارید.
+            <a href="/custom-order-track">پیگیری سفارش با کد و موبایل ←</a>
+        <?php endif; ?>
     </div>
 
     <form class="co-form" id="coForm" method="post" action="" enctype="multipart/form-data" novalidate>
