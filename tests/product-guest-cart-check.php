@@ -47,9 +47,12 @@ $checks = [
         str_contains($cartPage, 'checkout_verified_mobile'),
     'guest cart subtotal is calculated from authoritative regular pricing' =>
         str_contains($api, "PricingService::calculate(\$db, (int)\$productId, (int)\$qty, 'regular')"),
-    'guest cart count and floating summary appear only when items exist' =>
+    'guest cart summary is present before the first add and hidden when empty' =>
         str_contains($layout, "elseif (!\$isAdmin && !empty(\$_SESSION['guest_cart'])") &&
-        str_contains($layout, "\$cartCount > 0") && !str_contains($layout, "\$isCustomer ||"),
+        str_contains($layout, 'id="desktopCartFloat"') &&
+        str_contains($layout, 'id="mobileCartTotal"') &&
+        str_contains($layout, 'showDesktopCart') &&
+        !str_contains($layout, "\$isCustomer ||"),
 ];
 
 $failed = [];
