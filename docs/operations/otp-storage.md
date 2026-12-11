@@ -3,9 +3,9 @@
 ## Deployment order
 
 1. Deploy the application code that writes reset and mobile-verification OTPs with `password_hash()` and verifies them with `password_verify()`.
-2. Run `database/migrations/084_password_resets_hash.sql`. It adds the `code_hash VARCHAR(255)` column, makes legacy plaintext columns nullable, invalidates outstanding plaintext codes and clears their values.
-3. Run `database/migrations/086_security_phase1.sql`. It invalidates outstanding hashes from the previous transition and enforces the 255-character hash width.
-4. Run `database/migrations/089_cleanup_legacy_sms_otp_variables.sql`. It clears historical variables for password reset, customer mobile verification and administrator mobile verification events.
+2. Run `database/084_password_resets_hash.sql`. It adds the `code_hash VARCHAR(255)` column, makes legacy plaintext columns nullable, invalidates outstanding plaintext codes and clears their values.
+3. Run `database/086_security_phase1.sql`. It invalidates outstanding hashes from the previous transition and enforces the 255-character hash width.
+4. Run `database/089_cleanup_legacy_sms_otp_variables.sql`. It clears historical variables for password reset, customer mobile verification and administrator mobile verification events.
 5. Verify that `password_resets.code` contains no non-NULL values and that the three SMS event types have `variables = '{}'` where historical OTP payloads existed.
 
 ## Operational notes
