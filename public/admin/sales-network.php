@@ -60,6 +60,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ->execute([$adminId, $planId, (string)($_SERVER['REMOTE_ADDR'] ?? '')]);
             $db->commit();
             $success = 'طرح پورسانت نسخه ' . $version . ' فعال شد. سفارش‌های قبلی به نسخه قبلی خود متصل می‌مانند.';
+        } elseif ($action === 'withdrawal_action') {
+            $requestId = (int)($_POST['request_id'] ?? 0);
+            $decision = (string)($_POST['decision'] ?? '');
+            $note = trim((string)($_POST['admin_note'] ?? ''));
+            $reference = trim((string)($_POST['payment_reference'] ?? ''));
+            if ($requestId < 1 || !in_array($decision, ['approve','reject','pay'], true)) {
+                throw new InvalidArgumentException('عملیات درخواست برداشت معتبر نیست.');
+            }
+            $db->beginTransaction();
+            $lock = $db->prepare("SELECT * FROM marketer_withdrawal_requests WHERE id=? FOR UPDATE");
+            $lock->execute([$requestId]);
+            $request = $lock->fetch(PDO::FETCH_ASSOC);
+            if (!$request) throw new RuntimeException('درخواست برداشت پیدا نشد.');
+            if ($decision === 'approve' || $decision === 'reject') {
+                if ($request['status'] !== 'pending') throw new RuntimeException('فقط درخواست در انتظار بررسی قابل تصمیم‌گیری است.');
+                if ($decision === 'approve') {
+                    $balanceStmt = $db->prepare("SELECT COALESCE(SUM(CASE WHEN entry_type IN ('commission_credit','manual_adjustment') THEN amount ELSE -amount END),0) FROM marketer_wallet_entries WHERE marketer_id=?");
+                    $balanceStmt->execute([(int)$request['marketer_id']]);
+                    $balance = (int)$balanceStmt->fetchColumn();
+                    $reservedStmt = $db->prepare("SELECT COALESCE(SUM(amount),0) FROM marketer_withdrawal_requests WHERE marketer_id=? AND status IN ('pending','approved')");
+                    $reservedStmt->execute([(int)$request['marketer_id']]);
+                    if ($balance < (int)$reservedStmt->fetchColumn()) throw new RuntimeException('موجودی دفترکل برای پوشش درخواست‌های رزروشده کافی نیست.');
+                    $newStatus = 'approved';
+                } else {
+                    $newStatus = 'rejected';
+                }
+                $db->prepare("UPDATE marketer_withdrawal_requests SET status=?,admin_note=?,reviewed_by=?,reviewed_at=NOW() WHERE id=?")
+                    ->execute([$newStatus,$note !== '' ? $note : null,$adminId,$requestId]);
+            } else {
+                if ($request['status'] !== 'approved') throw new RuntimeException('پرداخت فقط برای درخواست تأییدشده مجاز است.');
+                if ($reference === '' || mb_strlen($reference) > 120) throw new InvalidArgumentException('شماره سند یا پیگیری پرداخت الزامی است.');
+                $balanceStmt = $db->prepare("SELECT COALESCE(SUM(CASE WHEN entry_type IN ('commission_credit','manual_adjustment') THEN amount ELSE -amount END),0) FROM marketer_wallet_entries WHERE marketer_id=?");
+                $balanceStmt->execute([(int)$request['marketer_id']]);
+                $balance = (int)$balanceStmt->fetchColumn();
+                $reservedStmt = $db->prepare("SELECT COALESCE(SUM(amount),0) FROM marketer_withdrawal_requests WHERE marketer_id=? AND status IN ('pending','approved') AND id<>?");
+                $reservedStmt->execute([(int)$request['marketer_id'],$requestId]);
+                $availableForPayment = $balance - (int)$reservedStmt->fetchColumn();
+                if ($availableForPayment < (int)$request['amount']) throw new RuntimeException('پس از کسر سایر درخواست‌های رزروشده، موجودی کافی برای پرداخت وجود ندارد.');
+                $db->prepare("INSERT INTO marketer_wallet_entries (marketer_id,entry_type,amount,idempotency_key,description,created_by) VALUES (?,'withdrawal_debit',?,?,?,?)")
+                    ->execute([(int)$request['marketer_id'],(int)$request['amount'],'withdrawal:' . $requestId . ':debit','تسویه درخواست برداشت #' . $requestId,$adminId]);
+                $db->prepare("UPDATE marketer_withdrawal_requests SET status='paid',payment_reference=?,admin_note=?,paid_by=?,paid_at=NOW(),reviewed_by=?,reviewed_at=COALESCE(reviewed_at,NOW()) WHERE id=?")
+                    ->execute([$reference,$note !== '' ? $note : null,$adminId,$adminId,$requestId]);
+            }
+            $db->prepare("INSERT INTO audit_logs (user_id,action,entity,entity_id,ip) VALUES (?, ?, 'marketer_withdrawal', ?, ?)")
+                ->execute([$adminId,'marketer.withdrawal.' . ($decision === 'pay' ? 'paid' : $decision),$requestId,(string)($_SERVER['REMOTE_ADDR'] ?? '')]);
+            $db->commit();
+            $success = $decision === 'pay' ? 'پرداخت برداشت ثبت و از دفترکل کسر شد.' : ($decision === 'approve' ? 'درخواست برداشت تأیید شد.' : 'درخواست برداشت رد شد.');
         } else {
             throw new InvalidArgumentException('عملیات ناشناخته است.');
         }
@@ -104,6 +151,13 @@ $commissions = $db->query("
     ORDER BY sc.id DESC LIMIT 50
 ")->fetchAll();
 
+$withdrawals = $db->query("
+    SELECT wr.*, u.full_name, u.mobile
+    FROM marketer_withdrawal_requests wr
+    JOIN users u ON u.id=wr.marketer_id
+    ORDER BY FIELD(wr.status,'pending','approved','rejected','paid'), wr.requested_at DESC
+    LIMIT 100
+")->fetchAll(PDO::FETCH_ASSOC);
 $labels = ['pending'=>'در انتظار تأیید','active'=>'فعال','suspended'=>'معلق','closed'=>'بسته'];
 $activeMenu = 'sales-network';
 $pageTitle = 'شبکه فروش و بازاریابان';
@@ -157,6 +211,25 @@ ob_start();
     </form></td>
   </tr><?php endforeach; ?>
   <?php if(!$marketers): ?><tr><td colspan="7">هنوز درخواست بازاریابی ثبت نشده است.</td></tr><?php endif; ?>
+  </tbody></table></div>
+</section>
+<section class="admin-card" style="margin-top:20px">
+  <h2>درخواست‌های برداشت و تسویه کیف پول</h2>
+  <p class="admin-muted">تأیید درخواست فقط مبلغ را رزرو می‌کند؛ کسر از دفترکل فقط هنگام ثبت شماره سند پرداخت انجام می‌شود.</p>
+  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>بازاریاب</th><th>مبلغ</th><th>شبا</th><th>صاحب حساب</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+  <?php foreach($withdrawals as $w): ?><tr>
+    <td><?= $h($w['full_name']) ?> <small>#<?= (int)$w['marketer_id'] ?></small><br><small><?= $h($w['mobile']) ?></small></td>
+    <td><?= number_format((int)$w['amount']) ?> تومان</td><td dir="ltr"><?= $h($w['iban']) ?></td><td><?= $h($w['account_holder']) ?></td>
+    <td><?= $h(['pending'=>'در انتظار بررسی','approved'=>'تأییدشده / آماده پرداخت','rejected'=>'ردشده','paid'=>'پرداخت‌شده'][$w['status']] ?? $w['status']) ?></td>
+    <td>
+      <?php if($w['status']==='pending'): ?>
+        <form method="post" style="display:grid;gap:5px;min-width:180px"><?= csrf_field() ?><input type="hidden" name="do" value="withdrawal_action"><input type="hidden" name="request_id" value="<?= (int)$w['id'] ?>"><input name="admin_note" maxlength="500" placeholder="یادداشت (اختیاری)" class="form-control"><button class="btn btn-primary" name="decision" value="approve">تأیید</button><button class="btn btn-secondary" name="decision" value="reject">رد</button></form>
+      <?php elseif($w['status']==='approved'): ?>
+        <form method="post" style="display:grid;gap:5px;min-width:180px"><?= csrf_field() ?><input type="hidden" name="do" value="withdrawal_action"><input type="hidden" name="request_id" value="<?= (int)$w['id'] ?>"><input name="payment_reference" required maxlength="120" placeholder="شماره سند / پیگیری" class="form-control"><input name="admin_note" maxlength="500" placeholder="یادداشت (اختیاری)" class="form-control"><button class="btn btn-primary" name="decision" value="pay">ثبت پرداخت و کسر از کیف پول</button></form>
+      <?php else: ?><?= $h($w['payment_reference'] ?: '—') ?><?php endif; ?>
+    </td>
+  </tr><?php endforeach; ?>
+  <?php if(!$withdrawals): ?><tr><td colspan="6">درخواستی برای برداشت ثبت نشده است.</td></tr><?php endif; ?>
   </tbody></table></div>
 </section>
 <section class="admin-card" style="margin-top:20px">
