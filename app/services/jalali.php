@@ -94,24 +94,23 @@ if (!function_exists('jalali_to_gregorian')) {
         $jy = (int)$m[1];
         $jm = (int)$m[2];
         $jd = (int)$m[3];
-
         if ($jy < 1 || $jm < 1 || $jm > 12 || $jd < 1 || $jd > 31) {
             return null;
         }
 
-        // الگوریتم Jalaali → Gregorian (مستند در jdatetime / Jalaali.js)
-        $jy = ($jy <= 979) ? 0 : ($jy - 979);
-        $days = 365 * $jy + intdiv($jy, 33) * 12053 + ($jy % 33) * 365
-              + intdiv(($jy % 33) + 3, 4);
+        // Jalaali day count, converted to the Gregorian epoch.
+        $jy += 1595;
+        $days = -355668
+            + (365 * $jy)
+            + (intdiv($jy, 33) * 8)
+            + intdiv(($jy % 33) + 3, 4)
+            + $jd;
 
-        if ($jm < 7) {
-            $days += ($jm - 1) * 31;
-        } else {
-            $days += ($jm - 7) * 30 + 186;
-        }
-        $days += $jd;
+        $days += $jm < 7
+            ? ($jm - 1) * 31
+            : (($jm - 7) * 30) + 186;
 
-        $gy = 1600 + 400 * intdiv($days, 146097);
+        $gy = 400 * intdiv($days, 146097);
         $days %= 146097;
 
         if ($days > 36524) {
@@ -130,25 +129,30 @@ if (!function_exists('jalali_to_gregorian')) {
             $days = ($days - 1) % 365;
         }
 
-        $sal_a = 365;
-        if (($gy % 4 === 0 && $gy % 100 !== 0) || ($gy % 400 === 0)) {
-            $sal_a = 366;
-        }
-
-        $g_days_in_month = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-        if ($gy % 4 === 0) {
-            $g_days_in_month[1] = 29;
-        }
-
+        $monthDays = [
+            31,
+            (($gy % 4 === 0 && $gy % 100 !== 0) || $gy % 400 === 0) ? 29 : 28,
+            31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
+        ];
         $gm = 0;
-        while ($days >= $g_days_in_month[$gm]) {
-            $days -= $g_days_in_month[$gm];
+        while ($gm < 12 && $days >= $monthDays[$gm]) {
+            $days -= $monthDays[$gm];
             $gm++;
         }
-        $gm++; // 1-based
-        $gd = $days + 1;
+        if ($gm >= 12) {
+            return null;
+        }
 
-        return sprintf('%04d-%02d-%02d', $gy, $gm, $gd);
+        $gd = $days + 1;
+        $gregorian = sprintf('%04d-%02d-%02d', $gy, $gm + 1, $gd);
+
+        // Round-trip validation rejects impossible dates such as Esfand 30 in a non-leap year.
+        $expectedJalali = sprintf('%04d/%02d/%02d', (int)$m[1], $jm, $jd);
+        if (en_digits(to_jalali($gregorian)) !== $expectedJalali) {
+            return null;
+        }
+
+        return $gregorian;
     }
 }
 
