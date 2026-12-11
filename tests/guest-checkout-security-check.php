@@ -42,9 +42,9 @@ $checks = [
         'shipping_address',
     ],
     'app/services/OrderSmsService.php' => [
-        "Setting::getInt('sms_pattern_order_approved', 3040)",
-        'if ($patternId === 3040)',
-        "'ORDER'     =>",
+        '$patternId = 3040;',
+        'orderApprovedVariables($order)',
+        "'order'   =>",
     ],
     'database/076_guest_checkout_accounts.sql' => [
         'ADD COLUMN is_guest',
