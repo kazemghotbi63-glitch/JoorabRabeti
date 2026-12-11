@@ -107,6 +107,51 @@ if ($orderNumber === '') {
     exit;
 }
 
+$paymentOwnerId = $userId;
+$assistedPaymentAccess = false;
+$accessToken = strtolower(trim((string)($_GET['access'] ?? '')));
+if ($accessToken !== '') {
+    if (!preg_match('/^[a-f0-9]{64}$/', $accessToken)) {
+        header('Location: /');
+        exit;
+    }
+    $accessStmt = $db->prepare("
+        SELECT o.id, o.user_id, UNIX_TIMESTAMP(t.expires_at) AS token_expires
+        FROM order_customer_access_tokens t
+        JOIN orders o ON o.id=t.order_id
+        WHERE o.order_number=? AND t.token_hash=? AND t.expires_at>NOW()
+        LIMIT 1
+    ");
+    $accessStmt->execute([$orderNumber, hash('sha256', $accessToken)]);
+    $accessRow = $accessStmt->fetch(PDO::FETCH_ASSOC);
+    if (!$accessRow) {
+        http_response_code(403);
+        exit('پیوند پرداخت نامعتبر یا منقضی شده است.');
+    }
+    $_SESSION['assisted_payment_access'] = [
+        'order_id' => (int)$accessRow['id'],
+        'owner_id' => (int)$accessRow['user_id'],
+        'expires_at' => (int)$accessRow['token_expires'],
+    ];
+    header('Location: /payment?order=' . rawurlencode($orderNumber));
+    exit;
+}
+
+$grant = $_SESSION['assisted_payment_access'] ?? null;
+if (is_array($grant) && (int)($grant['expires_at'] ?? 0) >= time()) {
+    $grantStmt = $db->prepare("SELECT user_id FROM orders WHERE id=? AND order_number=? LIMIT 1");
+    $grantStmt->execute([(int)($grant['order_id'] ?? 0), $orderNumber]);
+    $grantOwner = $grantStmt->fetchColumn();
+    if ($grantOwner !== false && (int)$grantOwner === (int)($grant['owner_id'] ?? 0)) {
+        $paymentOwnerId = (int)$grantOwner;
+        $assistedPaymentAccess = true;
+    }
+}
+if (!$assistedPaymentAccess && $userId < 1) {
+    header('Location: /');
+    exit;
+}
+
 
 function uploadReceipt(array $file): array
 {
@@ -199,7 +244,7 @@ $stmt = $db->prepare("
     WHERE o.order_number = ? AND o.user_id = ?
     LIMIT 1
 ");
-$stmt->execute([$orderNumber, $userId]);
+$stmt->execute([$orderNumber, $paymentOwnerId]);
 $order = $stmt->fetch();
 
 if (!$order) {
@@ -278,7 +323,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             /* لغو امن سفارش پرداخت‌نشده؛ شواهد پرداخت pending نگهداری و رد می‌شوند. */
-            $cancelResult = CustomerOrderCancellationService::cancelUnpaid($db, (int)$order['id'], $userId);
+            $cancelResult = CustomerOrderCancellationService::cancelUnpaid($db, (int)$order['id'], $paymentOwnerId);
             $_SESSION['flash_success'] = $cancelResult['idempotent']
                 ? 'این سفارش قبلاً لغو شده بود.'
                 : 'سفارش لغو شد؛ رزرو موجودی آزاد و درخواست‌های پرداخت تأییدنشده رد شدند.';
@@ -301,7 +346,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($method === 'online') {
             $submissionId = 0;
             try {
-                $onlineLimitKey = (string)$userId;
+                $onlineLimitKey = (string)$paymentOwnerId;
                 $onlineLimitIp = client_ip();
                 if (
                     rate_limit_exceeded('sadad_payment_request_user', $onlineLimitKey, 5, 900) ||
@@ -317,7 +362,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $db->beginTransaction();
                 $lock = $db->prepare("SELECT id,total,status,payment_expires_at,(payment_expires_at IS NOT NULL AND payment_expires_at <= NOW()) AS payment_window_expired FROM orders WHERE id=? AND user_id=? FOR UPDATE");
-                $lock->execute([(int)$order['id'], $userId]);
+                $lock->execute([(int)$order['id'], $paymentOwnerId]);
                 $lockedOrder = $lock->fetch(PDO::FETCH_ASSOC);
                 if (!$lockedOrder) throw new RuntimeException('سفارش پیدا نشد.');
                 if (!in_array((string)$lockedOrder['status'], ['awaiting_payment', 'pending_review', ''], true)) {
@@ -325,13 +370,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 $lockInv = $db->prepare("SELECT id,invoice_number,total,paid_total FROM invoices WHERE order_id=? AND user_id=? LIMIT 1 FOR UPDATE");
-                $lockInv->execute([(int)$lockedOrder['id'], $userId]);
+                $lockInv->execute([(int)$lockedOrder['id'], $paymentOwnerId]);
                 $invoice = $lockInv->fetch(PDO::FETCH_ASSOC);
                 $invoiceCreatedNow = false;
                 if (!$invoice) {
                     $invNumber = generate_unique_number($db, 'INV', 'invoices', 'invoice_number');
                     $db->prepare("INSERT INTO invoices (invoice_number,order_id,user_id,total,paid_total,status) VALUES (?,?,?,?,0,'unpaid')")
-                        ->execute([$invNumber, (int)$lockedOrder['id'], $userId, (int)$lockedOrder['total']]);
+                        ->execute([$invNumber, (int)$lockedOrder['id'], $paymentOwnerId, (int)$lockedOrder['total']]);
                     $invoiceId = (int)$db->lastInsertId();
                     $invoice = ['id' => $invoiceId, 'invoice_number' => $invNumber, 'total' => (int)$lockedOrder['total'], 'paid_total' => 0];
                     $invoiceCreatedNow = true;
@@ -368,7 +413,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($remainingOnline > intdiv(PHP_INT_MAX, 10)) throw new RuntimeException('مبلغ سفارش برای درگاه قابل پردازش نیست.');
 
                 $db->prepare("INSERT INTO payment_submissions (invoice_id,user_id,method,claimed_amount,status) VALUES (?,?, 'online', ?, 'pending')")
-                    ->execute([$invoiceId, $userId, $remainingOnline]);
+                    ->execute([$invoiceId, $paymentOwnerId, $remainingOnline]);
                 $submissionId = (int)$db->lastInsertId();
                 $amountRials = $remainingOnline * 10;
                 $db->prepare("INSERT INTO sadad_gateway_transactions (payment_submission_id,sadad_order_id,amount_toman,amount_rials,status) VALUES (?,?,?,?,'pending')")
@@ -396,7 +441,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = $gatewayError->getMessage();
             }
         } else {
-            $receiptLimitKey = (string)$userId;
+            $receiptLimitKey = (string)$paymentOwnerId;
             $receiptLimitIp = client_ip();
             if (
                 rate_limit_exceeded('payment_receipt_submit_user', $receiptLimitKey, 10, 3600) ||
@@ -419,7 +464,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         /* قفل سفارش */
                         $lock = $db->prepare("SELECT id,total,status,payment_expires_at,(payment_expires_at IS NOT NULL AND payment_expires_at <= NOW()) AS payment_window_expired FROM orders WHERE id=? AND user_id=? FOR UPDATE");
-                        $lock->execute([(int)$order['id'], $userId]);
+                        $lock->execute([(int)$order['id'], $paymentOwnerId]);
                         $lockedOrder = $lock->fetch();
                         if (!$lockedOrder) throw new RuntimeException('order_not_found');
                         if (!in_array((string)$lockedOrder['status'], ['awaiting_payment', 'pending_review', ''], true)) {
@@ -429,7 +474,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         /* قفل/ساخت فاکتور */
                         $lockInv = $db->prepare("SELECT id, invoice_number, total, paid_total FROM invoices
                                              WHERE order_id=? AND user_id=? LIMIT 1 FOR UPDATE");
-                        $lockInv->execute([(int)$lockedOrder['id'], $userId]);
+                        $lockInv->execute([(int)$lockedOrder['id'], $paymentOwnerId]);
                         $invoice = $lockInv->fetch();
                         $invoiceCreatedNow = false;
 
@@ -437,7 +482,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $invNumber = generate_unique_number($db, 'INV', 'invoices', 'invoice_number');
 
                             $db->prepare("INSERT INTO invoices (invoice_number, order_id, user_id, total, paid_total, status) VALUES (?,?,?,?,0,'unpaid')")
-                                ->execute([$invNumber, (int)$lockedOrder['id'], $userId, (int)$lockedOrder['total']]);
+                                ->execute([$invNumber, (int)$lockedOrder['id'], $paymentOwnerId, (int)$lockedOrder['total']]);
                             $invoiceId = (int)$db->lastInsertId();
                             $invoiceCreatedNow = true;
                             $invoice = ['invoice_number' => $invNumber, 'total' => (int)$lockedOrder['total'], 'paid_total' => 0];
@@ -460,7 +505,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                           JOIN invoices i ON i.id=ps.invoice_id
                                           WHERE i.order_id=? AND ps.user_id=? AND ps.status='pending'
                                           LIMIT 1 FOR UPDATE");
-                        $pend->execute([(int)$lockedOrder['id'], $userId]);
+                        $pend->execute([(int)$lockedOrder['id'], $paymentOwnerId]);
 
                         if ($pend->fetch()) {
                             throw new RuntimeException('یک درخواست پرداخت در انتظار بررسی وجود دارد. تا تعیین تکلیف، پرداخت جدید امکان‌پذیر نیست.');
@@ -502,7 +547,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             VALUES (?,?,?,?,?,?,'pending')")
                                 ->execute([
                                     $invoiceId,
-                                    $userId,
+                                    $paymentOwnerId,
                                     $method,
                                     $claimedAmount,
                                     $referenceNo !== '' ? $referenceNo : null,
@@ -513,11 +558,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             /* ثبت پرداخت، سفارش را از «در انتظار پرداخت» به «در انتظار بررسی مالی» می‌برد. */
                             $db->prepare("UPDATE orders SET status='pending_review', updated_at=NOW() WHERE id=? AND user_id=? AND status IN ('awaiting_payment','')")
-                                ->execute([(int)$lockedOrder['id'], $userId]);
+                                ->execute([(int)$lockedOrder['id'], $paymentOwnerId]);
 
                             $db->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, ip)
                                       VALUES (?, 'payment_submitted', 'payment_submission', ?, ?)")
-                                ->execute([$userId, $subId, $_SERVER['REMOTE_ADDR'] ?? null]);
+                                ->execute([$paymentOwnerId, $subId, $_SERVER['REMOTE_ADDR'] ?? null]);
 
                             $db->commit();
 
@@ -547,7 +592,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             'order' => (string)$order['order_number'],
                                             'payment' => number_format($invoiceTotal, 0, '.', ','),
                                         ],
-                                        $userId,
+                                        $paymentOwnerId,
                                         (int)$lockedOrder['id'],
                                         'admin_payment_request_' . $subId
                                     );
@@ -590,7 +635,7 @@ $stmt = $db->prepare("
     WHERE o.order_number = ? AND o.user_id = ?
     LIMIT 1
 ");
-$stmt->execute([$orderNumber, $userId]);
+$stmt->execute([$orderNumber, $paymentOwnerId]);
 $order = $stmt->fetch();
 
 if (!$order) {
@@ -606,7 +651,7 @@ $remaining    = max(0, $invoiceTotal - $paidTotal);
 $submissions = [];
 if ($invoiceId > 0) {
     $stmt = $db->prepare("SELECT * FROM payment_submissions WHERE invoice_id=? AND user_id=? ORDER BY id DESC");
-    $stmt->execute([$invoiceId, $userId]);
+    $stmt->execute([$invoiceId, $paymentOwnerId]);
     $submissions = $stmt->fetchAll();
 }
 
