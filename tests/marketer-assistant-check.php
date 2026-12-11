@@ -16,7 +16,7 @@ $checks = [
     'assistant is a distinct, backward-compatible profile type' =>
         str_contains($schema, "ENUM('marketer','assistant') NOT NULL DEFAULT 'marketer'"),
     'assistant application requires an active marketer invite code' =>
-        str_contains($portal, "($profileType === 'assistant' && $referral === '')") &&
+        str_contains($portal, "(\$profileType === 'assistant' && \$referral === '')") &&
         str_contains($portal, "profile_type='marketer'"),
     'marketers can generate a separate assistant invite link' =>
         str_contains($portal, '&type=assistant') &&
