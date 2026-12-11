@@ -182,11 +182,12 @@ DirectoryIndex index.php index.html
 
     # Checkout
     RewriteRule ^cart/?$                cart.php [L,QSA]
-    RewriteRule ^checkout/?$            checkout.php [L,QSA]
-    RewriteRule ^checkout-address/?$    checkout-address.php [L,QSA]
-    RewriteRule ^checkout-shipping/?$   checkout-shipping.php [L,QSA]
-    RewriteRule ^checkout-review/?$     checkout-review.php [L,QSA]
-    RewriteRule ^order-success/?$       order-success.php [L,QSA]
+    # The current checkout is consolidated in cart.php; keep legacy URLs usable.
+    RewriteRule ^checkout/?$            /cart [R=302,L]
+    RewriteRule ^checkout-address/?$    /cart [R=302,L]
+    RewriteRule ^checkout-shipping/?$   /cart#shipping [R=302,L]
+    RewriteRule ^checkout-review/?$     /cart#cart-review [R=302,L]
+    RewriteRule ^order-success/?$       /account-orders [R=302,L]
 
     # Payment
     RewriteRule ^payment/callback/?$   payment-callback.php [L,QSA]
