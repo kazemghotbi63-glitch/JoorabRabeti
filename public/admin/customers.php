@@ -482,6 +482,19 @@ ob_start();
                             <form method="post" style="display:inline;"><?= csrf_field() ?><input type="hidden" name="do" value="activate"><input type="hidden" name="id" value="<?= (int)$company['id'] ?>"><button class="btn" type="submit">فعال‌سازی</button></form>
                         <?php endif; ?>
                     </td>
+                    <td>
+                        <span class="admin-nav-badge" style="background:<?= !empty($customer['is_active']) ? '#e8f5ee' : '#fff0f0' ?>;color:<?= !empty($customer['is_active']) ? '#1a7f4b' : '#a32020' ?>;">
+                            <?= !empty($customer['is_active']) ? 'فعال' : 'غیرفعال' ?>
+                        </span>
+                        <form method="post" style="margin-top:5px;">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="do" value="toggle_user_active">
+                            <input type="hidden" name="user_id" value="<?= (int)$customer['id'] ?>">
+                            <button class="btn" type="submit" style="padding:5px 8px;font-size:.68rem;">
+                                <?= !empty($customer['is_active']) ? 'غیرفعال‌کردن' : 'فعال‌کردن' ?>
+                            </button>
+                        </form>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -501,6 +514,7 @@ ob_start();
                 <th>خرید تجمعی (جین)</th>
                 <th>سطح و تخفیف</th>
                 <th>تغییر سطح</th>
+                <th>وضعیت ورود</th>
             </tr>
         </thead>
         <tbody>
