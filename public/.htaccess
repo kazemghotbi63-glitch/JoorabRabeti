@@ -127,8 +127,9 @@ DirectoryIndex index.php index.html
     RewriteRule ^admin/?$               admin/index.php [L,QSA]
     RewriteRule ^admin/([a-z\-]+)/?$    admin/$1.php [L,QSA]
 
-    # Customer-facing sales network
+    # Customer-facing sales network and purchase referrals
     RewriteRule ^marketer/?$           marketer.php [L,QSA]
+    RewriteRule ^referral/?$            referral.php [L,QSA]
 
     # Product
     RewriteRule ^product/([a-zA-Z0-9\-]+)/?$ product.php?slug=$1 [L,QSA]
