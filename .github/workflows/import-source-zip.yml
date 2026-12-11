@@ -1,0 +1,54 @@
+name: Import authoritative source ZIP
+
+on:
+  workflow_dispatch:
+    inputs:
+      archive:
+        description: "ZIP file uploaded to the repository root"
+        required: true
+        default: "source-upload.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Validate and extract archive
+        shell: bash
+        env:
+          ARCHIVE: ${{ inputs.archive }}
+        run: |
+          set -euo pipefail
+          test -f "$ARCHIVE" || { echo "Archive not found: $ARCHIVE"; exit 1; }
+          mkdir -p /tmp/source-import
+          unzip -q "$ARCHIVE" -d /tmp/source-import
+          mapfile -t roots < <(find /tmp/source-import -mindepth 1 -maxdepth 1 -type d)
+          if [ "${#roots[@]}" -eq 1 ] && [ -d "${roots[0]}" ]; then
+            SRC="${roots[0]}"
+          else
+            SRC="/tmp/source-import"
+          fi
+          echo "Import source: $SRC"
+          rsync -a --exclude='.git' --exclude='.env' --exclude='*.pem' --exclude='*.key' --exclude='id_rsa' --exclude='source-upload.zip' --exclude='.github/workflows/import-source-zip.yml' "$SRC"/ ./
+          rm -f "$ARCHIVE"
+
+      - name: Commit imported source
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "No source changes detected."
+            exit 0
+          fi
+          git add -A
+          git commit -m "Import authoritative project source ZIP"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
