@@ -173,6 +173,12 @@ DirectoryIndex index.php index.html
     RewriteRule ^product/([a-zA-Z0-9\-]+)/?$ product.php?slug=$1 [L,QSA]
     RewriteRule ^products/?$            products.php [L,QSA]
     RewriteRule ^quick-order/?$        quick-order.php [L,QSA]
+    RewriteRule ^smart-cart/?$         smart-cart.php [L,QSA]
+
+    # Customer-facing sales network and purchase referrals
+    RewriteRule ^marketer/?$           marketer.php [L,QSA]
+    RewriteRule ^marketer/order/?$     marketer-order.php [L,QSA]
+    RewriteRule ^referral/?$            referral.php [L,QSA]
 
     # Checkout
     RewriteRule ^cart/?$                cart.php [L,QSA]
