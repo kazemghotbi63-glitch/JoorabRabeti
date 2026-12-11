@@ -33,7 +33,9 @@ foreach ($files as $name => $path) {
 }
 
 $assert(
-    str_contains($source['login_api'], 'WHERE mobile = ?') &&
+    str_contains($source['login_api'], 'attempt_customer_login($mobile, $password)') &&
+    str_contains($source['auth_service'], 'WHERE mobile = ?') &&
+    str_contains($source['auth_service'], "AND role = 'customer'") &&
     !str_contains($source['login_api'], 'national_code = ?'),
     'customer login queries mobile only'
 );
