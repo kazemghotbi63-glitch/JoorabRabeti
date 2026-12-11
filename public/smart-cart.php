@@ -460,5 +460,5 @@ ob_start();
 </script>
 <?php
 $content = ob_get_clean();
-$pageCss = ['/assets/css/smart-cart.css?v=2'];
+$pageCss = ['/assets/css/smart-cart.css?v=3'];
 require ROOT_PATH . '/views/layouts/main.php';
