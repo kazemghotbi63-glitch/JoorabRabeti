@@ -232,49 +232,52 @@ if ($hasBudget) {
     // Shares are based on the actual eligible product mix. Customer overrides are normalized server-side.
     $submittedShares = isset($_GET['share']) && is_array($_GET['share']) ? $_GET['share'] : [];
     $shareWeights = [];
-    $shareCaps = [];
-    foreach ($genderCounts as $key => $count) {
-        $shareWeights[$key] = (float)($genderCatalogCounts[$key] ?? $count);
-        $shareCaps[$key] = (int)$count;
+    foreach ($genderOptions as $key => $option) {
+        $rawShare = $submittedShares[$key] ?? null;
+        $shareWeights[$key] = is_scalar($rawShare) && preg_match('/^\d{1,3}$/', (string)$rawShare)
+            ? min(100, (int)$rawShare)
+            : (int)$option['count'];
     }
-    $categoryShares = SmartCartPlanner::allocateProportional($shareWeights, 100, array_fill_keys(array_keys($shareWeights), 100));
-    if ($submittedShares) {
-        $cleanShares = [];
-        foreach ($shareWeights as $key => $weight) {
-            $value = $submittedShares[$key] ?? 0;
-            $value = is_scalar($value) ? (int)$normalizeDigits($value) : 0;
-            $cleanShares[$key] = max(0, min(100, $value));
-        }
-        $totalShare = array_sum($cleanShares);
-        if ($totalShare > 0) {
-            $categoryShares = [];
-            $assigned = 0;
-            $keys = array_keys($cleanShares);
-            foreach ($keys as $index => $key) {
-                $categoryShares[$key] = $index === count($keys) - 1
-                    ? 100 - $assigned
-                    : (int)floor(100 * $cleanShares[$key] / $totalShare);
-                $assigned += $categoryShares[$key];
-            }
-        }
+    $weightTotal = array_sum($shareWeights);
+    if ($weightTotal < 1) {
+        foreach ($genderOptions as $key => $option) $shareWeights[$key] = (int)$option['count'];
+        $weightTotal = array_sum($shareWeights);
     }
 
-    foreach ($categoryShares as $key => $share) {
-        $categoryBudgets[$genderIdMap[$key] ?? $genderIdMap['other']] = (int)floor($budget * $share / 100);
+    $floors = [];
+    $remainders = [];
+    $assigned = 0;
+    foreach ($shareWeights as $key => $weight) {
+        $exact = $weightTotal > 0 ? ($weight * 100 / $weightTotal) : 0;
+        $floors[$key] = (int)floor($exact);
+        $remainders[$key] = $exact - floor($exact);
+        $assigned += $floors[$key];
+    }
+    $remainderKeys = array_keys($remainders);
+    usort($remainderKeys, static fn($a, $b) => $remainders[$b] <=> $remainders[$a]);
+    for ($i = 0; $i < 100 - $assigned && $remainderKeys; $i++) {
+        $floors[$remainderKeys[$i % count($remainderKeys)]]++;
+    }
+    $categoryShares = $floors;
+
+    $budgetAssigned = 0;
+    $optionKeys = array_keys($genderOptions);
+    foreach ($optionKeys as $index => $key) {
+        $groupId = (int)$genderOptions[$key]['id'];
+        $allocation = ($index === count($optionKeys) - 1)
+            ? max(0, $budget - $budgetAssigned)
+            : (int)floor($budget * ((int)($categoryShares[$key] ?? 0)) / 100);
+        $budgetAssigned += $allocation;
+        $categoryBudgets[$groupId] = $allocation;
     }
 
-    // Split bestseller and newest quotas proportionally across groups, respecting available catalog volume.
-    $popularBuckets = [];
-    $newBuckets = [];
-    foreach ($candidates as $item) {
-        $key = $item['gender_key'];
-        $popularBuckets[$key][] = $item;
-        $newBuckets[$key][] = $item;
-    }
+    // Split each package into bestseller and new-product quotas, proportionate to the live catalog mix.
     $popularWeights = [];
     $popularCaps = [];
-    foreach ($popularBuckets as $key => $bucket) {
-        $popularWeights[$key] = (float)($genderCatalogCounts[$key] ?? count($bucket));
+    $genderBuckets = [];
+    foreach ($candidates as $candidate) $genderBuckets[$candidate['gender_key']][] = $candidate;
+    foreach ($genderBuckets as $key => $bucket) {
+        $popularWeights[$key] = (int)($genderCatalogCounts[$key] ?? count($bucket));
         $popularCaps[$key] = count($bucket);
     }
     $popularQuotas = SmartCartPlanner::allocateProportional($popularWeights, (int)$package['popular'], $popularCaps);
@@ -284,25 +287,25 @@ if ($hasBudget) {
         $sales = (int)$b['sales_score'] <=> (int)$a['sales_score'];
         return $sales !== 0 ? $sales : ((int)$b['id'] <=> (int)$a['id']);
     };
+
     $popularSelected = [];
-    foreach ($popularBuckets as $key => $bucket) {
+    $selectedIds = [];
+    foreach ($genderBuckets as $key => $bucket) {
         $selected = SmartCartPlanner::selectDiverse($bucket, (int)($popularQuotas[$key] ?? 0), $popularCompare);
         foreach ($selected as $item) {
             $item['is_new'] = 0;
             $popularSelected[] = $item;
+            $selectedIds[(int)$item['id']] = true;
         }
     }
 
+    $newBuckets = [];
     $newWeights = [];
     $newCaps = [];
-    foreach ($newBuckets as $key => $bucket) {
-        $popularIds = [];
-        foreach ($popularSelected as $selected) {
-            if (($selected['gender_key'] ?? '') === $key) $popularIds[(int)$selected['id']] = true;
-        }
-        $remainingBucket = array_values(array_filter($bucket, static fn(array $item): bool => !isset($popularIds[(int)$item['id']])));
+    foreach ($genderBuckets as $key => $bucket) {
+        $remainingBucket = array_values(array_filter($bucket, static fn($item) => !isset($selectedIds[(int)$item['id']])));
         $newBuckets[$key] = $remainingBucket;
-        $newWeights[$key] = (float)($genderCatalogCounts[$key] ?? count($remainingBucket));
+        $newWeights[$key] = (int)($genderCatalogCounts[$key] ?? count($remainingBucket));
         $newCaps[$key] = count($remainingBucket);
     }
     $newQuotas = SmartCartPlanner::allocateProportional($newWeights, (int)$package['new'], $newCaps);
