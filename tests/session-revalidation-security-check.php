@@ -12,7 +12,7 @@ if (!is_string($auth) || !is_string($registerPage) || !is_string($registerApi)) 
 
 $checks = [
     'administrator sessions bypass the 60-second cache' =>
-        preg_match('~if\s*\(\s*!\$isAdminSession\s*&&\s*\(int\)\(\$_SESSION\[.pw_checked_at.~s', $auth) === 1,
+        preg_match('~if\s*\(\s*!\$isAdmin\s*&&\s*\(int\)\(\$_SESSION\[.pw_checked_at.~s', $auth) === 1,
     'database validation failures destroy the session' =>
         str_contains($auth, "error_log('[session-validity]") &&
         preg_match('~error_log\(.*?logout_session\(\);~s', $auth) === 1,
