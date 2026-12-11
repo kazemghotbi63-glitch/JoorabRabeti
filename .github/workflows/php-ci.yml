@@ -67,6 +67,9 @@ jobs:
       - name: Test smart budget cart planner
         run: php tests/smart-cart-planner-check.php
 
+      - name: Test sales network commission foundation
+        run: php tests/sales-network-commission-check.php
+
       - name: Test admin navigation accessibility
         run: php tests/admin-navigation-accessibility-check.php
 
