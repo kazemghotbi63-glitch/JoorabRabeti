@@ -1088,7 +1088,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <div class="form-field">
                         <label for="loginPassword">رمز عبور (EN)</label>
                         <input type="password" name="password" id="loginPassword" dir="ltr"
-                            autocomplete="current-password" required>
+                            autocomplete="current-password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="دقیقاً ۴ رقم" required>
                     </div>
 
                     <button type="button" class="auth-forgot-link" id="forgotLink">
