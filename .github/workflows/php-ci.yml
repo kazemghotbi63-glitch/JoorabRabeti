@@ -88,6 +88,8 @@ jobs:
 
       - name: Test admin navigation accessibility
         run: php tests/admin-navigation-accessibility-check.php
+      - name: Test company and customer administration
+        run: php tests/admin-company-customer-management-check.php
 
       - name: Test guest checkout security
         run: php tests/guest-checkout-security-check.php
