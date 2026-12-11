@@ -172,7 +172,7 @@ ob_start();
                             <td><?= $money($m['total']) ?></td>
                             <td><?= $money($m['vat_amount']) ?></td>
                             <td><?= $h($m['status']) ?></td>
-                            <td><?= $h($m['issued_at']) ?></td>
+                            <td><?= $h(to_jalali((string)$m['issued_at'], true)) ?></td>
                         </tr><?php endforeach; ?>
                 </tbody>
             </table>
