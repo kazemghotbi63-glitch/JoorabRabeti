@@ -596,7 +596,7 @@
 
       if (code.length !== 6)
         return window.showToast("⚠️ کد ۶ رقمی را وارد کنید");
-      if (p1.length < 4) return window.showToast("⚠️ رمز جدید حداقل ٤ کاراکتر");
+      if (!/^\\d{4}$/.test(p1)) return window.showToast("⚠️ رمز جدید باید دقیقاً ۴ رقم باشد");
       if (p1 !== p2) return window.showToast("⚠️ تکرار رمز صحیح نیست");
 
       if (btn) {
