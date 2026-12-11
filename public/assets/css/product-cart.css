@@ -20,3 +20,8 @@
 .rabeti-cart.is-busy{opacity:.75;pointer-events:none}
 .prod-card.is-in-cart .in-cart-badge{display:flex}
 @media(prefers-reduced-motion:reduce){.rabeti-cart .rct-add,.rabeti-cart .rct-add:before,.rabeti-cart .rct-btn{transition:none}}
+
+/* Keep product cards steady while cart quantities and server prices update. */
+.rabeti-cart{min-height:40px;}
+.prod-card [data-price-box]{min-height:58px;display:flex;flex-direction:column;justify-content:center;}
+.prod-card .prod-price-now,.prod-card [data-price-final]{white-space:nowrap;}
