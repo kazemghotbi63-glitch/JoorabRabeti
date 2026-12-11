@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/OrderLifecycleService.php';
+require_once __DIR__ . '/SalesCommissionService.php';
 
 /**
  * RefundService — تنها مسیر مجاز ثبت عودت وجه
