@@ -670,14 +670,15 @@ function create_password_reset(PDO $db, int $userId, string $channel, string $de
     $code     = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
     $codeHash = password_hash($code, PASSWORD_DEFAULT);
 
-    /* درخواست‌های قبلی استفاده‌نشده باطل */
-    $db->prepare("UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL")
+    /* درخواست‌های قبلی باطل و هش قبلی پاک می‌شود. token/code برای سازگاری مهاجرتی nullable می‌مانند. */
+    $db->prepare("UPDATE password_resets SET used_at = NOW(), code_hash = NULL, code = NULL WHERE user_id = ? AND used_at IS NULL")
         ->execute([$userId]);
 
+    $token = bin2hex(random_bytes(32));
     $db->prepare("
-        INSERT INTO password_resets (user_id, channel, destination, code_hash, expires_at)
-        VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))
-    ")->execute([$userId, $channel, $destination, $codeHash]);
+        INSERT INTO password_resets (user_id, token, channel, destination, code, code_hash, expires_at)
+        VALUES (?, ?, ?, ?, NULL, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))
+    ")->execute([$userId, $token, $channel, $destination, $codeHash]);
 
     return $code;
 }
