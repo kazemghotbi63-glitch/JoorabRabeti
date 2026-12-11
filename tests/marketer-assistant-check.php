@@ -27,7 +27,9 @@ $checks = [
         str_contains($register, "pending_marketer_type") &&
         str_contains($register, "header('Location: ' . \$target)") &&
         str_contains($registerApi, "'redirect' => \$redirect") &&
-        str_contains($appJs, '!/^\\d{4}$/.test(password)'),
+        str_contains($appJs, '!/^\\d{4}$/.test(password)') &&
+        str_contains($appJs, 'window.location.href = data.redirect;') &&
+        str_contains(file_get_contents($root . '/public/api/login.php'), "'redirect' => \$redirect"),
     'assistant order operator is separated from commission owner' =>
         str_contains($order, "'entered_by_marketer_id' => \$marketerId") &&
         str_contains($order, "'marketer_id' => \$salesMarketerId"),
