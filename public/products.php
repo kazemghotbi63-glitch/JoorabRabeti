@@ -715,10 +715,10 @@ $chipCats = db()->query("
 <?php endif; ?>
 
 <!-- ═══ کنترل یکپارچه سبد خرید و قیمت داینامیک؛ مشابه index.php ═══ -->
-<script src="/assets/js/product-cart.js?v=3" defer></script>
+<script src="/assets/js/product-cart.js?v=4" defer></script>
 
 <?php
 $content = ob_get_clean();
 // search-premium.css: قوانین لیست محصولات با فیلتر جستجو — فقط صفحه products
-$pageCss = ['/assets/css/search-premium.css?v=1023', '/assets/css/product-cart.css?v=4'];
+$pageCss = ['/assets/css/search-premium.css?v=1023', '/assets/css/product-cart.css?v=5'];
 require ROOT_PATH . '/views/layouts/main.php';
