@@ -776,11 +776,6 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
             <?php endif; ?>
 
 
-            <a href="/marketer" class="r6-drawer-link">
-                <span class="r6-link-icon" aria-hidden="true">✦</span>
-                <span class="r6-link-text">دعوت به همکاری</span>
-            </a>
-
             <!-- مجله رابطی -->
             <a href="/magazine" class="r6-drawer-link">
                 <span class="r6-link-icon" aria-hidden="true">✦</span>
