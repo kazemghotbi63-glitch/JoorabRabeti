@@ -6,9 +6,13 @@ function faMoney(value,decimals){var n=Number(value)||0,parts=n.toFixed(decimals
 function csrfToken(){var meta=document.querySelector('meta[name="csrf-token"]');return meta?meta.content:'';}
 function request(action,productId,qty){
  var body=new FormData();body.append('action',action);body.append('product_id',productId);if(typeof qty!=='undefined')body.append('qty',qty);
- return fetch('/api/cart',{method:'POST',body:body,headers:{'X-Requested-With':'XMLHttpRequest','X-CSRF-Token':csrfToken()}})
+ var controller=typeof AbortController!=='undefined'?new AbortController():null;
+ var timeout=controller?window.setTimeout(function(){controller.abort();},15000):0;
+ return fetch('/api/cart',{method:'POST',body:body,credentials:'same-origin',cache:'no-store',signal:controller?controller.signal:undefined,headers:{'X-Requested-With':'XMLHttpRequest','X-CSRF-Token':csrfToken()}})
  .then(function(response){return response.json().catch(function(){return {ok:false,error:'پاسخ نامعتبر از سرور'};});})
- .then(function(data){if(!data||!data.ok){var error=new Error(data&&data.error?data.error:'درخواست سبد خرید ناموفق بود');error.payload=data;throw error;}return data;});
+ .then(function(data){if(!data||!data.ok){var error=new Error(data&&data.error?data.error:'درخواست سبد خرید ناموفق بود');error.payload=data;throw error;}return data;})
+ .catch(function(error){if(error&&error.name==='AbortError')throw new Error('پاسخ سرور بیش از حد طول کشید؛ دوباره تلاش کنید.');throw error;})
+ .finally(function(){if(timeout)window.clearTimeout(timeout);});
 }
 function toast(message){if(typeof message==='string'&&message.trim()!==''&&typeof window.showToast==='function')window.showToast(message);}
 function updateBadges(count,snapshot){if(typeof window.updateCartBadges==='function'){window.updateCartBadges(count,snapshot);return;}window.dispatchEvent(new CustomEvent('rabeti:cart-updated',{detail:snapshot||null}));}
@@ -17,7 +21,7 @@ function setState(box,quantity){
  if(!box)return;var min=parseInt(box.dataset.min,10)||1,max=parseInt(box.dataset.max,10)||999999;
  var qty=Math.max(0,parseInt(quantity,10)||0);box.dataset.currentQty=String(qty);
  var add=box.querySelector('.rct-add'),counter=box.querySelector('.rct-counter'),input=box.querySelector('.rct-num'),minus=box.querySelector('.rct-minus'),trash=box.querySelector('.rct-trash'),card=box.closest('.prod-card');
- if(qty===0){if(add)add.hidden=false;if(counter)counter.hidden=true;if(input)input.value=enToFa(min);if(card)card.classList.remove('is-in-cart');return;}
+ if(qty===0){if(add)add.hidden=false;if(counter)counter.hidden=true;if(input)input.value=enToFa(min);if(card){card.classList.remove('is-in-cart');updatePrice(card,min);}return;}
  if(add)add.hidden=true;if(counter)counter.hidden=false;if(input)input.value=enToFa(qty);
  if(minus)minus.hidden=qty<=min;if(trash)trash.hidden=qty>min;
  if(card){card.classList.add('is-in-cart');updatePrice(card,qty);}
@@ -48,7 +52,8 @@ function sync(){
  }).catch(error=>console.error('CART_SYNC_ERROR',error));
 }
 document.addEventListener('click',function(event){
- var add=event.target.closest('.rct-add'),plus=event.target.closest('.rct-plus'),minus=event.target.closest('.rct-minus'),trash=event.target.closest('.rct-trash');
+ var target=event.target instanceof Element?event.target:null;if(!target)return;
+ var add=target.closest('.rct-add'),plus=target.closest('.rct-plus'),minus=target.closest('.rct-minus'),trash=target.closest('.rct-trash');
  var button=add||plus||minus||trash;if(!button)return;event.preventDefault();event.stopPropagation();
  var box=button.closest('.rabeti-cart');if(!box||box.classList.contains('is-busy'))return;
  var pid=box.dataset.productId,minQty=parseInt(box.dataset.min,10)||1,maxQty=parseInt(box.dataset.max,10)||999999,current=getQty(box);
