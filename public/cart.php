@@ -20,6 +20,7 @@ require_once ROOT_PATH . '/app/services/ShippingService.php';
 require_once ROOT_PATH . '/app/services/OrderService.php';
 require_once ROOT_PATH . '/app/services/OrderExpiryService.php';
 require_once ROOT_PATH . '/app/services/InvoiceSnapshotService.php';
+require_once ROOT_PATH . '/app/services/SalesCommissionService.php';
 
 if (is_admin_logged_in() && !is_customer_logged_in()) {
     header('Location: /admin');
