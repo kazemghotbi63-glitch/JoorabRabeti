@@ -786,6 +786,17 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                 <span class="r6-link-text">محصولات</span>
             </a>
 
+            <!-- سفارش سریع عمده -->
+            <a href="/quick-order" class="r6-drawer-link">
+                <span class="r6-link-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 5h16M4 12h16M4 19h10" />
+                        <path d="m17 16 3 3 3-3" />
+                    </svg>
+                </span>
+                <span class="r6-link-text">سفارش سریع</span>
+            </a>
+
 
             <!-- پرفروش‌ها -->
             <a href="/products?sort=best" class="r6-drawer-link">
