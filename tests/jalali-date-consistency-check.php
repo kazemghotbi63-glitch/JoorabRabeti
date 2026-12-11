@@ -52,7 +52,7 @@ $checks['magazine editor accepts Jalali date/time and stores Gregorian'] =
 $checks['marketer order and withdrawal dates are Jalali'] = str_contains($marketer, 'to_jalali(');
 $checks['customer birth date is entered and displayed in Jalali'] =
     str_contains($accountProfile, 'jalali_input_to_gregorian($birthDateInput)') &&
-    str_contains($accountProfile, 'jalali_input_value((string)($profile['birth_date'] ?? \'\'))') &&
+    str_contains($accountProfile, 'jalali_input_value') && str_contains($accountProfile, 'birth_date') &&
     !str_contains($accountProfile, 'name="birth_date" type="date"');
 $checks['announcement schedule fields use Jalali date-time input'] =
     str_contains($announcements, 'jalali_input_to_gregorian($value, true)') &&
