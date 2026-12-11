@@ -14,7 +14,11 @@ final class SadadGatewayService
 
     public static function configured(): bool
     {
-        return self::merchantId() !== '' && self::terminalId() !== '' && self::terminalKey() !== '';
+        // The gateway stays disabled unless the owner explicitly enables it in the server environment.
+        return env('SADAD_ENABLED', '0') === '1'
+            && self::merchantId() !== ''
+            && self::terminalId() !== ''
+            && self::terminalKey() !== '';
     }
 
     private static function merchantId(): string { return trim((string)env('SADAD_MERCHANT_ID', '')); }
