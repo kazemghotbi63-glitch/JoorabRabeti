@@ -11,7 +11,6 @@ unset($__bp, $__b);
 require_once ROOT_PATH . '/config/database.php';
 require_once ROOT_PATH . '/config/auth.php';
 require_once ROOT_PATH . '/app/services/PricingService.php';
-require_once ROOT_PATH . '/app/services/PricingService.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -65,11 +64,21 @@ function cartSnapshot(PDO $db, bool $isCustomer, int $userId, ?int $cartId = nul
             $qty = max(0, (int)$qty);
             if ($qty > 0) $items[(string)(int)$pid] = $qty;
         }
+        $subtotal = 0;
+        foreach ($items as $productId => $qty) {
+            try {
+                $pricing = PricingService::calculate($db, (int)$productId, (int)$qty, 'regular');
+                $subtotal += max(0, (int)($pricing['line_total'] ?? 0));
+            } catch (Throwable $e) {
+                // A deleted or unpriceable item remains visible for removal, but never contributes a guessed amount.
+                error_log('[guest-cart-snapshot] ' . $e->getMessage());
+            }
+        }
         return [
             'items' => $items,
             'count' => array_sum($items),
             'product_count' => count($items),
-            'subtotal' => 0
+            'subtotal' => $subtotal
         ];
     }
 
