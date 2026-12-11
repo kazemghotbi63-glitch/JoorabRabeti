@@ -37,3 +37,19 @@ CREATE TABLE IF NOT EXISTS marketer_withdrawal_requests (
     CONSTRAINT chk_marketer_withdrawal_amount CHECK (amount > 0),
     CONSTRAINT chk_marketer_withdrawal_iban CHECK (CHAR_LENGTH(iban) BETWEEN 26 AND 34)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Narrow, high-entropy access grant for a buyer-OTP-verified assisted order.
+-- It grants access to one order only and expires with the checkout payment window.
+CREATE TABLE IF NOT EXISTS order_customer_access_tokens (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    order_id INT UNSIGNED NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    created_by_marketer_id INT UNSIGNED NOT NULL,
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_order_customer_access_token_hash (token_hash),
+    KEY idx_order_customer_access_token_order (order_id,expires_at),
+    CONSTRAINT fk_order_customer_access_token_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_order_customer_access_token_marketer FOREIGN KEY (created_by_marketer_id) REFERENCES marketer_profiles(user_id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
