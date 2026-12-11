@@ -71,31 +71,6 @@ function checkoutOtpMergeGuestCart(PDO $db, int $userId): void
     unset($_SESSION['guest_cart']);
 }
 
-function checkoutOtpMergeMarketerCart(PDO $db, int $marketerId, int $buyerId): void
-{
-    if ($marketerId < 1 || $buyerId < 1 || $marketerId === $buyerId) {
-        throw new RuntimeException('سبد سفارش نمایندگی معتبر نیست.');
-    }
-    $buyerItems = $db->prepare("SELECT COUNT(*) FROM carts c JOIN cart_items ci ON ci.cart_id=c.id WHERE c.user_id=? AND c.status='active'");
-    $buyerItems->execute([$buyerId]);
-    if ((int)$buyerItems->fetchColumn() > 0) {
-        throw new RuntimeException('سبد خرید قبلی مشتری خالی نیست؛ ابتدا آن را بررسی و خالی کنید.');
-    }
-    $marketerCartStmt = $db->prepare("SELECT id FROM carts WHERE user_id=? AND status='active' ORDER BY id DESC LIMIT 1 FOR UPDATE");
-    $marketerCartStmt->execute([$marketerId]);
-    $marketerCartId = (int)($marketerCartStmt->fetchColumn() ?: 0);
-    if ($marketerCartId < 1) throw new RuntimeException('سبد سفارش بازاریاب خالی است.');
-    $buyerCartStmt = $db->prepare("SELECT id FROM carts WHERE user_id=? AND status='active' ORDER BY id DESC LIMIT 1 FOR UPDATE");
-    $buyerCartStmt->execute([$buyerId]);
-    $buyerCartId = (int)($buyerCartStmt->fetchColumn() ?: 0);
-    if ($buyerCartId > 0) {
-        $db->prepare("UPDATE cart_items SET cart_id=? WHERE cart_id=?")->execute([$buyerCartId,$marketerCartId]);
-        $db->prepare("UPDATE carts SET status='converted' WHERE id=?")->execute([$marketerCartId]);
-    } else {
-        $db->prepare("UPDATE carts SET user_id=? WHERE id=?")->execute([$buyerId,$marketerCartId]);
-    }
-}
-
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     checkoutOtpResponse(['ok' => false, 'error' => 'متد درخواست نامعتبر است.'], 405);
 }
@@ -263,8 +238,6 @@ if ($action === 'verify') {
             if ($targetUser) {
                 $buyerId = (int)$targetUser['id'];
                 $buyerName = (string)$targetUser['full_name'];
-                $passwordHash = (string)$targetUser['password_hash'];
-                $db->prepare("UPDATE users SET mobile_verified_at=COALESCE(mobile_verified_at,NOW()) WHERE id=?")->execute([$buyerId]);
             } else {
                 $randomPassword = bin2hex(random_bytes(32));
                 $passwordHash = password_hash($randomPassword, PASSWORD_DEFAULT);
@@ -278,25 +251,16 @@ if ($action === 'verify') {
                 $db->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, ip) VALUES (?, 'customer.guest_checkout', 'user', ?, ?)")
                     ->execute([$buyerId, $buyerId, $_SERVER['REMOTE_ADDR'] ?? null]);
             }
-
-            checkoutOtpMergeMarketerCart($db, $currentUserId, $buyerId);
+            $db->prepare("UPDATE users SET mobile_verified_at=COALESCE(mobile_verified_at,NOW()) WHERE id=?")->execute([$buyerId]);
             $db->prepare("DELETE FROM sms_verification_codes WHERE id=?")->execute([(int)$verification['id']]);
             $db->commit();
-
-            // The buyer is now authenticated on this device to review/pay their own order.
-            session_regenerate_id(true);
-            unset($_SESSION['admin_id'], $_SESSION['admin_name']);
-            $_SESSION['customer_id'] = $buyerId;
-            $_SESSION['customer_name'] = $buyerName;
-            $_SESSION['customer_mobile'] = $mobile;
-            $_SESSION['pw_fp'] = session_password_fingerprint($passwordHash);
+            // Keep the marketer's authenticated session; buyer access is limited to this verified order only.
             $_SESSION['marketer_order_customer_id'] = $buyerId;
             $_SESSION['marketer_order_mobile'] = $mobile;
-            $_SESSION['marketer_order_entered_by'] = $currentUserId;
             $_SESSION['checkout_verified_mobile'] = $mobile;
             $_SESSION['checkout_verified_at'] = time();
             rate_limit_clear('checkout_verify_mobile', $rateKey);
-            checkoutOtpResponse(['ok' => true, 'verified' => true, 'message' => 'شماره مشتری تأیید شد؛ سفارش به نام مشتری ثبت می‌شود و اکنون می‌توانید آن را بررسی و پرداخت کنید.']);
+            checkoutOtpResponse(['ok' => true, 'verified' => true, 'message' => 'شماره مشتری تأیید شد؛ سفارش به نام مشتری ثبت می‌شود.']);
         }
 
         $userId = $currentUserId;
