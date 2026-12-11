@@ -988,8 +988,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $salesReferralCode = (string)$assistedReferralCode;
                     $planStmt = $db->query("SELECT id FROM commission_plans WHERE status='active' ORDER BY version_no DESC LIMIT 1 FOR UPDATE");
                     $activePlanId = $planStmt->fetchColumn();
-                    if ($activePlanId === false) throw new RuntimeException('طرح پورسانت فعالی وجود ندارد؛ مدیر باید پیش از ثبت سفارش بازاریاب، طرح پورسانت را فعال کند.');
-                    $commissionPlanId = (int)$activePlanId;
+                    if ($activePlanId !== false) $commissionPlanId = (int)$activePlanId;
                 }
                 $sessionMarketerId = (int)($_SESSION['sales_referral_marketer_id'] ?? 0);
                 $sessionReferralCode = strtoupper(trim((string)($_SESSION['sales_referral_code'] ?? '')));
@@ -1006,8 +1005,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $salesReferralCode = (string)$validReferral['referral_code'];
                         $planStmt = $db->query("SELECT id FROM commission_plans WHERE status='active' ORDER BY version_no DESC LIMIT 1 FOR UPDATE");
                         $activePlanId = $planStmt->fetchColumn();
-                        if ($activePlanId === false) throw new RuntimeException('طرح پورسانت فعالی وجود ندارد؛ سفارش با کد معرف فعلاً قابل ثبت نیست.');
-                        $commissionPlanId = (int)$activePlanId;
+                        if ($activePlanId !== false) $commissionPlanId = (int)$activePlanId;
                     }
                 }
 
@@ -1054,7 +1052,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
 
                 $orderId = (int)$db->lastInsertId();
-                if ($salesMarketerId !== null && $commissionPlanId !== null) {
+                if ($salesMarketerId !== null) {
+                    // Preserve the order-time owner/upline snapshot even while commission policy is not active.
                     SalesCommissionService::snapshotOrderChain($db, $orderId, (int)$salesMarketerId);
                 }
 
