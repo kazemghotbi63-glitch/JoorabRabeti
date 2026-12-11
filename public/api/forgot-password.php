@@ -65,7 +65,7 @@ if ($step === 'request') {
     if (!preg_match('/^09\\d{9}$/', $target)) {
         jsonOut(['ok' => false, 'error' => 'شماره موبایل صحیح نیست.'], 422);
     }
-    $stmt = $db->prepare("SELECT id, full_name FROM users WHERE mobile = ? AND is_active = 1 LIMIT 1");
+    $stmt = $db->prepare("SELECT id, full_name FROM users WHERE mobile = ? AND role = 'customer' AND is_active = 1 LIMIT 1");
     $stmt->execute([$target]);
 
     /* Rate limit — قبل از جست‌وجوی کاربر تا وجود/عدم وجود حساب لو نرود */
@@ -170,7 +170,7 @@ if ($step === 'reset') {
         jsonOut(['ok' => false, 'error' => 'تکرار رمز صحیح نیست.'], 422);
     }
 
-    $stmt = $db->prepare("SELECT id FROM users WHERE mobile = ? LIMIT 1");
+    $stmt = $db->prepare("SELECT id FROM users WHERE mobile = ? AND role = 'customer' AND is_active = 1 LIMIT 1");
     $stmt->execute([$target]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -188,7 +188,7 @@ if ($step === 'reset') {
             $stmt = $db->prepare("
                 SELECT id, code_hash FROM password_resets
                 WHERE user_id = ? AND channel = ? AND destination = ?
-                  AND used_at IS NULL AND expires_at > NOW()
+                  AND code_hash IS NOT NULL AND used_at IS NULL AND expires_at > NOW()
                 ORDER BY id DESC LIMIT 1
                 FOR UPDATE
             ");
@@ -198,13 +198,13 @@ if ($step === 'reset') {
             if ($candidate && password_verify($code, (string)$candidate['code_hash'])) {
                 $consume = $db->prepare("
                     UPDATE password_resets
-                    SET used_at = NOW()
+                    SET used_at = NOW(), code_hash = NULL, code = NULL
                     WHERE id = ? AND used_at IS NULL
                 ");
                 $consume->execute([(int)$candidate['id']]);
 
                 if ($consume->rowCount() === 1) {
-                    $updatePassword = $db->prepare("UPDATE users SET password_hash = ? WHERE id = ? AND is_active = 1");
+                    $updatePassword = $db->prepare("UPDATE users SET password_hash = ? WHERE id = ? AND role = 'customer' AND is_active = 1");
                     $updatePassword->execute([password_hash($newPass, PASSWORD_DEFAULT), $userId]);
 
                     if ($updatePassword->rowCount() === 1) {
