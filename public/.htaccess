@@ -185,8 +185,8 @@ DirectoryIndex index.php index.html
     # The current checkout is consolidated in cart.php; keep legacy URLs usable.
     RewriteRule ^checkout/?$            /cart [R=302,L]
     RewriteRule ^checkout-address/?$    /cart [R=302,L]
-    RewriteRule ^checkout-shipping/?$   /cart#shipping [R=302,L]
-    RewriteRule ^checkout-review/?$     /cart#cart-review [R=302,L]
+    RewriteRule ^checkout-shipping/?$   /cart [R=302,L]
+    RewriteRule ^checkout-review/?$     /cart [R=302,L]
     RewriteRule ^order-success/?$       /account-orders [R=302,L]
 
     # Payment
