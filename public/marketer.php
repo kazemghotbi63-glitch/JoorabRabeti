@@ -69,6 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['do'] ?? '') === 'a
     $referral = strtoupper(trim((string)($_POST['referral_code'] ?? '')));
     $profileType = (string)($_POST['profile_type'] ?? $requestedProfileType);
     if (!in_array($profileType, ['marketer', 'assistant'], true)) $profileType = 'marketer';
+    $requestedProfileType = $profileType;
+    $prefillCode = $referral;
     if (($profileType === 'assistant' && $referral === '') || ($referral !== '' && !preg_match('/^[A-Z0-9]{6,24}$/', $referral))) {
         $error = $profileType === 'assistant' ? 'دستیار بازاریاب باید با کد دعوت یک بازاریاب فعال ثبت‌نام کند.' : 'کد معرف معتبر نیست.';
     } else {
