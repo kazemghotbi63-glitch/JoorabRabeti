@@ -6,7 +6,11 @@ $checks = [
     'config/auth.php' => [
         'password_hash($code, PASSWORD_DEFAULT)',
         'code_hash',
-        "VALUES (?, ?, ?, ?, '', ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))",
+        'information_schema.COLUMNS',
+        "COLUMN_NAME IN ('token', 'code')",
+        '$legacyNullable[\'token\'] ? null',
+        '$legacyNullable[\'code\'] ? null',
+        'VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))',
     ],
     'public/assets/js/app.js' => [
         '!/^\\d{4}$/.test(p1)',
