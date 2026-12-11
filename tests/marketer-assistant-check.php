@@ -14,6 +14,7 @@ $appJs = file_get_contents($root . '/public/assets/js/app.js');
 $admin = file_get_contents($root . '/public/admin/sales-network.php');
 $routes = file_get_contents($root . '/public/.htaccess');
 $layout = file_get_contents($root . '/views/layouts/main.php');
+$contact = file_get_contents($root . '/public/contact.php');
 
 $checks = [
     'assistant is a distinct, backward-compatible profile type' =>
@@ -28,7 +29,7 @@ $checks = [
         str_contains($register, "pending_marketer_type") &&
         str_contains($register, "header('Location: ' . \$target)") &&
         str_contains($registerApi, "'redirect' => \$redirect") &&
-        str_contains($appJs, '!/^\\d{4}$/.test(password)') &&
+        str_contains($appJs, '!/^\\d{4,}$/.test(password)') &&
         str_contains($appJs, 'window.location.href = data.redirect;') &&
         str_contains(file_get_contents($root . '/public/api/login.php'), "'redirect' => \$redirect"),
     'assistant order operator is separated from commission owner' =>
@@ -69,9 +70,24 @@ $checks = [
     'admin can distinguish assistant from lead marketer' =>
         str_contains($admin, 'mp.profile_type') &&
         str_contains($admin, 'دستیار بازاریاب'),
-    'collaboration route is registered and visible in storefront navigation' =>
-        str_contains($routes, 'RewriteRule ^marketer/?$') &&
-        str_contains($layout, 'href="/marketer"'),
+    'collaboration route is registered on the contact page, not in global navigation' =>
+        str_contains($routes, 'RewriteRule ^marketer/?
+];
+
+$failed = [];
+foreach ($checks as $label => $passed) {
+    echo ($passed ? "PASS: " : "FAIL: ") . $label . PHP_EOL;
+    if (!$passed) $failed[] = $label;
+}
+if ($failed) {
+    fwrite(STDERR, count($failed) . " marketer assistant checks failed." . PHP_EOL);
+    exit(1);
+}
+echo "Marketer assistant checks passed." . PHP_EOL;
+) &&
+        str_contains($contact, 'href="/marketer"') &&
+        !str_contains($layout, 'href="/marketer"') &&
+        str_contains($portal, "header('Location: /contact?cooperation=1')"),
 ];
 
 $failed = [];
