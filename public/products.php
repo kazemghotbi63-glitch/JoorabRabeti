@@ -155,25 +155,38 @@ if ($activeCat) {
 }
 
 /* ============================================================
- * محصولات
+ * فیلتر، مرتب‌سازی و صفحه‌بندی کاتالوگ
  * ============================================================ */
-$sql = "
-    SELECT p.id, p.code, p.name, p.slug, p.base_moq, p.base_price AS price,
-        (SELECT spec_value FROM product_specs WHERE product_id = p.id AND spec_key = 'واحد سفارش' LIMIT 1) AS unit_code,
-        GREATEST(0, COALESCE(inv.qty_physical, 0) - COALESCE(inv.reserved, 0) - COALESCE(inv.unsellable, 0)) AS qty_available,
-        c.name AS cat_name,
-        (SELECT image_path FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.is_main DESC, pi.sort_order ASC LIMIT 1) AS img
+$sort = isset($_GET['sort']) && is_scalar($_GET['sort']) ? (string)$_GET['sort'] : 'newest';
+$sortOrders = [
+    'newest' => 'p.id DESC',
+    'oldest' => 'p.id ASC',
+    'name_asc' => 'p.name ASC, p.id DESC',
+    'name_desc' => 'p.name DESC, p.id DESC',
+    'stock' => 'qty_available DESC, p.id DESC',
+];
+if (!isset($sortOrders[$sort])) {
+    $sort = 'newest';
+}
+$inStockOnly = isset($_GET['in_stock']) && is_scalar($_GET['in_stock']) && (string)$_GET['in_stock'] === '1';
+
+$pageNumber = isset($_GET['page']) && is_scalar($_GET['page'])
+    ? filter_var((string)$_GET['page'], FILTER_VALIDATE_INT)
+    : 1;
+$pageNumber = is_int($pageNumber) && $pageNumber > 0 ? $pageNumber : 1;
+$perPage = 24;
+
+$fromWhere = "
     FROM products p
     JOIN categories c ON c.id = p.category_id
     LEFT JOIN categories pc ON pc.id = c.parent_id
     LEFT JOIN inventory inv ON inv.product_id = p.id
     WHERE p.is_active = 1
 ";
-
 $params = [];
+
 if ($brandProfile) {
-    $brandPlaceholders = implode(',', array_fill(0, count($brandAliases), '?'));
-    $sql .= " AND EXISTS (
+    $fromWhere .= " AND EXISTS (
         SELECT 1 FROM brand_profile_aliases bpa
         WHERE bpa.brand_profile_id = ?
           AND LOWER(TRIM(p.brand)) = LOWER(TRIM(bpa.alias_value))
@@ -182,14 +195,14 @@ if ($brandProfile) {
 }
 if ($categoryIds) {
     $placeholders = implode(',', array_fill(0, count($categoryIds), '?'));
-    $sql .= " AND p.category_id IN ($placeholders) ";
+    $fromWhere .= " AND p.category_id IN ($placeholders) ";
     foreach ($categoryIds as $cid) {
         $params[] = $cid;
     }
 }
 if ($searchQuery !== '') {
     // جستجو در نام محصول، کد، برند، دسته و دسته مادر؛ با یکسان‌سازی ی/ي و ک/ك
-    $sql .= " AND (
+    $fromWhere .= " AND (
         REPLACE(REPLACE(p.name, 'ي', 'ی'), 'ك', 'ک') LIKE ?
         OR p.code LIKE ?
         OR REPLACE(REPLACE(COALESCE(p.brand, ''), 'ي', 'ی'), 'ك', 'ک') LIKE ?
@@ -201,29 +214,72 @@ if ($searchQuery !== '') {
         $params[] = $like;
     }
 }
-$sql .= " ORDER BY p.id DESC LIMIT 60";
+if ($inStockOnly) {
+    // قابل سفارش یعنی موجودی قابل فروش حداقل به اندازه MOQ باشد.
+    $fromWhere .= " AND GREATEST(0, COALESCE(inv.qty_physical, 0) - COALESCE(inv.reserved, 0) - COALESCE(inv.unsellable, 0)) >= GREATEST(COALESCE(p.base_moq, 1), 1) ";
+}
+
+$countStmt = db()->prepare("SELECT COUNT(*) " . $fromWhere);
+$countStmt->execute($params);
+$totalResults = (int)$countStmt->fetchColumn();
+$totalPages = max(1, (int)ceil($totalResults / $perPage));
+$pageNumber = min($pageNumber, $totalPages);
+$offset = ($pageNumber - 1) * $perPage;
+
+$sql = "
+    SELECT p.id, p.code, p.name, p.slug, p.base_moq, p.base_price AS price,
+        (SELECT spec_value FROM product_specs WHERE product_id = p.id AND spec_key = 'واحد سفارش' LIMIT 1) AS unit_code,
+        GREATEST(0, COALESCE(inv.qty_physical, 0) - COALESCE(inv.reserved, 0) - COALESCE(inv.unsellable, 0)) AS qty_available,
+        c.name AS cat_name,
+        (SELECT image_path FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.is_main DESC, pi.sort_order ASC LIMIT 1) AS img
+    " . $fromWhere . "
+    ORDER BY " . $sortOrders[$sort] . "
+    LIMIT " . (int)$perPage . " OFFSET " . (int)$offset;
 
 $stmt = db()->prepare($sql);
 $stmt->execute($params);
 $products = $stmt->fetchAll();
 
+$catalogBasePath = $brandProfile
+    ? '/brands/' . rawurlencode((string)$brandProfile['slug'])
+    : '/products';
+$paginationParams = [];
+if ($activeCat) {
+    $paginationParams['cat'] = $activeCat['slug'];
+}
+if ($searchQuery !== '') {
+    $paginationParams['q'] = $searchQuery;
+}
+if ($sort !== 'newest') {
+    $paginationParams['sort'] = $sort;
+}
+if ($inStockOnly) {
+    $paginationParams['in_stock'] = '1';
+}
+
 /* ============================================================
  * عنوان صفحه
  * ============================================================ */
 $pageTitle = ($activeCat ? $activeCat['name'] . ' — ' : '') . 'کاتالوگ محصولات | رابطی';
-$pageDescription = 'خرید عمده جوراب مردانه، زنانه، بچگانه و اسپرت رابطی با مشاهده محصولات و ثبت سفارش مستقیم.';
-$canonicalPath = $activeCat ? '/products?cat=' . rawurlencode($activeCat['slug']) : '/products';
-$pageCanonical = 'https://joorabrabeti.ir' . $canonicalPath;
+$pageDescription = 'خرید عمده جوراب مردانه، زنانه، بچگانه و اسپرت رابطی با تضمین کیفیت و اصالت کالا.';
+$canonicalParams = [];
+if ($activeCat) {
+    $canonicalParams['cat'] = $activeCat['slug'];
+}
+if ($pageNumber > 1) {
+    $canonicalParams['page'] = $pageNumber;
+}
+$pageCanonical = 'https://joorabrabeti.ir' . $catalogBasePath . ($canonicalParams ? '?' . http_build_query($canonicalParams) : '');
+$pageRobots = ($searchQuery !== '' || $inStockOnly || $sort !== 'newest')
+    ? 'noindex,follow'
+    : 'index,follow,max-image-preview:large';
 if ($brandProfile) {
     $pageTitle = trim((string)$brandProfile['meta_title']) ?: ('خرید عمده جوراب ' . $brandProfile['name_fa'] . ' (' . $brandProfile['name_en'] . ') | رابطی');
     $pageDescription = trim((string)$brandProfile['meta_description']) ?: trim((string)$brandProfile['intro_text']);
-    $pageCanonical = 'https://joorabrabeti.ir/brands/' . rawurlencode($brandProfile['slug']);
-    if ($activeCat) $pageCanonical .= '?cat=' . rawurlencode($activeCat['slug']);
+    $pageCanonical = 'https://joorabrabeti.ir' . $catalogBasePath . ($activeCat ? '?cat=' . rawurlencode($activeCat['slug']) : '');
+    if ($pageNumber > 1) $pageCanonical .= ($activeCat ? '&' : '?') . 'page=' . $pageNumber;
     $pageOgImage = $brandProfile['og_image'] ?: ($brandProfile['hero_image'] ?: null);
     $ogType = 'website';
-}
-if ($searchQuery !== '') {
-    $pageRobots = 'noindex, follow';
 }
 
 $brandRootCategory = null;
@@ -252,7 +308,7 @@ ob_start();
 <!-- ═══ سربرگ ═══ -->
 <section class="page-head">
     <h1 class="section-title"><?= $brandProfile ? $h($brandProfile['intro_heading']) : ($activeCat ? $h($activeCat['name']) : 'همه محصولات') ?></h1>
-    <p class="section-sub"><?= $brandProfile ? $h($brandProfile['tagline']) : ($numFa(count($products)) . ' محصول بدون واسطه - مستقیم از درب کارخانه') ?></p>
+    <p class="section-sub"><?= $brandProfile ? $h($brandProfile['tagline']) : ($numFa($totalResults) . ' محصول بدون واسطه - مستقیم از درب کارخانه') ?></p>
 </section>
 
 <?php if ($brandProfile): ?>
@@ -370,22 +426,36 @@ $chipCats = db()->query("
 <div class="rp-search-wrap">
     <?php if ($chipCats): ?>
         <div class="rp-search-cats">
-            <a href="/products<?= $searchQuery !== '' ? '?q=' . urlencode($searchQuery) : '' ?>" data-scroll-preserve class="rp-chip <?= !$activeCat ? 'is-active' : '' ?>">همه</a>
+            <?php
+            $allChipParams = [];
+            if ($searchQuery !== '') $allChipParams['q'] = $searchQuery;
+            if ($sort !== 'newest') $allChipParams['sort'] = $sort;
+            if ($inStockOnly) $allChipParams['in_stock'] = '1';
+            $allChipUrl = $catalogBasePath . ($allChipParams ? '?' . http_build_query($allChipParams) : '');
+            ?>
+            <a href="<?= $h($allChipUrl) ?>" data-scroll-preserve class="rp-chip <?= !$activeCat ? 'is-active' : '' ?>">همه</a>
             <?php foreach ($chipCats as $chip): ?>
                 <?php
                 $isActive = $activeCat && (int)$activeCat['id'] === (int)$chip['id'];
-                $chipUrl = '/products?cat=' . urlencode($chip['slug']);
-                if ($searchQuery !== '') {
-                    $chipUrl .= '&q=' . urlencode($searchQuery);
-                }
+                $chipParams = ['cat' => $chip['slug']];
+                if ($searchQuery !== '') $chipParams['q'] = $searchQuery;
+                if ($sort !== 'newest') $chipParams['sort'] = $sort;
+                if ($inStockOnly) $chipParams['in_stock'] = '1';
+                $chipUrl = $catalogBasePath . '?' . http_build_query($chipParams);
                 ?>
                 <a href="<?= $h($chipUrl) ?>" data-scroll-preserve class="rp-chip <?= $isActive ? 'is-active' : '' ?>" <?= $isActive ? 'aria-current="page"' : '' ?>><?= $h($chip['name']) ?></a>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
-    <form method="get" action="/products" class="rp-search" id="rpSearchForm" role="search">
+    <form method="get" action="<?= $h($catalogBasePath) ?>" class="rp-search" id="rpSearchForm" role="search">
         <?php if ($activeCat): ?>
             <input type="hidden" name="cat" value="<?= $h($activeCat['slug']) ?>">
+        <?php endif; ?>
+        <?php if ($sort !== 'newest'): ?>
+            <input type="hidden" name="sort" value="<?= $h($sort) ?>">
+        <?php endif; ?>
+        <?php if ($inStockOnly): ?>
+            <input type="hidden" name="in_stock" value="1">
         <?php endif; ?>
         <div class="rp-search-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -409,6 +479,34 @@ $chipCats = db()->query("
     </form>
 
 </div>
+
+<form method="get" action="<?= $h($catalogBasePath) ?>" class="catalog-toolbar" aria-label="مرتب‌سازی و فیلتر محصولات">
+    <?php if ($activeCat): ?>
+        <input type="hidden" name="cat" value="<?= $h($activeCat['slug']) ?>">
+    <?php endif; ?>
+    <?php if ($searchQuery !== ''): ?>
+        <input type="hidden" name="q" value="<?= $h($searchQuery) ?>">
+    <?php endif; ?>
+    <div class="catalog-toolbar-summary">
+        <strong><?= $numFa($totalResults) ?></strong>
+        <span>محصول</span>
+    </div>
+    <div class="catalog-toolbar-controls">
+        <label class="catalog-sort-label" for="catalogSort">مرتب‌سازی:</label>
+        <select id="catalogSort" name="sort">
+            <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>جدیدترین</option>
+            <option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>>قدیمی‌ترین</option>
+            <option value="name_asc" <?= $sort === 'name_asc' ? 'selected' : '' ?>>نام محصول: الف تا ی</option>
+            <option value="name_desc" <?= $sort === 'name_desc' ? 'selected' : '' ?>>نام محصول: ی تا الف</option>
+            <option value="stock" <?= $sort === 'stock' ? 'selected' : '' ?>>بیشترین موجودی قابل فروش</option>
+        </select>
+        <label class="catalog-stock-filter">
+            <input type="checkbox" name="in_stock" value="1" <?= $inStockOnly ? 'checked' : '' ?>>
+            <span>فقط کالاهای قابل سفارش</span>
+        </label>
+        <button type="submit" class="catalog-apply">اعمال</button>
+    </div>
+</form>
 
 <script>
     (function() {
@@ -453,13 +551,13 @@ $chipCats = db()->query("
         <div class="rp-search-info">
             <div class="rp-search-info-text">
                 <?php if ($searchQuery !== '' && $activeCat): ?>
-                    نتیجه‌ی جستجوی «<b><?= $h($searchQuery) ?></b>» در دسته‌ی <b><?= $h($activeCat['name']) ?></b> — <b><?= $numFa(count($products)) ?></b> مورد یافت شد
+                    نتیجه‌ی جستجوی «<b><?= $h($searchQuery) ?></b>» در دسته‌ی <b><?= $h($activeCat['name']) ?></b> — <b><?= $numFa($totalResults) ?></b> مورد یافت شد
                 <?php elseif ($searchQuery !== ''): ?>
-                    نتیجه‌ی جستجوی «<b><?= $h($searchQuery) ?></b>» در همه محصولات — <b><?= $numFa(count($products)) ?></b> مورد یافت شد
+                    نتیجه‌ی جستجوی «<b><?= $h($searchQuery) ?></b>» در همه محصولات — <b><?= $numFa($totalResults) ?></b> مورد یافت شد
                 <?php elseif ($activeCat): ?>
-                    نمایش <b><?= $numFa(count($products)) ?></b> محصول در دسته‌ی <b><?= $h($activeCat['name']) ?></b>
+                    نمایش <b><?= $numFa($totalResults) ?></b> محصول در دسته‌ی <b><?= $h($activeCat['name']) ?></b>
                 <?php else: ?>
-                    نمایش <b><?= $numFa(count($products)) ?></b> محصول
+                    نمایش <b><?= $numFa($totalResults) ?></b> محصول
                 <?php endif; ?>
             </div>
             <?php if ($searchQuery !== '' || $activeCat): ?>
@@ -566,6 +664,33 @@ $chipCats = db()->query("
             </article>
         <?php endforeach; ?>
     </section>
+    <?php if ($totalPages > 1): ?>
+        <?php
+        $pageStart = max(1, $pageNumber - 2);
+        $pageEnd = min($totalPages, $pageNumber + 2);
+        $paginationUrl = static function (int $targetPage) use ($catalogBasePath, $paginationParams): string {
+            return $catalogBasePath . '?' . http_build_query(array_merge($paginationParams, ['page' => $targetPage]));
+        };
+        ?>
+        <nav class="catalog-pagination" aria-label="صفحه‌بندی محصولات">
+            <?php if ($pageNumber > 1): ?>
+                <a class="catalog-page-link" href="<?= $h($paginationUrl($pageNumber - 1)) ?>" rel="prev" aria-label="صفحه قبلی">قبلی</a>
+            <?php endif; ?>
+            <div class="catalog-page-numbers">
+                <?php for ($pageIndex = $pageStart; $pageIndex <= $pageEnd; $pageIndex++): ?>
+                    <?php if ($pageIndex === $pageNumber): ?>
+                        <span class="catalog-page-link is-current" aria-current="page"><?= $numFa($pageIndex) ?></span>
+                    <?php else: ?>
+                        <a class="catalog-page-link" href="<?= $h($paginationUrl($pageIndex)) ?>"><?= $numFa($pageIndex) ?></a>
+                    <?php endif; ?>
+                <?php endfor; ?>
+            </div>
+            <span class="catalog-page-status">صفحه <?= $numFa($pageNumber) ?> از <?= $numFa($totalPages) ?></span>
+            <?php if ($pageNumber < $totalPages): ?>
+                <a class="catalog-page-link" href="<?= $h($paginationUrl($pageNumber + 1)) ?>" rel="next" aria-label="صفحه بعدی">بعدی</a>
+            <?php endif; ?>
+        </nav>
+    <?php endif; ?>
 <?php else: ?>
     <?php if ($searchQuery !== ''): ?>
         <div class="rp-search-empty">
