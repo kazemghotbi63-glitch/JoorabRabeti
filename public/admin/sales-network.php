@@ -38,10 +38,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $sum = 0;
             foreach ($rawRates as $level => $rawRate) {
                 $level = (int)$level;
-                if ($level < 1 || $level > 10 || !is_scalar($rawRate) || !preg_match('/^\d{1,3}$/', (string)$rawRate)) {
-                    throw new InvalidArgumentException('مقادیر سطح پورسانت معتبر نیستند.');
+                $rawRate = trim((string)$rawRate);
+                if ($level < 1 || $level > 10 || !preg_match('/^(?:[0-4](?:\.\d{1,2})?|5(?:\.0{1,2})?)$/', $rawRate)) {
+                    throw new InvalidArgumentException('نرخ هر سطح باید عددی بین صفر تا پنج درصد با حداکثر دو رقم اعشار باشد.');
                 }
-                $rate = (int)$rawRate;
+                $parts = explode('.', $rawRate, 2);
+                $rate = ((int)$parts[0] * 100) + (int)str_pad($parts[1] ?? '0', 2, '0');
                 if ($rate > 500) throw new InvalidArgumentException('سهم هر سطح نمی‌تواند بیش از ۵ درصد باشد.');
                 if ($rate > 0) { $rates[$level] = $rate; $sum += $rate; }
             }
