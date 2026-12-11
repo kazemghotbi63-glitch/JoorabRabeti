@@ -8,6 +8,8 @@ $order = file_get_contents($root . '/public/marketer-order.php');
 $cart = file_get_contents($root . '/public/cart.php');
 $referral = file_get_contents($root . '/public/referral.php');
 $register = file_get_contents($root . '/public/register.php');
+$registerApi = file_get_contents($root . '/public/api/register.php');
+$appJs = file_get_contents($root . '/public/assets/js/app.js');
 $admin = file_get_contents($root . '/public/admin/sales-network.php');
 $routes = file_get_contents($root . '/public/.htaccess');
 $layout = file_get_contents($root . '/views/layouts/main.php');
@@ -23,10 +25,12 @@ $checks = [
         str_contains($portal, 'پیوند دعوت دستیار بازاریاب'),
     'assistant registration continues after four-digit PIN signup' =>
         str_contains($register, "pending_marketer_type") &&
-        str_contains($register, "header('Location: ' . $target)"),
+        str_contains($register, "header('Location: ' . \$target)") &&
+        str_contains($registerApi, "'redirect' => \$redirect") &&
+        str_contains($appJs, '!/^\\d{4}$/.test(password)'),
     'assistant order operator is separated from commission owner' =>
-        str_contains($order, "'entered_by_marketer_id' => $marketerId") &&
-        str_contains($order, "'marketer_id' => $salesMarketerId"),
+        str_contains($order, "'entered_by_marketer_id' => \$marketerId") &&
+        str_contains($order, "'marketer_id' => \$salesMarketerId"),
     'assistant context is preserved by the one-click quick order page' =>
         str_contains(file_get_contents($root . '/public/quick-order.php'), "profile_type'] === 'assistant'") &&
         str_contains(file_get_contents($root . '/public/quick-order.php'), '$contextMarketerId'),
