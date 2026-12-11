@@ -395,6 +395,11 @@ final class OrderLifecycleService
                 self::shipReservedStock($db, $orderId, $adminId);
             }
 
+            // Accrue only after the order is delivered and its invoice is fully paid.
+            if ($to === 'delivered') {
+                SalesCommissionService::accrueIfReady($db, $orderId);
+            }
+
             $db->prepare("
                 INSERT INTO audit_logs (user_id, action, reason, context, entity, entity_id, ip)
                 VALUES (?, ?, 'تغییر وضعیت', ?, 'order', ?, ?)
