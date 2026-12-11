@@ -123,6 +123,8 @@ jobs:
         run: php tests/sadad-disabled-by-default-check.php
       - name: Test Sadad callback server-side verification
         run: php tests/sadad-callback-verification-check.php
+      - name: Test Jalali conversion and visible date consistency
+        run: php tests/jalali-date-consistency-check.php
       - name: Test migration prefix and Sadad audit integrity
         run: php tests/migration-prefix-integrity-check.php
       - name: Test custom-order admin idempotency
