@@ -6,7 +6,7 @@ $checks = [
     'config/auth.php' => [
         'password_hash($code, PASSWORD_DEFAULT)',
         'code_hash',
-        'VALUES (?, ?, ?, ?, NULL, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))',
+        'VALUES (?, ?, ?, ?, '', ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))',
     ],
     'public/api/forgot-password.php' => [
         'password_verify($code, (string)$candidate[\'code_hash\'])',
