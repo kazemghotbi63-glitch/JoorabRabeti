@@ -421,6 +421,61 @@ $statusStepIndex = static function (string $status) use ($statusSteps): int {
     }
 };
 
+/* پیشنهاد شارژ مجدد بر اساس الگوی واقعی سفارش‌های تحویل‌شده مشتری */
+$restockSuggestions = [];
+try {
+    $restockStmt = $db->prepare("
+        SELECT p.id, p.name, p.slug, p.code, p.unit,
+               COUNT(DISTINCT o.id) AS order_count,
+               SUM(oi.qty) AS total_qty,
+               MIN(o.created_at) AS first_order_at,
+               MAX(o.created_at) AS last_order_at,
+               MAX(p.base_moq) AS base_moq,
+               COALESCE(MAX(inv.qty_available), 0) AS qty_available
+        FROM orders o
+        INNER JOIN order_items oi ON oi.order_id = o.id
+        INNER JOIN products p ON p.id = oi.product_id
+        LEFT JOIN inventory inv ON inv.product_id = p.id
+        WHERE o.user_id = ?
+          AND o.status = 'delivered'
+          AND o.created_at >= DATE_SUB(NOW(), INTERVAL 365 DAY)
+          AND oi.product_id IS NOT NULL
+          AND p.is_active = 1
+          AND p.status = 'active'
+        GROUP BY p.id, p.name, p.slug, p.code, p.unit
+        HAVING COUNT(DISTINCT o.id) >= 2
+        ORDER BY MAX(o.created_at) DESC
+        LIMIT 12
+    ");
+    $restockStmt->execute([$userId]);
+    $today = new DateTimeImmutable('today');
+    foreach ($restockStmt->fetchAll(PDO::FETCH_ASSOC) as $candidate) {
+        $first = new DateTimeImmutable((string)$candidate['first_order_at']);
+        $last = new DateTimeImmutable((string)$candidate['last_order_at']);
+        $orderCount = (int)$candidate['order_count'];
+        $intervalDays = (int)floor(($last->getTimestamp() - $first->getTimestamp()) / 86400 / max(1, $orderCount - 1));
+        $elapsedDays = (int)$last->diff($today)->format('%a');
+        $moq = max(1, (int)$candidate['base_moq']);
+        $available = max(0, (int)$candidate['qty_available']);
+        if ($intervalDays < 7 || $available < $moq) {
+            continue;
+        }
+        $averageQty = (int)ceil((int)$candidate['total_qty'] / $orderCount);
+        $suggestedQty = min($available, max($moq, $averageQty));
+        $candidate['interval_days'] = $intervalDays;
+        $candidate['elapsed_days'] = $elapsedDays;
+        $candidate['suggested_qty'] = $suggestedQty;
+        $candidate['timing'] = $elapsedDays >= (int)floor($intervalDays * 0.8)
+            ? 'احتمالاً زمان بررسی شارژ مجدد است'
+            : 'برای سفارش بعدی زیر نظر داشته باشید';
+        $restockSuggestions[] = $candidate;
+    }
+} catch (Throwable $e) {
+    // عدم دسترسی به داده‌های تحلیلی نباید صفحه سفارش‌ها را از کار بیندازد.
+    error_log('Customer restock suggestions unavailable: ' . $e->getMessage());
+}
+
+
 $pageTitle = 'سفارش‌های من | رابطی';
 ob_start();
 ?>
@@ -479,6 +534,36 @@ ob_start();
             </svg>
             <?= $h($flashError) ?>
         </div>
+    <?php endif; ?>
+
+    <?php if ($restockSuggestions): ?>
+        <section aria-labelledby="rbt-restock-title" style="margin:18px 0 24px;padding:18px;border:1px solid #e8dfce;border-radius:16px;background:linear-gradient(135deg,#fffdf8,#f8f3e8);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+                <div>
+                    <h2 id="rbt-restock-title" style="margin:0 0 5px;font-size:17px;color:#25343a;">پیشنهاد هوشمند شارژ مجدد</h2>
+                    <p style="margin:0;font-size:11.5px;line-height:1.9;color:#7b766b;">بر اساس سفارش‌های تحویل‌شده ۱۲ ماه اخیر؛ فقط کالاهای فعال با موجودی کافی نمایش داده می‌شوند.</p>
+                </div>
+                <span style="font-size:10px;color:#9b7a42;border:1px solid #e4d3b1;border-radius:30px;padding:5px 10px;">پیشنهاد، نه سفارش خودکار</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;">
+                <?php foreach ($restockSuggestions as $suggestion): ?>
+                    <article style="min-width:0;padding:13px;border:1px solid #eee6d8;border-radius:12px;background:#fff;">
+                        <div style="font-size:13px;font-weight:700;color:#26363d;margin-bottom:7px;"><?= $h($suggestion['name']) ?></div>
+                        <div style="font-size:10.5px;line-height:2;color:#777;">
+                            <?= number_format((int)$suggestion['order_count']) ?> سفارش تحویل‌شده
+                            · میانگین فاصله <?= number_format((int)$suggestion['interval_days']) ?> روز
+                        </div>
+                        <div style="font-size:11px;font-weight:700;color:#8b6a35;margin:5px 0 9px;"><?= $h($suggestion['timing']) ?></div>
+                        <div style="font-size:10.5px;color:#59656a;margin-bottom:10px;">
+                            مقدار پیشنهادی برای بررسی: <?= number_format((int)$suggestion['suggested_qty']) ?> <?= $h($suggestion['unit'] ?? 'واحد') ?>
+                            <span style="display:block;color:#929292;">موجودی قابل سفارش فعلی: <?= number_format((int)$suggestion['qty_available']) ?></span>
+                        </div>
+                        <a href="/product/<?= rawurlencode((string)$suggestion['slug']) ?>" style="display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border-radius:9px;background:#20333b;color:#f5dfb3;font-size:11px;font-weight:700;">مشاهده و بررسی کالا</a>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+            <p style="margin:12px 0 0;font-size:10px;line-height:1.8;color:#8a857a;">این برآورد از فاصله سفارش‌های قبلی و موجودی فعلی ساخته شده و تضمین‌کننده زمان نیاز یا موجودی هنگام خرید نیست. قیمت و شرایط نهایی فقط در سبد خرید و هنگام ثبت سفارش محاسبه می‌شود.</p>
+        </section>
     <?php endif; ?>
 
     <!-- ================= FILTERS + SEARCH ================= -->
