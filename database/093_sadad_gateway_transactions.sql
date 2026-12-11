@@ -28,3 +28,10 @@ CREATE TABLE IF NOT EXISTS sadad_gateway_transactions (
     CONSTRAINT fk_sadad_submission FOREIGN KEY (payment_submission_id)
         REFERENCES payment_submissions(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Normalize the FK when this table already exists from an earlier test/manual run.
+-- The old 077 draft used CASCADE; do not allow deletion of payment evidence.
+ALTER TABLE sadad_gateway_transactions DROP FOREIGN KEY fk_sadad_submission;
+ALTER TABLE sadad_gateway_transactions
+    ADD CONSTRAINT fk_sadad_submission FOREIGN KEY (payment_submission_id)
+    REFERENCES payment_submissions(id) ON DELETE RESTRICT;
