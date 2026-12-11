@@ -26,9 +26,9 @@ $checks = [
         'code_hash IS NOT NULL',
     ],
     'database/084_password_resets_hash.sql' => [
-        'ADD COLUMN code_hash VARCHAR(255)',
-        'SET used_at = NOW()',
-        'MODIFY code VARCHAR(6) NULL',
+        'ADD COLUMN `code_hash` VARCHAR(255)',
+        'SET `used_at` = NOW()',
+        'MODIFY `code` VARCHAR(6) NULL',
     ],
     '.gitignore' => [
         '.env',
