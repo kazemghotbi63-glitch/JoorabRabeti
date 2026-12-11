@@ -257,7 +257,12 @@ ob_start();
             شماره پیگیری شما: <b class="coi-track"><?= $h($trackCode) ?></b>
         </p>
         <p class="section-sub" style="margin-bottom:24px;">
-            پیشرفت مراحل را در صفحه‌ی پیگیری ببینید. $uid !== null
+            پیشرفت مراحل را در صفحه‌ی پیگیری ببینید.
+            <?php if ($uid !== null): ?>
+                این سفارش در فهرست حساب کاربری شما هم نمایش داده می‌شود.
+            <?php else: ?>
+                برای پیگیری سفارش مهمان، کد پیگیری و شماره موبایلی را که ثبت کرده‌اید وارد کنید.
+            <?php endif; ?>
         </p>
         <a href="<?= $h($trackUrl) ?>" class="btn btn-orange">پیگیری مراحل سفارش ←</a>
         <a href="/" class="btn btn-ghost" style="margin-right:8px;">بازگشت به صفحه اصلی</a>
