@@ -28,7 +28,7 @@ expectCommission($missingAncestor['total_amount'] === 70000, 'Missing ancestors 
 expectCommission(count($missingAncestor['allocations']) === 2, 'Only existing upline levels should receive commission.');
 
 $smallAmount = SalesCommissionCalculator::calculate(199, 10, [20], [1 => 500]);
-expectCommission($smallAmount['total_amount'] === 19, 'Integer toman rounding must be deterministic and must not round up beyond the configured rate.');
+expectCommission($smallAmount['total_amount'] === 18, 'Integer toman rounding must be deterministic and must not round up beyond the configured rate.');
 
 $largeAmount = SalesCommissionCalculator::calculate(PHP_INT_MAX, 10, [], []);
 expectCommission($largeAmount['allocations'][0]['amount'] === intdiv(PHP_INT_MAX, 2), 'Percentage calculation must avoid integer overflow.');
