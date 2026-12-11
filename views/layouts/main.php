@@ -1128,13 +1128,13 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <div class="form-field">
                         <label>رمز عبور <i>*</i></label>
                         <input type="password" name="password" dir="ltr"
-                            autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4,}" minlength="4" placeholder="دقیقاً ۴ رقم" required>
+                            autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4,}" minlength="4" placeholder="حداقل ۴ رقم" required>
                     </div>
 
                     <div class="form-field">
                         <label>تکرار رمز عبور <i>*</i></label>
                         <input type="password" name="password2" dir="ltr"
-                            autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
+                            autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4,}" minlength="4" required>
                     </div>
 
                 </form>
@@ -1198,11 +1198,11 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <div class="form-field">
                         <label>رمز عبور جدید</label>
                         <input type="password" id="forgotNewPass" dir="ltr"
-                            inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="دقیقاً ۴ رقم" required>
+                            inputmode="numeric" pattern="[0-9]{4,}" minlength="4" placeholder="حداقل ۴ رقم" required>
                     </div>
                     <div class="form-field">
                         <label>تکرار رمز عبور جدید</label>
-                        <input type="password" id="forgotNewPass2" dir="ltr" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
+                        <input type="password" id="forgotNewPass2" dir="ltr" inputmode="numeric" pattern="[0-9]{4,}" minlength="4" required>
                     </div>
 
                     <button type="button" class="btn btn-primary co-submit" id="forgotResetBtn">
