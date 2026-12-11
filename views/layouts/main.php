@@ -231,6 +231,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     <link rel="stylesheet" href="/assets/css/core.min.css?v=<?= $coreCssVersion ?>">
     <link rel="stylesheet" href="/assets/css/header-search.css?v=1">
     <link rel="stylesheet" href="/assets/css/search-autocomplete.css?v=2">
+    <link rel="stylesheet" href="/assets/css/storefront-elite.css?v=2">
     <?php if ($showDesktopCart): ?>
         <link rel="stylesheet" href="/assets/css/desktop-cart-float.css?v=4">
     <?php endif; ?>
@@ -445,6 +446,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 </head>
 
 <body class="app-body <?= basename($_SERVER['PHP_SELF'] ?? '') === 'products.php' ? 'is-products-page' : '' ?><?= ($showDesktopCart && $cartProductCount > 0) ? ' has-mobile-cart-total' : '' ?>">
+    <a class="rabeti-skip-link" href="#mainContent">رفتن به محتوای اصلی</a>
     <!-- ══════════ نوار اعلان هوشمند؛ محتوای آن از دیتابیس خوانده می‌شود ══════════ -->
     <?php if (!empty($announcementMessages)): ?>
         <div class="r6-announce" data-r6-announcement data-interval="<?= (int)$announcementInterval ?>"
@@ -885,7 +887,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 
     <!-- ══════════ محتوا ══════════ -->
 
-    <main class="container page-shell">
+    <main class="container page-shell" id="mainContent" tabindex="-1">
         <?= $content ?? '' ?>
     </main>
 
