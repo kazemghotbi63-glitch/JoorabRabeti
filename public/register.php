@@ -79,8 +79,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'نام و نام خانوادگی را وارد کنید.';
     } elseif (!preg_match('/^09\d{9}$/', $mobile)) {
         $error = 'شماره موبایل صحیح نیست.';
-    } elseif (!preg_match('/^\\d{4}$/', $password)) {
-        $error = 'رمز عبور باید دقیقاً ۴ رقم باشد.';
+    } elseif (!preg_match('/^\\d{4,}$/', $password)) {
+        $error = 'رمز عبور باید حداقل ۴ رقم باشد.';
     } elseif ($password !== $password2) {
         $error = 'تکرار رمز عبور صحیح نیست.';
     } else {
@@ -385,12 +385,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <input
                         type="password"
                         inputmode="numeric"
-                        pattern="[0-9]{4}"
-                        maxlength="4"
+                        pattern="[0-9]{4,}" minlength="4"
+                        
                         name="password"
                         dir="ltr"
                         autocomplete="new-password"
-                        placeholder="دقیقاً ۴ رقم"
+                        placeholder="حداقل ۴ رقم"
                         required>
                 </div>
 
@@ -402,8 +402,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <input
                         type="password"
                         inputmode="numeric"
-                        pattern="[0-9]{4}"
-                        maxlength="4"
+                        pattern="[0-9]{4,}" minlength="4"
+                        
                         name="password2"
                         dir="ltr"
                         autocomplete="new-password"
