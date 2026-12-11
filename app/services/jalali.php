@@ -156,6 +156,64 @@ if (!function_exists('jalali_to_gregorian')) {
     }
 }
 
+if (!function_exists('jalali_input_to_gregorian')) {
+    /**
+     * Parse a user-entered Jalali date (optionally with time) to a DB-safe Gregorian value.
+     * Gregorian ISO input remains accepted for bookmarked/older forms during migration.
+     */
+    function jalali_input_to_gregorian(string $input, bool $withTime = false): ?string
+    {
+        $input = trim(en_digits($input));
+        if ($input === '') {
+            return null;
+        }
+
+        $input = str_replace(['—', 'T'], ' ', $input);
+        $input = preg_replace('/\s+/u', ' ', trim($input)) ?? trim($input);
+
+        if ($withTime) {
+            if (preg_match('/^(\d{4}[\/\.-]\d{1,2}[\/\.-]\d{1,2})\s+((?:[01]\d|2[0-3]):[0-5]\d)$/', $input, $m)) {
+                $year = (int)substr($m[1], 0, 4);
+                if ($year >= 1200 && $year <= 1599) {
+                    $gregorian = jalali_to_gregorian($m[1]);
+                    return $gregorian ? $gregorian . ' ' . $m[2] . ':00' : null;
+                }
+            }
+
+            foreach (['!Y-m-d H:i', '!Y-m-d H:i:s'] as $format) {
+                $date = DateTimeImmutable::createFromFormat($format, $input);
+                if ($date && $date->format($format === '!Y-m-d H:i' ? 'Y-m-d H:i' : 'Y-m-d H:i:s') === $input) {
+                    return $date->format('Y-m-d H:i:s');
+                }
+            }
+            return null;
+        }
+
+        if (preg_match('/^(\d{4}[\/\.-]\d{1,2}[\/\.-]\d{1,2})$/', $input, $m)) {
+            $year = (int)substr($m[1], 0, 4);
+            if ($year >= 1200 && $year <= 1599) {
+                return jalali_to_gregorian($m[1]);
+            }
+        }
+
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $input);
+        if (!$date || $date->format('Y-m-d') !== $input) {
+            return null;
+        }
+        return $date->format('Y-m-d');
+    }
+}
+
+if (!function_exists('jalali_input_value')) {
+    function jalali_input_value(?string $mysqlDate, bool $withTime = false): string
+    {
+        if (!$mysqlDate || $mysqlDate === '0000-00-00' || $mysqlDate === '0000-00-00 00:00:00') {
+            return '';
+        }
+        return str_replace(' — ', ' ', to_jalali($mysqlDate, $withTime));
+    }
+}
+
 if (!function_exists('jalali_today')) {
     function jalali_today(): string
     {
