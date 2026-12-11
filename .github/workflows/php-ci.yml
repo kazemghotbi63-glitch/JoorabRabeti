@@ -45,6 +45,8 @@ jobs:
 
       - name: Test homepage story highlights
         run: php tests/story-highlights-check.php
+      - name: Test brand showcase carousel
+        run: php tests/brand-showcase-check.php
 
       - name: Test storefront accessibility
         run: php tests/storefront-accessibility-check.php
@@ -113,6 +115,7 @@ jobs:
         run: |
           node --check public/assets/js/app.js
           node --check public/assets/js/story-highlights.js
+          node --check public/assets/js/brand-showcase.js
           node --check public/assets/js/search-autocomplete.js
           node --check public/assets/js/categories-premium.js
           node --check public/assets/js/admin.js
