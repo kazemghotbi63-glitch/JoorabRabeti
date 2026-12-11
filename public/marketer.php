@@ -116,6 +116,60 @@ if ($profile) {
 $walletBalance = 0;
 $availableBalance = 0;
 $withdrawals = [];
+$orders = [];
+if ($profile && $profile['status'] === 'active') {
+    if ($profile['profile_type'] === 'assistant') {
+        $orderStmt = $db->prepare("
+            SELECT o.order_number, o.status, o.total, o.created_at, o.commission_plan_id,
+                   buyer.full_name AS buyer_name,
+                   (SELECT i.status FROM invoices i WHERE i.order_id=o.id ORDER BY i.id DESC LIMIT 1) AS payment_status,
+                   (SELECT i.paid_total FROM invoices i WHERE i.order_id=o.id ORDER BY i.id DESC LIMIT 1) AS paid_total
+            FROM orders o
+            JOIN users buyer ON buyer.id=o.user_id
+            WHERE o.entered_by_marketer_id=? AND o.sales_marketer_id=?
+            ORDER BY o.created_at DESC
+            LIMIT 50
+        ");
+        $orderStmt->execute([$userId, (int)$profile['parent_marketer_id']]);
+    } else {
+        $orderStmt = $db->prepare("
+            SELECT o.order_number, o.status, o.total, o.created_at, o.commission_plan_id,
+                   buyer.full_name AS buyer_name,
+                   (SELECT i.status FROM invoices i WHERE i.order_id=o.id ORDER BY i.id DESC LIMIT 1) AS payment_status,
+                   (SELECT i.paid_total FROM invoices i WHERE i.order_id=o.id ORDER BY i.id DESC LIMIT 1) AS paid_total,
+                   (SELECT COALESCE(SUM(sc.amount),0) FROM sales_commissions sc WHERE sc.order_id=o.id AND sc.marketer_id=?) AS marketer_commission
+            FROM orders o
+            JOIN users buyer ON buyer.id=o.user_id
+            WHERE EXISTS (
+                SELECT 1 FROM order_sales_network_snapshots os
+                WHERE os.order_id=o.id AND os.marketer_id=?
+            )
+            ORDER BY o.created_at DESC
+            LIMIT 50
+        ");
+        $orderStmt->execute([$userId, $userId]);
+    }
+    $orders = $orderStmt->fetchAll(PDO::FETCH_ASSOC);
+}
+$orderStatusLabels = [
+    'awaiting_payment' => 'در انتظار پرداخت',
+    'pending_review' => 'در انتظار بررسی مالی',
+    'processing' => 'در حال آماده‌سازی',
+    'ready_to_ship' => 'آماده ارسال',
+    'shipped' => 'ارسال‌شده',
+    'delivered' => 'تحویل‌شده',
+    'cancelled' => 'لغوشده',
+    'expired' => 'منقضی‌شده',
+];
+$paymentStatusLabels = [
+    'unpaid' => 'پرداخت‌نشده',
+    'partial' => 'پرداخت ناقص',
+    'paid' => 'پرداخت کامل',
+    'void' => 'باطل‌شده',
+    'pending' => 'در انتظار تأیید',
+    'rejected' => 'ردشده',
+];
+
 if ($profile && $profile['profile_type'] === 'marketer') {
     $balanceStmt = $db->prepare("SELECT COALESCE(SUM(CASE WHEN entry_type IN ('commission_credit','manual_adjustment') THEN amount ELSE -amount END),0) FROM marketer_wallet_entries WHERE marketer_id=?");
     $balanceStmt->execute([$userId]);
@@ -180,6 +234,41 @@ ob_start();
         <?php endif; ?>
       <?php else: ?><p>پس از تأیید مدیر، امکانات متناسب با نقش همکاری فعال می‌شود.</p><?php endif; ?>
     </section>
+    <?php if($profile['status']==='active'): ?>
+    <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff;margin-bottom:18px">
+      <h2><?= $profile['profile_type'] === 'assistant' ? 'سفارش‌هایی که ثبت کرده‌اید' : 'سفارش‌های منتسب به شبکه فروش شما' ?></h2>
+      <p>در این فهرست، دستیار فقط سفارش‌های ثبت‌شده توسط خودش و بازاریاب سفارش‌های منتسب به زنجیره فروش خودش را می‌بیند.</p>
+      <div style="overflow:auto">
+        <table style="width:100%;border-collapse:collapse;min-width:760px">
+          <thead><tr><th>شماره سفارش</th><th>مشتری</th><th>مبلغ (تومان)</th><th>وضعیت سفارش</th><th>پرداخت</th><th>پورسانت</th><th>تاریخ</th></tr></thead>
+          <tbody>
+          <?php foreach($orders as $order): ?>
+            <tr>
+              <td dir="ltr"><?= $h($order['order_number']) ?></td>
+              <td><?= $h($order['buyer_name']) ?></td>
+              <td><?= number_format((int)$order['total']) ?></td>
+              <td><?= $h($orderStatusLabels[$order['status']] ?? $order['status']) ?></td>
+              <td><?= $h($paymentStatusLabels[$order['payment_status'] ?? ''] ?? 'ثبت‌نشده') ?></td>
+              <td>
+                <?php if ($profile['profile_type'] === 'assistant'): ?>
+                  —
+                <?php elseif ((int)$order['commission_plan_id'] < 1): ?>
+                  <small>طرح پورسانت فعال نبود</small>
+                <?php elseif ((int)($order['marketer_commission'] ?? 0) > 0): ?>
+                  <?= number_format((int)$order['marketer_commission']) ?>
+                <?php else: ?>
+                  <small>پس از تحویل و پرداخت کامل</small>
+                <?php endif; ?>
+              </td>
+              <td><?= $h(to_jalali((string)$order['created_at'], true)) ?></td>
+            </tr>
+          <?php endforeach; ?>
+          <?php if (!$orders): ?><tr><td colspan="7">هنوز سفارشی برای نمایش وجود ندارد.</td></tr><?php endif; ?>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <?php endif; ?>
     <?php if($profile['status']==='active' && $profile['profile_type'] === 'marketer'): ?>
     <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff;margin-bottom:18px">
       <h2>کیف پول و درخواست برداشت</h2>
@@ -193,7 +282,7 @@ ob_start();
       </form>
       <p style="font-size:12px;color:#786d5d">درخواست‌های در انتظار و تأییدشده از موجودی قابل درخواست کسر می‌شوند. پرداخت نهایی فقط پس از ثبت سند پرداخت توسط مدیر انجام می‌شود.</p>
       <div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>شماره</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th><th>پیگیری</th></tr></thead><tbody>
-      <?php foreach($withdrawals as $w): ?><tr><td>#<?= (int)$w['id'] ?></td><td><?= number_format((int)$w['amount']) ?></td><td><?= $h(['pending'=>'در انتظار بررسی','approved'=>'تأیید شده','rejected'=>'رد شده','paid'=>'پرداخت شده'][$w['status']] ?? $w['status']) ?></td><td><?= $h($w['requested_at']) ?></td><td><?= $h($w['payment_reference'] ?: $w['admin_note'] ?: '—') ?></td></tr><?php endforeach; ?>
+      <?php foreach($withdrawals as $w): ?><tr><td>#<?= (int)$w['id'] ?></td><td><?= number_format((int)$w['amount']) ?></td><td><?= $h(['pending'=>'در انتظار بررسی','approved'=>'تأیید شده','rejected'=>'رد شده','paid'=>'پرداخت شده'][$w['status']] ?? $w['status']) ?></td><td><?= $h(to_jalali((string)$w['requested_at'], true)) ?></td><td><?= $h($w['payment_reference'] ?: $w['admin_note'] ?: '—') ?></td></tr><?php endforeach; ?>
       <?php if(!$withdrawals): ?><tr><td colspan="5">هنوز درخواست برداشتی ثبت نشده است.</td></tr><?php endif; ?>
       </tbody></table></div>
     </section>
