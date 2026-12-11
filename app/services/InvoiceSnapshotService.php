@@ -71,6 +71,17 @@ final class InvoiceSnapshotService
                 $location = $locStmt->fetch(PDO::FETCH_ASSOC) ?: null;
             }
             $buyerType = (string)($tax['taxpayer_type'] ?? (($invoice['customer_type'] ?? 'real') === 'legal' ? 'legal' : 'individual'));
+
+            // Guest buyers have no company address book; preserve the verified delivery snapshot.
+            $buyerProvince = trim((string)($location['province'] ?? ''));
+            $buyerCity = trim((string)($location['city'] ?? ''));
+            $buyerAddress = trim((string)($location['address'] ?? ''));
+            $buyerPostal = trim((string)($location['postal_code'] ?? ''));
+            if ($buyerProvince === '') $buyerProvince = (string)($invoice['shipping_province'] ?? '');
+            if ($buyerCity === '') $buyerCity = (string)($invoice['shipping_city'] ?? '');
+            if ($buyerAddress === '') $buyerAddress = (string)($invoice['shipping_address'] ?? '');
+            if ($buyerPostal === '') $buyerPostal = (string)($invoice['shipping_postal'] ?? '');
+
             $insertParty->execute([
                 $invoiceId, 'buyer', $buyerType,
                 $buyerType === 'legal' ? (string)($tax['legal_name'] ?? $invoice['trading_name'] ?? $invoice['company_name'] ?? '') : (string)$invoice['full_name'],
@@ -80,10 +91,10 @@ final class InvoiceSnapshotService
                 (string)($tax['national_id'] ?? ''),
                 (string)($tax['registration_no'] ?? ''),
                 (string)$invoice['mobile'],
-                (string)($location['province'] ?? ''),
-                (string)($location['city'] ?? ''),
-                (string)($location['address'] ?? ''),
-                (string)($location['postal_code'] ?? ''),
+                $buyerProvince,
+                $buyerCity,
+                $buyerAddress,
+                $buyerPostal,
                 (string)($tax['verification_status'] ?? 'unverified'),
             ]);
         }
