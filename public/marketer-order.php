@@ -18,6 +18,9 @@ $activeCommissionPlan = $db->query("SELECT id FROM commission_plans WHERE status
 $error = $activeCommissionPlan !== false ? '' : 'مدیر هنوز طرح پورسانت فعالی تعریف نکرده است؛ ثبت سفارش بازاریاب پس از فعال‌سازی طرح امکان‌پذیر می‌شود.';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
+    if ($activeCommissionPlan === false) {
+        $error = 'مدیر هنوز طرح پورسانت فعالی تعریف نکرده است؛ ثبت سفارش بازاریاب پس از فعال‌سازی طرح امکان‌پذیر می‌شود.';
+    } else {
     $buyerName = trim((string)($_POST['buyer_name'] ?? ''));
     $mobile = strtr(trim((string)($_POST['buyer_mobile'] ?? '')), ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9']);
     $mobile = preg_replace('/[\s\-]/', '', $mobile) ?? $mobile;
@@ -57,6 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: /quick-order');
             exit;
         }
+    }
     }
 }
 $h = static fn($v) => htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
