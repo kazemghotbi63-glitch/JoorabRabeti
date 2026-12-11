@@ -23,18 +23,9 @@ $countCustom = $adminCount("SELECT COUNT(*) FROM custom_order_requests WHERE sta
 
 $countMessages = $adminCount("SELECT COUNT(*) FROM contact_messages WHERE status = 'new'");
 
-// مشتریان ثبت‌نام‌شده پس از آخرین علامت‌گذاری مدیر به‌عنوان «دیده‌شده»
-$countNewCustomers = 0;
-try {
-    $lastSeenStmt = db()->prepare("SELECT value FROM settings WHERE `key` = ? LIMIT 1");
-    $lastSeenStmt->execute(['admin.customers_last_seen_at']);
-    $lastSeenAt = (string)($lastSeenStmt->fetchColumn() ?: '1970-01-01 00:00:00');
-    $newCustomersStmt = db()->prepare("SELECT COUNT(*) FROM users WHERE role = 'customer' AND created_at > ?");
-    $newCustomersStmt->execute([$lastSeenAt]);
-    $countNewCustomers = (int)$newCustomersStmt->fetchColumn();
-} catch (Throwable $e) {
-    $countNewCustomers = 0;
-}
+// شمارندهٔ مشتریان جدید: با باز کردن صفحه مشتریان تا آخرین شناسه دیده‌شده علامت می‌خورد.
+$lastSeenCustomerId = max(0, (int)($_SESSION['admin_seen_customer_id'] ?? 0));
+$countNewCustomers = $adminCount("SELECT COUNT(*) FROM companies WHERE status = 'pending' AND id > " . $lastSeenCustomerId);
 
 // ═══ اعداد تفکیک‌شده برای هر دپارتمان (جدید) ═══
 $countFinancePending   = $adminCount("SELECT COUNT(*) FROM orders WHERE status = 'pending_review'");
@@ -373,7 +364,7 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
         href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="/assets/css/admin.css?v=1017">
+    <link rel="stylesheet" href="/assets/css/admin.css?v=1018">
 
     <?php if (!empty($pageStyles)): ?>
         <!-- استایل‌های اختصاصی صفحه -->
@@ -383,6 +374,7 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
 </head>
 
 <body class="admin-body">
+    <a class="admin-skip-link" href="#adminMain">رفتن به محتوای اصلی</a>
 
     <div class="admin-shell">
 
@@ -413,6 +405,13 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
 
 
             <div class="admin-sidebar-scroll">
+
+                <div class="admin-nav-search">
+                    <label class="admin-sr-only" for="adminMenuSearch">جستجو در منوی مدیریت</label>
+                    <input type="search" id="adminMenuSearch" placeholder="جستجوی بخش یا صفحه…" autocomplete="off">
+                    <span aria-hidden="true">⌕</span>
+                </div>
+                <p class="admin-nav-no-results" id="adminMenuNoResults" hidden>موردی با این عبارت پیدا نشد.</p>
 
                 <nav class="admin-nav" aria-label="منوی مدیریت">
 
@@ -500,7 +499,7 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
 
                             </button>
 
-                            <div class="admin-nav-section-body" id="<?= $sectionId ?>">
+                            <div class="admin-nav-section-body" id="<?= $sectionId ?>" aria-hidden="<?= $sectionHasActive ? 'false' : 'true' ?>" <?= $sectionHasActive ? '' : 'inert' ?>>
                                 <div class="admin-nav-section-inner">
 
                                     <?php foreach ($group['items'] as $item):
@@ -650,7 +649,7 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
 
             <!-- PAGE CONTENT -->
 
-            <main class="admin-content">
+            <main class="admin-content" id="adminMain" tabindex="-1">
 
                 <?= $content ?? '' ?>
 
@@ -662,7 +661,7 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
 
 
     <script src="/assets/js/jalali.js?v=1015"></script>
-    <script src="/assets/js/admin.js?v=1013"></script>
+    <script src="/assets/js/admin.js?v=1014"></script>
 
 </body>
 
