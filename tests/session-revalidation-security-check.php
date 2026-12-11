@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 $authPath = dirname(__DIR__) . '/config/auth.php';
 $auth = file_get_contents($authPath);
-if (!is_string($auth)) {
+$registerPage = file_get_contents(dirname(__DIR__) . '/public/register.php');
+$registerApi = file_get_contents(dirname(__DIR__) . '/public/api/register.php');
+if (!is_string($auth) || !is_string($registerPage) || !is_string($registerApi)) {
     fwrite(STDERR, "Unable to read auth.php" . PHP_EOL);
     exit(1);
 }
@@ -16,9 +18,11 @@ $checks = [
         preg_match('~error_log\(.*?logout_session\(\);~s', $auth) === 1,
     'password fingerprint is still compared securely' =>
         str_contains($auth, 'hash_equals((string)$_SESSION[\'pw_fp\']'),
-    'four-character customer password minimum remains unchanged' =>
-        str_contains($auth, 'strlen($password) < 4') &&
-        str_contains($auth, "strlen(\$d['password'] ?? '') < 4"),
+    'customer PIN is exactly four digits in both registration entry points' =>
+        str_contains($registerPage, "preg_match('/^\\\\d{4}$/', \$password)") &&
+        str_contains($registerApi, "preg_match('/^\\\\d{4}$/', \$password)") &&
+        str_contains($registerPage, 'رمز عبور باید دقیقاً ۴ رقم باشد.') &&
+        str_contains($registerApi, 'رمز عبور باید دقیقاً ۴ رقم باشد.'),
 ];
 
 $failed = [];
