@@ -374,7 +374,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             VALUES (?,?,?,?,?,?,'pending')")
                             ->execute([
                                 $invoiceId,
-                                $userId,
+                                $paymentOwnerId,
                                 $method,
                                 $claimedAmount,
                                 $referenceNo !== '' ? $referenceNo : null,
@@ -423,7 +423,7 @@ $stmt = $db->prepare("
     WHERE o.order_number = ? AND o.user_id = ?
     LIMIT 1
 ");
-$stmt->execute([$orderNumber, $userId]);
+$stmt->execute([$orderNumber, $paymentOwnerId]);
 $order = $stmt->fetch();
 
 if (!$order) {
