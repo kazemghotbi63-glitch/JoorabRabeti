@@ -14,7 +14,7 @@ if (!is_customer_logged_in()) {
     $incomingType = (string)($_GET['type'] ?? 'marketer');
     $_SESSION['pending_marketer_type'] = in_array($incomingType, ['marketer', 'assistant'], true) ? $incomingType : 'marketer';
     $_SESSION['flash_error'] = 'برای همکاری، ابتدا وارد حساب خود شوید؛ کد معرفی و نوع همکاری شما حفظ شده است.';
-    header('Location: /');
+    header('Location: /contact?cooperation=1');
     exit;
 }
 $db = db();
