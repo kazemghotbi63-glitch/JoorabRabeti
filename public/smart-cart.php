@@ -50,7 +50,7 @@ if ($genderFilter === 'women') {
 } elseif ($genderFilter === 'men') {
     $genderSql = " AND (c.name LIKE '%مردانه%' OR parent.name LIKE '%مردانه%' OR c.name LIKE '%آقایان%' OR parent.name LIKE '%آقایان%' OR c.name LIKE '%اقایان%' OR parent.name LIKE '%اقایان%')";
 } elseif ($genderFilter === 'kids') {
-    $genderSql = " AND (c.name LIKE '%بچگانه%' OR parent.name LIKE '%بچگانه%' OR c.name LIKE '%بچه گانه%' OR parent.name LIKE '%بچه گانه%' OR c.name LIKE '%کودک%' OR parent.name LIKE '%کودک%' OR c.name LIKE '%نوزاد%' OR parent.name LIKE '%نوزاد%' OR c.name LIKE '%نوجوان%' OR parent.name LIKE '%نوجوان%')";
+    $genderSql = " AND (c.name LIKE '%بچگانه%' OR parent.name LIKE '%بچگانه%' OR c.name LIKE '%بچه گانه%' OR parent.name LIKE '%بچه گانه%' OR c.name LIKE '%بچه%' OR parent.name LIKE '%بچه%' OR c.name LIKE '%کودک%' OR parent.name LIKE '%کودک%' OR c.name LIKE '%نوزاد%' OR parent.name LIKE '%نوزاد%' OR c.name LIKE '%نوجوان%' OR parent.name LIKE '%نوجوان%' OR c.name LIKE '%دخترانه%' OR parent.name LIKE '%دخترانه%' OR c.name LIKE '%پسرانه%' OR parent.name LIKE '%پسرانه%')";
 }
 $maxProducts = isset($_GET['items']) && is_scalar($_GET['items']) ? (int)$_GET['items'] : 6;
 $maxProducts = max(3, min(12, $maxProducts));
