@@ -40,7 +40,6 @@ function renderPrice(box,data){
  if(badge&&data.discount_percent!==undefined)badge.textContent=enToFa(Math.round(data.discount_percent))+'٪ تخفیف سطح '+(data.group_name||'');
 }
 var priceCache=Object.create(null),priceTimers=Object.create(null);
-function requireLogin(){if(window.RABETI_AUTH===true)return true;toast('برای افزودن به سبد و استفاده از تخفیف، ابتدا وارد شوید');if(typeof window.openAuthModal==='function')window.openAuthModal('register');return false;}
 function sync(){
  fetch('/api/cart',{method:'GET',headers:{'X-Requested-With':'XMLHttpRequest'}}).then(r=>r.json()).then(data=>{
   if(!data||!data.ok)return;var items=data.items||{};
@@ -51,7 +50,7 @@ function sync(){
 document.addEventListener('click',function(event){
  var add=event.target.closest('.rct-add'),plus=event.target.closest('.rct-plus'),minus=event.target.closest('.rct-minus'),trash=event.target.closest('.rct-trash');
  var button=add||plus||minus||trash;if(!button)return;event.preventDefault();event.stopPropagation();
- if(!requireLogin())return;var box=button.closest('.rabeti-cart');if(!box||box.classList.contains('is-busy'))return;
+ var box=button.closest('.rabeti-cart');if(!box||box.classList.contains('is-busy'))return;
  var pid=box.dataset.productId,minQty=parseInt(box.dataset.min,10)||1,maxQty=parseInt(box.dataset.max,10)||999999,current=getQty(box);
  var action='add',qty=minQty,optimistic=current;
  if(add){action='add';qty=minQty;}
@@ -70,7 +69,6 @@ document.addEventListener('input',function(event){
 document.addEventListener('change',function(event){
  var input=event.target.closest('.rabeti-cart .rct-num');if(!input)return;
  var box=input.closest('.rabeti-cart');if(!box||box.classList.contains('is-busy'))return;
- if(!requireLogin()) {setState(box,0);return;}
  var min=parseInt(box.dataset.min,10)||1,max=parseInt(box.dataset.max,10)||999999,old=getQty(box);
  var next=parseInt(faToEn(input.value),10);if(!Number.isFinite(next))next=min;next=Math.max(min,Math.min(max,next));input.value=enToFa(next);
  if(next===old){setState(box,old);return;}
