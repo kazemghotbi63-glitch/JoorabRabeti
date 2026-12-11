@@ -319,12 +319,12 @@ ob_start();
             .brand-landing-copy{min-width:0}.brand-landing-kicker{display:inline-block;color:#9a6a43;font-size:.75rem;font-weight:700;letter-spacing:.04em;margin-bottom:8px}
             .brand-landing h2{font-size:clamp(1.15rem,2.4vw,1.65rem);line-height:1.7;margin:0 0 9px;color:#4a2c1a}
             .brand-landing p{font-size:.9rem;line-height:2.1;color:#7d6446;margin:0;white-space:pre-line}
-            .brand-landing-image{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:13px;background:#f2f0eb}
+            .brand-landing-image{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;border-radius:13px;background:#f2f0eb}
             .brand-landing-story{border-top:1px solid rgba(168,138,69,.22);margin-top:22px;padding-top:18px}
             .brand-landing-story h3{font-size:1rem;margin:0 0 8px;color:#4a2c1a}.brand-landing-cats{display:flex;gap:8px;overflow-x:auto;padding:16px 0 2px;scrollbar-width:thin}
             .brand-landing-cats a{flex:0 0 auto;padding:8px 13px;border:1px solid #e6e5df;border-radius:999px;background:#fff;color:#6b4a2f;text-decoration:none;font-size:.78rem;white-space:nowrap}
             .brand-landing-cats a.is-active{background:#f5ead1;border-color:#e4d4bd}
-            @media(max-width:680px){.brand-landing-hero{grid-template-columns:1fr}.brand-landing-image{order:-1;aspect-ratio:16/8}}
+            @media(max-width:680px){.brand-landing-hero{grid-template-columns:1fr}.brand-landing-image{order:-1;aspect-ratio:4/5}}
         </style>
         <div class="brand-landing-hero">
             <div class="brand-landing-copy">
@@ -424,7 +424,7 @@ $chipCats = db()->query("
 ")->fetchAll();
 ?>
 <div class="rp-search-wrap">
-    <?php if ($chipCats): ?>
+    <?php if ($chipCats && !$brandProfile): ?>
         <div class="rp-search-cats">
             <?php
             $allChipParams = [];
