@@ -32,7 +32,7 @@ $checks = [
         && str_contains($cart, '->execute([$targetQty,$cartId,$productId])'),
     'guest cart validation remains in place' =>
         str_contains($cart, '$cart[$productId] = $targetQty')
-        && str_contains($cart, "if ($targetQty < $product['moq']") &&
+        && str_contains($cart, "if (\$targetQty < \$product['moq']") &&
         str_contains($cart, 'if ($targetQty > $availableStock'),
 ];
 
