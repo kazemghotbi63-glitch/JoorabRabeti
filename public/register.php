@@ -98,7 +98,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$result['ok']) {
                 $error = $result['error'];
             } else {
-                header('Location: /?registered=1');
+                $pendingRef = strtoupper(trim((string)($_SESSION['pending_marketer_ref'] ?? '')));
+                $pendingType = (string)($_SESSION['pending_marketer_type'] ?? '');
+                if (in_array($pendingType, ['marketer', 'assistant'], true)) {
+                    $target = '/marketer?type=' . rawurlencode($pendingType);
+                    if ($pendingRef !== '' && preg_match('/^[A-Z0-9]{6,24}$/', $pendingRef)) {
+                        $target .= '&ref=' . rawurlencode($pendingRef);
+                    }
+                    header('Location: ' . $target);
+                } else {
+                    header('Location: /?registered=1');
+                }
                 exit;
             }
         } catch (Throwable $e) {
