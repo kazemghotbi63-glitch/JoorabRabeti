@@ -161,12 +161,21 @@ try {
         json_response($result, 409);
     }
 
+    $pendingRef = strtoupper(trim((string)($_SESSION['pending_marketer_ref'] ?? '')));
+    $pendingType = (string)($_SESSION['pending_marketer_type'] ?? '');
+    $redirect = '/?registered=1';
+    if (in_array($pendingType, ['marketer', 'assistant'], true)) {
+        $redirect = '/marketer?type=' . rawurlencode($pendingType);
+        if ($pendingRef !== '' && preg_match('/^[A-Z0-9]{6,24}$/', $pendingRef)) {
+            $redirect .= '&ref=' . rawurlencode($pendingRef);
+        }
+    }
     json_response([
         'ok'       => true,
         'role'     => 'customer',
         'name'     => $result['name'] ?? $fullName,
         'id'       => $result['id']   ?? null,
-        'redirect' => '/'
+        'redirect' => $redirect
     ], 200);
 } catch (PDOException $e) {
     error_log('REGISTER PDO ERROR: ' . $e->getMessage());
