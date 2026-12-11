@@ -155,9 +155,18 @@ if ($customerId > 0) {
         error_log('Rabeti layout cart count: ' . $e->getMessage());
     }
 }
+elseif (!$isAdmin && !empty($_SESSION['guest_cart']) && is_array($_SESSION['guest_cart'])) {
+    $guestCart = $_SESSION['guest_cart'];
+    foreach ($guestCart as $guestProductId => $guestQty) {
+        if ((int)$guestProductId > 0 && (int)$guestQty > 0) {
+            $cartCount += (int)$guestQty;
+            $cartProductCount++;
+        }
+    }
+}
 
 $layoutPageName = basename($_SERVER['PHP_SELF'] ?? '');
-$showDesktopCart = $isCustomer && !$isAdmin && !in_array($layoutPageName, [
+$showDesktopCart = !$isAdmin && ($isCustomer || $cartCount > 0) && !in_array($layoutPageName, [
     'cart.php',
     'checkout.php',
     'payment.php',
