@@ -95,9 +95,18 @@ $userId = (int)($_SESSION['customer_id'] ?? 0);
 $db = db();
 $isGuestAccount = false;
 if ($isCustomer && $userId > 0) {
-    $guestAccountStmt = $db->prepare("SELECT is_guest FROM users WHERE id=? AND role='customer' LIMIT 1");
-    $guestAccountStmt->execute([$userId]);
-    $isGuestAccount = (bool)$guestAccountStmt->fetchColumn();
+    try {
+        $guestAccountStmt = $db->prepare("SELECT is_guest FROM users WHERE id=? AND role='customer' LIMIT 1");
+        $guestAccountStmt->execute([$userId]);
+        $isGuestAccount = (bool)$guestAccountStmt->fetchColumn();
+    } catch (PDOException $guestColumnError) {
+        // سازگاری با دیتابیس‌های قدیمی که هنوز مهاجرت 076 روی آن‌ها اجرا نشده است.
+        $sqlState = (string)($guestColumnError->errorInfo[0] ?? $guestColumnError->getCode());
+        if ($sqlState !== '42S22') {
+            throw $guestColumnError;
+        }
+        $isGuestAccount = false;
+    }
 }
 $isGuestCheckout = !$isCustomer || $isGuestAccount;
 $marketerOrderMode = false;

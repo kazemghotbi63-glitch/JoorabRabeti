@@ -629,6 +629,9 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <a href="/smart-cart">خرید هوشمند</a>
                     <a href="/custom-order">سفارش اختصاصی</a>
                     <a href="/contact">ارتباط با ما</a>
+                    <?php if ($isCustomer): ?>
+                        <a href="/account/profile">پروفایل من</a>
+                    <?php endif; ?>
                 </nav>
             <?php endif; ?>
 
@@ -651,13 +654,26 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <span class="badge" id="cartBadge" <?= $cartCount ? '' : 'style="display:none;"' ?>><?= $cartCount ?></span>
                 </a>
 
+                <?php if ($isLoggedIn): ?>
+                    <a href="<?= $isAdmin
+                        ? '/admin/logout?t=' . urlencode(logout_token())
+                        : '/api/logout?t=' . urlencode(logout_token()) ?>"
+                       class="header-account-logout header-logout-btn"
+                       aria-label="خروج از حساب"
+                       title="خروج از حساب">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+                        </svg>
+                        <span>خروج</span>
+                    </a>
+                <?php endif; ?>
+
                 <div class="header-account">
                     <?php if ($isAdmin): ?>
                         <a href="/admin" class="header-account-btn">پنل مدیریت</a>
                     <?php elseif ($isCustomer): ?>
                         <div class="header-user-vip" style="display: flex; align-items: center; gap: 8px;">
                             <span class="header-account-name"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
-                            <a href="/account/profile" class="header-account-btn">پروفایل من</a>
 
 
                         </div>
