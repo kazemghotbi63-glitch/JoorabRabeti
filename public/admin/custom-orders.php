@@ -55,12 +55,16 @@ $viewId  = (int)($_GET['view'] ?? 0);
 function co_admin_dispatch(string $action, array $cur, int $oid, string $note): string
 {
     $st = (string)$cur['status'];
-    $canCancel = in_array($st, ['submitted', 'admin_review', 'down_payment', 'sample_production', 'sample_sent', 'sample_approval', 'settlement', 'agreement', 'documents'], true);
+
+    /* لیست مراحلی که لغو/رد در آن‌ها مجاز است (تا قبل از تولید انبوه) */
+    $canCancel = in_array($st, ['submitted','admin_review','down_payment','sample_production','sample_sent','sample_approval','settlement','agreement','documents'], true);
 
     switch ($action) {
+
+        /* ── تایید سفارش + صدور پیش‌فاکتور (با گارد idempotency) ── */
         case 'approve_order':
-            if (!empty($cur['proforma_number']) || !in_array($st, ['submitted', 'admin_review'], true)) {
-                return 'این سفارش قبلاً تایید شده است.';
+            if (!empty($cur['proforma_number']) || !in_array($st, ['submitted','admin_review'], true)) {
+                return 'این سفارش قبلاً تایید شده و پیش‌فاکتور برایش صادر شده است — کلیک/رفرش تکراری نادیده گرفته شد.';
             }
             $total   = (float)str_replace([',', ' '], '', co_en_digits((string)($_POST['total_amount'] ?? '0')));
             $percent = (float)str_replace([',', ' '], '', co_en_digits((string)($_POST['down_payment_percent'] ?? (string)co_default_down_payment_percent())));
@@ -71,111 +75,192 @@ function co_admin_dispatch(string $action, array $cur, int $oid, string $note): 
             $proforma = co_generate_proforma_number($oid);
 
             db()->prepare(
-                "UPDATE custom_orders SET total_amount = ?, down_payment_percent = ?, down_payment_amount = ?, proforma_number = ?, proforma_issued_at = NOW(), admin_approved_at = NOW(), admin_note = ? WHERE id = ?"
+                "UPDATE custom_orders SET
+                    total_amount = ?, down_payment_percent = ?, down_payment_amount = ?,
+                    proforma_number = ?, proforma_issued_at = NOW(),
+                    admin_approved_at = NOW(), admin_note = ?
+                 WHERE id = ?"
             )->execute([$total, $percent, $downAmt, $proforma, $note !== '' ? $note : null, $oid]);
 
-            co_insert_event($oid, 'admin_review', 'admin', 'سفارش تایید شد — مبلغ کل: ' . number_format($total) . ' تومان، پیش‌پرداخت ' . $percent . '٪ = ' . number_format($downAmt) . ' تومان — پیش‌فاکتور ' . $proforma);
+            co_insert_event($oid, 'admin_review', 'admin',
+                'سفارش تایید شد — مبلغ کل: ' . number_format($total) . ' تومان، '
+                . 'پیش‌پرداخت ' . $percent . '٪ = ' . number_format($downAmt) . ' تومان'
+                . ' — پیش‌فاکتور ' . $proforma
+                . ($note !== '' ? ' — ' . $note : ''));
+
             co_set_stage($oid, 'down_payment', 'admin', null);
             return 'سفارش تایید شد و پیش‌فاکتور صادر گردید. مرحله: پیش‌پرداخت.';
 
+        /* ── ثبت/اصلاح مبلغ پیش‌پرداخت (فقط تا قبل از تایید پرداخت) ── */
         case 'set_payment':
-            if (!in_array($st, ['admin_review', 'down_payment'], true)) return 'ثبت مبلغ پیش‌پرداخت فقط در مراحل بررسی/پیش‌پرداخت مجاز است.';
-            if (!empty($cur['down_payment_paid_at'])) return 'پیش‌پرداخت این سفارش تایید شده است.';
+            if (!in_array($st, ['admin_review', 'down_payment'], true)) {
+                return 'ثبت مبلغ پیش‌پرداخت فقط در مراحل بررسی/پیش‌پرداخت مجاز است.';
+            }
+            if (!empty($cur['down_payment_paid_at'])) {
+                return 'پیش‌پرداخت این سفارش تایید شده است — برای تغییر مبلغ، نخست مرحله را به قبل برگردانید.';
+            }
             $amount = (float)str_replace([',', ' '], '', co_en_digits((string)($_POST['amount'] ?? '0')));
             if ($amount <= 0) return 'مبلغ معتبر وارد کنید.';
             db()->prepare('UPDATE custom_orders SET down_payment_amount = ? WHERE id = ?')->execute([$amount, $oid]);
             co_insert_event($oid, 'down_payment', 'admin', 'مبلغ پیش‌پرداخت ثبت/اصلاح شد: ' . number_format($amount) . ' تومان');
             return 'مبلغ پیش‌پرداخت ثبت شد.';
 
+        /* ── تایید پیش‌پرداخت → تولید نمونه ── */
         case 'confirm_down_payment':
             if ($st !== 'down_payment') return 'تایید پیش‌پرداخت فقط در مرحله «پیش‌پرداخت» مجاز است.';
             if (!empty($cur['down_payment_paid_at'])) return 'پیش‌پرداخت این سفارش قبلاً تایید شده است.';
             if ($cur['down_payment_amount'] === null) return 'مبلغ پیش‌پرداخت هنوز ثبت نشده است.';
             if (empty($cur['down_payment_receipt_path'])) return 'رسید پرداخت مشتری هنوز آپلود نشده است.';
-            db()->prepare('UPDATE custom_orders SET down_payment_paid_at = NOW(), payment_method = ? WHERE id = ?')->execute([($_POST['method'] ?? 'manual') === 'gateway' ? 'gateway' : 'manual', $oid]);
+
+            db()->prepare('UPDATE custom_orders SET down_payment_paid_at = NOW(), payment_method = ? WHERE id = ?')
+                ->execute([($_POST['method'] ?? 'manual') === 'gateway' ? 'gateway' : 'manual', $oid]);
             co_set_stage($oid, 'sample_production', 'admin', $note !== '' ? $note : 'پیش‌پرداخت تایید شد — تولید نمونه آغاز شد');
             return 'پیش‌پرداخت تایید شد؛ سفارش به تولید نمونه رفت.';
 
+        /* ── ثبت ارسال نمونه (با گارد idempotency) ── */
         case 'send_sample':
             if ($st !== 'sample_production') return 'ثبت ارسال نمونه فقط در مرحله «تولید نمونه» مجاز است.';
             if (!empty($cur['sample_sent_at'])) return 'ارسال نمونه این سفارش قبلاً ثبت شده است.';
             $carrier = trim((string)($_POST['sample_carrier'] ?? ''));
             $track   = trim((string)($_POST['sample_tracking_code'] ?? ''));
             if ($carrier === '' || $track === '') return 'نام شرکت حمل و کد رهگیری نمونه را وارد کنید.';
-            db()->prepare("UPDATE custom_orders SET sample_carrier = ?, sample_tracking_code = ?, sample_sent_at = NOW(), sample_status = 'pending' WHERE id = ?")->execute([$carrier, $track, $oid]);
-            co_set_stage($oid, 'sample_sent', 'admin', 'نمونه ارسال شد — ' . $carrier . ' / کد رهگیری ' . $track);
+
+            db()->prepare(
+                "UPDATE custom_orders SET
+                    sample_carrier = ?, sample_tracking_code = ?,
+                    sample_sent_at = NOW(), sample_status = 'pending'
+                 WHERE id = ?"
+            )->execute([$carrier, $track, $oid]);
+            co_set_stage($oid, 'sample_sent', 'admin',
+                'نمونه ارسال شد — ' . $carrier . ' / کد رهگیری ' . $track
+                . ($note !== '' ? ' — ' . $note : ''));
             return 'ارسال نمونه ثبت شد؛ منتظر تایید مشتری.';
 
+        /* ── درخواست اصلاح نمونه (برگشت به تولید نمونه) ── */
         case 'request_revision':
-            if (!in_array($st, ['sample_sent', 'sample_approval'], true)) return 'درخواست اصلاح فقط در مراحل ارسال/تایید نمونه مجاز است.';
-            db()->prepare("UPDATE custom_orders SET sample_status = 'revision_requested', sample_revision_note = ? WHERE id = ?")->execute([$note !== '' ? $note : 'درخواست اصلاح نمونه', $oid]);
-            co_set_stage($oid, 'sample_production', 'admin', 'برگشت به تولید نمونه برای اصلاح');
+            if (!in_array($st, ['sample_sent', 'sample_approval'], true)) {
+                return 'درخواست اصلاح فقط در مراحل ارسال/تایید نمونه مجاز است.';
+            }
+            db()->prepare("UPDATE custom_orders SET sample_status = 'revision_requested', sample_revision_note = ? WHERE id = ?")
+                ->execute([$note !== '' ? $note : 'درخواست اصلاح نمونه توسط ادمین', $oid]);
+            co_set_stage($oid, 'sample_production', 'admin', 'برگشت به تولید نمونه برای اصلاح' . ($note !== '' ? ' — ' . $note : ''));
             return 'سفارش برای اصلاح نمونه به تولید برگشت.';
 
+        /* ── صدور دستور تسویه (پس از تایید نمونه توسط مشتری) ── */
         case 'issue_settlement':
             if ($st !== 'sample_approval') return 'صدور دستور تسویه فقط در مرحله «تایید نمونه» مجاز است.';
             if (!empty($cur['settlement_order_at'])) return 'دستور تسویه این سفارش قبلاً صادر شده است.';
             if (($cur['sample_status'] ?? '') !== 'approved') return 'مشتری هنوز نمونه را تایید نکرده است.';
+
             $total    = (float)($cur['total_amount'] ?? 0);
             $downPaid = (float)($cur['down_payment_amount'] ?? 0);
             $setAmt   = co_compute_settlement($total, $downPaid);
-            if ($setAmt <= 0) return 'مبلغ تسویه صفر است.';
-            db()->prepare("UPDATE custom_orders SET settlement_amount = ?, settlement_order_at = NOW() WHERE id = ?")->execute([$setAmt, $oid]);
-            co_set_stage($oid, 'settlement', 'admin', 'دستور تسویه صادر شد — مابه‌التفاوت: ' . number_format($setAmt) . ' تومان');
+            if ($setAmt <= 0) return 'مبلغ تسویه صفر است — مبلغ کل یا پیش‌پرداخت را بررسی کنید.';
+
+            db()->prepare("UPDATE custom_orders SET settlement_amount = ?, settlement_order_at = NOW() WHERE id = ?")
+                ->execute([$setAmt, $oid]);
+            co_set_stage($oid, 'settlement', 'admin',
+                'دستور تسویه صادر شد — مابه‌التفاوت: ' . number_format($setAmt) . ' تومان'
+                . ($note !== '' ? ' — ' . $note : ''));
             return 'دستور تسویه صادر شد؛ منتظر پرداخت مشتری.';
 
+        /* ── تایید تسویه → تولید انبوه ── */
         case 'confirm_settlement':
             if ($st !== 'settlement') return 'تایید تسویه فقط در مرحله «تسویه» مجاز است.';
             if (!empty($cur['settlement_paid_at'])) return 'تسویه این سفارش قبلاً تایید شده است.';
-            if ($cur['settlement_amount'] === null) return 'دستور تسویه هنوز صادر نشده است.';
+            if ($cur['settlement_amount'] === null) return 'دستور تسویه هنوز صادر نشده (مبلغ تسویه ثبت نیست).';
             if (empty($cur['settlement_receipt_path'])) return 'رسید تسویه مشتری هنوز آپلود نشده است.';
+
             db()->prepare('UPDATE custom_orders SET settlement_paid_at = NOW() WHERE id = ?')->execute([$oid]);
-            co_set_stage($oid, 'production', 'admin', 'تسویه تایید شد — تولید انبوه آغاز شد');
+            co_set_stage($oid, 'production', 'admin', $note !== '' ? $note : 'تسویه تایید شد — تولید انبوه آغاز شد');
             return 'تسویه تایید شد؛ سفارش به تولید انبوه رفت.';
 
+        /* ── ثبت ارسال انبوه (با گارد idempotency) ── */
         case 'ship':
             if ($st !== 'quality_control') return 'ثبت ارسال فقط در مرحله «کنترل کیفیت» مجاز است.';
             if (!empty($cur['shipped_at'])) return 'ارسال این سفارش قبلاً ثبت شده است.';
             $carrier = trim((string)($_POST['shipping_carrier'] ?? ''));
             $track   = trim((string)($_POST['shipping_tracking_code'] ?? ''));
             if ($carrier === '' || $track === '') return 'نام شرکت حمل و کد رهگیری ارسال را وارد کنید.';
-            db()->prepare("UPDATE custom_orders SET shipping_carrier = ?, shipping_tracking_code = ?, shipped_at = NOW() WHERE id = ?")->execute([$carrier, $track, $oid]);
-            co_set_stage($oid, 'shipped', 'admin', 'ارسال ثبت شد — ' . $carrier . ' / کد رهگیری ' . $track);
+
+            db()->prepare(
+                "UPDATE custom_orders SET
+                    shipping_carrier = ?, shipping_tracking_code = ?, shipped_at = NOW()
+                 WHERE id = ?"
+            )->execute([$carrier, $track, $oid]);
+            co_set_stage($oid, 'shipped', 'admin',
+                'ارسال ثبت شد — ' . $carrier . ' / کد رهگیری ' . $track
+                . ($note !== '' ? ' — ' . $note : ''));
             return 'ارسال ثبت شد.';
 
+        /* ── ثبت تحویل + فاکتور نهایی (با گارد idempotency) ── */
         case 'deliver':
             if ($st !== 'shipped') return 'ثبت تحویل فقط در مرحله «ارسال شد» مجاز است.';
             if (!empty($cur['final_invoice_number'])) return 'فاکتور نهایی این سفارش قبلاً صادر شده است.';
+
             $invNo = trim((string)($_POST['final_invoice_number'] ?? ''));
             if ($invNo === '') $invNo = co_generate_final_invoice_number($oid);
             $invAmt = (float)str_replace([',', ' '], '', co_en_digits((string)($_POST['final_invoice_amount'] ?? (string)($cur['total_amount'] ?? 0))));
             if ($invAmt <= 0) $invAmt = (float)($cur['total_amount'] ?? 0);
-            db()->prepare("UPDATE custom_orders SET final_invoice_number = ?, final_invoice_amount = ?, final_invoice_at = NOW(), delivered_at = NOW() WHERE id = ?")->execute([$invNo, $invAmt, $oid]);
-            co_set_stage($oid, 'delivered', 'admin', 'تحویل ثبت شد — فاکتور نهایی ' . $invNo . ' به مبلغ ' . number_format($invAmt) . ' تومان');
+
+            db()->prepare(
+                "UPDATE custom_orders SET
+                    final_invoice_number = ?, final_invoice_amount = ?,
+                    final_invoice_at = NOW(), delivered_at = NOW()
+                 WHERE id = ?"
+            )->execute([$invNo, $invAmt, $oid]);
+            co_set_stage($oid, 'delivered', 'admin',
+                'تحویل ثبت شد — فاکتور نهایی ' . $invNo . ' به مبلغ ' . number_format($invAmt) . ' تومان'
+                . ($note !== '' ? ' — ' . $note : ''));
             return 'تحویل ثبت شد و فاکتور نهایی صادر گردید.';
 
+        /* ── تایید مدارک (مرحله اختیاری) ── */
         case 'verify_documents':
             if ($st !== 'documents') return 'این سفارش در مرحله بررسی مدارک نیست.';
             if (!empty($cur['documents_verified_at'])) return 'مدارک این سفارش قبلاً تایید شده است.';
-            if (empty($cur['id_card_front_path']) || empty($cur['id_card_back_path'])) return 'فایل‌های کارت ملی موجود نیست.';
+            if (empty($cur['id_card_front_path']) || empty($cur['id_card_back_path'])) {
+                return 'فایل‌های کارت ملی (رو و پشت) موجود نیست.';
+            }
             db()->prepare('UPDATE custom_orders SET documents_verified_at = NOW(), documents_submitted_at = NOW() WHERE id = ?')->execute([$oid]);
             co_set_stage($oid, 'down_payment', 'admin', $note !== '' ? $note : 'مدارک هویتی تایید شد');
             return 'مدارک تایید شد؛ سفارش به مرحله پیش‌پرداخت رفت.';
 
+        /* ── مرحله بعد (فقط production → quality_control) ── */
         case 'advance':
             if ($st === 'production') {
                 co_set_stage($oid, 'quality_control', 'admin', $note !== '' ? $note : null);
                 return 'سفارش به کنترل کیفیت رفت.';
             }
-            return 'انتقال خودکار ممکن نیست. از دکمه تخصصی همان مرحله استفاده کنید.';
+            /* عنوان دقیق برای هر مرحله — به کاربر توضیح می‌دهد چه دکمه‌ای را باید بزند */
+            $why = [
+                'submitted'         => 'ابتدا «تایید و صدور پیش‌فاکتور» را انجام دهید',
+                'admin_review'      => 'ابتدا «تایید و صدور پیش‌فاکتور» را انجام دهید',
+                'down_payment'      => 'ابتدا «تایید پیش‌پرداخت» را انجام دهید',
+                'sample_production' => 'ابتدا «ثبت ارسال نمونه» را انجام دهید',
+                'sample_sent'       => 'منتظر تایید نمونه توسط مشتری باشید',
+                'sample_approval'   => 'ابتدا «صدور دستور تسویه» را انجام دهید',
+                'settlement'        => 'ابتدا «تایید تسویه» را انجام دهید',
+                'quality_control'   => 'از دکمه «ثبت ارسال انبوه» استفاده کنید',
+                'shipped'           => 'از دکمه «ثبت تحویل + فاکتور نهایی» استفاده کنید',
+                'delivered'         => 'آخرین مرحله — روال کامل شده است',
+            ][$st] ?? 'در این مرحله از دکمه تخصصی همان مرحله استفاده کنید';
+            return 'انتقال خودکار ممکن نیست: ' . $why . '.';
 
+        /* ── پرش دستی به مرحله (امن‌شده: اول چک، بعد پاک‌سازی) ── */
         case 'set_stage':
             $to = (string)($_POST['to_stage'] ?? '');
             if (!co_stage_valid($to)) return 'مرحله مقصد نامعتبر است.';
-            if ($to === $st) return 'سفارش همین حالا در این مرحله است.';
-            if ($to === 'documents') db()->prepare("UPDATE custom_orders SET id_card_front_path=NULL, id_card_back_path=NULL, documents_verified_at=NULL, documents_submitted_at=NULL WHERE id=?")->execute([$oid]);
-            if ($to === 'down_payment') db()->prepare("UPDATE custom_orders SET down_payment_receipt_path=NULL, down_payment_paid_at=NULL WHERE id=?")->execute([$oid]);
-            if (co_set_stage($oid, $to, 'admin', $note !== '' ? $note : 'تغییر دستی مرحله توسط ادمین')) return 'مرحله تغییر کرد.';
+            if ($to === $st) return 'سفارش همین حالا در این مرحله است — عملی انجام نشد.';
+            /* پاک‌سازی تخریبی فقط پس از عبور از چک‌های بالا */
+            if ($to === 'documents') {
+                db()->prepare("UPDATE custom_orders SET id_card_front_path=NULL, id_card_back_path=NULL, documents_verified_at=NULL, documents_submitted_at=NULL WHERE id=?")->execute([$oid]);
+            }
+            if ($to === 'down_payment') {
+                db()->prepare("UPDATE custom_orders SET down_payment_receipt_path=NULL, down_payment_paid_at=NULL WHERE id=?")->execute([$oid]);
+            }
+            if (co_set_stage($oid, $to, 'admin', $note !== '' ? $note : 'تغییر دستی مرحله توسط ادمین')) {
+                return 'مرحله تغییر کرد.';
+            }
             return 'تغییر مرحله انجام نشد.';
 
         case 'reject':
@@ -183,8 +268,9 @@ function co_admin_dispatch(string $action, array $cur, int $oid, string $note): 
             co_set_stage($oid, 'rejected', 'admin', $note !== '' ? $note : 'بدون توضیح');
             return 'سفارش رد شد.';
 
+        /* ── لغو سفارش (توافقی) — جدا از رد ── */
         case 'cancel':
-            if (!$canCancel) return 'لغو سفارش در این مرحله مجاز نیست.';
+            if (!$canCancel) return 'لغو سفارش در این مرحله مجاز نیست — با مشتری هماهنگ کنید.';
             co_set_stage($oid, 'cancelled', 'admin', $note !== '' ? $note : 'لغو توافقی توسط ادمین');
             return 'سفارش لغو شد.';
 
