@@ -39,6 +39,9 @@ $checks = [
     'new migrations 092 and 093 exist' => $missing === [],
     'Sadad transaction evidence is protected from cascading deletion' =>
         str_contains($sadad, 'ON DELETE RESTRICT') && !str_contains($sadad, 'ON DELETE CASCADE'),
+    'Sadad migration repairs an existing legacy foreign key' =>
+        str_contains($sadad, 'DROP FOREIGN KEY fk_sadad_submission') &&
+        str_contains($sadad, 'ADD CONSTRAINT fk_sadad_submission'),
     'Sadad setup guide references migration 093' =>
         str_contains($setup, 'database/093_sadad_gateway_transactions.sql'),
     'release checklist documents migrations 092 and 093' =>
