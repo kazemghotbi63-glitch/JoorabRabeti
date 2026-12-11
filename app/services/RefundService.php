@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/OrderLifecycleService.php';
+require_once __DIR__ . '/SalesCommissionService.php';
 
 /**
  * RefundService — تنها مسیر مجاز ثبت عودت وجه
@@ -198,6 +199,7 @@ final class RefundService
                 $requestRow['id'] ?? null,
             ]);
             $txnId = (int)$db->lastInsertId();
+            SalesCommissionService::reverseForRefund($db, $invoiceId, $txnId);
 
             /* اگر credit note (تعهد عودتِ pending) برای این فاکتور هست و
              * مجموع عودت‌های ثبت‌شده آن را پوشش می‌دهد → تعهد تسویه شود

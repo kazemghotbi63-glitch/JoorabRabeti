@@ -20,6 +20,7 @@ require_once ROOT_PATH . '/app/services/ShippingService.php';
 require_once ROOT_PATH . '/app/services/OrderService.php';
 require_once ROOT_PATH . '/app/services/OrderExpiryService.php';
 require_once ROOT_PATH . '/app/services/InvoiceSnapshotService.php';
+require_once ROOT_PATH . '/app/services/SalesCommissionService.php';
 
 if (is_admin_logged_in() && !is_customer_logged_in()) {
     header('Location: /admin');
@@ -99,8 +100,55 @@ if ($isCustomer && $userId > 0) {
     $isGuestAccount = (bool)$guestAccountStmt->fetchColumn();
 }
 $isGuestCheckout = !$isCustomer || $isGuestAccount;
+$marketerOrderMode = false;
+$marketerOrderCustomerId = 0;
+$marketerOrderContext = $_SESSION['marketer_order_context'] ?? null;
+if (is_array($marketerOrderContext)) {
+    $contextMarketerId = (int)($marketerOrderContext['marketer_id'] ?? 0);
+    $contextStartedAt = (int)($marketerOrderContext['started_at'] ?? 0);
+    $contextMobile = (string)($marketerOrderContext['buyer_mobile'] ?? '');
+    $activeMarketer = $db->prepare("SELECT 1 FROM marketer_profiles WHERE user_id=? AND status='active' LIMIT 1");
+    $activeMarketer->execute([$userId]);
+    if ($contextMarketerId === $userId && $contextStartedAt >= time() - 3600 && $activeMarketer->fetchColumn()) {
+        $marketerOrderMode = true;
+        $isGuestCheckout = true; // use the buyer's one-time delivery snapshot, not the marketer's address book
+        $marketerOrderCustomerId = (int)($_SESSION['marketer_order_customer_id'] ?? 0);
+        if ($marketerOrderCustomerId > 0) {
+            $buyerStmt = $db->prepare("SELECT id,mobile,customer_group,role,is_active FROM users WHERE id=? LIMIT 1");
+            $buyerStmt->execute([$marketerOrderCustomerId]);
+            $buyer = $buyerStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$buyer || $buyer['role'] !== 'customer' || (int)$buyer['is_active'] !== 1 || !hash_equals((string)$buyer['mobile'], (string)($_SESSION['marketer_order_mobile'] ?? '')) || !hash_equals($contextMobile, (string)$buyer['mobile'])) {
+                $marketerOrderCustomerId = 0;
+            }
+        }
+    } else {
+        unset($_SESSION['marketer_order_context'], $_SESSION['marketer_order_customer_id'], $_SESSION['marketer_order_mobile']);
+    }
+}
 OrderExpiryService::expireDue($db);
 $userGroup = current_user_group();
+if ($marketerOrderMode) {
+    $buyerGroupUserId = $marketerOrderCustomerId;
+    if ($buyerGroupUserId < 1) {
+        // Preview the known buyer tier by mobile; final ownership is still blocked until OTP succeeds.
+        $previewBuyer = $db->prepare("SELECT id FROM users WHERE mobile=? AND role='customer' AND is_active=1 LIMIT 1");
+        $previewBuyer->execute([(string)($marketerOrderContext['buyer_mobile'] ?? '')]);
+        $buyerGroupUserId = (int)($previewBuyer->fetchColumn() ?: 0);
+    }
+    if ($buyerGroupUserId > 0) {
+        $groupStmt = $db->prepare("SELECT customer_group FROM users WHERE id=? LIMIT 1");
+        $groupStmt->execute([$buyerGroupUserId]);
+        $buyerGroup = $groupStmt->fetchColumn();
+        if ($buyerGroup === false || $buyerGroup === null || $buyerGroup === '') {
+            $groupStmt = $db->prepare("SELECT c.customer_group FROM company_users cu JOIN companies c ON c.id=cu.company_id WHERE cu.user_id=? ORDER BY c.id DESC LIMIT 1");
+            $groupStmt->execute([$buyerGroupUserId]);
+            $buyerGroup = $groupStmt->fetchColumn();
+        }
+        $userGroup = is_string($buyerGroup) && $buyerGroup !== '' ? $buyerGroup : 'regular';
+    } else {
+        $userGroup = 'regular';
+    }
+}
 $provincesList = iran_provinces();
 
 /* حالت ویرایش سفارش: همان order_id و invoice_id حفظ می‌شوند. */
@@ -879,9 +927,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $deliveryDate = trim((string)($ship['date'] ?? ''));
                 if ($deliveryDate === '') $deliveryDate = date('Y-m-d');
 
-                /* شرکت */
+                $orderUserId = $userId;
+                $enteredByMarketerId = null;
+                if ($marketerOrderMode) {
+                    if ($marketerOrderCustomerId < 1 || (int)($_SESSION['marketer_order_customer_id'] ?? 0) !== $marketerOrderCustomerId) {
+                        throw new RuntimeException('ابتدا شماره موبایل مشتری را با کد پیامکی تأیید کنید.');
+                    }
+                    $orderUserId = $marketerOrderCustomerId;
+                    $enteredByMarketerId = $userId;
+                    $marketerCheck = $db->prepare("SELECT referral_code FROM marketer_profiles WHERE user_id=? AND status='active' LIMIT 1 FOR UPDATE");
+                    $marketerCheck->execute([$userId]);
+                    $assistedReferralCode = $marketerCheck->fetchColumn();
+                    if (!$assistedReferralCode || $orderUserId === $userId) {
+                        throw new RuntimeException('بازاریاب یا مشتری سفارش معتبر نیست.');
+                    }
+                }
+
+                /* شرکت مشتری سفارش */
                 $stmt = $db->prepare("SELECT company_id FROM company_users WHERE user_id = ? LIMIT 1");
-                $stmt->execute([$userId]);
+                $stmt->execute([$orderUserId]);
                 $companyId = $stmt->fetchColumn();
                 $companyId = $companyId !== false ? (int)$companyId : null;
 
@@ -899,21 +963,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $verifiedMobile = (string)($_SESSION['checkout_verified_mobile'] ?? '');
                 $verifiedAt = (int)($_SESSION['checkout_verified_at'] ?? 0);
-                if ($userId < 1 || $verifiedMobile === '' || !hash_equals($finalReceiverMobile, $verifiedMobile) || $verifiedAt < time() - 900) {
+                if (($orderUserId ?? $userId) < 1 || $verifiedMobile === '' || !hash_equals($finalReceiverMobile, $verifiedMobile) || $verifiedAt < time() - 900) {
                     throw new RuntimeException('برای ادامه سفارش، ابتدا شماره موبایل گیرنده را با کد پیامکی تأیید کنید.');
                 }
 
-                // Resolve referral attribution inside the order transaction; never trust a posted marketer ID.
+                // Resolve attribution from server-side marketer state; never trust a posted marketer ID.
                 $salesMarketerId = null;
                 $salesReferralCode = null;
                 $commissionPlanId = null;
+                if ($marketerOrderMode) {
+                    $salesMarketerId = $userId;
+                    $salesReferralCode = (string)$assistedReferralCode;
+                    $planStmt = $db->query("SELECT id FROM commission_plans WHERE status='active' ORDER BY version_no DESC LIMIT 1 FOR UPDATE");
+                    $activePlanId = $planStmt->fetchColumn();
+                    if ($activePlanId === false) throw new RuntimeException('طرح پورسانت فعالی وجود ندارد؛ مدیر باید پیش از ثبت سفارش بازاریاب، طرح پورسانت را فعال کند.');
+                    $commissionPlanId = (int)$activePlanId;
+                }
                 $sessionMarketerId = (int)($_SESSION['sales_referral_marketer_id'] ?? 0);
                 $sessionReferralCode = strtoupper(trim((string)($_SESSION['sales_referral_code'] ?? '')));
                 $referralAt = (int)($_SESSION['sales_referral_at'] ?? 0);
                 if ($sessionMarketerId > 0 && $sessionReferralCode !== ''
                     && preg_match('/^[A-Z0-9]{6,24}$/', $sessionReferralCode)
                     && $referralAt >= time() - (30 * 86400)
-                    && $sessionMarketerId !== $userId) {
+                    && $sessionMarketerId !== ($orderUserId ?? $userId) && !$marketerOrderMode) {
                     $refStmt = $db->prepare("SELECT user_id, referral_code FROM marketer_profiles WHERE user_id=? AND referral_code=? AND status='active' FOR UPDATE");
                     $refStmt->execute([$sessionMarketerId, $sessionReferralCode]);
                     $validReferral = $refStmt->fetch(PDO::FETCH_ASSOC);
@@ -922,10 +994,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $salesReferralCode = (string)$validReferral['referral_code'];
                         $planStmt = $db->query("SELECT id FROM commission_plans WHERE status='active' ORDER BY version_no DESC LIMIT 1 FOR UPDATE");
                         $activePlanId = $planStmt->fetchColumn();
-                        $commissionPlanId = $activePlanId !== false ? (int)$activePlanId : null;
+                        if ($activePlanId === false) throw new RuntimeException('طرح پورسانت فعالی وجود ندارد؛ سفارش با کد معرف فعلاً قابل ثبت نیست.');
+                        $commissionPlanId = (int)$activePlanId;
                     }
                 }
 
+                $assistedPaymentToken = null;
                 $orderNumber = generate_unique_number($db, 'ORD', 'orders', 'order_number');
                 $shippingFee = (int)($ship['fee'] ?? 0);
                 $total       = $finalSubtotal + $shippingFee;
@@ -942,12 +1016,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                      subtotal, discount_total, shipping_fee, total,
                      shipping_name, shipping_mobile, shipping_province,
                      shipping_city, shipping_address, shipping_postal,
-                     sales_marketer_id, referral_code_snapshot, commission_plan_id)
-                    VALUES (?,?,?,?,DATE_ADD(NOW(), INTERVAL 2 HOUR),?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                     sales_marketer_id, entered_by_marketer_id, referral_code_snapshot, commission_plan_id)
+                    VALUES (?,?,?,?,DATE_ADD(NOW(), INTERVAL 2 HOUR),?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 ");
                 $insOrder->execute([
                     $orderNumber,
-                    $userId,
+                    $orderUserId,
                     $companyId,
                     'awaiting_payment',   // ← تغییر کلیدی
                     $shippingMethod,
@@ -962,11 +1036,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $finalShippingAddress,
                     $addr['postal_code'],
                     $salesMarketerId,
+                    $enteredByMarketerId,
                     $salesReferralCode,
                     $commissionPlanId,
                 ]);
 
                 $orderId = (int)$db->lastInsertId();
+                if ($salesMarketerId !== null && $commissionPlanId !== null) {
+                    SalesCommissionService::snapshotOrderChain($db, $orderId, (int)$salesMarketerId);
+                }
 
                 /* سفارش‌های پرداخت‌نشده قبلی مستقل می‌مانند؛ ثبت سفارش جدید نباید آن‌ها را لغو کند. */
 
@@ -1103,9 +1181,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 /* فاکتور */
                 $invNum = generate_unique_number($db, 'INV', 'invoices', 'invoice_number');
                 $db->prepare("INSERT INTO invoices (invoice_number, order_id, user_id, total) VALUES (?,?,?,?)")
-                    ->execute([$invNum, $orderId, $userId, $total]);
+                    ->execute([$invNum, $orderId, $orderUserId, $total]);
                 $invoiceId = (int)$db->lastInsertId();
                 InvoiceSnapshotService::capture($db, $invoiceId);
+
+                if ($marketerOrderMode) {
+                    $assistedPaymentToken = bin2hex(random_bytes(32));
+                    $db->prepare("INSERT INTO order_customer_access_tokens (order_id,token_hash,created_by_marketer_id,expires_at) VALUES (?,?,?,DATE_ADD(NOW(), INTERVAL 2 HOUR))")
+                        ->execute([$orderId, hash('sha256', $assistedPaymentToken), (int)$enteredByMarketerId]);
+                }
 
                 /* Audit */
                 $db->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, ip) VALUES (?, 'order.create', 'order', ?, ?)")
@@ -1119,7 +1203,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($companyId !== null && $companyId > 0) {
                         OrderService::maybeUpgradeCompanyGroup($db, $companyId);
                     }
-                    OrderService::maybeUpgradeCustomerGroup($db, $userId);
+                    OrderService::maybeUpgradeCustomerGroup($db, $orderUserId);
                 } catch (Throwable $e) {
                     error_log('AUTO UPGRADE: ' . $e->getMessage());
                 }
@@ -1132,10 +1216,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['checkout_verified_at'],
                     $_SESSION['sales_referral_marketer_id'],
                     $_SESSION['sales_referral_code'],
-                    $_SESSION['sales_referral_at']
+                    $_SESSION['sales_referral_at'],
+                    $_SESSION['marketer_order_context'],
+                    $_SESSION['marketer_order_customer_id'],
+                    $_SESSION['marketer_order_mobile']
                 );
 
-                header('Location: /payment?order=' . urlencode($orderNumber));
+                $paymentUrl = '/payment?order=' . urlencode($orderNumber);
+                if (is_string($assistedPaymentToken) && $assistedPaymentToken !== '') {
+                    $paymentUrl .= '&access=' . rawurlencode($assistedPaymentToken);
+                }
+                header('Location: ' . $paymentUrl);
                 exit;
             } catch (RuntimeException $e) {
                 if ($transactionStarted && $db->inTransaction()) $db->rollBack();

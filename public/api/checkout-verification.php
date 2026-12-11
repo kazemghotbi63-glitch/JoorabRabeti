@@ -100,6 +100,30 @@ if ($currentUserId > 0) {
     }
 }
 
+/* Assisted order: the active marketer stays signed in; buyer ownership is granted only after OTP. */
+$assistedContext = $_SESSION['marketer_order_context'] ?? null;
+$assistedOrder = false;
+if (is_array($assistedContext)) {
+    $contextMobile = checkoutOtpMobile((string)($assistedContext['buyer_mobile'] ?? ''));
+    $contextMarketerId = (int)($assistedContext['marketer_id'] ?? 0);
+    if (
+        $currentUserId < 1 || $contextMarketerId !== $currentUserId
+        || (int)($assistedContext['started_at'] ?? 0) < time() - 3600
+        || !hash_equals($contextMobile, $mobile)
+    ) {
+        checkoutOtpResponse(['ok' => false, 'error' => 'نشست سفارش نمایندگی منقضی یا نامعتبر است. دوباره از پنل بازاریاب شروع کنید.'], 409);
+    }
+    $activeMarketer = $db->prepare("SELECT 1 FROM marketer_profiles WHERE user_id=? AND status='active' LIMIT 1");
+    $activeMarketer->execute([$currentUserId]);
+    if (!$activeMarketer->fetchColumn()) {
+        checkoutOtpResponse(['ok' => false, 'error' => 'دسترسی بازاریابی شما فعال نیست.'], 403);
+    }
+    if ($currentUser && hash_equals((string)$currentUser['mobile'], $mobile)) {
+        checkoutOtpResponse(['ok' => false, 'error' => 'برای سفارش نمایندگی باید شماره موبایل مشتری دیگری را وارد کنید.'], 422);
+    }
+    $assistedOrder = true;
+}
+
 $targetUser = null;
 $stmt = $db->prepare("SELECT id, full_name, mobile, password_hash, role, is_active FROM users WHERE mobile=? LIMIT 1");
 $stmt->execute([$mobile]);
@@ -107,7 +131,7 @@ $targetUser = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
 
 /* برای مشتری واردشده، موبایل گیرنده می‌تواند با موبایل حساب متفاوت باشد؛
  * تأیید OTP فقط مالکیت شماره گیرنده را ثابت می‌کند و حساب سفارش را عوض نمی‌کند. */
-if (!$currentUser && $targetUser && ($targetUser['role'] !== 'customer' || (int)$targetUser['is_active'] !== 1)) {
+if ((!$currentUser || $assistedOrder) && $targetUser && ($targetUser['role'] !== 'customer' || (int)$targetUser['is_active'] !== 1)) {
     checkoutOtpResponse(['ok' => false, 'error' => 'امکان تأیید این شماره وجود ندارد.'], 409);
 }
 
@@ -208,6 +232,35 @@ if ($action === 'verify') {
             rate_limit_hit('checkout_verify_mobile', $rateKey);
             rate_limit_hit('checkout_verify_ip', $ip);
             checkoutOtpResponse(['ok' => false, 'error' => 'کد واردشده صحیح نیست. دوباره بررسی کنید.'], 422);
+        }
+
+        if ($assistedOrder) {
+            if ($targetUser) {
+                $buyerId = (int)$targetUser['id'];
+                $buyerName = (string)$targetUser['full_name'];
+            } else {
+                $randomPassword = bin2hex(random_bytes(32));
+                $passwordHash = password_hash($randomPassword, PASSWORD_DEFAULT);
+                $db->prepare("
+                    INSERT INTO users
+                        (full_name, company_name, mobile, password_hash, mobile_verified_at, is_guest, role, is_active)
+                    VALUES (?, NULL, ?, ?, NOW(), 1, 'customer', 1)
+                ")->execute([$fullName, $mobile, $passwordHash]);
+                $buyerId = (int)$db->lastInsertId();
+                $buyerName = $fullName;
+                $db->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, ip) VALUES (?, 'customer.guest_checkout', 'user', ?, ?)")
+                    ->execute([$buyerId, $buyerId, $_SERVER['REMOTE_ADDR'] ?? null]);
+            }
+            $db->prepare("UPDATE users SET mobile_verified_at=COALESCE(mobile_verified_at,NOW()) WHERE id=?")->execute([$buyerId]);
+            $db->prepare("DELETE FROM sms_verification_codes WHERE id=?")->execute([(int)$verification['id']]);
+            $db->commit();
+            // Keep the marketer's authenticated session; buyer access is limited to this verified order only.
+            $_SESSION['marketer_order_customer_id'] = $buyerId;
+            $_SESSION['marketer_order_mobile'] = $mobile;
+            $_SESSION['checkout_verified_mobile'] = $mobile;
+            $_SESSION['checkout_verified_at'] = time();
+            rate_limit_clear('checkout_verify_mobile', $rateKey);
+            checkoutOtpResponse(['ok' => true, 'verified' => true, 'message' => 'شماره مشتری تأیید شد؛ سفارش به نام مشتری ثبت می‌شود.']);
         }
 
         $userId = $currentUserId;

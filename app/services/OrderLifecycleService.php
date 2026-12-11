@@ -26,6 +26,8 @@ declare(strict_types=1);
  * این کلاس stateless است؛ PDO به‌عنوان ورودی گرفته می‌شود.
  */
 
+require_once __DIR__ . '/SalesCommissionService.php';
+
 final class OrderLifecycleService
 {
     /** کمکی برای جلوگیری از وابستگی دایره‌ای با RefundService در pending refund. */
@@ -391,6 +393,11 @@ final class OrderLifecycleService
             /* خروج واقعی کالا از انبار هنگام ارسال (یک‌بار، سقف رزرو) */
             if (self::isShippedState($to) && !self::isShippedState($from)) {
                 self::shipReservedStock($db, $orderId, $adminId);
+            }
+
+            // Accrue only after the order is delivered and its invoice is fully paid.
+            if ($to === 'delivered') {
+                SalesCommissionService::accrueIfReady($db, $orderId);
             }
 
             $db->prepare("

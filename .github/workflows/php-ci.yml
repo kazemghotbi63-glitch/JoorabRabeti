@@ -76,6 +76,9 @@ jobs:
       - name: Test referral order attribution
         run: php tests/sales-referral-attribution-check.php
 
+      - name: Test sales network settlement and assisted orders
+        run: php tests/sales-network-settlement-check.php
+
       - name: Test admin navigation accessibility
         run: php tests/admin-navigation-accessibility-check.php
 

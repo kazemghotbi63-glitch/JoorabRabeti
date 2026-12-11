@@ -63,6 +63,30 @@ $stmt->execute($params);
 $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $userGroup = current_user_group();
+$marketerOrderContext = $_SESSION['marketer_order_context'] ?? null;
+$assistedOrderMode = false;
+if (is_array($marketerOrderContext) && (int)($marketerOrderContext['marketer_id'] ?? 0) === (int)($_SESSION['customer_id'] ?? 0)
+    && (int)($marketerOrderContext['started_at'] ?? 0) >= time() - 3600) {
+    $activeMarketer = db()->prepare("SELECT 1 FROM marketer_profiles WHERE user_id=? AND status='active' LIMIT 1");
+    $activeMarketer->execute([(int)$_SESSION['customer_id']]);
+    if ($activeMarketer->fetchColumn()) {
+        $assistedOrderMode = true;
+        $buyerStmt = db()->prepare("SELECT id,customer_group FROM users WHERE mobile=? AND role='customer' AND is_active=1 LIMIT 1");
+        $buyerStmt->execute([(string)($marketerOrderContext['buyer_mobile'] ?? '')]);
+        $buyerPreview = $buyerStmt->fetch(PDO::FETCH_ASSOC);
+        if ($buyerPreview) {
+            $buyerGroup = (string)($buyerPreview['customer_group'] ?? '');
+            if ($buyerGroup === '') {
+                $companyStmt = db()->prepare("SELECT c.customer_group FROM company_users cu JOIN companies c ON c.id=cu.company_id WHERE cu.user_id=? ORDER BY c.id DESC LIMIT 1");
+                $companyStmt->execute([(int)$buyerPreview['id']]);
+                $buyerGroup = (string)($companyStmt->fetchColumn() ?: '');
+            }
+            $userGroup = $buyerGroup !== '' ? $buyerGroup : 'regular';
+        } else {
+            $userGroup = 'regular';
+        }
+    }
+}
 $pageTitle = 'سفارش سریع عمده | رابطی';
 $pageDescription = 'ثبت هم‌زمان چند قلم جوراب عمده با جستجوی کد یا نام محصول، کنترل حداقل سفارش و افزودن سریع به سبد خرید.';
 $pageRobots = 'noindex,follow';
@@ -76,7 +100,7 @@ ob_start();
         <p>کد یا نام چند محصول را جستجو کنید، تعداد هرکدام را مشخص کنید و همه را یکجا به سبد اضافه کنید.</p>
     </header>
 
-    <div class="qo-smart-entry"><div><strong>برای خرید با بودجه مشخص</strong><span>ترکیب پیشنهادی از دسته‌های متنوع، با قیمت و موجودی قابل سفارش</span></div><a href="/smart-cart">ساخت سبد هوشمند</a></div>
+    <?php if (!$assistedOrderMode): ?><div class="qo-smart-entry"><div><strong>برای خرید با بودجه مشخص</strong><span>ترکیب پیشنهادی از دسته‌های متنوع، با قیمت و موجودی قابل سفارش</span></div><a href="/smart-cart">ساخت سبد هوشمند</a></div><?php endif; ?>
 
     <form method="get" action="/quick-order" class="qo-search" role="search" aria-label="جستجوی کالا برای سفارش سریع">
         <label for="qoSearch">جستجوی نام، کد کالا یا دسته‌بندی</label>
