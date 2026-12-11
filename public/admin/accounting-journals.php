@@ -9,9 +9,12 @@ require_admin();
 $db=db();
 $h=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
 $money=static fn($v)=>number_format((int)$v).' تومان';
-$from=(string)($_GET['from']??date('Y-m-01'));
-$to=(string)($_GET['to']??date('Y-m-d'));
-foreach(['from','to'] as $key){$value=$$key;if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$value))$$key=$key==='from'?date('Y-m-01'):date('Y-m-d');}
+$fromInput=trim((string)($_GET['from']??''));
+$toInput=trim((string)($_GET['to']??''));
+$from=$fromInput!==''?jalali_input_to_gregorian($fromInput):null;
+$to=$toInput!==''?jalali_input_to_gregorian($toInput):null;
+if(!$from)$from=date('Y-m-01');
+if(!$to)$to=date('Y-m-d');
 $totals=$db->prepare("SELECT COUNT(*) journal_count,COALESCE(SUM(total_debit),0) debit,COALESCE(SUM(total_credit),0) credit
  FROM accounting_journals WHERE status IN ('posted','reversed') AND journal_date BETWEEN ? AND ?");
 $totals->execute([$from,$to]);$summary=$totals->fetch(PDO::FETCH_ASSOC)?:[];
@@ -38,8 +41,8 @@ ob_start();
 <p class="muted">نمایش حساب‌ها، گردش بدهکار/بستانکار و اسناد ثبت‌شده. این صفحه در فاز ۰۶۴ فقط‌خواندنی است.</p>
 <div class="note"><b>مهم:</b> ساختار دفتر کل ایجاد شده، اما رویدادهای قدیمی فروش و پرداخت هنوز به‌صورت خودکار سندگذاری نشده‌اند. تا زمان تأیید نگاشت حساب‌ها و تطبیق افتتاحیه، مانده این صفحه را مانده قطعی شرکت تلقی نکنید.</div>
 <form class="filters" method="get">
- <div><label>از تاریخ</label><input type="date" name="from" value="<?= $h($from) ?>"></div>
- <div><label>تا تاریخ</label><input type="date" name="to" value="<?= $h($to) ?>"></div>
+ <div><label>از تاریخ (شمسی)</label><input type="text" inputmode="numeric" name="from" placeholder="۱۴۰۵/۰۹/۰۱" value="<?= $h(jalali_input_value($from)) ?>"></div>
+ <div><label>تا تاریخ (شمسی)</label><input type="text" inputmode="numeric" name="to" placeholder="۱۴۰۵/۰۹/۳۰" value="<?= $h(jalali_input_value($to)) ?>"></div>
  <button>اعمال بازه</button>
 </form>
 <div class="cards">
