@@ -286,9 +286,9 @@ if (!function_exists('rabeti_thumb_url')) {
 $pageCss = [
     '/assets/css/categories-premium.css?v=1009',
     '/assets/css/home.css?v=1009',
-    '/assets/css/product-cart.css?v=1009',
+    '/assets/css/product-cart.css?v=1010',
     '/assets/css/story-highlights.css?v=1009',
-    '/assets/css/brand-showcase.css?v=1009',
+    '/assets/css/brand-showcase.css?v=1010',
     '/assets/css/magazine.css?v=1009',
 ];
 
@@ -824,7 +824,7 @@ ob_start();
         </div>
     </section>
     <?php if (!$brandGridMode): ?>
-        <script src="/assets/js/brand-showcase.js?v=4" defer></script>
+        <script src="/assets/js/brand-showcase.js?v=5" defer></script>
     <?php endif; ?>
 <?php endif; ?>
 
@@ -1542,7 +1542,7 @@ ob_start();
             restartAutoPlay();
         });
     </script>
-    <script src="/assets/js/product-cart.js?v=3" defer></script>
+    <script src="/assets/js/product-cart.js?v=4" defer></script>
     <script src="/assets/js/story-highlights.js?v=3" defer></script>
 
     <section class="r6-home-magazine" aria-labelledby="r6HomeMagazineTitle">
