@@ -997,6 +997,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
 
+                $assistedPaymentToken = null;
                 $orderNumber = generate_unique_number($db, 'ORD', 'orders', 'order_number');
                 $shippingFee = (int)($ship['fee'] ?? 0);
                 $total       = $finalSubtotal + $shippingFee;
@@ -1182,6 +1183,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $invoiceId = (int)$db->lastInsertId();
                 InvoiceSnapshotService::capture($db, $invoiceId);
 
+                if ($marketerOrderMode) {
+                    $assistedPaymentToken = bin2hex(random_bytes(32));
+                    $db->prepare("INSERT INTO order_customer_access_tokens (order_id,token_hash,created_by_marketer_id,expires_at) VALUES (?,?,?,DATE_ADD(NOW(), INTERVAL 2 HOUR))")
+                        ->execute([$orderId, hash('sha256', $assistedPaymentToken), (int)$enteredByMarketerId]);
+                }
+
                 /* Audit */
                 $db->prepare("INSERT INTO audit_logs (user_id, action, entity, entity_id, ip) VALUES (?, 'order.create', 'order', ?, ?)")
                     ->execute([$userId, $orderId, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0']);
@@ -1213,7 +1220,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['marketer_order_mobile']
                 );
 
-                header('Location: /payment?order=' . urlencode($orderNumber));
+                $paymentUrl = '/payment?order=' . urlencode($orderNumber);
+                if (is_string($assistedPaymentToken) && $assistedPaymentToken !== '') {
+                    $paymentUrl .= '&access=' . rawurlencode($assistedPaymentToken);
+                }
+                header('Location: ' . $paymentUrl);
                 exit;
             } catch (RuntimeException $e) {
                 if ($transactionStarted && $db->inTransaction()) $db->rollBack();
