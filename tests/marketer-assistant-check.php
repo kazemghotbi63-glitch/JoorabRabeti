@@ -5,6 +5,7 @@ $root = dirname(__DIR__);
 $schema = file_get_contents($root . '/database/091_marketer_assistants.sql');
 $portal = file_get_contents($root . '/public/marketer.php');
 $order = file_get_contents($root . '/public/marketer-order.php');
+$checkoutOtp = file_get_contents($root . '/public/api/checkout-verification.php');
 $cart = file_get_contents($root . '/public/cart.php');
 $referral = file_get_contents($root . '/public/referral.php');
 $register = file_get_contents($root . '/public/register.php');
@@ -33,6 +34,12 @@ $checks = [
     'assistant order operator is separated from commission owner' =>
         str_contains($order, "'entered_by_marketer_id' => \$marketerId") &&
         str_contains($order, "'marketer_id' => \$salesMarketerId"),
+    'assistant OTP validates the operator separately from the parent sales marketer' =>
+        str_contains($checkoutOtp, '$contextEnteredById = (int)') &&
+        str_contains($checkoutOtp, '$contextEnteredById !== $currentUserId') &&
+        str_contains($checkoutOtp, "\$operator['profile_type'] === 'assistant'") &&
+        str_contains($checkoutOtp, "\$operator['parent_marketer_id'] === \$contextMarketerId") &&
+        str_contains($checkoutOtp, "profile_type='marketer'"),
     'assistant context is preserved by the one-click quick order page' =>
         str_contains(file_get_contents($root . '/public/quick-order.php'), "profile_type'] === 'assistant'") &&
         str_contains(file_get_contents($root . '/public/quick-order.php'), '$contextMarketerId'),
