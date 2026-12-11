@@ -6,7 +6,7 @@ on:
       archive:
         description: "ZIP file uploaded to the repository root"
         required: true
-        default: "source-upload.zip"
+        default: "jorabr.zip"
 
 permissions:
   contents: write
@@ -15,7 +15,7 @@ jobs:
   import:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout working branch
+      - name: Checkout selected working branch
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
@@ -37,7 +37,7 @@ jobs:
             SRC="/tmp/source-import"
           fi
           echo "Import source: $SRC"
-          rsync -a --exclude='.git' --exclude='.env' --exclude='*.pem' --exclude='*.key' --exclude='id_rsa' --exclude='source-upload.zip' --exclude='.github/workflows/import-source-zip.yml' "$SRC"/ ./
+          rsync -a --exclude='.git' --exclude='.env' --exclude='*.pem' --exclude='*.key' --exclude='id_rsa' --exclude='jorabr.zip' --exclude='source-upload.zip' --exclude='.github/workflows/import-source-zip.yml' "$SRC"/ ./
           rm -f "$ARCHIVE"
 
       - name: Commit imported source
