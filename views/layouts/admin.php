@@ -295,6 +295,7 @@ $menuGroups = [
         'label' => 'بازاریابی و تبلیغات',
         'icon'  => 'banner',
         'items' => [
+            ['key' => 'sales-network', 'label' => 'شبکه فروش و بازاریابان', 'url' => '/admin/sales-network', 'icon' => 'customers'],
             ['key' => 'banners',       'label' => 'بنرها',              'url' => '/admin/banners',       'icon' => 'banner'],
             ['key' => 'announcements', 'label' => 'نوار اعلان هوشمند',  'url' => '/admin/announcements', 'icon' => 'message'],
             ['key' => 'stories',       'label' => 'هایلایت‌های استوری', 'url' => '/admin/stories',       'icon' => 'banner'],
