@@ -13,11 +13,11 @@ $checks = [
         'FOR UPDATE',
         'code_hash = NULL',
         'password.reset',
-        "channel = 'sms'",
+        "channel !== 'sms'",
     ],
-    'database/077_password_reset_code_hashes.sql' => [
+    'database/084_password_resets_hash.sql' => [
         'ADD COLUMN code_hash VARCHAR(255)',
-        'SET used_at = NOW(), code = NULL',
+        'SET used_at = NOW()',
         'MODIFY code VARCHAR(6) NULL',
     ],
     '.gitignore' => [
