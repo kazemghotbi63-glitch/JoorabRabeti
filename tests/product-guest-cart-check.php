@@ -17,7 +17,7 @@ $checks = [
     'guest API supports session cart writes and reads' =>
         str_contains($api, 'saveGuestCart($cart)') &&
         str_contains($api, 'guestCartCount()') &&
-        str_contains($api, "\$next = \$action === 'add' ?"),
+        str_contains($api, "\$targetQty = \$action === 'add' ?"),
     'guest cart mutations remain CSRF protected' =>
         str_contains($api, 'verify_csrf();'),
     'price discount is described as purchase savings, not resale profit' =>
