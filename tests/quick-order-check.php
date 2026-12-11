@@ -32,9 +32,11 @@ $checks = [
     'cart mutations use the existing CSRF-protected cart API' =>
         str_contains($page, "'X-CSRF-Token': csrfToken") &&
         str_contains($api, 'verify_csrf();'),
-    'cart API revalidates MOQ and available stock for updates' =>
-        str_contains($api, '$targetQty < $minimumQty') &&
-        str_contains($api, '$targetQty > $availableStock'),
+    'cart API revalidates MOQ and available stock for both guest and customer updates' =>
+        str_contains($api, '$next < $product[\'moq\']') &&
+        str_contains($api, '$next > $product[\'stock\']') &&
+        str_contains($api, '$next < $moq') &&
+        str_contains($api, '$next > $stock'),
     'quick order route is registered and discoverable in navigation' =>
         str_contains($htaccess, 'RewriteRule ^quick-order/?$') &&
         str_contains($layout, 'href="/quick-order"') &&
