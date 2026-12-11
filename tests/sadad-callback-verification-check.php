@@ -26,7 +26,7 @@ $checks = [
     'transaction becomes verified only after the server-side verification call' =>
         $verifiedPos !== false && $verifyPos !== false && $verifiedPos > $verifyPos,
     'duplicate verified callbacks are idempotent' =>
-        str_contains($callback, "if (\\$tx[") &&
+        str_contains($callback, 'if ($tx[') &&
         str_contains($callback, "=== 'verified')"),
 ];
 
