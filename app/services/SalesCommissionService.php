@@ -69,10 +69,18 @@ final class SalesCommissionService
         $chainStmt = $db->prepare("SELECT marketer_id,level_no FROM order_sales_network_snapshots WHERE order_id=? ORDER BY level_no ASC");
         $chainStmt->execute([$orderId]);
         $chainRows = $chainStmt->fetchAll(PDO::FETCH_ASSOC);
+        $directSnapshotValid = false;
         $uplineIds = [];
         foreach ($chainRows as $row) {
             $level = (int)$row['level_no'];
-            if ($level > 0 && $level <= 10) $uplineIds[$level - 1] = (int)$row['marketer_id'];
+            if ($level === 0 && (int)$row['marketer_id'] === (int)$order['sales_marketer_id']) {
+                $directSnapshotValid = true;
+            } elseif ($level > 0 && $level <= 10) {
+                $uplineIds[$level - 1] = (int)$row['marketer_id'];
+            }
+        }
+        if (!$directSnapshotValid) {
+            throw new RuntimeException('تصویر زمان ثبت از زنجیره بازاریابی سفارش ناقص است؛ پورسانت محاسبه نشد.');
         }
         $maxLevel = $uplineIds ? max(array_keys($uplineIds)) : -1;
         $orderedUplines = [];
