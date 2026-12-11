@@ -12,6 +12,10 @@ $checks = [
     'quick order is a public page and does not force customer login' =>
         !str_contains($page, 'is_customer_logged_in()') &&
         str_contains($page, 'require ROOT_PATH . \'/views/layouts/main.php\''),
+    'quick order retains its one-button selected-items action' =>
+        str_contains($page, 'id="qoAddSelected"') &&
+        str_contains($page, "button.addEventListener('click'") &&
+        str_contains($page, 'selectedRows'),
     'product search uses parameterized SQL and searches product code' =>
         str_contains($page, 'db()->prepare($sql)') &&
         str_contains($page, 'OR p.code LIKE ?'),
