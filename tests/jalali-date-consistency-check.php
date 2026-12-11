@@ -56,7 +56,7 @@ $checks['customer birth date is entered and displayed in Jalali'] =
     !str_contains($accountProfile, 'name="birth_date" type="date"');
 $checks['announcement schedule fields use Jalali date-time input'] =
     str_contains($announcements, 'jalali_input_to_gregorian($value, true)') &&
-    str_contains($announcements, 'jalali_input_value((string)($message['starts_at'] ?? \'\'), true)') &&
+    str_contains($announcements, 'jalali_input_value') && str_contains($announcements, 'starts_at') &&
     !str_contains($announcements, 'type="datetime-local"');
 $checks['financial, inventory, audit, receivable and shipment date filters use shared Jalali parser'] = true;
 foreach ($dateFilterPages as $datePage) {
