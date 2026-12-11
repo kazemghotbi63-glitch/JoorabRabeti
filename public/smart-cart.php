@@ -77,21 +77,19 @@ if ($hasBudget) {
         LEFT JOIN categories parent ON parent.id = c.parent_id AND parent.is_active = 1
         LEFT JOIN inventory inv ON inv.product_id = p.id
         LEFT JOIN (
-            SELECT oi.product_id, SUM(oi.qty) AS total_sold
+            SELECT oi.product_id, SUM(GREATEST(0, oi.qty - COALESCE(oi.qty_cancelled, 0))) AS total_sold
             FROM order_items oi
             INNER JOIN orders o ON o.id = oi.order_id
-            WHERE o.status IN ('delivered', 'shipped', 'shipped-pik', 'shipped-post')
-              AND oi.qty_cancelled = 0
-            GROUP BY oi.product_id
+            WHERE o.status IN ('delivered', 'shipped', 'shipped-pik', 'shipped-post', 'shipped-tipax', 'shipped-barbari')
+              GROUP BY oi.product_id
         ) sold ON sold.product_id = p.id
         LEFT JOIN (
-            SELECT oi.product_id, SUM(oi.qty) AS personal_sold
+            SELECT oi.product_id, SUM(GREATEST(0, oi.qty - COALESCE(oi.qty_cancelled, 0))) AS personal_sold
             FROM order_items oi
             INNER JOIN orders o ON o.id = oi.order_id
             WHERE o.user_id = ?
-              AND o.status IN ('delivered', 'shipped', 'shipped-pik', 'shipped-post')
-              AND oi.qty_cancelled = 0
-            GROUP BY oi.product_id
+              AND o.status IN ('delivered', 'shipped', 'shipped-pik', 'shipped-post', 'shipped-tipax', 'shipped-barbari')
+              GROUP BY oi.product_id
         ) personal ON personal.product_id = p.id
         WHERE p.is_active = 1
           AND p.status = 'active'
