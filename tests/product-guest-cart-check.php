@@ -17,7 +17,7 @@ $checks = [
     'guest API supports session cart writes and reads' =>
         str_contains($api, 'saveGuestCart($cart)') &&
         str_contains($api, 'guestCartCount()') &&
-        str_contains($api, "if (\$action === 'add')"),
+        str_contains($api, "\$next = \$action === 'add' ?"),
     'guest cart mutations remain CSRF protected' =>
         str_contains($api, 'verify_csrf();'),
     'price discount is described as purchase savings, not resale profit' =>
@@ -27,10 +27,10 @@ $checks = [
         str_contains($cartPage, '$isGuestCheckout = !$isCustomer || $isGuestAccount') &&
         str_contains($cartPage, 'checkout_verified_mobile'),
     'guest cart subtotal is calculated from authoritative regular pricing' =>
-        str_contains($api, "PricingService::calculate($db, (int)$productId, (int)$qty, 'regular')"),
+        str_contains($api, "PricingService::calculate(\$db, (int)\$productId, (int)\$qty, 'regular')"),
     'guest cart count and floating summary appear only when items exist' =>
         str_contains($layout, "elseif (!\$isAdmin && !empty(\$_SESSION['guest_cart'])") &&
-        str_contains($layout, "($isCustomer || $cartCount > 0)"),
+        str_contains($layout, "(\$isCustomer || \$cartCount > 0)"),
 ];
 
 $failed = [];
