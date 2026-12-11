@@ -50,6 +50,14 @@ $checks = [
         str_contains($cart, '$enteredByMarketerId = (int)'),
     'assistant cannot use its internal code as a customer purchase referral' =>
         str_contains($referral, "profile_type='marketer'"),
+    'marketer and assistant order entry remains available while commission policy is pending' =>
+        !str_contains($order, '$activeCommissionPlan === false') &&
+        str_contains($order, '$hasActiveCommissionPlan') &&
+        str_contains($order, 'انتساب فروش حفظ خواهد شد') &&
+        str_contains($cart, 'if ($activePlanId !== false) $commissionPlanId = (int)$activePlanId;') &&
+        str_contains($cart, 'if ($salesMarketerId !== null)'),
+    'orders without an approved commission plan are not accrued automatically' =>
+        str_contains(file_get_contents($root . '/app/services/SalesCommissionService.php'), "(int)$order['commission_plan_id'] < 1"),
     'admin can distinguish assistant from lead marketer' =>
         str_contains($admin, 'mp.profile_type') &&
         str_contains($admin, 'دستیار بازاریاب'),
