@@ -129,6 +129,7 @@ DirectoryIndex index.php index.html
 
     # Customer-facing sales network and purchase referrals
     RewriteRule ^marketer/?$           marketer.php [L,QSA]
+    RewriteRule ^marketer/order/?$     marketer-order.php [L,QSA]
     RewriteRule ^referral/?$            referral.php [L,QSA]
 
     # Product
