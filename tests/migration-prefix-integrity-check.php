@@ -20,10 +20,14 @@ foreach ($files as $file) {
 }
 
 $required = [
+    '091_marketer_assistants.sql',
     '092_customer_profile_birth_date.sql',
     '093_sadad_gateway_transactions.sql',
 ];
 $missing = array_values(array_filter($required, static fn(string $name): bool => !is_file($root . '/database/' . $name)));
+$assistants = is_file($root . '/database/091_marketer_assistants.sql')
+    ? (string)file_get_contents($root . '/database/091_marketer_assistants.sql')
+    : '';
 $sadad = is_file($root . '/database/093_sadad_gateway_transactions.sql')
     ? (string)file_get_contents($root . '/database/093_sadad_gateway_transactions.sql')
     : '';
@@ -36,7 +40,12 @@ $release = is_file($root . '/docs/operations/release-checklist.md')
 
 $checks = [
     'migration numeric prefixes are unique' => $duplicates === [],
-    'new migrations 092 and 093 exist' => $missing === [],
+    'new migrations 091, 092 and 093 exist' => $missing === [],
+    'marketer assistant migration safely re-runs without duplicate columns or indexes' =>
+        str_contains($assistants, 'information_schema.COLUMNS') &&
+        str_contains($assistants, 'information_schema.STATISTICS') &&
+        str_contains($assistants, 'PREPARE rabeti_profile_type_stmt') &&
+        str_contains($assistants, 'PREPARE rabeti_profile_type_idx_stmt'),
     'Sadad transaction evidence is protected from cascading deletion' =>
         str_contains($sadad, 'ON DELETE RESTRICT') && !str_contains($sadad, 'ON DELETE CASCADE'),
     'Sadad migration conditionally drops a legacy foreign key before enforcing RESTRICT' =>
