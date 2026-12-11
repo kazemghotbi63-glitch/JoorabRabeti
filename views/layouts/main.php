@@ -166,7 +166,7 @@ elseif (!$isAdmin && !empty($_SESSION['guest_cart']) && is_array($_SESSION['gues
 }
 
 $layoutPageName = basename($_SERVER['PHP_SELF'] ?? '');
-$showDesktopCart = !$isAdmin && ($isCustomer || $cartCount > 0) && !in_array($layoutPageName, [
+$showDesktopCart = !$isAdmin && $cartCount > 0 && !in_array($layoutPageName, [
     'cart.php',
     'checkout.php',
     'payment.php',
