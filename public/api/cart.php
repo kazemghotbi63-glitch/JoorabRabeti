@@ -172,6 +172,7 @@ if ($qty < 1) cartJson(['ok'=>false,'error'=>'تعداد درخواستی معت
 
 if (!$isCustomer) {
     $product = productCartRules($db,$productId);
+    $availableStock = max(0, (int)$product['stock']);
     $cart = getGuestCart();
     $current = max(0,(int)($cart[$productId]??0));
     $targetQty = $action === 'add' ? $current + $qty : $qty;
