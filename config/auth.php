@@ -670,15 +670,37 @@ function create_password_reset(PDO $db, int $userId, string $channel, string $de
     $code     = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
     $codeHash = password_hash($code, PASSWORD_DEFAULT);
 
-    /* درخواست‌های قبلی باطل و هش قبلی پاک می‌شود. token/code برای سازگاری مهاجرتی nullable می‌مانند. */
+    /* درخواست‌های قبلی باطل و هش قبلی پاک می‌شود. ستون‌های legacy پس از migration باید NULL بمانند. */
     $db->prepare("UPDATE password_resets SET used_at = NOW(), code_hash = NULL WHERE user_id = ? AND used_at IS NULL")
         ->execute([$userId]);
 
-    $token = bin2hex(random_bytes(32));
+    // During the documented rolling deployment, the legacy columns may still be NOT NULL.
+    // Once migration 084 makes them nullable, stop writing even empty placeholder values.
+    $legacyNullable = ['token' => false, 'code' => false];
+    try {
+        $columns = $db->query("
+            SELECT COLUMN_NAME, IS_NULLABLE
+            FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE()
+              AND TABLE_NAME = 'password_resets'
+              AND COLUMN_NAME IN ('token', 'code')
+        ");
+        foreach ($columns->fetchAll(PDO::FETCH_ASSOC) as $column) {
+            $name = (string)($column['COLUMN_NAME'] ?? '');
+            if (array_key_exists($name, $legacyNullable)) {
+                $legacyNullable[$name] = strtoupper((string)($column['IS_NULLABLE'] ?? 'NO')) === 'YES';
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('[password-reset] unable to inspect legacy column nullability: ' . $e->getMessage());
+    }
+
+    $legacyToken = $legacyNullable['token'] ? null : bin2hex(random_bytes(32));
+    $legacyCode = $legacyNullable['code'] ? null : '';
     $db->prepare("
         INSERT INTO password_resets (user_id, token, channel, destination, code, code_hash, expires_at)
-        VALUES (?, ?, ?, ?, '', ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))
-    ")->execute([$userId, $token, $channel, $destination, $codeHash]);
+        VALUES (?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))
+    ")->execute([$userId, $legacyToken, $channel, $destination, $legacyCode, $codeHash]);
 
     return $code;
 }
