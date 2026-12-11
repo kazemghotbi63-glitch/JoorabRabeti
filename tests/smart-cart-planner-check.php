@@ -78,6 +78,9 @@ expect(($allocatedTotals[20] ?? 0) <= 75, 'Category 20 must never exceed its all
 expect(!isset($allocatedTotals[30]), 'A category with zero allocation must not be selected.');
 expect($allocated['total'] <= 100, 'Category allocations must also respect the overall budget.');
 expect($allocated['remaining'] === 100 - $allocated['total'], 'Allocated plan totals must reconcile.');
+expect(strpos($page, "['all' => 'همه گروه‌ها', 'women' => 'زنانه', 'men' => 'مردانه', 'kids' => 'بچگانه']") !== false, 'Smart cart must expose women, men and children groups.');
+expect(strpos($page, "c.name LIKE '%بچگانه%'") !== false && strpos($page, "parent.name LIKE '%کودک%'") !== false, 'Children filter must match child and parent category labels.');
+expect(strpos($page, '{$genderSql}') !== false && strpos($page, 'name="gender"') !== false, 'Gender selection must be preserved through planning and category allocation.');
 expect(strpos($page, 'type="range"') !== false && strpos($page, 'sc-share-slider') !== false, 'Category allocation must use touch-friendly range sliders, not numeric entry fields.');
 expect(strpos($page, 'تقسیم مساوی') !== false && strpos($page, 'name="share[') !== false, 'Customers must be able to restore an equal category allocation.');
 expect(strpos($page, 'SmartCartPlanner::plan($candidates, $budget, $maxProducts, $categoryBudgets)') !== false, 'Normalized server-side category budgets must be passed to the planner.');
