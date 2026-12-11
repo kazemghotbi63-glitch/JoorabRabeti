@@ -17,23 +17,29 @@ function request(action,productId,qty){
 function toast(message){if(typeof message==='string'&&message.trim()!==''&&typeof window.showToast==='function')window.showToast(message);}
 function updateBadges(count,snapshot){if(typeof window.updateCartBadges==='function'){window.updateCartBadges(count,snapshot);return;}window.dispatchEvent(new CustomEvent('rabeti:cart-updated',{detail:snapshot||null}));}
 function getQty(box){var stored=parseInt(box.dataset.currentQty,10);if(Number.isFinite(stored))return stored;var input=box.querySelector('.rct-num'),qty=parseInt(faToEn(input?input.value:''),10);return Number.isFinite(qty)?qty:(parseInt(box.dataset.min,10)||1);}
-function setState(box,quantity){
+function setState(box,quantity,skipPriceUpdate){
  if(!box)return;var min=parseInt(box.dataset.min,10)||1,max=parseInt(box.dataset.max,10)||999999;
  var qty=Math.max(0,parseInt(quantity,10)||0);box.dataset.currentQty=String(qty);
  var add=box.querySelector('.rct-add'),counter=box.querySelector('.rct-counter'),input=box.querySelector('.rct-num'),minus=box.querySelector('.rct-minus'),trash=box.querySelector('.rct-trash'),card=box.closest('.prod-card');
- if(qty===0){if(add)add.hidden=false;if(counter)counter.hidden=true;if(input)input.value=enToFa(min);if(card){card.classList.remove('is-in-cart');updatePrice(card,min);}return;}
+ if(qty===0){if(add)add.hidden=false;if(counter)counter.hidden=true;if(input)input.value=enToFa(min);if(card){card.classList.remove('is-in-cart');if(!skipPriceUpdate)updatePrice(card,min);}return;}
  if(add)add.hidden=true;if(counter)counter.hidden=false;if(input)input.value=enToFa(qty);
  if(minus)minus.hidden=qty<=min;if(trash)trash.hidden=qty>min;
- if(card){card.classList.add('is-in-cart');updatePrice(card,qty);}
+ if(card){card.classList.add('is-in-cart');if(!skipPriceUpdate)updatePrice(card,qty);}
 }
 function setBusy(box,busy){box.classList.toggle('is-busy',busy);box.querySelectorAll('button,input').forEach(el=>{el.disabled=busy;});}
 function updatePrice(card,qty){
  var box=card.querySelector('[data-price-box]');if(!box)return;var pid=card.dataset.productId,key=pid+':'+qty;
+ var sequence=(priceSequences[pid]||0)+1;priceSequences[pid]=sequence;
  if(priceCache[key]){renderPrice(box,priceCache[key]);return;}
  clearTimeout(priceTimers[pid]);
  priceTimers[pid]=setTimeout(function(){
-  fetch('/api/product-price?id='+encodeURIComponent(pid)+'&qty='+encodeURIComponent(qty),{headers:{'X-Requested-With':'XMLHttpRequest'}})
-  .then(r=>r.json()).then(data=>{if(data&&data.ok){priceCache[key]=data;renderPrice(box,data);}})
+  fetch('/api/product-price?id='+encodeURIComponent(pid)+'&qty='+encodeURIComponent(qty),{headers:{'X-Requested-With':'XMLHttpRequest'},cache:'no-store'})
+  .then(r=>r.json()).then(data=>{
+   if(data&&data.ok){
+    priceCache[key]=data;
+    if(priceSequences[pid]===sequence)renderPrice(box,data);
+   }
+  })
   .catch(error=>console.error('PRODUCT_PRICE_ERROR',error));
  },220);
 }
@@ -43,11 +49,11 @@ function renderPrice(box,data){
  if(base&&data.base_price!==undefined)base.textContent=faMoney(data.base_price,decimals);
  if(badge&&data.discount_percent!==undefined)badge.textContent=enToFa(Math.round(data.discount_percent))+'٪ تخفیف سطح '+(data.group_name||'');
 }
-var priceCache=Object.create(null),priceTimers=Object.create(null);
+var priceCache=Object.create(null),priceTimers=Object.create(null),priceSequences=Object.create(null);
 function sync(){
  fetch('/api/cart',{method:'GET',headers:{'X-Requested-With':'XMLHttpRequest'}}).then(r=>r.json()).then(data=>{
   if(!data||!data.ok)return;var items=data.items||{};
-  document.querySelectorAll('.rabeti-cart').forEach(box=>setState(box,items[String(box.dataset.productId)]||0));
+  document.querySelectorAll('.rabeti-cart').forEach(box=>{var qty=Number(items[String(box.dataset.productId)]||0);setState(box,qty,qty===0);});
   updateBadges(data.count||0,data);
  }).catch(error=>console.error('CART_SYNC_ERROR',error));
 }

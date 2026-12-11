@@ -8,6 +8,131 @@ declare(strict_types=1);
  */
 final class SmartCartPlanner
 {
+
+    /**
+     * Allocate a product quota proportionally while respecting each group's capacity.
+     * At least one place is reserved for every available group when the requested
+     * quota is large enough to cover all groups.
+     *
+     * @param array<string|int,int|float> $weights
+     * @param array<string|int,int> $caps
+     * @return array<string|int,int>
+     */
+    public static function allocateProportional(array $weights, int $requested, array $caps = []): array
+    {
+        $result = [];
+        $capacityTotal = 0;
+        foreach ($weights as $key => $weight) {
+            $result[$key] = 0;
+            $caps[$key] = max(0, (int)($caps[$key] ?? max(0, $requested)));
+            $capacityTotal += $caps[$key];
+        }
+
+        $remaining = min(max(0, $requested), $capacityTotal);
+        $active = [];
+        foreach ($weights as $key => $weight) {
+            if ($caps[$key] > 0 && (float)$weight > 0) $active[] = $key;
+        }
+        if ($remaining < 1 || !$active) return $result;
+
+        if ($remaining >= count($active)) {
+            foreach ($active as $key) {
+                $result[$key] = 1;
+                $remaining--;
+            }
+        }
+
+        while ($remaining > 0) {
+            $eligible = array_values(array_filter(
+                $active,
+                static fn($key): bool => $result[$key] < $caps[$key]
+            ));
+            if (!$eligible) break;
+
+            $weightTotal = 0.0;
+            foreach ($eligible as $key) $weightTotal += max(0.000001, (float)$weights[$key]);
+
+            $remainders = [];
+            $assigned = 0;
+            foreach ($eligible as $key) {
+                $exact = $remaining * max(0.000001, (float)$weights[$key]) / $weightTotal;
+                $whole = min($caps[$key] - $result[$key], (int)floor($exact));
+                $remainders[$key] = $exact - floor($exact);
+                if ($whole > 0) {
+                    $result[$key] += $whole;
+                    $assigned += $whole;
+                }
+            }
+            $remaining -= $assigned;
+            if ($remaining < 1) break;
+
+            usort($eligible, static function ($a, $b) use ($remainders, $weights): int {
+                $fraction = ($remainders[$b] ?? 0) <=> ($remainders[$a] ?? 0);
+                return $fraction !== 0 ? $fraction : ((float)$weights[$b] <=> (float)$weights[$a]);
+            });
+            $progress = false;
+            foreach ($eligible as $key) {
+                if ($remaining < 1) break;
+                if ($result[$key] >= $caps[$key]) continue;
+                $result[$key]++;
+                $remaining--;
+                $progress = true;
+            }
+            if (!$progress) break;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Select products round-robin across their subcategories.
+     * The comparator determines the priority within each subcategory and
+     * which subcategory receives the first place.
+     *
+     * @param array<int,array<string,mixed>> $products
+     * @return array<int,array<string,mixed>>
+     */
+    public static function selectDiverse(array $products, int $limit, callable $compare): array
+    {
+        if ($limit < 1 || !$products) return [];
+
+        $bySubcategory = [];
+        foreach ($products as $product) {
+            $subcategoryId = (int)($product['subcategory_id'] ?? 0);
+            if ($subcategoryId < 1) $subcategoryId = (int)($product['category_group_id'] ?? 0);
+            $bySubcategory[$subcategoryId][] = $product;
+        }
+        foreach ($bySubcategory as &$items) usort($items, $compare);
+        unset($items);
+
+        $subcategoryIds = array_keys($bySubcategory);
+        usort($subcategoryIds, static function ($a, $b) use ($bySubcategory, $compare): int {
+            return $compare($bySubcategory[$a][0], $bySubcategory[$b][0]);
+        });
+
+        $selected = [];
+        $positions = array_fill_keys($subcategoryIds, 0);
+        $selectedIds = [];
+        while (count($selected) < $limit) {
+            $progress = false;
+            foreach ($subcategoryIds as $subcategoryId) {
+                if (count($selected) >= $limit) break;
+                $position = $positions[$subcategoryId];
+                if (!isset($bySubcategory[$subcategoryId][$position])) continue;
+                $item = $bySubcategory[$subcategoryId][$position];
+                $positions[$subcategoryId]++;
+                $id = (int)($item['id'] ?? 0);
+                if ($id < 1 || isset($selectedIds[$id])) continue;
+                $selected[] = $item;
+                $selectedIds[$id] = true;
+                $progress = true;
+            }
+            if (!$progress) break;
+        }
+
+        return $selected;
+    }
+
     /**
      * @param array<int,array<string,mixed>> $products
      * @return array{items:array<int,array<string,mixed>>,total:int,remaining:int,budget:int}

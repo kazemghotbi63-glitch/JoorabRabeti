@@ -1,31 +1,26 @@
 <?php
 declare(strict_types=1);
 
-function brandShowcaseAssert(bool $ok, string $message): void
+function check(bool $condition, string $message): void
 {
-    if (!$ok) {
-        fwrite(STDERR, $message . PHP_EOL);
+    if (!$condition) {
+        fwrite(STDERR, "FAIL: {$message}\n");
         exit(1);
     }
+    echo "PASS: {$message}\n";
 }
 
-$root = dirname(__DIR__);
-$css = file_get_contents($root . '/public/assets/css/brand-showcase.css');
-$js = file_get_contents($root . '/public/assets/js/brand-showcase.js');
-$home = file_get_contents($root . '/public/index.php');
+$home = file_get_contents(__DIR__ . '/../public/index.php');
+$brandJs = file_get_contents(__DIR__ . '/../public/assets/js/brand-showcase.js');
+$brandCss = file_get_contents(__DIR__ . '/../public/assets/css/brand-showcase.css');
+$products = file_get_contents(__DIR__ . '/../public/products.php');
 
-brandShowcaseAssert(is_string($css) && is_string($js) && is_string($home), 'Brand showcase source files must be readable.');
+check(str_contains($home, '$brandGridMode = count($homepageBrands) <= 2'), 'Three brands use the carousel rather than the static grid.');
+check(str_contains($brandJs, '}, 3000);'), 'Brand carousel advances every three seconds.');
+check(str_contains($brandJs, 'copyIndex < 2') && str_contains($brandJs, "copyIndex === 0 && index === 0 ? 'first' : 'copy'"), 'Brand carousel loops using a duplicated track.');
+check(str_contains($brandJs, 'ResizeObserver'), 'Carousel measures its viewport when responsive dimensions change.');
+check(str_contains($brandCss, 'width:236px;height:295px'), 'Homepage brand cards use the requested 236 by 295 dimensions.');
+check(str_contains($products, 'width:142px;height:177px'), 'Brand landing image is 40 percent smaller than the homepage card.');
+check(str_contains($products, '<?php if ($chipCats && !$brandProfile): ?>'), 'Generic gender/category chips remain hidden on brand landing pages.');
 
-$controlsStart = strpos($css, '.r6-brand-showcase__controls {');
-$controlsEnd = $controlsStart === false ? false : strpos($css, "\n}", $controlsStart);
-$controlsCss = ($controlsStart !== false && $controlsEnd !== false)
-    ? substr($css, $controlsStart, $controlsEnd - $controlsStart)
-    : '';
-
-brandShowcaseAssert(strpos($controlsCss, 'direction: ltr;') !== false, 'Left/right controls must not be mirrored by RTL flex layout.');
-brandShowcaseAssert(strpos($home, 'data-brand-prev') !== false && strpos($home, 'data-brand-next') !== false, 'Homepage must render both carousel controls.');
-brandShowcaseAssert(strpos($js, "prev.addEventListener('click'") !== false && strpos($js, 'move(-1, event);') !== false, 'The left arrow must move the card track left.');
-brandShowcaseAssert(strpos($js, "next.addEventListener('click'") !== false && strpos($js, 'move(1, event);') !== false, 'The right arrow must move the card track right.');
-brandShowcaseAssert(strpos($home, '/assets/js/brand-showcase.js') !== false, 'Homepage must load the brand carousel script when the carousel is active.');
-
-echo "Brand showcase carousel checks passed." . PHP_EOL;
+echo "Brand showcase checks passed.\n";

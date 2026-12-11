@@ -25,3 +25,16 @@
 .rabeti-cart{min-height:40px;}
 .prod-card [data-price-box]{min-height:58px;}
 .prod-card .prod-price-now,.prod-card [data-price-final]{white-space:nowrap;}
+
+
+/* Reserve the complete price area (price, reference price and discount badge). */
+.prod-card{overflow-anchor:none}
+.prod-card [data-price-box]{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:88px;overflow-anchor:none}
+.prod-card [data-price-box] [data-price-final]{min-height:25px;line-height:1.55}
+.prod-card [data-price-box] [data-price-base]{min-height:16px;line-height:1.4}
+.prod-card [data-price-box] .prod-price-badge{min-height:23px;line-height:1.35;white-space:normal}
+.prod-card .rabeti-cart{min-height:40px;overflow-anchor:none}
+.prod-card .rabeti-cart .rct-counter{height:40px;min-height:40px}
+.prod-card .rabeti-cart .rct-add{height:40px;min-height:40px}
+
+.prod-card [data-price-box] .prod-price-badge{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

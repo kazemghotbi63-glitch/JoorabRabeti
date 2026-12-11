@@ -273,8 +273,140 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $_SESSION['guest_cart'] = $guestCart;
         if ($isAjax) {
+            $guestIds = array_values(array_filter(array_map('intval', array_keys($guestCart)), static fn($id) => $id > 0));
+            $guestRows = [];
+            $freshSubtotal = 0;
+            $freshUnitCounts = [];
+            $pairQtyNow = 0;
+            $currentPricing = null;
+            $currentQty = (int)($guestCart[$productId] ?? 0);
+
+            if ($guestIds) {
+                $placeholders = implode(',', array_fill(0, count($guestIds), '?'));
+                $guestRowsStmt = $db->prepare("
+                    SELECT p.id AS product_id,
+                           COALESCE((SELECT ps.spec_value FROM product_specs ps WHERE ps.product_id=p.id AND ps.spec_key='واحد سفارش' LIMIT 1),'جفتی') AS unit_code
+                    FROM products p
+                    WHERE p.id IN ($placeholders) AND p.is_active=1
+                ");
+                $guestRowsStmt->execute($guestIds);
+                foreach ($guestRowsStmt->fetchAll(PDO::FETCH_ASSOC) as $guestRow) {
+                    $guestProductId = (int)$guestRow['product_id'];
+                    $guestQty = (int)($guestCart[$guestProductId] ?? $guestCart[(string)$guestProductId] ?? 0);
+                    if ($guestQty < 1) continue;
+
+                    $guestPricing = PricingService::calculate($db, $guestProductId, $guestQty, $userGroup);
+                    $freshSubtotal += (int)$guestPricing['line_total'];
+                    $rawUnit = (string)($guestRow['unit_code'] ?? 'جفتی');
+                    $unitKey = str_contains($rawUnit, 'جین') ? 'جین' : (str_contains($rawUnit, 'بسته') ? 'بسته' : 'جفتی');
+                    $freshUnitCounts[$unitKey] = ($freshUnitCounts[$unitKey] ?? 0) + $guestQty;
+                    if ($unitKey === 'جفتی') $pairQtyNow += $guestQty;
+                    $guestRows[] = ['product_id' => $guestProductId, 'qty' => $guestQty, 'unit_code' => $rawUnit];
+                    if ($guestProductId === $productId) $currentPricing = $guestPricing;
+                }
+            }
+
+            $guestCount = array_sum(array_map('intval', $guestCart));
+            $freshShippingPayload = [
+                'fee' => 0, 'method' => '', 'calc_mode' => '', 'free' => false,
+                'invalid' => false, 'methods' => [], 'subtotal' => $freshSubtotal,
+                'free_remaining' => null, 'free_threshold' => null,
+            ];
+            $guestAddress = $_SESSION['guest_checkout_address'] ?? null;
+            if (is_array($guestAddress) && !empty($guestRows)
+                && trim((string)($guestAddress['province'] ?? '')) !== '') {
+                try {
+                    $freshWeight = ShippingService::calculateCartWeight($db, $guestRows);
+                    $freshOptions = ShippingService::getOptions(
+                        $db,
+                        (string)$guestAddress['province'],
+                        (string)($guestAddress['city'] ?? ''),
+                        (int)($freshWeight['pairs'] ?? 0),
+                        (int)($freshWeight['grams'] ?? 0),
+                        $freshSubtotal,
+                        $freshUnitCounts
+                    );
+                    $freshMethods = $freshOptions['methods'] ?? [];
+                    $preferredMethod = trim((string)($_SESSION['checkout_shipping']['method'] ?? ''));
+                    if ($preferredMethod === '' || !isset($freshMethods[$preferredMethod])) {
+                        $preferredMethod = isset($freshMethods['post'])
+                            ? 'post'
+                            : (string)(array_key_first($freshMethods) ?? '');
+                    }
+                    if ($preferredMethod !== '' && isset($freshMethods[$preferredMethod])) {
+                        $chosen = $freshMethods[$preferredMethod];
+                        $chosenCalc = $chosen['calc'] ?? [];
+                        $chosenFee = max(0, (int)($chosen['fee'] ?? 0));
+                        $chosenMode = strtolower((string)($chosenCalc['calc_mode'] ?? ''));
+                        $_SESSION['checkout_shipping'] = [
+                            'method' => $preferredMethod,
+                            'slot' => (string)($_SESSION['checkout_shipping']['slot'] ?? ''),
+                        ];
+                        $freshShippingPayload = [
+                            'fee' => $chosenFee,
+                            'method' => $preferredMethod,
+                            'calc_mode' => $chosenMode,
+                            'free' => ($chosenMode === 'free'),
+                            'invalid' => ($preferredMethod === 'post' && $chosenFee <= 0 && $chosenMode !== 'free'),
+                            'methods' => [],
+                            'subtotal' => $freshSubtotal,
+                            'free_remaining' => null,
+                            'free_threshold' => null,
+                        ];
+                        foreach ($freshMethods as $methodKey => $methodData) {
+                            $mode = strtolower((string)($methodData['calc']['calc_mode'] ?? ''));
+                            $freshShippingPayload['methods'][$methodKey] = [
+                                'fee' => max(0, (int)($methodData['fee'] ?? 0)),
+                                'calc_mode' => $mode,
+                                'free' => ($mode === 'free'),
+                            ];
+                        }
+                        if ($chosenMode !== 'free') {
+                            try {
+                                $rulesStmt = $db->query("SELECT threshold, methods_json FROM shipping_free_rules WHERE is_active=1 AND rule_type='amount' ORDER BY threshold ASC, sort_order ASC");
+                                foreach ($rulesStmt->fetchAll(PDO::FETCH_ASSOC) as $rule) {
+                                    $ruleMethods = json_decode((string)($rule['methods_json'] ?? '["all"]'), true);
+                                    if (!is_array($ruleMethods)) $ruleMethods = ['all'];
+                                    $threshold = max(0, (int)$rule['threshold']);
+                                    if ($threshold > $freshSubtotal && (in_array('all', $ruleMethods, true) || in_array($preferredMethod, $ruleMethods, true))) {
+                                        $freshShippingPayload['free_threshold'] = $threshold;
+                                        $freshShippingPayload['free_remaining'] = $threshold - $freshSubtotal;
+                                        break;
+                                    }
+                                }
+                            } catch (Throwable $ignored) {
+                                // Missing optional free-shipping rules must not interrupt cart quantity updates.
+                            }
+                        }
+                    }
+                } catch (Throwable $shippingError) {
+                    error_log('GUEST_CART_SHIPPING_REFRESH: ' . $shippingError->getMessage());
+                }
+            }
+
+            $response = [
+                'ok' => true,
+                'removed' => !isset($guestCart[$productId]),
+                'count' => $guestCount,
+                'pair_qty' => $pairQtyNow,
+                'pair_min' => PricingService::CART_MIN_PAIR_QTY,
+                'pair_violated' => PricingService::violatesPairMinimum($pairQtyNow),
+                'pair_needed' => max(0, PricingService::CART_MIN_PAIR_QTY - $pairQtyNow),
+                'shipping' => ($guestAddress && $guestRows) ? $freshShippingPayload : null,
+            ];
+            if ($currentPricing && $currentQty > 0) {
+                $response += [
+                    'qty' => $currentQty,
+                    'unit_price' => $currentPricing['unit_price'],
+                    'discount_percent' => $currentPricing['discount_percent'],
+                    'discount_source' => $currentPricing['discount_source'],
+                    'line_total' => $currentPricing['line_total'],
+                    'discount_amount' => $currentPricing['discount_amount'],
+                    'customer_message' => $currentPricing['customer_message'],
+                ];
+            }
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['ok' => true, 'reload' => true, 'count' => array_sum(array_map('intval', $guestCart))], JSON_UNESCAPED_UNICODE);
+            echo json_encode($response, JSON_UNESCAPED_UNICODE);
             exit;
         }
         header('Location: /cart');
@@ -1683,8 +1815,8 @@ ob_start();
                         <div class="cart-line-total">
                             <small>جمع</small>
                             <b data-line-total-display><?= $moneyFa($lineTotal) ?></b>
-                            <small data-line-discount-display style="display:<?= $lineDiscount > 0 ? 'block' : 'none' ?>;margin-top:3px;">
-                                <?= $lineDiscount > 0 ? $moneyFa($lineDiscount) . ' صرفه‌جویی' : '' ?>
+                            <small data-line-discount-display style="display:block;visibility:<?= $lineDiscount > 0 ? 'visible' : 'hidden' ?>;min-height:16px;margin-top:3px;">
+                                <?= $lineDiscount > 0 ? $moneyFa($lineDiscount) . ' صرفه‌جویی' : '۰' ?>
                             </small>
                         </div>
 
@@ -1903,7 +2035,7 @@ ob_start();
                 </div>
 
                 <div class="summary-row" id="summary-discount-row"
-                    style="color:#16a34a;display:<?= $totalDiscount > 0 ? '' : 'none' ?>;">
+                    style="color:#16a34a;display:flex;visibility:<?= $totalDiscount > 0 ? 'visible' : 'hidden' ?>;min-height:24px;">
                     <span>تخفیف شما</span>
                     <span id="summary-total-discount"><?= $moneyFa($totalDiscount) ?></span>
                 </div>
@@ -1919,7 +2051,7 @@ ob_start();
                     </span>
                 </div>
 
-                <div class="free-shipping-progress" id="free-shipping-progress" style="<?= $freeShippingProgress ? '' : 'display:none;' ?>">
+                <div class="free-shipping-progress" id="free-shipping-progress" style="display:block;visibility:<?= $freeShippingProgress ? 'visible' : 'hidden' ?>;min-height:32px;">
                     <div class="free-shipping-progress__text" id="free-shipping-progress-text"><?php if ($freeShippingProgress): ?>فقط <strong><?= $moneyFa($freeShippingProgress['remaining']) ?></strong> تا فعال‌شدن ارسال رایگان<?php endif; ?></div>
                     <div class="free-shipping-progress__track"><span id="free-shipping-progress-bar" style="width:<?= (int)($freeShippingProgress['percent'] ?? 0) ?>%"></span></div>
                 </div>
@@ -2338,14 +2470,14 @@ ob_start();
                 const bar = document.getElementById('free-shipping-progress-bar');
                 if (!wrap || !text || !bar || !shipping) return;
                 if (shipping.free) {
-                    wrap.style.display = 'block'; text.textContent = '🎉 ارسال این روش برای سفارش شما رایگان شد.'; bar.style.width = '100%'; return;
+                    wrap.style.visibility = 'visible'; text.textContent = '🎉 ارسال این روش برای سفارش شما رایگان شد.'; bar.style.width = '100%'; return;
                 }
                 if (shipping.free_remaining !== null && Number(shipping.free_remaining) > 0) {
                     const remaining = Number(shipping.free_remaining), threshold = Number(shipping.free_threshold) || (baseTotal + remaining);
                     text.textContent = 'فقط ' + window.toFa(remaining) + ' تومان تا فعال‌شدن ارسال رایگان';
                     bar.style.width = (threshold > 0 ? Math.min(100, Math.floor((baseTotal / threshold) * 100)) : 0) + '%';
-                    wrap.style.display = 'block';
-                } else wrap.style.display = 'none';
+                    wrap.style.visibility = 'visible';
+                } else wrap.style.visibility = 'hidden';
             }
 
             function applyShippingUpdate(shipping) {
@@ -2376,16 +2508,11 @@ ob_start();
                 updateFreeShippingProgress(shipping);
             }
 
-            let saving = false;
-            let queuedStepper = null;
+            const pendingQuantities = new Map();
+            const queuedSteppers = [];
+            let queueRunning = false;
 
             function saveItem(stepper, qty) {
-                if (saving) {
-                    // چند کلیک سریع +/− از دست نرود؛ آخرین تعداد انتخاب‌شده پس از پاسخ سرور ارسال می‌شود.
-                    queuedStepper = stepper;
-                    stepper.dataset.queuedQty = String(qty);
-                    return;
-                }
                 const itemId = stepper.dataset.item;
                 if (!itemId) return;
                 const min = parseInt(stepper.dataset.min || '1', 10) || 1;
@@ -2394,78 +2521,115 @@ ob_start();
                 const input = stepper.querySelector('.step-input');
                 if (input) writeQty(input, qty);
 
-                const fd = new FormData();
-                fd.append('do', 'update');
-                fd.append('item_id', itemId);
-                fd.append('qty', String(qty));
-                <?php if ($editOrderId > 0): ?>fd.append('edit_order_id', '<?= $editOrderId ?>');
-            <?php endif; ?>
+                pendingQuantities.set(stepper, qty);
+                if (!queuedSteppers.includes(stepper)) queuedSteppers.push(stepper);
+                processCartQueue();
+            }
 
-            saving = true;
-            stepper.classList.add('is-saving');
+            async function processCartQueue() {
+                if (queueRunning) return;
+                queueRunning = true;
 
-            fetch('/cart', {
-                    method: 'POST',
-                    body: fd,
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || ''
-                    }
-                })
-                .then(r => r.json().catch(() => ({
-                    ok: false,
-                    error: 'پاسخ نامعتبر'
-                })))
-                .then(data => {
-                    if (!data.ok) {
-                        alert(data.error || 'تغییر تعداد انجام نشد.');
-                        // فقط در صورت رد سرور، ریفرش برای همگام‌سازی
-                        window.location.reload();
-                        return;
-                    }
+                try {
+                    while (queuedSteppers.length) {
+                        const stepper = queuedSteppers.shift();
+                        if (!stepper || !stepper.isConnected) {
+                            pendingQuantities.delete(stepper);
+                            continue;
+                        }
 
-                    if (data.reload) {
-                        window.location.reload();
-                        return;
-                    }
-
-                    if (data.removed) {
                         const card = stepper.closest('.cart-item');
-                        if (card) card.remove();
-                        recomputeSummary(); // که داخلاً recomputeQtyBadge + recalcPairMinFromDOM را صدا می‌زند
-                        if (!document.querySelector('.cart-item')) {
-                            window.location.href = '/cart';
+                        const input = stepper.querySelector('.step-input');
+                        if (!card) {
+                            pendingQuantities.delete(stepper);
+                            continue;
                         }
-                        return;
-                    }
 
-                    if (window.updateCartBadges && data.count !== undefined) {
-                        window.updateCartBadges(data.count);
-                    }
-                    applyItemUpdate(stepper.closest('.cart-item'), data);
-                    applyShippingUpdate(data.shipping || null);
-                })
+                        stepper.classList.add('is-saving');
+                        try {
+                            while (pendingQuantities.has(stepper) && stepper.isConnected) {
+                                const targetQty = Number(pendingQuantities.get(stepper)) || 0;
+                                pendingQuantities.delete(stepper);
+                                const committedQty = Number(card.dataset.qty || 0);
+                                if (targetQty === committedQty) continue;
+                                if (input) writeQty(input, targetQty);
 
+                                const fd = new FormData();
+                                fd.append('do', 'update');
+                                fd.append('item_id', stepper.dataset.item);
+                                fd.append('qty', String(targetQty));
+                                <?php if ($editOrderId > 0): ?>fd.append('edit_order_id', '<?= $editOrderId ?>');
+                                <?php endif; ?>
 
+                                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                                const timeout = controller ? window.setTimeout(() => controller.abort(), 20000) : null;
+                                let response;
+                                try {
+                                    response = await fetch('/cart', {
+                                        method: 'POST',
+                                        body: fd,
+                                        credentials: 'same-origin',
+                                        cache: 'no-store',
+                                        signal: controller ? controller.signal : undefined,
+                                        headers: {
+                                            'X-Requested-With': 'XMLHttpRequest',
+                                            'X-CSRF-Token': (document.querySelector('meta[name="csrf-token"]') || {}).content || ''
+                                        }
+                                    });
+                                } finally {
+                                    if (timeout) window.clearTimeout(timeout);
+                                }
 
-                .catch(err => {
-                    console.error('CART_UPDATE_ERROR:', err);
-                    alert('ارتباط با سرور برقرار نشد.');
-                })
-                .finally(() => {
-                    saving = false;
-                    stepper.classList.remove('is-saving');
-                    if (queuedStepper && queuedStepper.isConnected) {
-                        const nextStepper = queuedStepper;
-                        queuedStepper = null;
-                        const nextInput = nextStepper.querySelector('.step-input');
-                        const nextQty = parseInt(nextStepper.dataset.queuedQty || (nextInput ? faToEn(nextInput.value) : '0'), 10) || 0;
-                        delete nextStepper.dataset.queuedQty;
-                        if (nextQty > 0 && nextQty !== Number(nextStepper.closest('.cart-item')?.dataset.qty || 0)) {
-                            saveItem(nextStepper, nextQty);
+                                const data = await response.json().catch(() => ({
+                                    ok: false,
+                                    error: 'پاسخ نامعتبر از سرور دریافت شد.'
+                                }));
+                                if (!response.ok || !data || !data.ok) {
+                                    throw new Error(data && data.error ? data.error : 'تغییر تعداد انجام نشد.');
+                                }
+
+                                if (data.removed) {
+                                    card.remove();
+                                    if (window.updateCartBadges && data.count !== undefined) {
+                                        window.updateCartBadges(data.count);
+                                    }
+                                    recomputeSummary();
+                                    applyShippingUpdate(data.shipping || null);
+                                    if (!document.querySelector('.cart-item')) {
+                                        window.location.href = '/cart';
+                                    }
+                                    pendingQuantities.delete(stepper);
+                                    break;
+                                }
+
+                                applyItemUpdate(card, data);
+                                applyShippingUpdate(data.shipping || null);
+                                if (window.updateCartBadges && data.count !== undefined) {
+                                    window.updateCartBadges(data.count);
+                                }
+
+                                // اگر هنگام پاسخ سرور دوباره + یا − زده شده باشد،
+                                // مقدار آخر را بدون رفرش و پس از پاسخ فعلی ذخیره می‌کنیم.
+                                if (pendingQuantities.has(stepper) && input) {
+                                    writeQty(input, Number(pendingQuantities.get(stepper)) || 0);
+                                }
+                            }
+                        } catch (error) {
+                            pendingQuantities.delete(stepper);
+                            const committedQty = Number(card.dataset.qty || 0);
+                            if (input) writeQty(input, committedQty);
+                            alert(error && error.name === 'AbortError'
+                                ? 'پاسخ سرور طول کشید. تعداد قبلی حفظ شد؛ دوباره تلاش کنید.'
+                                : (error && error.message ? error.message : 'ارتباط با سرور برقرار نشد.'));
+                            console.error('CART_UPDATE_ERROR:', error);
+                        } finally {
+                            stepper.classList.remove('is-saving');
                         }
                     }
-                });
+                } finally {
+                    queueRunning = false;
+                    if (queuedSteppers.length) processCartQueue();
+                }
             }
 
             document.addEventListener('click', function(event) {
@@ -2537,9 +2701,9 @@ ob_start();
             if (ltdEl) {
                 if (lineDiscount > 0) {
                     ltdEl.textContent = window.toFa(lineDiscount) + ' صرفه‌جویی';
-                    ltdEl.style.display = 'block';
+                    ltdEl.style.visibility = 'visible';
                 } else {
-                    ltdEl.style.display = 'none';
+                    ltdEl.style.visibility = 'hidden';
                 }
             }
 
@@ -2565,9 +2729,9 @@ ob_start();
             if (discountRow && sumDiscount) {
                 if (totalDiscount > 0) {
                     sumDiscount.textContent = window.toFa(totalDiscount) + ' تومان';
-                    discountRow.style.display = '';
+                    discountRow.style.visibility = 'visible';
                 } else {
-                    discountRow.style.display = 'none';
+                    discountRow.style.visibility = 'hidden';
                 }
             }
 
@@ -2646,5 +2810,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
-$pageCss = ['/assets/css/cart.css?v=1'];
+$pageCss = ['/assets/css/cart.css?v=4'];
 require ROOT_PATH . '/views/layouts/main.php';
