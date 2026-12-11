@@ -6,8 +6,23 @@ $product = file_get_contents($root . '/public/product.php');
 $api = file_get_contents($root . '/public/api/cart.php');
 $layout = file_get_contents($root . '/views/layouts/main.php');
 $cartPage = file_get_contents($root . '/public/cart.php');
+$sharedCartJs = file_get_contents($root . '/public/assets/js/product-cart.js');
+$homePage = file_get_contents($root . '/public/index.php');
+$catalogPage = file_get_contents($root . '/public/products.php');
+$sharedControls = file_get_contents($root . '/views/product-cart-controls.php');
 
 $checks = [
+    'home and catalog share guest-enabled cart controls' =>
+        str_contains($homePage, "views/product-cart-controls.php") &&
+        str_contains($catalogPage, "views/product-cart-controls.php") &&
+        str_contains($homePage, "product-cart.js") &&
+        str_contains($catalogPage, "product-cart.js") &&
+        str_contains($sharedControls, 'class="rabeti-cart"'),
+    'shared product cart JavaScript never blocks guests behind login' =>
+        str_contains($sharedCartJs, "fetch('/api/cart'") &&
+        !str_contains($sharedCartJs, 'requireLogin') &&
+        !str_contains($sharedCartJs, 'RABETI_AUTH') &&
+        str_contains($sharedCartJs, 'X-CSRF-Token'),
     'guest cart quantity is restored on product detail pages' =>
         str_contains($product, "\$_SESSION['guest_cart']") &&
         str_contains($product, "\$cartItemQty = max(0, (int)(\$guestCart[\$productId] ?? 0))"),
