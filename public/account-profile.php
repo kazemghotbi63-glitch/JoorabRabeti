@@ -72,18 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('نشانی ایمیل معتبر نیست.');
             }
             if ($birthDateInput !== '') {
-                if (
-                    preg_match('/^(\d{4}[\/\.-]\d{1,2}[\/\.-]\d{1,2})$/', $birthDateInput, $birthParts)
-                    && (int)substr($birthParts[1], 0, 4) >= 1200
-                    && (int)substr($birthParts[1], 0, 4) <= 1599
-                ) {
-                    $birthDate = jalali_to_gregorian($birthParts[1]) ?? '';
-                } else {
-                    $gregorianDate = DateTimeImmutable::createFromFormat('!Y-m-d', $birthDateInput);
-                    if ($gregorianDate && $gregorianDate->format('Y-m-d') === $birthDateInput) {
-                        $birthDate = $gregorianDate->format('Y-m-d');
-                    }
-                }
+                $birthDate = jalali_input_to_gregorian($birthDateInput) ?? '';
                 $date = $birthDate !== '' ? DateTimeImmutable::createFromFormat('!Y-m-d', $birthDate) : false;
                 if (!$date || $date->format('Y-m-d') !== $birthDate || $date > new DateTimeImmutable('today')) {
                     throw new RuntimeException('تاریخ تولد شمسی معتبر نیست.');
@@ -642,7 +631,7 @@ ob_start();
             </div>
             <div class="rbt-profile-field">
                 <label for="birth_date">تاریخ تولد <span class="rbt-profile-optional">اختیاری</span></label>
-                <input id="birth_date" name="birth_date" type="text" inputmode="numeric" maxlength="10" placeholder="۱۴۰۵/۰۹/۲۰" value="<?= !empty($profile['birth_date']) ? $h(to_jalali((string)$profile['birth_date'])) : '' ?>">
+                <input id="birth_date" name="birth_date" type="text" inputmode="numeric" maxlength="10" placeholder="۱۴۰۵/۰۹/۲۰" value="<?= $h(jalali_input_value((string)($profile['birth_date'] ?? ''))) ?>">
             </div>
             <div class="rbt-profile-field">
                 <label for="national_code">کد ملی <span class="rbt-profile-optional">اختیاری</span></label>
