@@ -41,6 +41,10 @@ $checks = [
         str_contains($htaccess, 'RewriteRule ^quick-order/?$') &&
         str_contains($layout, 'href="/quick-order"') &&
         str_contains($layout, 'سفارش سریع'),
+    'assistant order context is validated against its parent marketer' =>
+        str_contains($page, "profile_type,parent_marketer_id,status") &&
+        str_contains($page, "profile_type'] === 'assistant'") &&
+        str_contains($page, '$contextMarketerId'),
     'quick order has a responsive mobile layout' =>
         str_contains($css, '@media (max-width: 760px)') &&
         str_contains($css, '.qo-table tbody'),
