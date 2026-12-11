@@ -423,8 +423,8 @@
         return showFormError(err, "نام و نام خانوادگی را وارد کنید.");
       if (!/^09\d{9}$/.test(mobile))
         return showFormError(err, "شماره موبایل صحیح نیست.");
-      if (password.length < 4)
-        return showFormError(err, "رمز عبور باید حداقل ۴ کاراکتر باشد.");
+      if (!/^\d{4}$/.test(password))
+        return showFormError(err, "رمز عبور باید دقیقاً ۴ رقم باشد.");
       if (password !== password2)
         return showFormError(err, "تکرار رمز عبور صحیح نیست.");
 
@@ -459,7 +459,7 @@
           return;
         }
         window.closeAuthModal();
-        window.location.href = "/?registered=1";
+        window.location.href = data.redirect || "/?registered=1";
       } catch (errObj) {
         console.error("REGISTER_ERROR:", errObj);
         showFormError(err, "ارتباط با سرویس ثبت‌نام برقرار نشد.");
