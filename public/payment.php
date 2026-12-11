@@ -853,18 +853,23 @@ ob_start();
                             <span class="payment-method-check">✓</span>
                         </label> -->
 
-                        <label class="payment-method-card payment-method-card-online">
-                            <input type="radio" name="method" value="online">
-                            <span class="payment-method-icon">🏦</span>
-                            <span class="payment-method-content">
-                                <strong>پرداخت آنلاین سداد</strong>
-                                <small>پرداخت از طریق درگاه بانک ملی</small>
-                            </span>
-                            <span class="payment-method-check">✓</span>
-                        </label>
+                        <?php if (SadadGatewayService::configured()): ?>
+                            <label class="payment-method-card payment-method-card-online">
+                                <input type="radio" name="method" value="online">
+                                <span class="payment-method-icon">🏦</span>
+                                <span class="payment-method-content">
+                                    <strong>پرداخت آنلاین سداد</strong>
+                                    <small>پرداخت از طریق درگاه بانک ملی</small>
+                                </span>
+                                <span class="payment-method-check">✓</span>
+                            </label>
+                        <?php else: ?>
+                            <p class="payment-method-disabled" role="note">درگاه پرداخت آنلاین هنوز فعال نشده است؛ می‌توانید از روش‌های بانکی نمایش‌داده‌شده استفاده کنید.</p>
+                        <?php endif; ?>
                     </div>
                 </section>
 
+                <?php if (SadadGatewayService::configured()): ?>
                 <section class="payment-section" id="onlineInfo" hidden>
                     <div class="payment-section-head">
                         <span class="payment-step">۲</span>
@@ -874,6 +879,7 @@ ob_start();
                         </div>
                     </div>
                 </section>
+                <?php endif; ?>
 
                 <section class="payment-section payment-bank-info" id="bankInfo" hidden>
                     <div class="payment-section-head">
