@@ -71,20 +71,7 @@ $checks = [
         str_contains($admin, 'mp.profile_type') &&
         str_contains($admin, 'دستیار بازاریاب'),
     'collaboration route is registered on the contact page, not in global navigation' =>
-        str_contains($routes, 'RewriteRule ^marketer/?
-];
-
-$failed = [];
-foreach ($checks as $label => $passed) {
-    echo ($passed ? "PASS: " : "FAIL: ") . $label . PHP_EOL;
-    if (!$passed) $failed[] = $label;
-}
-if ($failed) {
-    fwrite(STDERR, count($failed) . " marketer assistant checks failed." . PHP_EOL);
-    exit(1);
-}
-echo "Marketer assistant checks passed." . PHP_EOL;
-) &&
+        str_contains($routes, 'RewriteRule ^marketer/?$') &&
         str_contains($contact, 'href="/marketer"') &&
         !str_contains($layout, 'href="/marketer"') &&
         str_contains($portal, "header('Location: /contact?cooperation=1')"),
