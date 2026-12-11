@@ -500,11 +500,16 @@ ob_start();
         <div>
             <span>RABETI / YOUR PARTNER</span>
             <h2>برای یک همکاری خوب، از همین‌جا شروع کنیم.</h2>
+            <p>اگر علاقه‌مند به همکاری در فروش و توسعه شبکه رابطی هستید، درخواست خود را ثبت کنید.</p>
+            <?php if (isset($_GET['cooperation']) && $_GET['cooperation'] === '1' && !is_customer_logged_in()): ?>
+                <p role="status">برای ادامه ثبت درخواست همکاری، ابتدا وارد حساب خود شوید.</p>
+                <button type="button" class="rbt-primary-btn auth-trigger" data-auth-open="login">ورود و ادامه درخواست همکاری</button>
+            <?php endif; ?>
         </div>
-        <a href="https://wa.me/989197693149" target="_blank" rel="noopener">
-            گفتگو در واتساپ
-            <span>↗</span>
-        </a>
+        <div class="rbt-bottom-cta-actions">
+            <a href="/marketer">دعوت به همکاری در فروش <span>←</span></a>
+            <a href="https://wa.me/989197693149" target="_blank" rel="noopener">گفتگو در واتساپ <span>↗</span></a>
+        </div>
     </section>
 
 </div>
