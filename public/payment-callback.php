@@ -67,18 +67,18 @@ try {
         header('Location: /payment?order=' . rawurlencode((string)$tx['order_number']) . '&paid=1', true, 303);
         exit;
     }
-    if ($resCode !== 0) {
-        $db->prepare("UPDATE sadad_gateway_transactions SET status='failed', callback_res_code=?, callback_payload=?, updated_at=NOW() WHERE id=?")
-            ->execute([$resCode, json_encode($_POST, JSON_UNESCAPED_UNICODE), (int)$tx['id']]);
-        $db->prepare("UPDATE payment_submissions SET status='rejected', updated_at=NOW() WHERE id=? AND status='pending'")
-            ->execute([(int)$tx['submission_id']]);
-        $db->commit();
-        $finish('پرداخت در بانک ناموفق بود. در صورت کسر وجه، پیگیری از طریق بانک انجام می‌شود.');
-    }
-
+    // Callback fields (including ResCode) are browser-delivered and are not proof of settlement.
+    // Persist non-secret callback evidence, release the lock, then verify every callback server-to-server.
+    $callbackEvidence = [
+        'OrderId' => $orderId,
+        'ResCode' => $resCode,
+        'token_present' => true,
+    ];
+    $db->prepare("UPDATE sadad_gateway_transactions SET callback_res_code=?, callback_payload=?, updated_at=NOW() WHERE id=? AND status='pending'")
+        ->execute([$resCode, json_encode($callbackEvidence, JSON_UNESCAPED_UNICODE), (int)$tx['id']]);
     $db->commit();
 
-    // Call Verify outside the DB lock; the callback itself is not proof of settlement.
+    // The verified bank response, not the callback's ResCode, decides payment success or failure.
     $verified = SadadGatewayService::verify($token);
     $verifyCode = (int)($verified['ResCode'] ?? -999);
     if (!in_array($verifyCode, [0, 100], true)) {
