@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__);
 $product = file_get_contents($root . '/public/product.php');
+$productJs = file_get_contents($root . '/public/assets/js/product-page.js');
 $api = file_get_contents($root . '/public/api/cart.php');
 $layout = file_get_contents($root . '/views/layouts/main.php');
 $cartPage = file_get_contents($root . '/public/cart.php');
@@ -30,21 +31,23 @@ $checks = [
     'guest cart quantity is restored on product detail pages' =>
         str_contains($product, "\$_SESSION['guest_cart']") &&
         str_contains($product, "\$cartItemQty = max(0, (int)(\$guestCart[\$productId] ?? 0))"),
-    'product add-to-cart posts to the guest-enabled cart API without a login gate' =>
-        str_contains($product, 'function postCart(') &&
-        str_contains($product, 'Guest cart is supported by /api/cart') &&
-        str_contains($product, "fd.append('action', action)") &&
-        str_contains($product, "fetch('/api/cart'") &&
-        !str_contains($product, 'window.RABETI_AUTH !== true'),
+    'product detail cart controls use the guest-enabled cart API without a login gate' =>
+        str_contains($product, 'id="pdAddCartBtn"') &&
+        str_contains($product, 'id="pdCartState"') &&
+        str_contains($productJs, 'function cartReq(action,q,button,done)') &&
+        str_contains($productJs, "fetch('/api/cart'") &&
+        !str_contains($productJs, 'window.RABETI_AUTH !== true'),
     'guest API supports session cart writes and reads' =>
         str_contains($api, 'saveGuestCart($cart)') &&
         str_contains($api, 'guestCartCount()') &&
         str_contains($api, "\$targetQty = \$action === 'add' ?"),
     'guest cart mutations remain CSRF protected' =>
         str_contains($api, 'verify_csrf();'),
-    'price discount is described as purchase savings, not resale profit' =>
-        str_contains($product, 'صرفه‌جویی شما در خرید') &&
-        !str_contains(substr($product, strpos($product, '<div class="pd-price-meta"'), strpos($product, '<!-- ─── پله‌ها') - strpos($product, '<div class="pd-price-meta"')), 'سود شما'),
+    'product detail presents quantity-based totals and unit prices without profit claims' =>
+        str_contains($product, 'id="pdPriceOptions"') &&
+        str_contains($product, 'data-unit=') &&
+        str_contains($product, 'قیمت بر اساس تعداد سفارش') &&
+        !str_contains($product, 'سود شما'),
     'guest checkout remains enabled in the existing cart page' =>
         str_contains($cartPage, '$isGuestCheckout = !$isCustomer || $isGuestAccount') &&
         str_contains($cartPage, 'checkout_verified_mobile'),
