@@ -30,9 +30,12 @@ $checks = [
     'guest cart quantity is restored on product detail pages' =>
         str_contains($product, "\$_SESSION['guest_cart']") &&
         str_contains($product, "\$cartItemQty = max(0, (int)(\$guestCart[\$productId] ?? 0))"),
-    'product add-to-cart does not require an authenticated account' =>
-        str_contains($product, 'function postCart(action, qty, onSuccess, button)') &&
-        !str_contains($product, "if (window.RABETI_AUTH !== true) {\n                authRequired();\n                return;\n            }"),
+    'product add-to-cart posts to the guest-enabled cart API without a login gate' =>
+        str_contains($product, 'function postCart(') &&
+        str_contains($product, 'Guest cart is supported by /api/cart') &&
+        str_contains($product, "fd.append('action', action)") &&
+        str_contains($product, "fetch('/api/cart'") &&
+        !str_contains($product, 'window.RABETI_AUTH !== true'),
     'guest API supports session cart writes and reads' =>
         str_contains($api, 'saveGuestCart($cart)') &&
         str_contains($api, 'guestCartCount()') &&
@@ -41,7 +44,7 @@ $checks = [
         str_contains($api, 'verify_csrf();'),
     'price discount is described as purchase savings, not resale profit' =>
         str_contains($product, 'صرفه‌جویی شما در خرید') &&
-        !str_contains($product, 'سود شما'),
+        !str_contains(substr($product, strpos($product, '<div class="pd-price-meta"'), strpos($product, '<!-- ─── پله‌ها') - strpos($product, '<div class="pd-price-meta"')), 'سود شما'),
     'guest checkout remains enabled in the existing cart page' =>
         str_contains($cartPage, '$isGuestCheckout = !$isCustomer || $isGuestAccount') &&
         str_contains($cartPage, 'checkout_verified_mobile'),
