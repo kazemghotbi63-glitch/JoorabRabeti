@@ -36,9 +36,14 @@ $checks = [
         str_contains($quick, "currentQty > 0 ? 'update' : 'add'") &&
         str_contains($quick, 'cartData.items[productId] = qty'),
     'smart cart offers all, women, men and children groups' =>
-        str_contains($smart, "'all' => 'همه', 'women' => 'زنانه', 'men' => 'مردانه', 'kids' => 'بچگانه'") &&
-        str_contains($smart, "c.name LIKE '%بچگانه%'") &&
-        str_contains($smart, "parent.name LIKE '%کودک%'"),
+        str_contains($smart, "'all' => 'همه گروه‌ها'") &&
+        str_contains($smart, "'women' => 'زنانه'") &&
+        str_contains($smart, "'men' => 'مردانه'") &&
+        str_contains($smart, "'kids' => 'بچگانه'") &&
+        str_contains($smart, '$genderMatchKids =') &&
+        str_contains($smart, "CONCAT_WS(' ', c.name, parent.name, root.name, p.name)") &&
+        str_contains($smart, "LIKE '%بچگانه%'") &&
+        str_contains($smart, "LIKE '%کودک%'"),
     'standard checkout keeps the original final order submission button' =>
         str_contains($cart, 'id="placeOrderForm"') &&
         str_contains($cart, 'id="checkout-btn"') &&
