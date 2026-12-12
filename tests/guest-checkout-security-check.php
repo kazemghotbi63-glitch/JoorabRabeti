@@ -31,6 +31,9 @@ $checks = [
     ],
     'public/cart.php' => [
         '$isGuestCheckout = !$isCustomer || $isGuestAccount',
+        '$requiresCheckoutOtp = !$isCustomer || $marketerOrderMode;',
+        '<?php if ($editOrderId === 0 && $requiresCheckoutOtp): ?>',
+        '<span class="pay-on-delivery-badge">پس‌کرایه</span>',
         'checkout_verified_mobile',
         'hash_equals($finalReceiverMobile, $verifiedMobile)',
         'INSERT INTO orders',
@@ -49,6 +52,29 @@ $checks = [
     'database/076_guest_checkout_accounts.sql' => [
         'ADD COLUMN is_guest',
         'MODIFY code_hash VARCHAR(255)',
+    ],
+    'public/api/guest-order-access.php' => [
+        "purpose='guest_order_access'",
+        'u.is_guest = 1',
+        'password_verify($code',
+        'session_regenerate_id(true)',
+        'SmsService::sendPattern(',
+        '3039,',
+    ],
+    'public/account-orders.php' => [
+        'پیگیری سفارش‌های من',
+        'guestOrderAccessForm',
+        '/api/guest-order-access.php',
+        'سوابق سفارش‌ها و پرداخت‌ها',
+    ],
+    'app/services/ShippingService.php' => [
+        'تحویل به شرکت حمل تا ۷۲ ساعت کاری',
+        'تحویل به تیپاکس تا ۷۲ ساعت کاری',
+        'تحویل بار به شرکت باربری تا ۷۲ ساعت کاری',
+        "'shipment_label' => 'تحویل به شرکت حمل تا ۷۲ ساعت کاری'",
+    ],
+    'views/layouts/main.php' => [
+        '<?php if (empty($hideFooter)): ?><div class="footer-line"></div><?php endif; ?>',
     ],
 ];
 
