@@ -141,6 +141,12 @@ if (is_array($assistedContext)) {
     $assistedOrder = true;
 }
 
+/* مشتری عادی که وارد حساب شده است برای تکمیل سفارش OTP جداگانه نمی‌خواهد.
+ * فقط مهمانِ ناشناس و شماره خریدار در سفارش بازاریاب/دستیار وارد این endpoint می‌شوند. */
+if ($currentUser && !$assistedOrder) {
+    checkoutOtpResponse(['ok' => false, 'error' => 'برای مشتری واردشده، تأیید مجدد شماره موبایل لازم نیست.'], 409);
+}
+
 $targetUser = null;
 $stmt = $db->prepare("SELECT id, full_name, mobile, password_hash, role, is_active FROM users WHERE mobile=? LIMIT 1");
 $stmt->execute([$mobile]);
