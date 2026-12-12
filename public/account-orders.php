@@ -20,7 +20,130 @@ require_once ROOT_PATH . '/app/services/OrderLifecycleService.php';
 require_once ROOT_PATH . '/app/services/RefundRequestService.php';
 
 if (!is_customer_logged_in()) {
-    header('Location: ' . (is_admin_logged_in() ? '/admin' : '/'));
+    if (is_admin_logged_in()) {
+        header('Location: /admin');
+        exit;
+    }
+
+    $guestOrderCsrf = htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8');
+    ?>
+    <!doctype html>
+    <html lang="fa" dir="rtl">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex,nofollow">
+        <title>سفارش‌های من | رابطی</title>
+        <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+        <style>
+            *{box-sizing:border-box}
+            body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#f6f3ed;color:#263a42;font-family:Vazirmatn,Tahoma,sans-serif}
+            .guest-orders-gate{width:min(440px,100%);padding:30px 26px;border:1px solid #e8e1d5;border-radius:22px;background:#fff;box-shadow:0 18px 55px rgba(32,48,54,.08)}
+            .guest-orders-mark{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 15px;border-radius:15px;background:#1d5261;color:#fff;font-size:22px}
+            h1{margin:0;text-align:center;font-size:21px;font-weight:900}
+            .guest-orders-intro{margin:10px 0 22px;text-align:center;color:#718087;font-size:12px;line-height:2}
+            label{display:block;margin:0 0 7px;font-size:12px;font-weight:800}
+            input{width:100%;height:48px;padding:0 13px;border:1px solid #dce3e6;border-radius:11px;background:#fbfcfc;font:700 16px Tahoma,sans-serif;letter-spacing:1px}
+            button{width:100%;min-height:46px;margin-top:12px;border:0;border-radius:11px;background:#1d5261;color:#fff;font:800 13px Vazirmatn,Tahoma,sans-serif;cursor:pointer}
+            button:disabled{opacity:.55;cursor:wait}
+            .guest-orders-code{margin-top:15px}
+            .guest-orders-status{min-height:42px;margin:12px 0 0;color:#526c73;font-size:11px;line-height:1.9;text-align:center}
+            .guest-orders-back{display:block;margin-top:17px;text-align:center;color:#92713d;text-decoration:none;font-size:11px}
+        </style>
+    </head>
+    <body>
+        <main class="guest-orders-gate">
+            <div class="guest-orders-mark" aria-hidden="true">✓</div>
+            <h1>پیگیری سفارش‌های من</h1>
+            <p class="guest-orders-intro">اگر بدون ثبت‌نام از رابطی خرید کرده‌اید، شماره موبایلی را وارد کنید که هنگام ثبت سفارش اعلام کرده‌اید؛ همین شماره شناسه ورود شماست. کد یکبارمصرف به همان شماره ارسال می‌شود تا سوابق سفارش‌ها و پرداخت‌هایتان را ببینید.</p>
+            <form id="guestOrderAccessForm" novalidate>
+                <input type="hidden" id="guestOrderAccessCsrf" value="<?= $guestOrderCsrf ?>">
+                <label for="guestOrderAccessMobile">شماره موبایل</label>
+                <input id="guestOrderAccessMobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09xxxxxxxxx" maxlength="13" dir="ltr" required>
+                <button type="submit" id="guestOrderAccessSend">دریافت کد ورود</button>
+                <div class="guest-orders-code" id="guestOrderAccessCodeWrap" hidden>
+                    <label for="guestOrderAccessCode">کد یکبارمصرف پیامک‌شده</label>
+                    <input id="guestOrderAccessCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی" dir="ltr">
+                    <button type="button" id="guestOrderAccessVerify">تأیید و مشاهده سفارش‌ها</button>
+                </div>
+            </form>
+            <p class="guest-orders-status" id="guestOrderAccessStatus" role="status" aria-live="polite"></p>
+            <a class="guest-orders-back" href="/">بازگشت به فروشگاه رابطی</a>
+        </main>
+        <script>
+        (() => {
+            const form = document.getElementById('guestOrderAccessForm');
+            const mobileField = document.getElementById('guestOrderAccessMobile');
+            const codeField = document.getElementById('guestOrderAccessCode');
+            const csrfField = document.getElementById('guestOrderAccessCsrf');
+            const sendButton = document.getElementById('guestOrderAccessSend');
+            const verifyButton = document.getElementById('guestOrderAccessVerify');
+            const codeWrap = document.getElementById('guestOrderAccessCodeWrap');
+            const status = document.getElementById('guestOrderAccessStatus');
+            let verifiedMobile = '';
+            const toEnglishDigits = value => String(value)
+                .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+            async function request(action, code = '') {
+                const mobile = toEnglishDigits(mobileField.value).replace(/[^0-9]/g, '');
+                if (!/^09\d{9}$/.test(mobile)) {
+                    status.textContent = 'شماره موبایل معتبر نیست.';
+                    return;
+                }
+                const data = new FormData();
+                data.append('action', action);
+                data.append('mobile', mobile);
+                data.append('csrf_token', csrfField.value);
+                if (code) data.append('code', toEnglishDigits(code).replace(/[^0-9]/g, ''));
+                const button = action === 'send' ? sendButton : verifyButton;
+                button.disabled = true;
+                status.textContent = action === 'send' ? 'در حال ارسال کد ورود…' : 'در حال بررسی کد…';
+                try {
+                    const response = await fetch('/api/guest-order-access.php', {
+                        method: 'POST', body: data, credentials: 'same-origin',
+                        headers: {'X-Requested-With':'XMLHttpRequest'}
+                    });
+                    const result = await response.json().catch(() => null);
+                    if (!response.ok || !result || !result.ok) {
+                        status.textContent = result?.error || 'درخواست انجام نشد. دوباره تلاش کنید.';
+                        return;
+                    }
+                    if (action === 'send') {
+                        verifiedMobile = mobile;
+                        codeWrap.hidden = false;
+                        sendButton.textContent = 'ارسال مجدد کد';
+                        status.textContent = result.message || 'اگر با این شماره خرید مهمان ثبت شده باشد، کد ورود برایتان پیامک می‌شود.';
+                        codeField.focus();
+                    } else {
+                        window.location.href = result.redirect || '/account-orders';
+                    }
+                } catch (error) {
+                    status.textContent = 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
+                } finally {
+                    button.disabled = false;
+                }
+            }
+            form.addEventListener('submit', event => {
+                event.preventDefault();
+                request('send');
+            });
+            verifyButton.addEventListener('click', () => {
+                if (!verifiedMobile) {
+                    status.textContent = 'ابتدا شماره موبایل را وارد و کد ورود را دریافت کنید.';
+                    return;
+                }
+                const code = codeField.value.trim();
+                if (!/^\d{6}$/.test(toEnglishDigits(code))) {
+                    status.textContent = 'کد ورود باید ۶ رقم باشد.';
+                    return;
+                }
+                request('verify', code);
+            });
+        })();
+        </script>
+    </body>
+    </html>
+    <?php
     exit;
 }
 

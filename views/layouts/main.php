@@ -957,7 +957,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     </main>
 
 
-    <div class="footer-line"></div>
+    <?php if (empty($hideFooter)): ?><div class="footer-line"></div><?php endif; ?>
 
     <!-- ══════════ فوتر ══════════ -->
     <?php if (empty($hideFooter)): ?>
