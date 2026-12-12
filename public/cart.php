@@ -146,6 +146,7 @@ if (is_array($marketerOrderContext)) {
         unset($_SESSION['marketer_order_context'], $_SESSION['marketer_order_customer_id'], $_SESSION['marketer_order_mobile']);
     }
 }
+$requiresCheckoutOtp = !$isCustomer || $marketerOrderMode;
 OrderExpiryService::expireDue($db);
 $userGroup = current_user_group();
 if ($marketerOrderMode) {
@@ -1114,10 +1115,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!empty($addr['plate_no'])) $finalShippingAddress .= '، پلاک ' . trim((string)$addr['plate_no']);
                 if (!empty($addr['unit_no'])) $finalShippingAddress .= '، واحد ' . trim((string)$addr['unit_no']);
 
-                $verifiedMobile = (string)($_SESSION['checkout_verified_mobile'] ?? '');
-                $verifiedAt = (int)($_SESSION['checkout_verified_at'] ?? 0);
-                if (($orderUserId ?? $userId) < 1 || $verifiedMobile === '' || !hash_equals($finalReceiverMobile, $verifiedMobile) || $verifiedAt < time() - 900) {
-                    throw new RuntimeException('برای ادامه سفارش، ابتدا شماره موبایل گیرنده را با کد پیامکی تأیید کنید.');
+                if (($orderUserId ?? $userId) < 1) {
+                    throw new RuntimeException('برای ثبت سفارش، ابتدا هویت مشتری را تأیید کنید.');
+                }
+                // فقط مهمانِ بدون نشست کاربری و سفارش‌های ثبت‌شده توسط بازاریاب/دستیار به OTP نیاز دارند.
+                // پس از تأیید مهمان، API نشست کاربری معتبر ایجاد می‌کند؛ مشتری واردشده دوباره پیامک نمی‌گیرد.
+                if (!$isCustomer || $marketerOrderMode) {
+                    $verifiedMobile = (string)($_SESSION['checkout_verified_mobile'] ?? '');
+                    $verifiedAt = (int)($_SESSION['checkout_verified_at'] ?? 0);
+                    if ($verifiedMobile === '' || !hash_equals($finalReceiverMobile, $verifiedMobile) || $verifiedAt < time() - 900) {
+                        throw new RuntimeException('برای ادامه سفارش، ابتدا شماره موبایل گیرنده را با کد پیامکی تأیید کنید.');
+                    }
                 }
 
                 // Resolve attribution from server-side marketer state; never trust a posted marketer ID.
@@ -1977,8 +1985,9 @@ ob_start();
                             $isPaidNow   = ($feeAmount > 0);     // هر روشی که هزینه دارد → پرداخت آنلاین
                             $isFreeReal  = ((int)$m['fee'] === 0 && strtolower((string)($m['calc']['calc_mode'] ?? '')) === 'free');
                             $isUnknownPostFee = ($mKey === 'post' && (int)$m['fee'] <= 0 && !$isFreeReal);
-                            // پرداخت در محل: هزینه ۰ و پست نیست
-                            $isPayOnDelivery = ($feeAmount === 0 && !$isPost && !$isFreeReal);
+                            // پس‌کرایه فقط برای روش حمل غیررایگان و غیرحضوری نمایش داده می‌شود.
+                            $isPickupMethod = ($mKey === 'in_person' || strtolower((string)($m['calc']['calc_mode'] ?? '')) === 'pickup');
+                            $isPayOnDelivery = ($feeAmount === 0 && !$isPost && !$isFreeReal && !$isPickupMethod);
                         ?>
                             <label class="payment-card <?= $isActive ? 'active' : '' ?>">
                                 <input type="radio" name="shipping_method_ui" value="<?= $h($mKey) ?>"
@@ -1995,7 +2004,7 @@ ob_start();
                                             <?php elseif ($isUnknownPostFee): ?>
                                                 <span style="color:#b91c1c;">— تعرفه نامشخص</span>
                                             <?php elseif ($isPayOnDelivery): ?>
-                                                <span class="pay-on-delivery-badge">پرداخت در محل</span>
+                                                <span class="pay-on-delivery-badge">پس‌کرایه</span>
                                             <?php else: ?>
                                                 — <?= $moneyFa($feeAmount) ?>
                                             <?php endif; ?>
@@ -2055,7 +2064,7 @@ ob_start();
                         <?php if ($shippingFeeInvalid): ?>
                             <span style="color:#b91c1c;">تعرفه ارسال محاسبه نشده</span>
                         <?php else: ?>
-                            <?= $shippingFee > 0 ? $moneyFa($shippingFee) : ($selectedMethod === 'post' ? 'رایگان' : 'پرداخت در محل') ?>
+                            <?= $shippingFee > 0 ? $moneyFa($shippingFee) : ($selectedMethod === 'post' ? 'رایگان' : ($selectedMethod === 'in_person' ? 'بدون هزینه حمل' : 'پس‌کرایه')) ?>
                         <?php endif; ?>
                     </span>
                 </div>
@@ -2118,7 +2127,7 @@ ob_start();
                     </button>
                 </form>
 
-                <?php if ($editOrderId === 0): ?>
+                <?php if ($editOrderId === 0 && $requiresCheckoutOtp): ?>
                     <dialog class="checkout-otp-dialog" id="checkoutOtpDialog" aria-labelledby="checkoutOtpTitle">
                         <div class="checkout-otp-card">
                             <button type="button" class="checkout-otp-close" id="checkoutOtpClose" aria-label="بستن">×</button>
@@ -2135,9 +2144,6 @@ ob_start();
                     </dialog>
                 <?php endif; ?>
 
-                <p class="checkout-disclaimer">
-                    پیش از ثبت، موجودی، تخفیف قابل اعمال و هزینه ارسال دوباره بررسی می‌شود. مبلغ قابل پرداخت را در همین خلاصه سفارش ببینید.
-                </p>
             </div>
         </div>
 
@@ -2297,14 +2303,17 @@ ob_start();
                 // نمایش هزینه
                 const selectedMethodRadio = document.querySelector('input[name="shipping_method_ui"]:checked');
                 const isFreeMethod = selectedMethodRadio && selectedMethodRadio.dataset.calcMode === 'free';
+                const isPickupMethod = selectedMethodRadio && (selectedMethodRadio.value === 'in_person' || selectedMethodRadio.dataset.calcMode === 'pickup');
                 if (fee > 0) {
                     feeDisplay.textContent = window.toFa(fee) + ' تومان';
                 } else if (isFreeMethod) {
                     feeDisplay.textContent = 'رایگان 🎁';
                 } else if (method === 'post') {
                     feeDisplay.textContent = 'تعرفه ارسال محاسبه نشده';
+                } else if (isPickupMethod) {
+                    feeDisplay.textContent = 'بدون هزینه حمل';
                 } else {
-                    feeDisplay.innerHTML = '<span class="pay-on-delivery-badge">پرداخت در محل</span>';
+                    feeDisplay.innerHTML = '<span class="pay-on-delivery-badge">پس‌کرایه</span>';
                 }
                 totalDisplay.textContent = window.toFa(baseTotal + fee) + ' تومان';
                 inputFee.value = fee;
@@ -2445,7 +2454,7 @@ ob_start();
                         alert('لطفاً تاریخ و بازه ارسال را انتخاب کنید.');
                         return;
                     }
-                    <?php if ($editOrderId === 0): ?>
+                    <?php if ($editOrderId === 0 && $requiresCheckoutOtp): ?>
                     e.preventDefault();
                     if (!otpDialog) return;
                     if (otpMobile) otpMobile.textContent = String(form.querySelector('input[name="receiver_mobile"]')?.value || '');
@@ -2502,7 +2511,8 @@ ob_start();
                     if (option.free) label.innerHTML = '<span style="color:#166534;">— رایگان 🎁</span>';
                     else if (option.fee > 0) label.textContent = '— ' + window.toFa(option.fee) + ' تومان';
                     else if (radio.value === 'post') label.innerHTML = '<span style="color:#b91c1c;">— تعرفه نامشخص</span>';
-                    else label.innerHTML = '<span class="pay-on-delivery-badge">پرداخت در محل</span>';
+                    else if (radio.value === 'in_person' || radio.dataset.calcMode === 'pickup') label.textContent = '— بدون هزینه حمل';
+                    else label.innerHTML = '<span class="pay-on-delivery-badge">پس‌کرایه</span>';
                 });
                 const selected = Array.from(document.querySelectorAll('input[name="shipping_method_ui"]')).find(r => r.value === method);
                 if (selected) {
@@ -2820,4 +2830,5 @@ ob_start();
 <?php
 $content = ob_get_clean();
 $pageCss = ['/assets/css/cart.css?v=4'];
+$hideFooter = true;
 require ROOT_PATH . '/views/layouts/main.php';
