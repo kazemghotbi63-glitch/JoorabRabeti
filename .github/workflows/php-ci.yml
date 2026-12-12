@@ -58,6 +58,11 @@ jobs:
         run: php tests/quick-order-check.php
       - name: Test guest shopping and one-click order flows
         run: php tests/guest-shopping-one-click-check.php
+
+      # Run checkout security before unrelated product-page checks that may fail independently.
+      - name: Test guest checkout security
+        run: php tests/guest-checkout-security-check.php
+
       - name: Test product guest cart flow
         run: php tests/product-guest-cart-check.php
       - name: Test product retail calculator
@@ -90,9 +95,6 @@ jobs:
         run: php tests/admin-navigation-accessibility-check.php
       - name: Test company and customer administration
         run: php tests/admin-company-customer-management-check.php
-
-      - name: Test guest checkout security
-        run: php tests/guest-checkout-security-check.php
 
       - name: Test cart quantity validation security
         run: php tests/cart-api-quantity-security-check.php
