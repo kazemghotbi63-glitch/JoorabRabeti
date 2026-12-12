@@ -55,7 +55,7 @@ if (!is_customer_logged_in()) {
         <main class="guest-orders-gate">
             <div class="guest-orders-mark" aria-hidden="true">✓</div>
             <h1>پیگیری سفارش‌های من</h1>
-            <p class="guest-orders-intro">اگر بدون ثبت‌نام از رابطی خرید کرده‌اید، شماره موبایلی را وارد کنید که هنگام ثبت سفارش اعلام کرده‌اید. با کد یکبارمصرف می‌توانید سوابق سفارش‌ها و پرداخت‌هایتان را ببینید.</p>
+            <p class="guest-orders-intro">اگر بدون ثبت‌نام از رابطی خرید کرده‌اید، شماره موبایلی را وارد کنید که هنگام ثبت سفارش اعلام کرده‌اید؛ همین شماره شناسه ورود شماست. کد یکبارمصرف به همان شماره ارسال می‌شود تا سوابق سفارش‌ها و پرداخت‌هایتان را ببینید.</p>
             <form id="guestOrderAccessForm" novalidate>
                 <input type="hidden" id="guestOrderAccessCsrf" value="<?= $guestOrderCsrf ?>">
                 <label for="guestOrderAccessMobile">شماره موبایل</label>
