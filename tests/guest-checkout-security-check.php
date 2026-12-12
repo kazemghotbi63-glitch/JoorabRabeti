@@ -15,6 +15,7 @@ $checks = [
     ],
     'public/api/checkout-verification.php' => [
         'verify_csrf();',
+        'if ($currentUser && !$assistedOrder)',
         'random_int(100000, 999999)',
         'password_hash($code, PASSWORD_DEFAULT)',
         'password_verify($code, (string)$verification[\'code_hash\'])',
@@ -60,6 +61,8 @@ $checks = [
         'session_regenerate_id(true)',
         'SmsService::sendPattern(',
         '3039,',
+        "attempts'] >= 5",
+        'expires_at > NOW()',
     ],
     'public/account-orders.php' => [
         'پیگیری سفارش‌های من',
