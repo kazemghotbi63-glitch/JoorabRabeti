@@ -2064,7 +2064,11 @@ ob_start();
                         <?php if ($shippingFeeInvalid): ?>
                             <span style="color:#b91c1c;">تعرفه ارسال محاسبه نشده</span>
                         <?php else: ?>
-                            <?= $shippingFee > 0 ? $moneyFa($shippingFee) : ($selectedMethod === 'post' ? 'رایگان' : ($selectedMethod === 'in_person' ? 'بدون هزینه حمل' : 'پس‌کرایه')) ?>
+                            <?= $shippingFee > 0 ? $moneyFa($shippingFee) : (
+                            $selectedMethod === 'post' || (($selectedShippingOption['calc']['calc_mode'] ?? '') === 'free') ? 'رایگان' :
+                            ($selectedMethod === 'in_person' || (($selectedShippingOption['calc']['calc_mode'] ?? '') === 'pickup') ? 'بدون هزینه حمل' :
+                            ($selectedMethod !== '' ? 'پس‌کرایه' : '—'))
+                        ) ?>
                         <?php endif; ?>
                     </span>
                 </div>
