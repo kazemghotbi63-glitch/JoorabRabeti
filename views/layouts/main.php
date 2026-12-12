@@ -8,6 +8,7 @@ require_once ROOT_PATH . '/app/services/PricingService.php';
 $isAdmin    = is_admin_logged_in();
 $isCustomer = is_customer_logged_in();
 $isLoggedIn = $isAdmin || $isCustomer;
+$isProductDetailPage = !empty($pageProductCompactLayout);
 
 $siteUrl = 'https://joorabrabeti.ir';
 $siteUrl = rtrim($siteUrl, '/');
@@ -21,7 +22,7 @@ $announcementMessages = [];
 $announcementEnabled = Setting::getBool('site_announce_enabled', true);
 $announcementInterval = Setting::getInt('site_announce_interval_ms', 5000);
 $announcementInterval = in_array($announcementInterval, [3000, 5000, 7000, 10000], true) ? $announcementInterval : 5000;
-if ($announcementEnabled) {
+if (!$isProductDetailPage && $announcementEnabled) {
     try {
         $announcementMessages = db()->query(
             "SELECT id, message, icon, link_url
@@ -166,7 +167,7 @@ elseif (!$isAdmin && !empty($_SESSION['guest_cart']) && is_array($_SESSION['gues
 }
 
 $layoutPageName = basename($_SERVER['PHP_SELF'] ?? '');
-$showDesktopCart = !$isAdmin && !in_array($layoutPageName, [
+$showDesktopCart = !$isProductDetailPage && !$isAdmin && !in_array($layoutPageName, [
     'cart.php',
     'checkout.php',
     'payment.php',
@@ -233,33 +234,27 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     <link rel="mask-icon" href="<?= htmlspecialchars($siteFavicon, ENT_QUOTES, 'UTF-8') ?>" color="#004f53">
 
 
-    <?php
-
-    $coreCssVersion = '1004';
-    ?>
-    <link rel="stylesheet" href="/assets/css/core.min.css?v=<?= $coreCssVersion ?>">
-    <link rel="stylesheet" href="/assets/css/header-search.css?v=2">
-    <link rel="stylesheet" href="/assets/css/search-autocomplete.css?v=2">
-    <link rel="stylesheet" href="/assets/css/storefront-elite.css?v=2">
-    <?php if ($showDesktopCart): ?>
-        <link rel="stylesheet" href="/assets/css/desktop-cart-float.css?v=4">
+    <?php if ($isProductDetailPage): ?>
+        <link rel="stylesheet" href="/assets/css/product-page.css?v=1">
+    <?php else: ?>
+        <?php $coreCssVersion = '1004'; ?>
+        <link rel="stylesheet" href="/assets/css/core.min.css?v=<?= $coreCssVersion ?>">
+        <link rel="stylesheet" href="/assets/css/header-search.css?v=2">
+        <link rel="stylesheet" href="/assets/css/search-autocomplete.css?v=2">
+        <link rel="stylesheet" href="/assets/css/storefront-elite.css?v=2">
+        <?php if ($showDesktopCart): ?>
+            <link rel="stylesheet" href="/assets/css/desktop-cart-float.css?v=4">
+            <script src="/assets/js/desktop-cart-float.js?v=5" defer></script>
+        <?php endif; ?>
+        <?php
+        $__currentPage = basename($_SERVER['PHP_SELF'] ?? '');
+        if (in_array($__currentPage, ['contact.php', 'about.php'], true)): ?>
+            <link rel="stylesheet" href="/assets/css/contact-about.css?v=1003">
+        <?php endif; ?>
+        <?php foreach (($pageCss ?? []) as $pc): ?>
+            <link rel="stylesheet" href="<?= htmlspecialchars($pc, ENT_QUOTES, 'UTF-8') ?>">
+        <?php endforeach; ?>
     <?php endif; ?>
-    <?php if ($showDesktopCart): ?>
-        <script src="/assets/js/desktop-cart-float.js?v=5" defer></script>
-    <?php endif; ?>
-
-    <?php
-    // لود CSS اختصاصی صفحه تماس و درباره ما (فقط در همین دو صفحه)
-    $__currentPage = basename($_SERVER['PHP_SELF'] ?? '');
-    if (in_array($__currentPage, ['contact.php', 'about.php'], true)): ?>
-        <link rel="stylesheet" href="/assets/css/contact-about.css?v=1003">
-    <?php endif; ?>
-
-    <?php
-
-    foreach (($pageCss ?? []) as $pc): ?>
-        <link rel="stylesheet" href="<?= htmlspecialchars($pc, ENT_QUOTES, 'UTF-8') ?>">
-    <?php endforeach; ?>
 
     <?php
     /*
@@ -283,6 +278,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     }
     ?>
 
+    <?php if (!$isProductDetailPage): ?>
     <style>
         .r6-announce {
             position: relative;
@@ -452,9 +448,35 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
             }
         }
     </style>
+    <?php endif; ?>
 </head>
 
-<body class="app-body <?= basename($_SERVER['PHP_SELF'] ?? '') === 'products.php' ? 'is-products-page' : '' ?><?= ($showDesktopCart && $cartProductCount > 0) ? ' has-mobile-cart-total' : '' ?>">
+<body class="<?= $isProductDetailPage ? 'pd-page-body' : 'app-body ' . (basename($_SERVER['PHP_SELF'] ?? '') === 'products.php' ? 'is-products-page' : '') . (($showDesktopCart && $cartProductCount > 0) ? ' has-mobile-cart-total' : '') ?>">
+<?php if ($isProductDetailPage): ?>
+    <a class="pd-skip-link" href="#mainContent">رفتن به محتوای اصلی</a>
+    <div class="pd-topline"><span class="pd-topline-mark" aria-hidden="true">✦</span>تضمین کیفیت و اصالت کالا</div>
+    <header class="pd-header"><div class="pd-header-inner">
+        <a href="/" class="pd-brand" aria-label="رابطی، صفحه اصلی"><span>رابطی</span><small>RABETI</small></a>
+        <nav class="pd-nav" aria-label="منوی اصلی"><a href="/products">محصولات</a><a href="/smart-cart">خرید هوشمند</a><a href="/custom-order">سفارش اختصاصی</a><a href="/contact">ارتباط با ما</a></nav>
+        <div class="pd-header-actions">
+            <a href="/cart" class="pd-cart-link" aria-label="سبد خرید"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.4 12.4A2 2 0 009.4 17H18a2 2 0 002-1.6L21.5 8H7"></path><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle></svg><span class="pd-cart-count" id="cartBadge" <?= $cartCount ? '' : 'style="display:none;"' ?>><?= $cartCount ?></span></a>
+            <?php if ($isAdmin): ?><a href="/admin" class="pd-account-link">پنل مدیریت</a><a href="/admin/logout?t=<?= urlencode(logout_token()) ?>" class="pd-logout-link">خروج</a>
+            <?php elseif ($isCustomer): ?><a href="/account/profile" class="pd-account-link"><?= $escapeHtml($userName) ?></a><a href="/api/logout?t=<?= urlencode(logout_token()) ?>" class="pd-logout-link">خروج</a>
+            <?php else: ?><button type="button" class="pd-login-button" data-pd-auth-open="login">ورود / ثبت‌نام</button><?php endif; ?>
+        </div>
+    </div></header>
+    <main class="pd-page-shell" id="mainContent" tabindex="-1"><?= $content ?? '' ?></main>
+    <div id="toast" class="pd-toast" role="status" aria-live="polite"></div>
+    <?php if (!$isLoggedIn): ?>
+    <div class="pd-auth-overlay" id="pdAuthModal" hidden><section class="pd-auth-modal" role="dialog" aria-modal="true" aria-labelledby="pdAuthTitle">
+        <button type="button" class="pd-auth-close" data-pd-auth-close aria-label="بستن">×</button><h2 class="pd-auth-title" id="pdAuthTitle">ورود به رابطی</h2>
+        <div class="pd-auth-tabs"><button type="button" class="is-active" data-pd-auth-tab="login">ورود</button><button type="button" data-pd-auth-tab="register">ثبت‌نام</button></div>
+        <form id="pdLoginForm" class="pd-auth-form" novalidate><label>شماره موبایل<input type="tel" name="mobile" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="09121234567" required></label><label>رمز عبور<input type="password" name="password" inputmode="numeric" autocomplete="current-password" minlength="4" required></label><p class="pd-auth-error" data-pd-auth-error></p><button type="submit" class="pd-auth-submit">ورود</button></form>
+        <form id="pdRegisterForm" class="pd-auth-form" novalidate hidden><label>نام و نام خانوادگی<input type="text" name="full_name" autocomplete="name" required></label><label>نام فروشگاه (اختیاری)<input type="text" name="company_name" autocomplete="organization"></label><label>شماره موبایل<input type="tel" name="mobile" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="09121234567" required></label><label>رمز عبور<input type="password" name="password" inputmode="numeric" minlength="4" required></label><label>تکرار رمز عبور<input type="password" name="password2" inputmode="numeric" minlength="4" required></label><p class="pd-auth-error" data-pd-auth-error></p><button type="submit" class="pd-auth-submit">ایجاد حساب</button></form>
+    </section></div>
+    <?php endif; ?>
+    <script src="/assets/js/product-page.js?v=1" defer></script>
+<?php else: ?>
     <a class="rabeti-skip-link" href="#mainContent">رفتن به محتوای اصلی</a>
     <!-- ══════════ نوار اعلان هوشمند؛ محتوای آن از دیتابیس خوانده می‌شود ══════════ -->
     <?php if (!empty($announcementMessages)): ?>
@@ -1434,6 +1456,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     <!-- ═══ Toast ═══ -->
     <div id="toast" class="toast"></div>
 
+<?php endif; ?>
 </body>
 
 </html>
