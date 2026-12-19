@@ -79,28 +79,29 @@ $pageTitle = 'ثبت سفارش برای مشتری';
 $activeMenu = '';
 ob_start();
 ?>
-<main class="container" style="max-width:760px;margin:28px auto;padding:0 16px;direction:rtl">
- <header style="margin-bottom:18px"><p style="color:#9a7842;font-weight:800">پنل <?= $isAssistant ? 'دستیار بازاریاب' : 'بازاریاب' ?> رابطی</p><h1>ثبت سفارش برای مشتری</h1><p>شما کالاها و نشانی را وارد می‌کنید؛ شماره موبایل مشتری باید با رمز یک‌بارمصرف پیامکی تأیید شود. سفارش و فاکتور به نام خود مشتری صادر می‌شود و مالک فروش به بازاریاب اصلی منتسب خواهد شد.</p></header>
- <?php if (!$hasActiveCommissionPlan): ?><div role="status" style="padding:12px;background:#fff8e8;color:#76551f;border-radius:12px;margin-bottom:14px">در حال حاضر طرح پورسانت فعالی وجود ندارد؛ سفارش ثبت می‌شود و انتساب فروش حفظ خواهد شد، اما تا زمان تصویب و فعال‌سازی طرح، کمیسیونی محاسبه یا تسویه نمی‌شود.</div><?php endif; ?>
- <?php if($error!==''): ?><div role="alert" style="padding:12px;background:#fff0ed;color:#963c31;border-radius:12px;margin-bottom:14px"><?= $h($error) ?></div><?php endif; ?>
- <form method="post" style="padding:20px;background:#fff;border:1px solid #e8dfd1;border-radius:16px;display:grid;gap:12px">
+<main class="container marketer-wrap marketer-wrap--order">
+ <header class="marketer-head marketer-head--compact"><p>پنل <?= $isAssistant ? 'دستیار بازاریاب' : 'بازاریاب' ?> رابطی</p><h1>ثبت سفارش برای مشتری</h1><p>شما کالاها و نشانی را وارد می‌کنید؛ شماره موبایل مشتری باید با رمز یک‌بارمصرف پیامکی تأیید شود. سفارش و فاکتور به نام خود مشتری صادر می‌شود و مالک فروش به بازاریاب اصلی منتسب خواهد شد.</p></header>
+ <?php if (!$hasActiveCommissionPlan): ?><div class="marketer-alert marketer-warning marketer-alert--spaced" role="status">در حال حاضر طرح پورسانت فعالی وجود ندارد؛ سفارش ثبت می‌شود و انتساب فروش حفظ خواهد شد، اما تا زمان تصویب و فعال‌سازی طرح، کمیسیونی محاسبه یا تسویه نمی‌شود.</div><?php endif; ?>
+ <?php if($error!==''): ?><div class="marketer-alert marketer-error marketer-alert--spaced" role="alert"><?= $h($error) ?></div><?php endif; ?>
+ <form method="post" class="marketer-order-form">
   <?= csrf_field() ?>
-  <label>نام مشتری<input name="buyer_name" required maxlength="150" autocomplete="name" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
-  <label>موبایل مشتری<input name="buyer_mobile" required inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxxx" maxlength="11" dir="ltr" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-   <label>استان<input name="province" required maxlength="80" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
-   <label>شهر<input name="city" required maxlength="80" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
+  <label>نام مشتری<input name="buyer_name" required maxlength="150" autocomplete="name" class="marketer-field-input"></label>
+  <label>موبایل مشتری<input name="buyer_mobile" required inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxxx" maxlength="11" dir="ltr" class="marketer-field-input"></label>
+  <div class="marketer-grid-2">
+   <label>استان<input name="province" required maxlength="80" class="marketer-field-input"></label>
+   <label>شهر<input name="city" required maxlength="80" class="marketer-field-input"></label>
   </div>
-  <label>نشانی کامل<input name="address" required minlength="10" maxlength="500" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
-  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
-   <label>کد پستی<input name="postal_code" inputmode="numeric" maxlength="10" dir="ltr" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
-   <label>پلاک<input name="plate_no" maxlength="20" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
-   <label>واحد<input name="unit_no" maxlength="20" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
+  <label>نشانی کامل<input name="address" required minlength="10" maxlength="500" class="marketer-field-input"></label>
+  <div class="marketer-grid-3">
+   <label>کد پستی<input name="postal_code" inputmode="numeric" maxlength="10" dir="ltr" class="marketer-field-input"></label>
+   <label>پلاک<input name="plate_no" maxlength="20" class="marketer-field-input"></label>
+   <label>واحد<input name="unit_no" maxlength="20" class="marketer-field-input"></label>
   </div>
-  <p style="font-size:12px;color:#786d5d;margin:0">پس از ثبت این اطلاعات، کالاها را در صفحه سفارش سریع انتخاب کنید. در مرحله نهایی، کد تأیید برای موبایل مشتری ارسال می‌شود؛ بدون تأیید مشتری سفارشی ثبت نخواهد شد.</p>
-  <button type="submit" style="padding:13px 20px;border:0;border-radius:11px;background:#9a7842;color:#fff;font:inherit;font-weight:800">ادامه و انتخاب کالاها</button>
+  <p class="marketer-note marketer-note--compact">پس از ثبت این اطلاعات، کالاها را در صفحه سفارش سریع انتخاب کنید. در مرحله نهایی، کد تأیید برای موبایل مشتری ارسال می‌شود؛ بدون تأیید مشتری سفارشی ثبت نخواهد شد.</p>
+  <button type="submit" class="marketer-btn marketer-btn--order">ادامه و انتخاب کالاها</button>
  </form>
 </main>
 <?php
+$pageCss = ['/assets/css/marketer.css'];
 $content = ob_get_clean();
 require ROOT_PATH . '/views/layouts/main.php';
