@@ -235,7 +235,7 @@ ob_start();
 <?php endif; ?>
 
 <!-- ═══ فرم تنظیم تغییر ═══ -->
-<div class="admin-card" style="padding:18px;margin-bottom:20px;">
+<div class="admin-card rbt-u-p-18px-mb-20px-1p37g9k">
     <form method="post">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="preview">
@@ -294,7 +294,7 @@ ob_start();
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-orange" style="padding:11px 24px;font-size:.82rem;">
+            <button type="submit" class="btn btn-orange rbt-u-p-11px-24px-fs-82rem-wn0v6g">
                 👁 نمایش پیش‌نمایش
             </button>
         </div>
@@ -315,7 +315,7 @@ ob_start();
             ✅ <?= count($preview['items']) ?> محصول تغییر می‌کند — بررسی کنید و تأیید نهایی را بزنید
         </div>
 
-        <div class="admin-table-wrap" style="margin-bottom:16px;">
+        <div class="admin-table-wrap rbt-u-mb-16px-3onmga">
             <table class="admin-table">
                 <thead>
                     <tr>
@@ -352,7 +352,7 @@ ob_start();
             <?= csrf_field() ?>
             <input type="hidden" name="do" value="apply">
             <input type="hidden" name="preview_token" value="<?= $h($_SESSION['price_update_preview']['token'] ?? '') ?>">
-            <button type="submit" class="btn btn-orange" style="padding:12px 28px;font-size:.85rem;">
+            <button type="submit" class="btn btn-orange rbt-u-p-12px-28px-fs-85rem-1q7tj7y">
                 ✓ تأیید و اعمال تغییرات (<?= count($preview['items']) ?> محصول)
             </button>
         </form>

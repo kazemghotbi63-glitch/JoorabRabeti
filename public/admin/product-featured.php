@@ -239,7 +239,7 @@ ob_start();
                 <button class="featured-btn" type="submit">اعمال فیلتر</button>
                 <a class="featured-btn is-off" href="/admin/product-featured">پاک‌کردن</a>
             </div>
-            <span style="color:#819096;font-size:.68rem"><?= $fa($totalRows) ?> محصول در این فهرست</span>
+            <span class="rbt-u-c-819096-fs-68rem-10zncgq"><?= $fa($totalRows) ?> محصول در این فهرست</span>
         </form>
 
         <div class="featured-table-wrap">
@@ -273,12 +273,12 @@ ob_start();
                                 </div>
                             </td>
                             <td><?= $h($product['category_path'] ?: 'بدون دسته') ?></td>
-                            <td><span class="featured-sales"><?= $fa($product['real_sales_qty']) ?></span> <small style="color:#98a3a7">واحد</small></td>
+                            <td><span class="featured-sales"><?= $fa($product['real_sales_qty']) ?></span> <small class="rbt-u-c-98a3a7-13cbeaq">واحد</small></td>
                             <td><?= $fa($product['qty_available']) ?></td>
                             <td>
                                 <?php if (!$isActive): ?><span class="featured-pill inactive">غیرفعال</span><?php endif; ?>
                                 <?php if ($isFeatured): ?><span class="featured-pill yes">منتخب مدیر</span><?php else: ?><span class="featured-pill no">عادی</span><?php endif; ?>
-                                <div class="featured-action" style="margin-top:7px">
+                                <div class="featured-action rbt-u-mt-7px-mbzova">
                                     <form method="post" action="/admin/product-featured?q=<?= rawurlencode($search) ?>&state=<?= rawurlencode($state) ?>&page=<?= (int)$page ?>">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="toggle-featured">

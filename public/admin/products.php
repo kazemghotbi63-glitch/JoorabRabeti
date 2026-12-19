@@ -105,10 +105,10 @@ ob_start();
 
 <div class="products-page">
     <?php if ($flashSuccess !== ''): ?>
-        <div class="alert alert-success" style="margin-bottom:14px;"><?= htmlspecialchars($flashSuccess, ENT_QUOTES, 'UTF-8') ?></div>
+        <div class="alert alert-success rbt-u-mb-14px-dfjwb8"><?= htmlspecialchars($flashSuccess, ENT_QUOTES, 'UTF-8') ?></div>
     <?php endif; ?>
     <?php if ($flashError !== ''): ?>
-        <div class="alert alert-error" style="margin-bottom:14px;"><?= htmlspecialchars($flashError, ENT_QUOTES, 'UTF-8') ?></div>
+        <div class="alert alert-error rbt-u-mb-14px-dfjwb8"><?= htmlspecialchars($flashError, ENT_QUOTES, 'UTF-8') ?></div>
     <?php endif; ?>
 
     <div class="products-head">
@@ -223,13 +223,13 @@ ob_start();
                                     </span>
                                 </td>
                                 <td>
-                                    <a href="/admin/product-form?action=edit&id=<?= (int)$p['id'] ?>" class="btn" style="padding:6px 14px;font-size:.72rem;background:var(--teal-100);color:var(--teal-800);">ویرایش</a>
+                                    <a href="/admin/product-form?action=edit&id=<?= (int)$p['id'] ?>" class="btn rbt-u-p-6px-14px-fs-72rem-bg-var-teal-1-1n2fvh0">ویرایش</a>
                                     <?php if ($p['is_active']): ?>
                                         <form method="post" onsubmit="return confirm('این محصول از فروشگاه مخفی شود؟')">
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="do" value="deactivate">
                                             <input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
-                                            <button class="btn" style="padding:6px 14px;font-size:.72rem;background:#fff0f0;color:#c62828;">غیرفعال</button>
+                                            <button class="btn rbt-u-p-6px-14px-fs-72rem-bg-fff0f0-16s3o3w">غیرفعال</button>
                                         </form>
                                     <?php endif; ?>
                                 </td>
