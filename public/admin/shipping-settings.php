@@ -336,93 +336,7 @@ $activeMenu = 'shipping-settings';
 ob_start();
 ?>
 
-<style>
-    .ship-set-group {
-        background: #fff;
-        border: 1px solid #e5e7eb;
-        border-radius: 14px;
-        padding: 18px;
-        margin-bottom: 16px;
-    }
 
-    .ship-set-group h3 {
-        margin: 0 0 14px;
-        font-size: 15px;
-        font-weight: 800;
-        color: #173e4a;
-        border-bottom: 2px solid #f1f5f9;
-        padding-bottom: 8px;
-    }
-
-    .ship-set-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-    }
-
-    .ship-set-field label {
-        display: block;
-        font-size: 11px;
-        font-weight: 700;
-        color: #334155;
-        margin-bottom: 5px;
-    }
-
-    .ship-set-field input {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 9px 11px;
-        border: 1px solid #dbe2ea;
-        border-radius: 9px;
-        font-family: inherit;
-        font-size: 13px;
-    }
-
-    .ship-set-field small {
-        display: block;
-        margin-top: 4px;
-        color: #94a3b8;
-        font-size: 10px;
-    }
-
-    .zone-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 12px;
-    }
-
-    .zone-table th,
-    .zone-table td {
-        padding: 8px 10px;
-        border-bottom: 1px solid #e5e7eb;
-        text-align: right;
-    }
-
-    .zone-table th {
-        background: #f8fafc;
-        font-weight: 800;
-        color: #173e4a;
-        font-size: 11px;
-    }
-
-    .zone-table select,
-    .zone-table input[type=number],
-    .zone-table input[type=text] {
-        padding: 5px 8px;
-        border: 1px solid #dbe2ea;
-        border-radius: 6px;
-        font-family: inherit;
-        font-size: 12px;
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    @media(max-width:760px) {
-        .ship-set-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
 
 <div class="finc">
     <?php if ($success): ?><div class="finc-alert ok">✅ <?= $h($success) ?></div><?php endif; ?>
@@ -741,4 +655,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageCss = ['/assets/css/admin-pages.css'];
 require ROOT_PATH . '/views/layouts/admin.php';
