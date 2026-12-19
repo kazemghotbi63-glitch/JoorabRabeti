@@ -1,0 +1,167 @@
+/* Sadad-only customer payment option */
+.payment-sadad-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.payment-sadad-section .payment-section-head {
+    margin-bottom: 0;
+}
+
+.payment-sadad-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+    padding: 18px;
+    border: 1.5px solid var(--line-strong, #ded6ca);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--shadow-sm, 0 4px 16px rgba(74, 44, 26, .08));
+}
+
+.payment-sadad-card.is-available {
+    border-color: var(--gold, #c9a961);
+    background: linear-gradient(135deg, #fff 0%, #fffaf0 100%);
+}
+
+.payment-sadad-card.is-disabled {
+    opacity: .72;
+    background: #f8f7f4;
+}
+
+.payment-sadad-logos {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+}
+
+.payment-sadad-logo-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 124px;
+    height: 58px;
+    padding: 6px 9px;
+    overflow: hidden;
+    border: 1px solid rgba(107, 74, 47, .10);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.payment-sadad-logo-box-shaparak {
+    width: 86px;
+}
+
+.payment-sadad-logo-box img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.payment-sadad-logo-fallback {
+    color: #111;
+    font-size: 24px;
+    font-weight: 900;
+}
+
+.payment-shaparak-logo-fallback {
+    color: #1596b3;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.payment-sadad-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    gap: 4px;
+}
+
+.payment-sadad-copy strong {
+    color: var(--text, #3a2418);
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.payment-sadad-copy small {
+    color: var(--text-muted, #8b7355);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.payment-sadad-security {
+    color: var(--ok, #2e8b57);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.payment-sadad-selected {
+    display: inline-flex;
+    flex: 0 0 30px;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--brand, #6b4a2f);
+    color: #fff;
+    font-weight: 900;
+}
+
+.payment-sadad-hint {
+    margin: 0;
+    color: var(--text-soft, #6b4a2f);
+    font-size: 13px;
+    line-height: 2;
+}
+
+.payment-sadad-form {
+    margin: 0;
+}
+
+.payment-sadad-form .payment-submit,
+.payment-sadad-section > .payment-submit {
+    width: 100%;
+    min-height: 54px;
+}
+
+.payment-sadad-unavailable {
+    padding: 13px 15px;
+    border: 1px solid #ead8b8;
+    border-radius: 12px;
+    background: #fff8eb;
+    color: #79551f;
+    font-size: 13px;
+    line-height: 2;
+}
+
+@media (max-width: 640px) {
+    .payment-sadad-card {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .payment-sadad-logos {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .payment-sadad-logo-box {
+        width: 112px;
+        height: 52px;
+    }
+
+    .payment-sadad-logo-box-shaparak {
+        width: 78px;
+    }
+
+    .payment-sadad-selected {
+        margin-right: auto;
+    }
+}

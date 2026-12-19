@@ -1,0 +1,398 @@
+/* Rabeti storefront quality layer — accessible, compact and responsive.
+   Loaded after existing page styles to improve consistency without replacing layouts. */
+:root {
+  --rabeti-focus: #8a5a18;
+  --rabeti-focus-ring: 0 0 0 3px rgba(201, 169, 97, 0.42);
+  --rabeti-card-border: rgba(74, 44, 26, 0.12);
+}
+
+/* Keyboard users always retain a visible path through the storefront. */
+.rabeti-skip-link {
+  position: fixed;
+  z-index: 10000;
+  top: 10px;
+  right: 10px;
+  transform: translateY(-160%);
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: #2f1b10;
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+.rabeti-skip-link:focus {
+  transform: translateY(0);
+}
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  border-color: var(--rabeti-focus);
+}
+:where(button, input, select, textarea) {
+  accent-color: var(--brand, #6b4a2f);
+}
+:where(input, select, textarea) {
+  scroll-margin-block: 120px;
+}
+#mainContent {
+  scroll-margin-top: 110px;
+}
+
+/* Consistent interaction sizes; keep compact cards and dense desktop layouts. */
+:where(
+  .header .hamburger,
+  .header .header-action,
+  .mobile-bottom-nav a,
+  .rp-view-btn,
+  .pd-step,
+  .pdg-thumb,
+  .pdg-nav,
+  .r6-announce-control,
+  .r6-hero-prev,
+  .r6-hero-next
+) 
+.rp-view-btn,
+.pd-step,
+.pdg-nav,
+.r6-announce-control,
+.r6-hero-prev,
+.r6-hero-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rp-search-input,
+.r6-header-search input[type="search"],
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+select,
+textarea {
+  min-height: 44px;
+}
+
+/* Clear visual hierarchy and predictable product cards. */
+.prod-card,
+.r6-card,
+.rp-sub,
+.pd-price-block,
+.pd-order-block {
+  border-color: var(--rabeti-card-border);
+}
+.prod-card {
+  min-width: 0;
+  overflow: hidden;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+.prod-card:hover {
+  border-color: rgba(168, 138, 69, 0.48);
+  box-shadow: 0 10px 28px rgba(74, 44, 26, 0.1);
+}
+.prod-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.prod-name,
+.prod-name a {
+  overflow-wrap: anywhere;
+}
+.prod-price,
+.prod-code {
+  line-height: 1.65;
+}
+.prod-card .prod-info {
+  min-width: 0;
+}
+.rp-sub,
+.rp-parent {
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+.rp-parent:focus-visible,
+.rp-sub:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  border-color: var(--rabeti-focus);
+}
+
+/* Product detail: readable purchase summary and thumb controls on all widths. */
+.pd-wrap {
+  align-items: start;
+}
+.pd-info-col {
+  min-width: 0;
+}
+.pd-order-block,
+.pd-price-block {
+  border-color: var(--rabeti-card-border);
+}
+.pd-step {
+  min-width: 42px;
+  min-height: 42px;
+}
+.pd-qty-input {
+  min-height: 40px;
+}
+.pdg-thumb {
+  min-width: 44px;
+  min-height: 44px;
+}
+.pd-trust-item {
+  line-height: 1.6;
+}
+
+/* Avoid tiny tap targets and overly large product imagery at intermediate widths. */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .pd-wrap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    gap: clamp(16px, 2.5vw, 28px);
+  }
+  .pdg-wrap {
+    grid-template-columns: minmax(0, 1fr) 60px;
+    gap: 8px;
+  }
+  .pdg-thumb {
+    width: 60px;
+    height: 60px;
+  }
+}
+@media (max-width: 760px) {
+  .prod-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .prod-card {
+    border-radius: 13px;
+  }
+  .prod-info {
+    padding: 10px !important;
+  }
+  .prod-name {
+    font-size: 0.82rem;
+    line-height: 1.65;
+  }
+  .prod-price {
+    font-size: 0.84rem;
+  }
+  .prod-code {
+    font-size: 0.72rem;
+  }
+  .pd-wrap {
+    gap: 14px;
+  }
+  .pdg-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pdg-thumbs {
+    flex-direction: row;
+    overflow-x: auto;
+    max-width: 100%;
+    padding: 2px 1px 6px;
+  }
+  .pdg-thumb {
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+  }
+  .pd-trust {
+    gap: 6px;
+  }
+  .pd-trust-item {
+    min-height: 76px;
+    padding: 9px 5px;
+    font-size: 0.68rem;
+  }
+}
+@media (max-width: 380px) {
+  .prod-grid {
+    gap: 8px;
+  }
+  .prod-info {
+    padding: 8px !important;
+  }
+  .prod-name {
+    font-size: 0.76rem;
+  }
+  .prod-price {
+    font-size: 0.78rem;
+  }
+}
+
+/* Motion is decorative only; all content remains available without animation. */
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Catalog discovery: predictable sorting, stock filter and pagination. */
+.catalog-toolbar {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 18px 0 16px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--rabeti-card-border);
+  border-radius: 14px;
+  align-content: stretch;
+  flex-direction: column;
+}
+.catalog-toolbar-summary {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--text-muted, #7d6446);
+  font-size: 0.82rem;
+}
+.catalog-toolbar-summary strong {
+  color: var(--brand-dark, #4a2c1a);
+  font-size: 1.08rem;
+}
+.catalog-toolbar-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-direction: row;
+  flex-wrap: nowrap;
+}
+.catalog-sort-label,
+.catalog-stock-filter {
+  color: var(--text, #3a2418);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.catalog-toolbar select {
+  min-width: 190px;
+  min-height: 42px;
+  padding: 7px 34px 7px 10px;
+  border: 1px solid var(--line-strong, #d8cbb8);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text, #3a2418);
+}
+.catalog-stock-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.catalog-stock-filter input {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+}
+.catalog-apply {
+  min-height: 42px;
+  padding: 8px 18px;
+  border: 1px solid var(--brand-dark, #4a2c1a);
+  border-radius: 9px;
+  background: var(--brand-dark, #4a2c1a);
+  color: #fff;
+  font-weight: 750;
+}
+.catalog-apply:hover {
+  background: var(--brand, #6b4a2f);
+}
+.catalog-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 26px auto 34px;
+  padding: 12px;
+}
+.catalog-page-numbers {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.catalog-page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 7px 12px;
+  border: 1px solid var(--rabeti-card-border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--brand-dark, #4a2c1a);
+  font-size: 0.84rem;
+  font-weight: 750;
+}
+.catalog-page-link:hover,
+.catalog-page-link.is-current {
+  border-color: var(--brand-dark, #4a2c1a);
+  background: var(--brand-dark, #4a2c1a);
+  color: #fff;
+}
+.catalog-page-status {
+  color: var(--text-muted, #7d6446);
+  font-size: 0.78rem;
+}
+@media (max-width: 680px) {
+  .catalog-toolbar {
+    align-items: stretch;
+    padding: 11px;
+  }
+  .catalog-toolbar-summary {
+    justify-content: flex-start;
+  }
+  .catalog-toolbar-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-content: stretch;
+    gap: 8px;
+  }
+  .catalog-sort-label {
+    grid-column: 1 / -1;
+  }
+  .catalog-toolbar select {
+    min-width: 0;
+    width: 100%;
+  }
+  .catalog-stock-filter {
+    grid-column: 1 / -1;
+  }
+  .catalog-apply {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .catalog-pagination {
+    gap: 7px;
+    margin: 20px auto 26px;
+  }
+  .catalog-page-status {
+    width: 100%;
+    text-align: center;
+    order: 2;
+  }
+}
+/* Refine search input focus appearance */
+.r6-header-search input[type="search"]:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  border-color: var(--rabeti-focus);
+}

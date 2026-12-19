@@ -1,0 +1,186 @@
+/* ═══════════════════════════════════════════════════════════════
+   RABETI — UI v2 (لایهٔ صیقل ظاهری)
+   این فایل روی core.min.css لود می‌شود و فقط «بهبودهای قابل مشاهده»
+   را اعمال می‌کند؛ هیچ استایل پایه‌ای را نمی‌شکند.
+   پالت: قهوه‌ای برند + طلایی + نارنجی CTA (طبق متغیرهای core.css)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ─── ۱) هماهنگی رنگ کارت محصول با پالت برند ───
+   قبلاً هاور کارت محصول ته‌رنگ آبیِ خارج از پالت داشت */
+.prod-card:hover {
+  border-color: var(--line-gold);
+  box-shadow: var(--shadow-md);
+}
+
+.prod-card:hover .prod-img img {
+  transform: scale(1.05);
+}
+
+/* نوار طلایی باریک بالای کارت هنگام هاور — امضای بصری برند */
+.prod-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--cta));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s var(--ease);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.prod-card:hover::after {
+  transform: scaleX(1);
+}
+
+/* قیمت — تأکید گرم‌تر */
+.prod-price {
+  color: var(--brand-dark);
+  font-weight: 800;
+}
+
+.prod-price small {
+  color: var(--text-muted);
+}
+
+/* حالت ناموجود — کم‌رنگ‌تر و واضح‌تر */
+.prod-card.is-out {
+  opacity: 0.62;
+}
+
+.prod-card.is-out:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* ─── ۲) دکمه‌ها — عمق و حالت فشردن ─── */
+.btn-orange {
+  background: linear-gradient(180deg, var(--cta) 0%, var(--cta-dark) 100%);
+  box-shadow: 0 4px 14px rgba(229, 138, 36, 0.32);
+}
+
+.btn-orange:hover {
+  background: linear-gradient(180deg, #ef9a3d 0%, var(--cta-dark) 100%);
+  box-shadow: 0 6px 20px rgba(229, 138, 36, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn:active,
+.btn-orange:active,
+.btn-ghost:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-ghost {
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.btn-ghost:hover {
+  border-color: var(--line-gold);
+}
+
+/* ─── ۳) هدر — سایهٔ نرم پس از اسکرول + شیشه‌ای ملایم ─── */
+.header {
+  transition:
+    box-shadow 0.3s var(--ease),
+    background 0.3s var(--ease);
+}
+
+.header.is-scrolled,
+.header[data-scrolled="1"] {
+  box-shadow: 0 6px 24px rgba(74, 44, 26, 0.12);
+}
+
+/* ─── ۴) کارت‌های عمومی و ویترین برند ─── */
+.card,
+.r6-card {
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+
+.r6-card:hover,
+.r6-brand-showcase__card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.r6-card-img {
+  overflow: hidden;
+}
+
+.r6-card-img img {
+  transition: transform 0.4s var(--ease);
+}
+
+.r6-card:hover .r6-card-img img {
+  transform: scale(1.04);
+}
+
+/* ─── ۵) عنوان بخش‌ها — خط تأکید طلایی ─── */
+.section-title {
+  position: relative;
+}
+
+/* ─── ۶) فرم‌ها — حلقهٔ فوکوس گرم یکدست ─── */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--cta);
+  outline-offset: 2px;
+}
+
+/* ─── ۷) انتخاب متن با رنگ برند ─── */
+::selection {
+  background: var(--gold-light);
+  color: var(--brand-dark);
+}
+
+/* ─── ۸) اسکرول‌بار باریک هم‌رنگ برند ─── */
+@supports (scrollbar-width: thin) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--brand-light) transparent;
+  }
+}
+
+/* ─── ۹) لینک‌های فوتر — هایلایت طلایی ─── */
+footer a,
+.site-footer a {
+  transition: color 0.18s ease;
+}
+
+footer a:hover,
+.site-footer a:hover {
+  color: var(--gold);
+}
+
+/* ─── ۱۰) احترام به کاهش انیمیشن (دسترس‌پذیری) ─── */
+@media (prefers-reduced-motion: reduce) {
+  .prod-card,
+  .prod-card .prod-img img,
+  .prod-card::after,
+  .btn,
+  .btn-orange,
+  .card,
+  .r6-card,
+  .r6-card-img img,
+  .r6-brand-showcase__card,
+  .header {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .prod-card:hover .prod-img img,
+  .r6-card:hover .r6-card-img img {
+    transform: none !important;
+  }
+}

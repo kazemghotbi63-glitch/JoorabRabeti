@@ -1,0 +1,45 @@
+# ═══════════════════════════════════════════════════════════
+# .gitignore — JoorabRabeti
+# Security: secrets, runtime files and temporary binaries
+# ═══════════════════════════════════════════════════════════
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Composer dependencies
+/vendor/
+
+# Archives and temporary binaries
+app.zip
+*.zip
+
+# Logs and runtime files
+*.log
+*.tmp
+*.cache
+
+# Generated thumbnails
+/public/uploads/thumbs/
+/public/uploads/thumbs/**
+
+# Operating system and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Temporary/legacy tools outside Web Root
+/public/convert-webp.php
+/public/optimize-images.php
+/env
+/.env
+/.env.*
+!/.env.example
+/public/sadad-test/
+
+
+/jorabr-github-base/
+

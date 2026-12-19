@@ -1,0 +1,391 @@
+/* ==========================================================
+   Rabeti Brand Showcase — Minimal, responsive carousel
+   Mobile: 2 cards | Tablet narrow: 3 | Tablet wide: 4 | Desktop: 5
+   Controls are outside the moving viewport/track.
+   ========================================================== */
+
+.r6-brand-showcase.r6-brand-showcase--minimal {
+  --r6-brand-gap: 16px;
+  position: relative;
+  width: min(calc(100% - 32px), 1280px);
+  max-width: 1280px;
+  margin: 28px auto 34px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  direction: rtl;
+}
+
+.r6-brand-showcase--minimal::before {
+  content: none !important;
+  display: none !important;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 34px;
+  margin: 0 0 14px;
+  padding: 0;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__heading {
+  width: 100%;
+  min-width: 0;
+  text-align: right;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__heading h2 {
+  margin: 0;
+  color: #4a2c1a;
+  font-size: clamp(19px, 1.65vw, 23px);
+  font-weight: 900;
+  line-height: 1.6;
+  letter-spacing: -0.035em;
+}
+
+/* The stage is the fixed positioning context for arrows. */
+.r6-brand-showcase--minimal .r6-brand-showcase__stage {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+}
+
+/* Container query units let cards calculate their exact width
+   from the visible viewport, not from the moving track. */
+.r6-brand-showcase--minimal .r6-brand-showcase__viewport {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  container-name: r6-brand-viewport;
+  overflow: hidden;
+  overflow-y: hidden;
+  direction: ltr;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  scroll-behavior: auto;
+  touch-action: pan-y;
+  outline-offset: 5px;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__track {
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--r6-brand-gap);
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: 3px 0 12px;
+  direction: rtl;
+  box-sizing: border-box;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__card {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 calc(20cqi - 12.8px) !important;
+  width: calc(20cqi - 12.8px) !important;
+  max-width: none;
+  min-width: 0;
+  aspect-ratio: 4 / 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid rgba(168, 138, 69, 0.3);
+  border-radius: 16px;
+  background: linear-gradient(155deg, #3d2518, #2b1a10);
+  text-decoration: none;
+  box-shadow: 0 5px 16px rgba(76, 51, 29, 0.09);
+  transition:
+    transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.32s ease,
+    border-color 0.32s ease;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__card:hover,
+.r6-brand-showcase--minimal .r6-brand-showcase__card:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgba(190, 151, 83, 0.72);
+  box-shadow: 0 12px 25px rgba(76, 51, 29, 0.16);
+  outline: none;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__image {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), filter 0.4s;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__card:hover .r6-brand-showcase__image img {
+  transform: scale(1.06);
+  filter: saturate(1.06);
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #e8c77f;
+  font-size: 64px;
+  font-weight: 900;
+  background: radial-gradient(circle at 50% 35%, #5a3d28, #2b1a10 75%);
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__card::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 0;
+  height: 58%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(24, 14, 8, 0.55) 45%,
+    rgba(24, 14, 8, 0.88)
+  );
+  pointer-events: none;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__name {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 0 13px;
+  color: #fdf6e9;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.65;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__link {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 13px 12px;
+  color: #e8c77f;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.7;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__link span {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__card:hover .r6-brand-showcase__link span {
+  transform: translateX(-4px);
+}
+
+/* Arrows are positioned against the stationary stage, never the track. */
+.r6-brand-showcase--minimal .r6-brand-showcase__controls {
+  position: absolute;
+  z-index: 20;
+  top: 50%;
+  left: 0;
+  right: 0;
+  width: 100%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  padding: 0 5px;
+  box-sizing: border-box;
+  direction: ltr;
+  pointer-events: none;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__arrow {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0 0 2px;
+  border: 1px solid rgba(168, 138, 69, 0.28);
+  border-radius: 50%;
+  background: rgba(255, 253, 249, 0.97);
+  color: #79563a;
+  font-size: 21px;
+  line-height: 1;
+  box-shadow: 0 3px 10px rgba(74, 44, 26, 0.13);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease,
+    scale 0.2s ease;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__arrow:hover:not(:disabled) {
+  background: #79563a;
+  border-color: #79563a;
+  color: #fffaf1;
+  scale: 1.06;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.r6-brand-showcase--minimal .r6-brand-showcase__arrow[hidden] {
+  display: none !important;
+}
+
+/* Fallback for browsers without container query units. */
+@supports not (width: 1cqi) {
+  .r6-brand-showcase--minimal .r6-brand-showcase__card {
+    flex-basis: clamp(150px, 18vw, 225px) !important;
+    width: clamp(150px, 18vw, 225px) !important;
+  }
+}
+
+/* Tablet wide: exactly four complete cards. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .r6-brand-showcase.r6-brand-showcase--minimal {
+    --r6-brand-gap: 14px;
+  }
+
+  .r6-brand-showcase--minimal .r6-brand-showcase__card {
+    flex-basis: calc(25cqi - 10.5px) !important;
+    width: calc(25cqi - 10.5px) !important;
+  }
+}
+
+/* Tablet narrow: exactly three complete cards. */
+@media (min-width: 601px) and (max-width: 767px) {
+  .r6-brand-showcase.r6-brand-showcase--minimal {
+    --r6-brand-gap: 12px;
+    width: calc(100% - 28px);
+    margin-top: 22px;
+    margin-bottom: 28px;
+  }
+
+  .r6-brand-showcase--minimal .r6-brand-showcase__card {
+    flex-basis: calc(33.333333cqi - 8px) !important;
+    width: calc(33.333333cqi - 8px) !important;
+    border-radius: 15px;
+  }
+}
+
+/* Mobile: exactly two complete cards. */
+@media (max-width: 600px) {
+  .r6-brand-showcase.r6-brand-showcase--minimal {
+    --r6-brand-gap: 10px;
+    width: calc(100% - 24px);
+    margin: 21px auto 27px;
+    padding: 0;
+  }
+
+  .r6-brand-showcase--minimal .r6-brand-showcase__head {
+    min-height: 30px;
+    margin: 0 0 10px;
+  }
+
+  .r6-brand-showcase--minimal .r6-brand-showcase__heading h2 {
+    font-size: 18px;
+  }
+
+  .r6-brand-showcase--minimal .r6-brand-showcase__card {
+    flex-basis: calc(50cqi - 5px) !important;
+    width: calc(50cqi - 5px) !important;
+    border-radius: 14px;
+  }
+
+  .r6-brand-showcase--minimal .r6-brand-showcase__name {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .r6-brand-showcase--minimal .r6-brand-showcase__link {
+    padding: 3px 10px 10px;
+    font-size: 9.5px;
+  }
+
+  .r6-brand-showcase--minimal .r6-brand-showcase__arrow {
+    flex-basis: 27px;
+    width: 27px;
+    height: 27px;
+    font-size: 19px;
+  }
+}
+
+/* Three or fewer brands: static grid, no arrows/carousel. */
+.r6-brand-showcase--minimal.is-grid .r6-brand-showcase__controls {
+  display: none !important;
+}
+
+.r6-brand-showcase--minimal.is-grid .r6-brand-showcase__viewport {
+  overflow: visible;
+  container-type: normal;
+}
+
+.r6-brand-showcase--minimal.is-grid .r6-brand-showcase__track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 205px));
+  justify-content: start;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  gap: var(--r6-brand-gap);
+  padding: 2px 0 9px;
+}
+
+.r6-brand-showcase--minimal.is-grid .r6-brand-showcase__card {
+  flex: none;
+  width: 100%;
+  max-width: 205px;
+}
+
+@media (max-width: 600px) {
+  .r6-brand-showcase--minimal.is-grid .r6-brand-showcase__track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .r6-brand-showcase--minimal.is-grid .r6-brand-showcase__card {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r6-brand-showcase--minimal .r6-brand-showcase__card,
+  .r6-brand-showcase--minimal .r6-brand-showcase__arrow,
+  .r6-brand-showcase--minimal .r6-brand-showcase__image img,
+  .r6-brand-showcase--minimal .r6-brand-showcase__link span {
+    transition: none !important;
+  }
+
+  .r6-brand-showcase--minimal .r6-brand-showcase__viewport {
+    scroll-behavior: auto !important;
+  }
+}
