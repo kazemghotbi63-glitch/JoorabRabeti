@@ -2,59 +2,6 @@
    ADMIN DESIGN SYSTEM
    ========================================================= */
 
-:root {
-  --admin-bg: #f5f7f8;
-  --admin-surface: #ffffff;
-  --admin-surface-soft: #f8fafb;
-
-  --admin-primary: #173e4a;
-  --admin-primary-dark: #123640;
-  --admin-primary-soft: #eaf1f3;
-
-  --admin-accent: #e28a43;
-  --admin-accent-soft: #fff2e7;
-
-  --admin-text: #263840;
-  --admin-text-soft: #61727a;
-  --admin-text-muted: #8a989e;
-
-  --admin-border: #e4e9eb;
-  --admin-border-strong: #d7dfe2;
-
-  --admin-success: #2f8f68;
-  --admin-success-soft: #e8f6ef;
-
-  --admin-warning: #c98a25;
-  --admin-warning-soft: #fff5df;
-
-  --admin-danger: #c65353;
-  --admin-danger-soft: #fcecec;
-
-  --admin-info: #3f7fa1;
-  --admin-info-soft: #eaf4f9;
-
-  /* ── متغیرهای سازگاری (تکمیل شده) ── */
-  /* قبلاً در برخی صفحات استفاده می‌شدند ولی در :root تعریف نشده بودند. */
-  --card-border: var(--admin-border);
-  --card-border-strong: var(--admin-border-strong);
-  --teal-100: var(--admin-primary-soft);
-  --teal-700: var(--admin-primary);
-  --teal-800: var(--admin-primary-dark);
-  --muted: var(--admin-text-muted);
-
-  --admin-sidebar-width: 270px;
-  --admin-topbar-height: 76px;
-
-  --admin-radius-sm: 8px;
-  --admin-radius-md: 12px;
-  --admin-radius-lg: 16px;
-
-  --admin-shadow-sm: 0 2px 10px rgba(107, 74, 47, 0.05);
-  --admin-shadow-md: 0 8px 30px rgba(107, 74, 47, 0.08);
-
-  --admin-transition: 180ms ease;
-}
-
 /* =========================================================
    BASE
    ========================================================= */
@@ -2872,34 +2819,7 @@ body.admin-menu-fixed {
   .admin-control-link { padding: 11px; }
 }
 
-/* =========================================================
-   RABETI ADMIN — warm premium palette + editorial consistency
-   ========================================================= */
-:root {
-  --admin-bg: #f7f3ed;
-  --admin-surface: #fffdfa;
-  --admin-surface-soft: #f5efe6;
-  --admin-primary: #60442f;
-  --admin-primary-dark: #38291f;
-  --admin-primary-soft: #f0e7dc;
-  --admin-accent: #bd8a45;
-  --admin-accent-soft: #f7eedf;
-  --admin-text: #33271f;
-  --admin-text-soft: #76675b;
-  --admin-text-muted: #9a8d80;
-  --admin-border: #e9dfd3;
-  --admin-border-strong: #d8c8b5;
-  --admin-success: #39765b;
-  --admin-success-soft: #eaf3ed;
-  --admin-warning: #a87527;
-  --admin-warning-soft: #fbf2df;
-  --admin-danger: #ad5148;
-  --admin-danger-soft: #f8ece9;
-  --admin-info: #54788a;
-  --admin-info-soft: #eaf1f3;
-  --admin-shadow-sm: 0 2px 12px rgba(77, 52, 31, .045);
-  --admin-shadow-md: 0 10px 32px rgba(77, 52, 31, .085);
-}
+/* Admin theme tokens are centralized in design-tokens.css. */
 .admin-body { background:var(--admin-bg); color:var(--admin-text); }
 .admin-sidebar {
   background:linear-gradient(165deg,#493426 0%,#30231c 100%);

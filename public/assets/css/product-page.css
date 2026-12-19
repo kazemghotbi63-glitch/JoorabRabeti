@@ -3,44 +3,6 @@
    Clean, consolidated stylesheet. Keep all product-page rules in this file.
    ========================================================================== */
 
-@font-face {
-  font-family: "IRANSansWeb";
-  src: url("/fonts/IRANSansWeb.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "IRANSansWeb";
-  src: url("/fonts/IRANSansWeb_Medium.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "IRANSansWeb";
-  src: url("/fonts/IRANSansWeb_Bold.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 700 900;
-  font-display: swap;
-}
-
-:root {
-  color-scheme: light;
-  --pd-ink: #30251f;
-  --pd-muted: #897b70;
-  --pd-line: #e8e2db;
-  --pd-cream: #faf7f1;
-  --pd-brown: #4a2c1a;
-  --pd-brown-dark: #382013;
-  --pd-green: #2f8653;
-  --pd-red: #b94a42;
-  --pd-radius: 14px;
-  font-family: "IRANSansWeb", sans-serif;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -56,7 +18,7 @@ body.pd-page-body {
   padding-bottom: 0;
   color: var(--pd-ink);
   background: #fff;
-  font-family: "IRANSansWeb", sans-serif;
+  font-family: var(--font-family-product);
   font-size: 14px;
   line-height: 1.8;
   text-rendering: optimizeLegibility;
