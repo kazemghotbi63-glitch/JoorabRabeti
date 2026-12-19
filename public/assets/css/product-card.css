@@ -1,0 +1,168 @@
+/* Shared product-card identity and pricing styles.
+   Used by the home page and product catalog. */
+.prod-card-identity {
+            width: 100%;
+            margin: 0 0 5px;
+            text-align: center;
+            direction: rtl;
+        }
+
+        .prod-card-identity a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .prod-card-category {
+            display: block;
+            max-width: 100%;
+            color: #4a2c1a;
+            font-size: .78rem;
+            font-weight: 800;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+        }
+
+        body.is-products-page .prod-card-category {
+            font-size: .9rem;
+        }
+
+        .prod-card-brand {
+            display: block;
+            color: #765536;
+            font-size: .9rem;
+            font-weight: 700;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .prod-card-code {
+            display: block;
+            color: #8a6a4c;
+            font-size: .9rem;
+            font-weight: 700;
+            line-height: 1.5;
+            direction: rtl;
+        }
+
+        /* ─── مرکزی‌سازی کامل باکس قیمت و همه خطوط داخل آن ─── */
+        .prod-card .prod-price,
+        .prod-price {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+            direction: rtl !important;
+            width: 100% !important;
+            gap: 4px !important;
+            min-height: 0 !important;
+            height: auto !important;
+        }
+
+        .prod-card .prod-price>*,
+        .prod-price>* {
+            float: none !important;
+            align-self: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+            margin-inline: auto !important;
+            max-width: 100% !important;
+        }
+
+        .prod-card .prod-price .prod-price-now,
+        .prod-card .prod-price [data-price-final],
+        .prod-price .prod-price-now,
+        .prod-price [data-price-final] {
+            display: block !important;
+            width: 100% !important;
+            text-align: center !important;
+            font-size: 1.15rem !important;
+            font-weight: 900 !important;
+            color: #4a2c1a !important;
+            line-height: 1.5 !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+        }
+
+        .prod-card .prod-price .prod-price-base,
+        .prod-price .prod-price-base {
+            display: block !important;
+            width: 100% !important;
+            text-align: center !important;
+            color: #8a6a4c !important;
+            font-size: .72rem !important;
+            font-weight: 600 !important;
+            line-height: 1.7 !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            border: 0 !important;
+            background: transparent !important;
+        }
+
+        .prod-card .prod-price .prod-price-badge,
+        .prod-price .prod-price-badge {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            align-self: center !important;
+            width: auto !important;
+            margin: 3px auto 0 !important;
+            padding: 3px 11px !important;
+            border-radius: 999px !important;
+            background: #fdf6e3 !important;
+            border: 1px solid #e6d2a2 !important;
+            color: #8a6324 !important;
+            font-size: .72rem !important;
+            font-weight: 700 !important;
+            line-height: 1.6 !important;
+            text-align: center !important;
+        }
+
+        /*
+     * اگر تخفیف سطحی فعال نیست، دو ردیف قیمت پایه و نشان تخفیف
+     * حتی در صورت ساخته‌شدن مجدد توسط اسکریپت قیمت/سبد، نمایش داده نمی‌شوند.
+     * data-show-group-discount مستقل از تغییر کلاس‌ها توسط JavaScript است.
+     */
+        .prod-card .prod-price.no-discount,
+        .prod-price.no-discount,
+        .prod-card .prod-price[data-show-group-discount="0"],
+        .prod-price[data-show-group-discount="0"] {
+            min-height: 0 !important;
+            height: auto !important;
+            gap: 0 !important;
+            row-gap: 0 !important;
+            grid-template-rows: auto !important;
+        }
+
+        .prod-card .prod-price.no-discount .prod-price-base,
+        .prod-card .prod-price.no-discount .prod-price-badge,
+        .prod-price.no-discount .prod-price-base,
+        .prod-price.no-discount .prod-price-badge,
+        .prod-card .prod-price[data-show-group-discount="0"] .prod-price-base,
+        .prod-card .prod-price[data-show-group-discount="0"] .prod-price-badge,
+        .prod-price[data-show-group-discount="0"] .prod-price-base,
+        .prod-price[data-show-group-discount="0"] .prod-price-badge,
+        .prod-card .prod-price .prod-price-base:empty,
+        .prod-card .prod-price .prod-price-badge:empty,
+        .prod-price .prod-price-base:empty,
+        .prod-price .prod-price-badge:empty {
+            display: none !important;
+            visibility: hidden !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            max-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            line-height: 0 !important;
+            border: 0 !important;
+            overflow: hidden !important;
+        }
+
+        .prod-card .prod-price[data-show-group-discount="1"],
+        .prod-price[data-show-group-discount="1"] {
+            gap: 4px !important;
+        }
