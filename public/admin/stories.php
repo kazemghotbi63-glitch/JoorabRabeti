@@ -498,5 +498,5 @@ ob_start();
 </div>
 <?php
 $content = ob_get_clean();
-$pageCss = ['/assets/css/admin-pages.css'];
+$pageCss = ['/assets/css/admin-content-pages.css'];
 require_once ROOT_PATH . '/views/layouts/admin.php';

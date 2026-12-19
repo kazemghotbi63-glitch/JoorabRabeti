@@ -189,7 +189,7 @@ $articles = $db->query("SELECT a.id,a.title,a.slug,a.status,a.published_at,a.vie
 
 $activeMenu = 'magazine';
 $pageTitle = 'مجله رابطی';
-$pageCss = ['/assets/css/admin-pages.css'];
+$pageCss = ['/assets/css/admin-content-pages.css'];
 
 ob_start();
 ?>
