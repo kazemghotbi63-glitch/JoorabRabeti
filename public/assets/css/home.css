@@ -3,31 +3,7 @@
    یک بوم واحد + سکشن‌های لبه‌به‌لبه + بنر تمام‌عرض
    ════════════════════════════════════════════════════════════════ */
 
-:root {
-  --rb-teal: #6b4a2f;
-  --rb-teal-d: #4a2c1a;
-  --rb-teal-l: #f0e6d8;
-  --rb-teal-xl: #faf6ee;
-  --rb-steel: #6b4a2f;
-  --rb-steel-d: #4a2c1a;
-  --rb-steel-l: #f0e6d8;
-  --rb-orange: #e58a24;
-  --rb-orange-d: #c96f12;
-  --rb-orange-l: #fff4e5;
-  --rb-cream: #f7f7f3;
-  --rb-white: #ffffff;
-  --rb-ink: #3a2418;
-  --rb-mut: #8b7355;
-  --rb-line: rgba(107, 74, 47, 0.1);
-
-  --rb-shadow-sm: 0 4px 16px rgba(107, 74, 47, 0.07);
-  --rb-shadow-md: 0 12px 32px rgba(107, 74, 47, 0.11);
-  --rb-shadow-lg: 0 22px 55px rgba(107, 74, 47, 0.15);
-
-  --rb-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --rb-radius-lg: 28px;
-}
-
+/* Homepage tokens are centralized in design-tokens.css. */
 /* ═══════════════════════════════════════════════  
    یک بوم واحد — پس‌زمینه روی body، سکشن‌ها شفاف  
    ═══════════════════════════════════════════════ */

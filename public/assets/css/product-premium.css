@@ -3,25 +3,7 @@
    نسخه: v4 | 2026-10-30
    ═══════════════════════════════════════════════════════ */
 
-:root {
-  --pd-primary: #4a2c1a;
-  --pd-primary-hover: #3a2010;
-  --pd-cream: #faf6ee;
-  --pd-cream-light: #f5efe5;
-  --pd-border: #ebe3d5;
-  --pd-border-light: #f2ede5;
-  --pd-text: #3a2418;
-  --pd-text-muted: #8b7355;
-  --pd-text-dim: #a89b8a;
-  --pd-green: #2e8b57;
-  --pd-green-bg: #f0f9f4;
-  --pd-gold: #b8860b;
-  --pd-radius: 16px;
-  --pd-radius-sm: 10px;
-  --pd-shadow: 0 2px 12px rgba(74, 44, 26, 0.05);
-  --pd-shadow-md: 0 4px 20px rgba(74, 44, 26, 0.08);
-}
-
+/* Product-list tokens are scoped in design-tokens.css. */
 /* ═══════════════════════════════════════════════════════
    1) چیدمان اصلی
    ═══════════════════════════════════════════════════════ */

@@ -112,17 +112,6 @@
   --admin-shadow-md: 0 10px 32px rgba(77, 52, 31, 0.085);
   --admin-transition: 180ms ease;
 
-  /* Product-detail component tokens retained during migration. */
-  --pd-ink: #30251f;
-  --pd-muted: #897b70;
-  --pd-line: #e8e2db;
-  --pd-cream: #faf7f1;
-  --pd-brown: #4a2c1a;
-  --pd-brown-dark: #382013;
-  --pd-green: #2f8653;
-  --pd-red: #b94a42;
-  --pd-radius: 14px;
-
   /* Cart component tokens retained during migration. */
   --cart-ink: #3f3024;
   --cart-muted: #817365;
@@ -130,6 +119,28 @@
   --cart-soft: #fbf8f3;
   --cart-gold: #8b6b3d;
   --cart-danger: #b94b45;
+
+  /* Homepage legacy tokens retained as aliases to the brand system. */
+  --rb-teal: var(--color-brand);
+  --rb-teal-d: var(--color-brand-strong);
+  --rb-teal-l: var(--color-brand-soft);
+  --rb-teal-xl: var(--color-brand-subtle);
+  --rb-steel: var(--color-brand);
+  --rb-steel-d: var(--color-brand-strong);
+  --rb-steel-l: var(--color-brand-soft);
+  --rb-orange: var(--color-cta);
+  --rb-orange-d: var(--color-cta-strong);
+  --rb-orange-l: var(--color-cta-soft);
+  --rb-cream: #f7f7f3;
+  --rb-white: var(--color-surface);
+  --rb-ink: var(--color-text);
+  --rb-mut: #8b7355;
+  --rb-line: rgba(107, 74, 47, 0.1);
+  --rb-shadow-sm: 0 4px 16px rgba(107, 74, 47, 0.07);
+  --rb-shadow-md: 0 12px 32px rgba(107, 74, 47, 0.11);
+  --rb-shadow-lg: 0 22px 55px rgba(107, 74, 47, 0.15);
+  --rb-ease: var(--ease);
+  --rb-radius-lg: 28px;
 
   /* Focus and accessibility tokens. */
   --rabeti-focus: #8a5a18;
@@ -247,6 +258,38 @@
   --action: var(--color-brand);
   --action-dark: var(--color-brand-strong);
   --action-light: var(--color-brand-soft);
+}
+
+/* Page-scoped tokens avoid collisions between separate product templates. */
+.pd-page-body {
+  --pd-ink: #30251f;
+  --pd-muted: #897b70;
+  --pd-line: #e8e2db;
+  --pd-cream: #faf7f1;
+  --pd-brown: #4a2c1a;
+  --pd-brown-dark: #382013;
+  --pd-green: #2f8653;
+  --pd-red: #b94a42;
+  --pd-radius: 14px;
+}
+
+.app-body.is-products-page {
+  --pd-primary: #4a2c1a;
+  --pd-primary-hover: #3a2010;
+  --pd-cream: #faf6ee;
+  --pd-cream-light: #f5efe5;
+  --pd-border: #ebe3d5;
+  --pd-border-light: #f2ede5;
+  --pd-text: #3a2418;
+  --pd-text-muted: #8b7355;
+  --pd-text-dim: #a89b8a;
+  --pd-green: #2e8b57;
+  --pd-green-bg: #f0f9f4;
+  --pd-gold: #b8860b;
+  --pd-radius: 16px;
+  --pd-radius-sm: 10px;
+  --pd-shadow: 0 2px 12px rgba(74, 44, 26, 0.05);
+  --pd-shadow-md: 0 4px 20px rgba(74, 44, 26, 0.08);
 }
 
 .admin-body {
