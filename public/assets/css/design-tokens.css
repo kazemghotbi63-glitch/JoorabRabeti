@@ -201,6 +201,11 @@
   --card-border: var(--color-border);
   --header-line: var(--color-border);
   --danger: var(--color-danger);
+  --text-2: var(--color-text-muted);
+  --dark: var(--color-brand-strong);
+  --r2: var(--radius-md);
+  --cta-d: var(--color-cta-strong);
+  --no: var(--color-danger);
 
   --r5-brand: var(--color-brand);
   --r5-dark: var(--color-brand-strong);
