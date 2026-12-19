@@ -229,6 +229,12 @@
   --r6-ink-soft: #8a7f6e;
   --r6-drawer-w: 360px;
   --r6-ease: var(--ease);
+  --r6-brand: var(--color-brand);
+  --r6-dark: var(--color-brand-strong);
+  --r6-text: var(--color-text);
+  --r6-mut: var(--color-text-muted);
+  --r6-line: var(--color-border);
+  --r6-gold: var(--color-gold);
 
   --teal-900: var(--color-brand-strong);
   --teal-800: var(--color-brand-strong);
