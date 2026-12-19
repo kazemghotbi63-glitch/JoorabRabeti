@@ -260,6 +260,18 @@
   --action-light: var(--color-brand-soft);
 }
 
+/* Print invoice tokens — consumed by invoice-print.css. */
+body.invoice-page {
+  --invoice-print-ink: #1a1a1a;
+  --invoice-print-muted: #6b7280;
+  --invoice-print-line: #e5e7eb;
+  --invoice-print-soft: #f9fafb;
+  --invoice-print-accent: #2a5f78;
+  --invoice-print-success: #059669;
+  --invoice-print-warning: #d97706;
+  --invoice-print-danger: #dc2626;
+}
+
 /* Page-scoped tokens avoid collisions between separate product templates. */
 .pd-page-body {
   --pd-ink: #30251f;
