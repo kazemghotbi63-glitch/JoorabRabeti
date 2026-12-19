@@ -91,7 +91,7 @@ $review = count(array_filter($checks, fn($c) => $c['status'] === 'review'));
 $blocked = count(array_filter($checks, fn($c) => $c['status'] === 'blocked'));
 $pageTitle = 'ممیزی امنیتی نهایی رابطی';
 $activeMenu = '';
-$pageCss = ['/assets/css/admin-pages.css'];
+$pageCss = ['/assets/css/admin-finance-pages.css'];
 ob_start();
 ?>
 <main class="sec071">

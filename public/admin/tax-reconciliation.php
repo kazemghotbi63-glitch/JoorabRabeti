@@ -94,7 +94,7 @@ if(count($unreferencedRefunds))$success[]='برخی عودت‌های تکمیل
 
 $pageTitle='تطبیق حسابداری و مالیاتی';
 $activeMenu='';
-$pageCss = ['/assets/css/admin-pages.css'];
+$pageCss = ['/assets/css/admin-finance-pages.css'];
 ob_start();
 ?>
 <main class="taxr">
