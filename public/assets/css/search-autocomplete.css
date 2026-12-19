@@ -184,16 +184,6 @@
 /* ═══════════════════════════════════════════════════════════════
    بالا آوردن لیست autocomplete در صفحه محصولات
    ═══════════════════════════════════════════════════════════════ */
-body.is-products-page .rp-search-wrap {
-  position: relative;
-  z-index: 100;
-}
-
-body.is-products-page .r6-search-autocomplete {
-  z-index: 10000 !important;
-}
-
-body.is-products-page .rp-search-cats,
 body.is-products-page .prod-grid,
 body.is-products-page .prod-subcats-row {
   position: relative;
