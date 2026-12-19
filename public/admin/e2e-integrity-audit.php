@@ -63,7 +63,7 @@ $ok=count(array_filter($checks,fn($c)=>$c['status']==='ok'));
 $review=count(array_filter($checks,fn($c)=>$c['status']==='review'));
 $blocked=count(array_filter($checks,fn($c)=>$c['status']==='blocked'));
 $pageTitle='ممیزی انتهابه‌انتهای رابطی';$activeMenu='';
-$pageCss = ['/assets/css/admin-pages.css'];
+$pageCss = ['/assets/css/admin-finance-pages.css'];
 ob_start();
 ?>
 <main class="e2e">

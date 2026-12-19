@@ -29,7 +29,7 @@ $stmt=$db->prepare("SELECT j.*,u.full_name creator_name FROM accounting_journals
  ORDER BY j.journal_date DESC,j.id DESC LIMIT 200");
 $stmt->execute([$from,$to]);$journals=$stmt->fetchAll(PDO::FETCH_ASSOC);
 $pageTitle='دفتر اسناد حسابداری';$activeMenu='';
-$pageCss = ['/assets/css/admin-pages.css'];
+$pageCss = ['/assets/css/admin-finance-pages.css'];
 ob_start();
 ?>
 <main class="jr">

@@ -75,7 +75,7 @@ $unposted = $db->query("SELECT 'invoice' source_type,CAST(i.id AS CHAR) source_i
  ORDER BY event_at DESC LIMIT 200")->fetchAll(PDO::FETCH_ASSOC);
 $pageTitle = 'گزارش‌های مالی و مالیاتی';
 $activeMenu = '';
-$pageCss = ['/assets/css/admin-pages.css'];
+$pageCss = ['/assets/css/admin-finance-pages.css'];
 ob_start();
 ?>
 <main class="r680">

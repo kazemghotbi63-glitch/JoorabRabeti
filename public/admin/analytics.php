@@ -384,5 +384,5 @@ ob_start();
 </main>
 <?php
 $content = ob_get_clean();
-$pageCss = ['/assets/css/admin-pages.css'];
+$pageCss = ['/assets/css/admin-finance-pages.css'];
 require ROOT_PATH . '/views/layouts/admin.php';
