@@ -245,7 +245,7 @@ ob_start();
       <h2><?= $profile['profile_type'] === 'assistant' ? 'سفارش‌هایی که ثبت کرده‌اید' : 'سفارش‌های منتسب به شبکه فروش شما' ?></h2>
       <p>در این فهرست، دستیار فقط سفارش‌های ثبت‌شده توسط خودش و بازاریاب سفارش‌های منتسب به زنجیره فروش خودش را می‌بیند.</p>
       <div class="marketer-table-wrap">
-        <table class="marketer-table marketer-table--wide">
+        <table class="marketer-table-layout marketer-table-layout--wide">
           <thead><tr><th>شماره سفارش</th><th>مشتری</th><th>ثبت‌کننده</th><th>مبلغ (تومان)</th><th>وضعیت سفارش</th><th>پرداخت</th><th>پورسانت</th><th>تاریخ</th></tr></thead>
           <tbody>
           <?php foreach($orders as $order): ?>
@@ -288,7 +288,7 @@ ob_start();
         <button type="submit" class="marketer-btn marketer-btn--withdraw">ثبت درخواست برداشت</button>
       </form>
       <p class="marketer-note">درخواست‌های در انتظار و تأییدشده از موجودی قابل درخواست کسر می‌شوند. پرداخت نهایی فقط پس از ثبت سند پرداخت توسط مدیر انجام می‌شود.</p>
-      <div class="marketer-table-wrap"><table class="marketer-table"><thead><tr><th>شماره</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th><th>پیگیری</th></tr></thead><tbody>
+      <div class="marketer-table-wrap"><table class="marketer-table-layout"><thead><tr><th>شماره</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th><th>پیگیری</th></tr></thead><tbody>
       <?php foreach($withdrawals as $w): ?><tr><td>#<?= (int)$w['id'] ?></td><td><?= number_format((int)$w['amount']) ?></td><td><?= $h(['pending'=>'در انتظار بررسی','approved'=>'تأیید شده','rejected'=>'رد شده','paid'=>'پرداخت شده'][$w['status']] ?? $w['status']) ?></td><td><?= $h(to_jalali((string)$w['requested_at'], true)) ?></td><td><?= $h($w['payment_reference'] ?: $w['admin_note'] ?: '—') ?></td></tr><?php endforeach; ?>
       <?php if(!$withdrawals): ?><tr><td colspan="5">هنوز درخواست برداشتی ثبت نشده است.</td></tr><?php endif; ?>
       </tbody></table></div>
@@ -297,7 +297,7 @@ ob_start();
     <?php if ($profile['profile_type'] === 'marketer'): ?>
     <section class="marketer-panel marketer-panel--last">
       <h2>زیرمجموعه‌های مستقیم (<?= count($children) ?>)</h2>
-      <div class="marketer-table-wrap"><table class="marketer-table"><thead><tr><th>نام</th><th>موبایل</th><th>وضعیت</th></tr></thead><tbody>
+      <div class="marketer-table-wrap"><table class="marketer-table-layout"><thead><tr><th>نام</th><th>موبایل</th><th>وضعیت</th></tr></thead><tbody>
       <?php foreach($children as $child): ?><tr><td><?= $h($child['full_name']) ?></td><td dir="ltr"><?= $h($child['mobile']) ?></td><td><?= $child['profile_type'] === 'assistant' ? 'دستیار' : 'بازاریاب' ?> — <?= $h(['pending'=>'در انتظار','active'=>'فعال','suspended'=>'معلق','closed'=>'بسته'][$child['status']] ?? $child['status']) ?></td></tr><?php endforeach; ?>
       <?php if(!$children): ?><tr><td colspan="3">هنوز زیرمجموعه‌ای ثبت نشده است.</td></tr><?php endif; ?>
       </tbody></table></div>
