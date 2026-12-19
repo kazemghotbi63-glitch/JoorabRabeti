@@ -8,6 +8,7 @@ require_once __DIR__ . '/../sock-b2b/config/bootstrap.php';
 require_once ROOT_PATH . '/config/database.php';
 require_once ROOT_PATH . '/config/auth.php';
 require_once ROOT_PATH . '/app/services/InvoiceService.php';
+require_once ROOT_PATH . '/app/services/PdfStyle.php';
 
 if (!is_logged_in()) {
     header('Location: /');
@@ -432,23 +433,9 @@ try {
     /* ═══════════════════════════════════════════════════════════
        HTML نهایی
     ═══════════════════════════════════════════════════════════ */
-    $html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>
-        * { font-family: dejavusans; }
-        body { direction: rtl; font-size: 8pt; color:#1f2937; line-height:1.5; }
-        table { border-collapse: collapse; width:100%; }
-        .title-brand { font-size:14pt; font-weight:bold; color:#2a5f78; }
-        .title-sub { font-size:8pt; color:#6b7280; }
-        .title-site { font-size:8pt; color:#2a5f78; }
-        .meta-label { font-size:7.5pt; color:#6b7280; background:#f9fafb; padding:1.8mm; border:0.2mm solid #e5e7eb; }
-        .meta-value { font-size:8pt; font-weight:bold; padding:1.8mm; border:0.2mm solid #e5e7eb; }
-        .party-title { font-size:9pt; font-weight:bold; color:#2a5f78; border-bottom:0.3mm dashed #d1d5db; padding-bottom:1mm; margin-bottom:1.5mm; }
-        .party-card { border:0.2mm solid #e5e7eb; background:#f9fafb; padding:2.5mm; vertical-align:top; }
-        .section-title { font-size:9pt; font-weight:bold; color:#2a5f78; border-bottom:0.3mm solid #e5e7eb; padding-bottom:1mm; margin-bottom:2mm; }
-        .items-head th { background:#f8fafc; padding:1.8mm 1.2mm; font-size:7.5pt; text-align:right; color:#374151; border-bottom:0.3mm solid #e5e7eb; }
-        .footer { border-top:0.2mm solid #e5e7eb; padding-top:2mm; margin-top:4mm; font-size:7pt; color:#6b7280; text-align:center; }
-        .party-line { font-size:8pt; margin-bottom:0.5mm; }
-        .party-half { padding:0; vertical-align:top; }
-    </style></head><body>';
+    $html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>'
+        . PdfStyle::getInvoicePdf()
+        . '</style></head><body>';
 
     /* ─── هدر ─── */
     $html .= '<table style="border-bottom:0.6mm solid #2a5f78;padding-bottom:2mm;margin-bottom:3mm;"><tr>';
