@@ -1,0 +1,169 @@
+/* Storefront announcement bar styles. */
+.r6-announce {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 7px 48px;
+  overflow: hidden;
+  color: #fff;
+  background: #4a2c1a;
+  border-bottom: 1px solid rgba(80, 66, 36, 0.72);
+  box-shadow: 0 3px 14px rgba(104, 50, 37, 0.12);
+  box-sizing: border-box;
+}
+
+.r6-announce::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, #f3e4bd, #b99553, #f3e4bd);
+}
+
+.r6-announce-track {
+  position: relative;
+  width: min(100%, 1100px);
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.r6-announce-item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.8;
+  text-align: center;
+  text-decoration: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(7px);
+  transition: opacity .32s ease, transform .32s ease, visibility .32s;
+  pointer-events: none;
+}
+
+.r6-announce-item.is-active {
+  position: relative;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.r6-announce-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  border: 1px solid rgba(235, 213, 165, .5);
+  border-radius: 50%;
+  color: #f0d9a3;
+  font-size: 13px;
+}
+
+.r6-announce-text {
+  color: #fff;
+}
+
+.r6-announce-item:hover .r6-announce-text {
+  color: #f2dfb5;
+}
+
+.r6-announce-control {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(235, 213, 165, .25);
+  border-radius: 50%;
+  color: #f2dfb5;
+  background: rgba(255, 255, 255, .06);
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.r6-announce-control:hover {
+  background: rgba(255, 255, 255, .14);
+}
+
+.r6-announce-prev {
+  right: 12px;
+}
+
+.r6-announce-next {
+  left: 12px;
+}
+
+.r6-announce-count {
+  position: absolute;
+  left: 48px;
+  top: 50%;
+  color: rgba(245, 229, 194, .72);
+  font-size: 9px;
+  direction: ltr;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 600px) {
+  .r6-announce {
+    min-height: 42px;
+    padding: 6px 38px;
+  }
+
+  .r6-announce-item {
+    gap: 7px;
+    font-size: 10px;
+    line-height: 1.65;
+  }
+
+  .r6-announce-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+  }
+
+  .r6-announce-control {
+    width: 23px;
+    height: 23px;
+    font-size: 15px;
+  }
+
+  .r6-announce-prev {
+    right: 7px;
+  }
+
+  .r6-announce-next {
+    left: 7px;
+  }
+
+  .r6-announce-count {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r6-announce-item {
+    transition: none;
+    transform: none;
+  }
+}

@@ -24,9 +24,9 @@
   transform: translateY(0);
 }
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: none !important;
-  outline-offset: 0 !important;
-  box-shadow: none !important;
+  outline: 2px solid var(--rabeti-focus) !important;
+  outline-offset: 3px !important;
+  box-shadow: var(--rabeti-focus-ring) !important;
   border-color: var(--rabeti-focus);
 }
 :where(button, input, select, textarea) {

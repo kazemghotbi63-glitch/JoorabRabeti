@@ -232,103 +232,65 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     <link rel="apple-touch-icon" href="<?= htmlspecialchars($siteFavicon, ENT_QUOTES, 'UTF-8') ?>">
     <link rel="mask-icon" href="<?= htmlspecialchars($siteFavicon, ENT_QUOTES, 'UTF-8') ?>" color="#004f53">
 
-    <?php $assetVersion = '1021'; ?>
+    <?php
+    // CSS cache-busting is derived from the deployed file, not manually maintained counters.
+    $cssAssetUrl = static function (string $href): string {
+        $parts = parse_url($href);
+        if (!is_array($parts)) {
+            return $href;
+        }
+
+        $path = (string)($parts['path'] ?? '');
+        if (!str_starts_with($path, '/assets/css/')) {
+            return $href;
+        }
+
+        $publicRoot = defined('PUBLIC_PATH') ? PUBLIC_PATH : ROOT_PATH . '/public';
+        $filePath = rtrim($publicRoot, '/\\') . DIRECTORY_SEPARATOR . ltrim($path, '/\\');
+        clearstatcache(true, $filePath);
+        if (!is_file($filePath)) {
+            return $href;
+        }
+
+        $query = [];
+        if (!empty($parts['query'])) {
+            parse_str((string)$parts['query'], $query);
+        }
+
+        $query['v'] = (string)filemtime($filePath) . '-' . (string)filesize($filePath);
+        return $path . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+    };
+
+    // نسخه JavaScript شناور سبد خرید؛ CSS با filemtime نسخه‌بندی می‌شود.
+    $assetVersion = '1021';
+    ?>
 
     <?php if ($isProductDetailPage): ?>
-        <link rel="stylesheet" href="/assets/css/product-page.css?v=<?= $assetVersion ?>">
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/product-page.css'), ENT_QUOTES, 'UTF-8') ?>">
     <?php else: ?>
 
-        <link rel="stylesheet" href="/assets/css/core.min.css?v=<?= $assetVersion ?>">
-        <link rel="stylesheet" href="/assets/css/header-search.css?v=<?= $assetVersion ?>">
-        <link rel="stylesheet" href="/assets/css/search-autocomplete.css?v=<?= $assetVersion ?>">
-        <link rel="stylesheet" href="/assets/css/storefront-elite.css?v=<?= $assetVersion ?>">
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/core.min.css'), ENT_QUOTES, 'UTF-8') ?>">
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/header-search.css'), ENT_QUOTES, 'UTF-8') ?>">
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/search-autocomplete.css'), ENT_QUOTES, 'UTF-8') ?>">
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/storefront-elite.css'), ENT_QUOTES, 'UTF-8') ?>">
         <?php if ($showDesktopCart): ?>
-            <link rel="stylesheet" href="/assets/css/desktop-cart-float.css?v=<?= $assetVersion ?>">
+            <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/desktop-cart-float.css'), ENT_QUOTES, 'UTF-8') ?>">
             <script src="/assets/js/desktop-cart-float.js?v=<?= $assetVersion ?>" defer></script>
         <?php endif; ?>
         <?php
         // لود CSS اختصاصی صفحه تماس و درباره ما (فقط در همین دو صفحه)
         $__currentPage = basename($_SERVER['PHP_SELF'] ?? '');
         if (in_array($__currentPage, ['contact.php', 'about.php'], true)): ?>
-            <link rel="stylesheet" href="/assets/css/contact-about.css?v=<?= $assetVersion ?>">
+            <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/contact-about.css'), ENT_QUOTES, 'UTF-8') ?>">
         <?php endif; ?>
-        <?php foreach (($pageCss ?? []) as $pc): ?>
-            <link rel="stylesheet" href="<?= htmlspecialchars($pc, ENT_QUOTES, 'UTF-8') ?>">
-        <?php endforeach; ?>
+    <?php endif; ?>
 
-        <style
-            id="r6-header-account-refinement">
-            .r6-header-account {
-                display: inline-flex !important;
-                align-items: center;
-                gap: 9px;
-                white-space: nowrap;
-            }
+    <?php foreach (($pageCss ?? []) as $pc): ?>
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl((string)$pc), ENT_QUOTES, 'UTF-8') ?>">
+    <?php endforeach; ?>
 
-            .r6-header-account .header-account-name {
-                display: inline-flex;
-                align-items: center;
-                color: inherit;
-                text-decoration: none;
-                font-weight: 700;
-                cursor: pointer;
-                transition: color .18s ease;
-            }
-
-            .r6-header-account .header-account-name:hover {
-                color: #9a6a43;
-            }
-
-            .r6-header-logout {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 4px;
-                min-width: 46px;
-                height: 29px;
-                padding: 0 8px;
-                box-sizing: border-box;
-                border: 1px solid rgba(154, 106, 67, .22);
-                border-radius: 8px;
-                background: #f8f3ec;
-                color: #80583e;
-                font-size: 11px;
-                font-weight: 600;
-                line-height: 1;
-                text-decoration: none;
-                transition: background .18s ease, border-color .18s ease, color .18s ease;
-            }
-
-            .r6-header-logout:hover {
-                background: #efe4d7;
-                border-color: rgba(154, 106, 67, .42);
-                color: #5f3d2c;
-            }
-
-            .r6-header-logout svg {
-                display: block;
-                width: 13px;
-                height: 13px;
-                fill: none;
-                stroke: currentColor;
-                stroke-width: 1.8;
-                stroke-linecap: round;
-                stroke-linejoin: round;
-            }
-
-            @media (max-width: 760px) {
-                .r6-header-account {
-                    gap: 6px;
-                }
-
-                .r6-header-logout {
-                    min-width: 42px;
-                    height: 27px;
-                    padding: 0 6px;
-                    font-size: 10px;
-                }
-            }
-        </style>
+    <?php if (!$isProductDetailPage): ?>
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/header-refinements.css'), ENT_QUOTES, 'UTF-8') ?>">
     <?php endif; ?>
 
     <?php
@@ -348,176 +310,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     ?>
 
     <?php if (!$isProductDetailPage): ?>
-        <style>
-            .r6-announce {
-                position: relative;
-                z-index: 30;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                min-height: 43px;
-                padding: 7px 48px;
-                overflow: hidden;
-                color: #fff;
-                background: #4a2c1a;
-                border-bottom: 1px solid rgba(80, 66, 36, 0.72);
-                box-shadow: 0 3px 14px rgba(104, 50, 37, 0.12);
-                box-sizing: border-box;
-            }
-
-            .r6-announce::before {
-                content: "";
-                position: absolute;
-                inset: 0 auto 0 0;
-                width: 3px;
-                background: linear-gradient(180deg, #f3e4bd, #b99553, #f3e4bd);
-            }
-
-            .r6-announce-track {
-                position: relative;
-                width: min(100%, 1100px);
-                min-height: 26px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-
-            .r6-announce-item {
-                position: absolute;
-                inset: 0;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 10px;
-                width: 100%;
-                color: #fff;
-                font-size: 12px;
-                font-weight: 700;
-                line-height: 1.8;
-                text-align: center;
-                text-decoration: none;
-                opacity: 0;
-                visibility: hidden;
-                transform: translateY(7px);
-                transition: opacity .32s ease, transform .32s ease, visibility .32s;
-                pointer-events: none;
-            }
-
-            .r6-announce-item.is-active {
-                position: relative;
-                opacity: 1;
-                visibility: visible;
-                transform: translateY(0);
-                pointer-events: auto;
-            }
-
-            .r6-announce-icon {
-                flex: 0 0 auto;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                width: 23px;
-                height: 23px;
-                border: 1px solid rgba(235, 213, 165, .5);
-                border-radius: 50%;
-                color: #f0d9a3;
-                font-size: 13px;
-            }
-
-            .r6-announce-text {
-                color: #fff;
-            }
-
-            .r6-announce-item:hover .r6-announce-text {
-                color: #f2dfb5;
-            }
-
-            .r6-announce-control {
-                position: absolute;
-                top: 50%;
-                z-index: 2;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                width: 26px;
-                height: 26px;
-                padding: 0;
-                border: 1px solid rgba(235, 213, 165, .25);
-                border-radius: 50%;
-                color: #f2dfb5;
-                background: rgba(255, 255, 255, .06);
-                font: inherit;
-                font-size: 17px;
-                cursor: pointer;
-                transform: translateY(-50%);
-            }
-
-            .r6-announce-control:hover {
-                background: rgba(255, 255, 255, .14);
-            }
-
-            .r6-announce-prev {
-                right: 12px;
-            }
-
-            .r6-announce-next {
-                left: 12px;
-            }
-
-            .r6-announce-count {
-                position: absolute;
-                left: 48px;
-                top: 50%;
-                color: rgba(245, 229, 194, .72);
-                font-size: 9px;
-                direction: ltr;
-                transform: translateY(-50%);
-            }
-
-            @media (max-width: 600px) {
-                .r6-announce {
-                    min-height: 42px;
-                    padding: 6px 38px;
-                }
-
-                .r6-announce-item {
-                    gap: 7px;
-                    font-size: 10px;
-                    line-height: 1.65;
-                }
-
-                .r6-announce-icon {
-                    width: 20px;
-                    height: 20px;
-                    font-size: 11px;
-                }
-
-                .r6-announce-control {
-                    width: 23px;
-                    height: 23px;
-                    font-size: 15px;
-                }
-
-                .r6-announce-prev {
-                    right: 7px;
-                }
-
-                .r6-announce-next {
-                    left: 7px;
-                }
-
-                .r6-announce-count {
-                    display: none;
-                }
-            }
-
-            @media (prefers-reduced-motion: reduce) {
-                .r6-announce-item {
-                    transition: none;
-                    transform: none;
-                }
-            }
-        </style>
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/announcement.css'), ENT_QUOTES, 'UTF-8') ?>">
     <?php endif; ?>
 </head>
 
