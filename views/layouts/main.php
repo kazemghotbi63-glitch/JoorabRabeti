@@ -298,6 +298,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     <?php foreach (($pageCss ?? []) as $pc): ?>
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl((string)$pc), ENT_QUOTES, 'UTF-8') ?>">
     <?php endforeach; ?>
+    <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/inline-utilities.css'), ENT_QUOTES, 'UTF-8') ?>">
 
 
 

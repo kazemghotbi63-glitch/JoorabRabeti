@@ -167,6 +167,7 @@ $pageTitle = 'پیش‌فاکتور | رابطی';
     <link rel="stylesheet" href="/assets/css/fonts.css?v=<?= filemtime(__DIR__ . '/assets/css/fonts.css') ?>">
     <link rel="stylesheet" href="/assets/css/design-tokens.css?v=<?= filemtime(__DIR__ . '/assets/css/design-tokens.css') ?>">
     <link rel="stylesheet" href="/assets/css/invoice-preview.css?v=<?= filemtime(__DIR__ . '/assets/css/invoice-preview.css') ?>">
+    <link rel="stylesheet" href="/assets/css/inline-utilities.css?v=<?= filemtime(__DIR__ . '/assets/css/inline-utilities.css') ?>">
     <script src="/assets/js/jalali.js"></script>
     
 </head>

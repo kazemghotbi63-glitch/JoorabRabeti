@@ -172,6 +172,7 @@ if (!$invoice) {
         <link rel="stylesheet" href="/assets/css/fonts.css?v=<?= filemtime(__DIR__ . '/assets/css/fonts.css') ?>">
         <link rel="stylesheet" href="/assets/css/design-tokens.css?v=<?= filemtime(__DIR__ . '/assets/css/design-tokens.css') ?>">
         <link rel="stylesheet" href="/assets/css/invoice-print.css?v=<?= filemtime(__DIR__ . '/assets/css/invoice-print.css') ?>">
+        <link rel="stylesheet" href="/assets/css/inline-utilities.css?v=<?= filemtime(__DIR__ . '/assets/css/inline-utilities.css') ?>">
     </head>
 
     <body class="invoice-page invoice-error-page">
@@ -313,6 +314,7 @@ header('X-Robots-Tag: noindex, nofollow, noarchive');
     <link rel="stylesheet" href="/assets/css/fonts.css?v=<?= filemtime(__DIR__ . '/assets/css/fonts.css') ?>">
     <link rel="stylesheet" href="/assets/css/design-tokens.css?v=<?= filemtime(__DIR__ . '/assets/css/design-tokens.css') ?>">
     <link rel="stylesheet" href="/assets/css/invoice-print.css?v=<?= filemtime(__DIR__ . '/assets/css/invoice-print.css') ?>">
+        <link rel="stylesheet" href="/assets/css/inline-utilities.css?v=<?= filemtime(__DIR__ . '/assets/css/inline-utilities.css') ?>">
 
     
 </head>

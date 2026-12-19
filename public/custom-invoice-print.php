@@ -149,6 +149,7 @@ $docTitle = $isFinal ? 'فاکتور فروش (نهایی)' : 'پیش‌فاکت
 <link rel="stylesheet" href="/assets/css/custom-invoice-print.css?v=<?= filemtime(__DIR__ . '/assets/css/custom-invoice-print.css') ?>">
 <title><?= $h($docTitle) ?> — <?= $h((string)$invoiceNo) ?></title>
 
+<link rel="stylesheet" href="/assets/css/inline-utilities.css?v=<?= filemtime(__DIR__ . '/assets/css/inline-utilities.css') ?>">
 </head>
 <body class="<?= $isFinal ? 'doc-final' : 'doc-quotation' ?>">
 

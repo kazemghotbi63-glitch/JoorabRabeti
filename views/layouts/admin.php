@@ -386,6 +386,8 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
         <?php endif; ?>
     <?php endforeach; ?>
 
+    <link rel="stylesheet" href="<?= htmlspecialchars($adminCssAssetUrl('/assets/css/inline-utilities.css'), ENT_QUOTES, 'UTF-8') ?>">
+
     <?php if (!empty($pageStyles)): ?>
         <!-- سازگاری موقت با صفحات قدیمی؛ مهاجرت به pageCss در حال انجام است. -->
         <!-- استایل‌های اختصاصی صفحه -->
