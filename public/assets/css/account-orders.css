@@ -1021,3 +1021,267 @@
         animation-duration: .01ms !important;
     }
 }
+
+/* Reorder notice and smart restock recommendation cards. */
+.rbt-reorder-alert {
+    display: block;
+    margin: 12px 0;
+    padding: 12px;
+    border-radius: 8px;
+}
+.rbt-restock-panel {
+    margin: 18px 0 24px;
+    padding: 18px;
+    border: 1px solid #e8dfce;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fffdf8, #f8f3e8);
+}
+.rbt-restock-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.rbt-restock-title {
+    margin: 0 0 5px;
+    font-size: 17px;
+    color: #25343a;
+}
+.rbt-restock-description {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.9;
+    color: #7b766b;
+}
+.rbt-restock-badge {
+    font-size: 10px;
+    color: #9b7a42;
+    border: 1px solid #e4d3b1;
+    border-radius: 30px;
+    padding: 5px 10px;
+}
+.rbt-restock-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 10px;
+}
+.rbt-restock-card {
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #eee6d8;
+    border-radius: 12px;
+    background: #fff;
+}
+.rbt-restock-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #26363d;
+    margin-bottom: 7px;
+}
+.rbt-restock-meta {
+    font-size: 10.5px;
+    line-height: 2;
+    color: #777;
+}
+.rbt-restock-timing {
+    font-size: 11px;
+    font-weight: 700;
+    color: #8b6a35;
+    margin: 5px 0 9px;
+}
+.rbt-restock-quantity {
+    font-size: 10.5px;
+    color: #59656a;
+    margin-bottom: 10px;
+}
+.rbt-restock-stock {
+    display: block;
+    color: #929292;
+}
+.rbt-restock-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 9px;
+    background: #20333b;
+    color: #f5dfb3;
+    font-size: 11px;
+    font-weight: 700;
+}
+.rbt-restock-note {
+    margin: 12px 0 0;
+    font-size: 10px;
+    line-height: 1.8;
+    color: #8a857a;
+}
+
+/* Refund request and destination details. */
+.rbt-refund-status {
+    flex-basis: 100%;
+    padding: 12px 14px;
+    border: 1px solid #e6e9ef;
+    border-radius: 12px;
+    background: #fafbfc;
+}
+.rbt-refund-status-detail {
+    display: block;
+    margin-top: 5px;
+    font-size: 13px;
+    color: #596579;
+}
+.rbt-refund-request {
+    flex-basis: 100%;
+    border: 1px solid #e6e9ef;
+    border-radius: 14px;
+    padding: 14px;
+    background: #fff;
+}
+.rbt-refund-summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: #7a5415;
+}
+.rbt-refund-description {
+    font-size: 13px;
+    line-height: 1.9;
+    color: #64748b;
+    margin: 10px 0;
+}
+.rbt-refund-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+}
+.rbt-refund-warning {
+    grid-column: 1 / -1;
+    background: #fff8e8;
+    border: 1px solid #f0dfb8;
+    border-radius: 11px;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 2;
+    color: #70531e;
+}
+.rbt-refund-full-row {
+    grid-column: 1 / -1;
+}
+.rbt-refund-method-title {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+.rbt-refund-methods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.rbt-refund-method-option {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+.rbt-refund-field {
+    display: grid;
+    gap: 5px;
+    font-size: 13px;
+}
+.rbt-refund-field--full {
+    grid-column: 1 / -1;
+}
+.rbt-refund-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d8dee8;
+    border-radius: 9px;
+}
+.rbt-refund-fields {
+    display: contents;
+}
+.rbt-refund-fields--hidden {
+    display: none;
+}
+.rbt-iban-entry {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    direction: ltr;
+    border: 1px solid #d8dee8;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #fff;
+}
+.rbt-iban-prefix {
+    padding: 10px 12px;
+    background: #f1f5f9;
+    border-right: 1px solid #d8dee8;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #334155;
+}
+.rbt-iban-input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px;
+    border: 0;
+    outline: none;
+    letter-spacing: 1px;
+}
+.rbt-refund-hint {
+    color: #64748b;
+    line-height: 1.8;
+}
+.rbt-iban-status {
+    display: block;
+    min-height: 20px;
+    color: #64748b;
+    font-size: 11px;
+}
+.rbt-refund-fields--cash {
+    display: none;
+    grid-column: 1 / -1;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 12px;
+    line-height: 1.9;
+    color: #166534;
+}
+.rbt-refund-declaration-box {
+    grid-column: 1 / -1;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 2;
+    color: #475569;
+}
+.rbt-refund-declaration {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 8px;
+    font-weight: 700;
+}
+.rbt-refund-checkbox {
+    margin-top: 5px;
+}
+.rbt-refund-submit {
+    grid-column: 1 / -1;
+    justify-content: center;
+}
+.rbt-cancel-dialog-icon--edit {
+    background: #eaf1f5;
+    color: #2c5d78;
+}

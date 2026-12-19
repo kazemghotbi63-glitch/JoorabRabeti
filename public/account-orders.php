@@ -647,7 +647,7 @@ ob_start();
     <?php endif; ?>
     <?php if (!empty($_SESSION['reorder_report'])): $reorderNotice = $_SESSION['reorder_report'];
         unset($_SESSION['reorder_report']); ?>
-        <div class="form-alert <?= !empty($reorderNotice['error']) ? 'error' : 'success' ?>" style="display:block;margin:12px 0;padding:12px;border-radius:8px;">
+        <div class="form-alert rbt-reorder-alert <?= !empty($reorderNotice['error']) ? 'error' : 'success' ?>">
             <?php if (!empty($reorderNotice['error'])): ?>
                 <?= $h($reorderNotice['message'] ?? 'تکرار سفارش انجام نشد.') ?>
             <?php else: ?>
@@ -668,32 +668,32 @@ ob_start();
     <?php endif; ?>
 
     <?php if ($restockSuggestions): ?>
-        <section aria-labelledby="rbt-restock-title" style="margin:18px 0 24px;padding:18px;border:1px solid #e8dfce;border-radius:16px;background:linear-gradient(135deg,#fffdf8,#f8f3e8);">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <section class="rbt-restock-panel" aria-labelledby="rbt-restock-title">
+            <div class="rbt-restock-head">
                 <div>
-                    <h2 id="rbt-restock-title" style="margin:0 0 5px;font-size:17px;color:#25343a;">پیشنهاد هوشمند شارژ مجدد</h2>
-                    <p style="margin:0;font-size:11.5px;line-height:1.9;color:#7b766b;">بر اساس سفارش‌های تحویل‌شده ۱۲ ماه اخیر؛ فقط کالاهای فعال با موجودی کافی نمایش داده می‌شوند.</p>
+                    <h2 id="rbt-restock-title" class="rbt-restock-title">پیشنهاد هوشمند شارژ مجدد</h2>
+                    <p class="rbt-restock-description">بر اساس سفارش‌های تحویل‌شده ۱۲ ماه اخیر؛ فقط کالاهای فعال با موجودی کافی نمایش داده می‌شوند.</p>
                 </div>
-                <span style="font-size:10px;color:#9b7a42;border:1px solid #e4d3b1;border-radius:30px;padding:5px 10px;">پیشنهاد، نه سفارش خودکار</span>
+                <span class="rbt-restock-badge">پیشنهاد، نه سفارش خودکار</span>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;">
+            <div class="rbt-restock-grid">
                 <?php foreach ($restockSuggestions as $suggestion): ?>
-                    <article style="min-width:0;padding:13px;border:1px solid #eee6d8;border-radius:12px;background:#fff;">
-                        <div style="font-size:13px;font-weight:700;color:#26363d;margin-bottom:7px;"><?= $h($suggestion['name']) ?></div>
-                        <div style="font-size:10.5px;line-height:2;color:#777;">
+                    <article class="rbt-restock-card">
+                        <div class="rbt-restock-name"><?= $h($suggestion['name']) ?></div>
+                        <div class="rbt-restock-meta">
                             <?= number_format((int)$suggestion['order_count']) ?> سفارش تحویل‌شده
                             · میانگین فاصله <?= number_format((int)$suggestion['interval_days']) ?> روز
                         </div>
-                        <div style="font-size:11px;font-weight:700;color:#8b6a35;margin:5px 0 9px;"><?= $h($suggestion['timing']) ?></div>
-                        <div style="font-size:10.5px;color:#59656a;margin-bottom:10px;">
+                        <div class="rbt-restock-timing"><?= $h($suggestion['timing']) ?></div>
+                        <div class="rbt-restock-quantity">
                             مقدار پیشنهادی برای بررسی: <?= number_format((int)$suggestion['suggested_qty']) ?> <?= $h($suggestion['unit'] ?? 'واحد') ?>
-                            <span style="display:block;color:#929292;">موجودی قابل سفارش فعلی: <?= number_format((int)$suggestion['qty_available']) ?></span>
+                            <span class="rbt-restock-stock">موجودی قابل سفارش فعلی: <?= number_format((int)$suggestion['qty_available']) ?></span>
                         </div>
-                        <a href="/product/<?= rawurlencode((string)$suggestion['slug']) ?>" style="display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border-radius:9px;background:#20333b;color:#f5dfb3;font-size:11px;font-weight:700;">مشاهده و بررسی کالا</a>
+                        <a href="/product/<?= rawurlencode((string)$suggestion['slug']) ?>" class="rbt-restock-link">مشاهده و بررسی کالا</a>
                     </article>
                 <?php endforeach; ?>
             </div>
-            <p style="margin:12px 0 0;font-size:10px;line-height:1.8;color:#8a857a;">این برآورد از فاصله سفارش‌های قبلی و موجودی فعلی ساخته شده و تضمین‌کننده زمان نیاز یا موجودی هنگام خرید نیست. قیمت و شرایط نهایی فقط در سبد خرید و هنگام ثبت سفارش محاسبه می‌شود.</p>
+            <p class="rbt-restock-note">این برآورد از فاصله سفارش‌های قبلی و موجودی فعلی ساخته شده و تضمین‌کننده زمان نیاز یا موجودی هنگام خرید نیست. قیمت و شرایط نهایی فقط در سبد خرید و هنگام ثبت سفارش محاسبه می‌شود.</p>
         </section>
     <?php endif; ?>
 
@@ -895,9 +895,9 @@ ob_start();
                         <?php elseif ($isCancelled): ?>
                             <span class="rbt-btn rbt-btn-disabled">این سفارش لغو شده است</span>
                             <?php if ($refundRequest): ?>
-                                <div class="rbt-refund-status" style="flex-basis:100%;padding:12px 14px;border:1px solid #e6e9ef;border-radius:12px;background:#fafbfc;">
+                                <div class="rbt-refund-status">
                                     <strong>درخواست استرداد: <?= $h($refundRequest['request_number']) ?></strong>
-                                    <span style="display:block;margin-top:5px;font-size:13px;color:#596579;">
+                                    <span class="rbt-refund-status-detail">
                                         وضعیت:
                                         <?= $h([
                                             'pending' => 'در انتظار بررسی حسابداری',
@@ -914,79 +914,79 @@ ob_start();
                                 </div>
                             <?php endif; ?>
                             <?php if ($canRequestRefund): ?>
-                                <details class="rbt-refund-request" style="flex-basis:100%;border:1px solid #e6e9ef;border-radius:14px;padding:14px;background:#fff;">
-                                    <summary style="cursor:pointer;font-weight:700;color:#7a5415;">درخواست بازگشت وجه این سفارش</summary>
-                                    <p style="font-size:13px;line-height:1.9;color:#64748b;margin:10px 0;">
+                                <details class="rbt-refund-request">
+                                    <summary class="rbt-refund-summary">درخواست بازگشت وجه این سفارش</summary>
+                                    <p class="rbt-refund-description">
                                         چون سفارش لغو شده و پرداخت تأییدشده دارد، می‌توانید درخواست بازگشت وجه ثبت کنید.
                                         مبلغ نهایی پس از تطبیق سوابق مالی توسط حسابداری مشخص می‌شود.
                                     </p>
-                                    <form method="post" action="/account-orders" class="rbt-refund-form" data-refund-form style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
+                                    <form method="post" action="/account-orders" class="rbt-refund-form" data-refund-form>
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="request_refund">
                                         <input type="hidden" name="order_id" value="<?= (int)$o['id'] ?>">
                                         <input type="hidden" name="back_query" value="<?= $h($backQuery) ?>">
 
-                                        <div style="grid-column:1/-1;background:#fff8e8;border:1px solid #f0dfb8;border-radius:11px;padding:12px;font-size:12px;line-height:2;color:#70531e;">
+                                        <div class="rbt-refund-warning">
                                             <strong>نکته مهم درباره مقصد بازگشت وجه</strong><br>
                                             اگر بازگشت وجه بانکی می‌خواهید، شماره کارت یا شبای <strong>همان حسابی</strong> را وارد کنید که خرید را با آن پرداخت کرده‌اید. اگر مبلغ خرید را نقدی پرداخت کرده‌اید و می‌خواهید حضوری دریافت کنید، گزینه «دریافت نقدی حضوری» را انتخاب کنید.
                                         </div>
 
-                                        <div style="grid-column:1/-1;">
-                                            <strong style="display:block;margin-bottom:8px;font-size:13px;">روش دریافت وجه را انتخاب کنید</strong>
-                                            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                                                <label class="rbt-refund-method-option" style="display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;font-size:12px;cursor:pointer;"><input type="radio" name="refund_method" value="sheba" checked> واریز به شبا</label>
-                                                <label class="rbt-refund-method-option" style="display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;font-size:12px;cursor:pointer;"><input type="radio" name="refund_method" value="card_to_card"> کارت به کارت</label>
-                                                <label class="rbt-refund-method-option" style="display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;font-size:12px;cursor:pointer;"><input type="radio" name="refund_method" value="cash"> دریافت نقدی حضوری</label>
+                                        <div class="rbt-refund-full-row">
+                                            <strong class="rbt-refund-method-title">روش دریافت وجه را انتخاب کنید</strong>
+                                            <div class="rbt-refund-methods">
+                                                <label class="rbt-refund-method-option"><input type="radio" name="refund_method" value="sheba" checked> واریز به شبا</label>
+                                                <label class="rbt-refund-method-option"><input type="radio" name="refund_method" value="card_to_card"> کارت به کارت</label>
+                                                <label class="rbt-refund-method-option"><input type="radio" name="refund_method" value="cash"> دریافت نقدی حضوری</label>
                                             </div>
                                         </div>
 
-                                        <label style="display:grid;gap:5px;font-size:13px;">نام صاحب حساب / دریافت‌کننده وجه
-                                            <input required maxlength="100" name="account_holder" autocomplete="name" placeholder="نام و نام خانوادگی" style="width:100%;padding:10px;border:1px solid #d8dee8;border-radius:9px;">
+                                        <label class="rbt-refund-field">نام صاحب حساب / دریافت‌کننده وجه
+                                            <input required maxlength="100" name="account_holder" autocomplete="name" placeholder="نام و نام خانوادگی" class="rbt-refund-input">
                                         </label>
 
-                                        <div data-refund-fields="sheba" style="display:contents;">
-                                            <label style="display:grid;gap:5px;font-size:13px;">شماره شبا
-                                                <div class="rbt-iban-entry" style="display:flex;align-items:center;gap:0;direction:ltr;border:1px solid #d8dee8;border-radius:9px;overflow:hidden;background:#fff;">
-                                                    <span aria-hidden="true" style="padding:10px 12px;background:#f1f5f9;border-right:1px solid #d8dee8;font-weight:800;letter-spacing:1px;color:#334155;">IR</span>
-                                                    <input name="iban" inputmode="numeric" dir="ltr" maxlength="29" autocomplete="off" placeholder="0000 0000 0000 0000 0000 0000" aria-label="۲۴ رقم شماره شبا پس از IR" style="flex:1;min-width:0;padding:10px;border:0;outline:none;letter-spacing:1px;">
+                                        <div data-refund-fields="sheba" class="rbt-refund-fields">
+                                            <label class="rbt-refund-field">شماره شبا
+                                                <div class="rbt-iban-entry">
+                                                    <span aria-hidden="true" class="rbt-iban-prefix">IR</span>
+                                                    <input name="iban" inputmode="numeric" dir="ltr" maxlength="29" autocomplete="off" placeholder="0000 0000 0000 0000 0000 0000" aria-label="۲۴ رقم شماره شبا پس از IR" class="rbt-iban-input">
                                                 </div>
-                                                <small style="color:#64748b;line-height:1.8;">۲۴ رقم شبا را وارد کنید؛ IR ثابت است. فاصله‌ها خودکار درج می‌شوند. شماره حساب یا شماره کارت جایگزین شبا نیست.</small>
-                                                <small data-iban-status aria-live="polite" style="display:block;min-height:20px;color:#64748b;font-size:11px;"></small>
+                                                <small class="rbt-refund-hint">۲۴ رقم شبا را وارد کنید؛ IR ثابت است. فاصله‌ها خودکار درج می‌شوند. شماره حساب یا شماره کارت جایگزین شبا نیست.</small>
+                                                <small data-iban-status aria-live="polite" class="rbt-iban-status"></small>
                                             </label>
                                         </div>
 
-                                        <div data-refund-fields="card_to_card" style="display:none;">
-                                            <label style="display:grid;gap:5px;font-size:13px;">شماره کارت ۱۶ رقمی
-                                                <input name="card_number" inputmode="numeric" dir="ltr" maxlength="23" autocomplete="off" placeholder="0000 - 0000 - 0000 - 0000" disabled style="width:100%;padding:10px;border:1px solid #d8dee8;border-radius:9px;">
+                                        <div data-refund-fields="card_to_card" class="rbt-refund-fields rbt-refund-fields--hidden">
+                                            <label class="rbt-refund-field">شماره کارت ۱۶ رقمی
+                                                <input name="card_number" inputmode="numeric" dir="ltr" maxlength="23" autocomplete="off" placeholder="0000 - 0000 - 0000 - 0000" disabled class="rbt-refund-input">
                                             </label>
                                         </div>
 
-                                        <div data-refund-fields="bank" style="display:contents;">
-                                            <label style="display:grid;gap:5px;font-size:13px;">نام بانک (اختیاری)
-                                                <input name="bank_name" maxlength="60" placeholder="نام بانک" style="width:100%;padding:10px;border:1px solid #d8dee8;border-radius:9px;">
+                                        <div data-refund-fields="bank" class="rbt-refund-fields">
+                                            <label class="rbt-refund-field">نام بانک (اختیاری)
+                                                <input name="bank_name" maxlength="60" placeholder="نام بانک" class="rbt-refund-input">
                                             </label>
-                                            <label style="display:grid;gap:5px;font-size:13px;">شماره حساب (اختیاری)
-                                                <input name="account_number" maxlength="30" inputmode="numeric" dir="ltr" placeholder="شماره حساب" style="width:100%;padding:10px;border:1px solid #d8dee8;border-radius:9px;">
+                                            <label class="rbt-refund-field">شماره حساب (اختیاری)
+                                                <input name="account_number" maxlength="30" inputmode="numeric" dir="ltr" placeholder="شماره حساب" class="rbt-refund-input">
                                             </label>
                                         </div>
 
-                                        <div data-refund-fields="cash" style="display:none;grid-column:1/-1;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:11px;font-size:12px;line-height:1.9;color:#166534;">
+                                        <div data-refund-fields="cash" class="rbt-refund-fields rbt-refund-fields--cash">
                                             دریافت وجه به‌صورت نقدی و حضوری درخواست می‌شود. زمان و محل تحویل پس از بررسی درخواست توسط واحد مالی با شما هماهنگ خواهد شد.
                                         </div>
 
-                                        <label style="display:grid;gap:5px;font-size:13px;grid-column:1/-1;">توضیح درخواست (اختیاری)
-                                            <textarea name="reason" maxlength="2000" rows="2" placeholder="در صورت نیاز توضیحی بنویسید" style="width:100%;padding:10px;border:1px solid #d8dee8;border-radius:9px;"></textarea>
+                                        <label class="rbt-refund-field rbt-refund-field--full">توضیح درخواست (اختیاری)
+                                            <textarea name="reason" maxlength="2000" rows="2" placeholder="در صورت نیاز توضیحی بنویسید" class="rbt-refund-input"></textarea>
                                         </label>
 
-                                        <div style="grid-column:1/-1;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:12px;line-height:2;color:#475569;">
+                                        <div class="rbt-refund-declaration-box">
                                             <strong>اقرارنامه و رضایت مشتری — نسخه ۱.۱</strong><br>
                                             با ثبت این درخواست، اعلام می‌کنم لغو سفارش به درخواست خودم انجام شده و تقاضای بازگشت وجه تأییدشده را دارم. در روش بانکی، اطلاعات مقصد متعلق به همان حسابی است که خرید با آن پرداخت شده است؛ در روش نقدی، درخواست تحویل حضوری وجه را دارم. مبلغ نهایی پس از بررسی حسابداری تعیین می‌شود و ثبت درخواست به‌معنای انتقال یا تحویل وجه نیست. تسویه فقط پس از انجام و تأیید مالی قطعی خواهد بود.
-                                            <label style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-weight:700;">
-                                                <input type="checkbox" name="declaration_accept" value="1" required style="margin-top:5px;">
+                                            <label class="rbt-refund-declaration">
+                                                <input type="checkbox" name="declaration_accept" value="1" required class="rbt-refund-checkbox">
                                                 متن اقرارنامه را خواندم و با آگاهی تأیید می‌کنم.
                                             </label>
                                         </div>
-                                        <button type="submit" class="rbt-btn rbt-btn-gold" style="grid-column:1/-1;justify-content:center;">ثبت درخواست استرداد وجه</button>
+                                        <button type="submit" class="rbt-btn rbt-btn-gold rbt-refund-submit">ثبت درخواست استرداد وجه</button>
                                     </form>
                                     <script>
                                         (function() {
@@ -1261,7 +1261,7 @@ ob_start();
 </dialog>
 
 <dialog class="rbt-cancel-dialog" id="rbtEditDialog" aria-labelledby="rbtEditTitle">
-    <div class="rbt-cancel-dialog-icon" aria-hidden="true" style="background:#eaf1f5;color:#2c5d78;">✎</div>
+    <div class="rbt-cancel-dialog-icon rbt-cancel-dialog-icon--edit" aria-hidden="true">✎</div>
     <h2 id="rbtEditTitle">ویرایش سفارش</h2>
     <p>
         به صفحه ویرایش سبد سفارش منتقل می‌شوید. می‌توانید تعداد اقلام را تغییر دهید،
