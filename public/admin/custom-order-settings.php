@@ -231,7 +231,7 @@ ob_start();
                                     <?php if ($s['setting_hint']): ?><p class="hint"><?= $h($s['setting_hint']) ?></p><?php endif; ?>
 
                                 <?php elseif ($s['setting_type'] === 'json'): ?>
-                                    <textarea name="settings[<?= $h($s['setting_key']) ?>]" dir="ltr" style="font-family:monospace;font-size:12px;"><?= $h($s['setting_value']) ?></textarea>
+                                    <textarea name="settings[<?= $h($s['setting_key']) ?>]" dir="ltr"><?= $h($s['setting_value']) ?></textarea>
                                     <?php if ($s['setting_hint']): ?><p class="hint"><?= $h($s['setting_hint']) ?> — فرمت JSON</p><?php endif; ?>
 
                                 <?php elseif ($s['setting_type'] === 'int'): ?>
@@ -249,7 +249,7 @@ ob_start();
                             </div>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <p style="color:#9ca3af;text-align:center;padding:30px;">تنظیماتی در این گروه وجود ندارد.</p>
+                        <p class="rbt-u-c-9ca3af-ta-center-p-30px-1mbuoq4">تنظیماتی در این گروه وجود ندارد.</p>
                     <?php endif; ?>
                 </div>
             <?php endforeach; ?>

@@ -227,7 +227,7 @@ ob_start();
         </section>
         <section class="bp-card">
           <h2>آدرس صفحه</h2>
-          <div dir="ltr" style="font-size:12px;word-break:break-all;color:#17666b">https://joorabrabeti.ir/brands/<?= $h($profile['slug']) ?></div>
+          <div class="rbt-u-fs-12px-wordbreak-break-all-c-17666b-1ds97m" dir="ltr">https://joorabrabeti.ir/brands/<?= $h($profile['slug']) ?></div>
           <a class="bp-link" href="/brands/<?= $h($profile['slug']) ?>" target="_blank" rel="noopener">مشاهده صفحه در سایت ↗</a>
         </section>
       </aside>

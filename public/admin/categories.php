@@ -350,7 +350,7 @@ ob_start();
         <div class="cat-section-body">
 
             <?php if (empty($rootCategories)): ?>
-                <div style="text-align:center;padding:30px 20px;color:var(--admin-text-muted);font-size:.88rem;">
+                <div class="rbt-u-ta-center-p-30px-20px-c-var-admin--orr8c9">
                     هنوز هیچ دستهٔ اصلی ثبت نشده است.<br>
                     از فرم زیر اولین دستهٔ اصلی (مثلاً «مردانه»، «زنانه»، «بچگانه») را اضافه کنید.
                 </div>
@@ -399,7 +399,7 @@ ob_start();
                                     class="btn btn-add-sub cat-add-sub-btn"
                                     data-parent-id="<?= $rootId ?>"
                                     data-parent-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
-                                    style="padding:8px 12px;font-size:.78rem;">
+                                   >
                                     + افزودن زیرمجموعه
                                 </button>
 
@@ -456,8 +456,8 @@ ob_start();
             <?php endif; ?>
 
             <!-- فرم افزودن دستهٔ اصلی (بدون فیلد والد) -->
-            <div style="margin-top:22px;padding:16px 18px;background:var(--admin-surface-soft);border:1px solid var(--admin-border);border-radius:var(--admin-radius-md);">
-                <h3 style="font-size:.85rem;color:var(--admin-primary-dark);margin:0 0 12px;font-weight:700;">
+            <div class="rbt-u-mt-22px-p-16px-18px-bg-var-admin--1wm1z7l">
+                <h3 class="rbt-u-fs-85rem-c-var-admin--m-0-0-12px-v3xe94">
                     ➕ افزودن دستهٔ اصلی جدید
                 </h3>
 
@@ -474,17 +474,17 @@ ob_start();
 
                     <div>
                         <label class="pf-field-label">ایموجی</label>
-                        <input type="text" name="icon" placeholder="🧦" style="text-align:center;font-size:1.1rem;">
+                        <input class="rbt-u-ta-center-fs-1-1rem-1xhu881" type="text" name="icon" placeholder="🧦">
                     </div>
 
                     <div>
                         <label class="pf-field-label">عکس (اختیاری)</label>
-                        <input type="file" name="icon_img" accept="image/jpeg,image/png,image/webp" style="font-size:.72rem;">
+                        <input class="rbt-u-fs-72rem-4cvx2l" type="file" name="icon_img" accept="image/jpeg,image/png,image/webp">
                     </div>
 
                     <div>
                         <label class="pf-field-label">ترتیب</label>
-                        <input type="number" name="sort_order" value="99" min="0" style="text-align:center;">
+                        <input class="rbt-u-ta-center-1txto41" type="number" name="sort_order" value="99" min="0">
                     </div>
 
                     <button type="submit" class="btn btn-orange cat-add-submit" style="padding:11px 22px;font-size:.82rem;height:40px;">
@@ -518,7 +518,7 @@ ob_start();
         <div class="cat-section-body">
 
             <?php if (empty($rootCategories)): ?>
-                <div style="text-align:center;padding:20px;color:var(--admin-text-muted);font-size:.85rem;">
+                <div class="rbt-u-ta-center-p-20px-c-var-admin--141h88d">
                     ابتدا یک دستهٔ اصلی بسازید تا بتوانید زیرمجموعه اضافه کنید.
                 </div>
             <?php else: ?>
@@ -527,7 +527,7 @@ ob_start();
                     $childRows = $childrenByParent[$rootId] ?? [];
                 ?>
                     <div class="cat-sub-wrap <?= empty($childRows) ? 'is-empty' : '' ?>"
-                        style="margin-bottom:18px;">
+                       >
 
                         <div class="cat-sub-head">
                             <h4>
@@ -537,13 +537,13 @@ ob_start();
                             <button type="button" class="btn btn-add-sub cat-add-sub-btn"
                                 data-parent-id="<?= $rootId ?>"
                                 data-parent-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
-                                style="padding:6px 14px;font-size:.75rem;">
+                               >
                                 + افزودن زیرمجموعه
                             </button>
                         </div>
 
                         <?php if (empty($childRows)): ?>
-                            <div style="padding:10px 0 14px;font-size:.85rem;color:var(--admin-text-muted);">
+                            <div class="rbt-u-p-10px-0-14p-fs-85rem-c-var-admin--12io8mi">
                                 هنوز زیرمجموعه‌ای برای این دسته ثبت نشده است.
                             </div>
                         <?php else: ?>
@@ -650,18 +650,18 @@ ob_start();
                 <input type="hidden" name="parent_id" id="addSubParentId" value="0">
 
                 <div class="cat-modal-field">
-                    <label>نام زیرمجموعه <span style="color:var(--admin-danger);">*</span></label>
+                    <label>نام زیرمجموعه <span class="rbt-u-c-var-admin--jlx56t">*</span></label>
                     <input type="text" name="name" required placeholder="مثلاً: جوراب ساق‌بلند">
                 </div>
 
                 <div class="cat-modal-row">
                     <div class="cat-modal-field">
                         <label>ایموجی</label>
-                        <input type="text" name="icon" placeholder="🧦" style="text-align:center;font-size:1.1rem;">
+                        <input class="rbt-u-ta-center-fs-1-1rem-1xhu881" type="text" name="icon" placeholder="🧦">
                     </div>
                     <div class="cat-modal-field">
                         <label>ترتیب</label>
-                        <input type="number" name="sort_order" value="99" min="0" style="text-align:center;">
+                        <input class="rbt-u-ta-center-1txto41" type="number" name="sort_order" value="99" min="0">
                     </div>
                 </div>
 
@@ -712,7 +712,7 @@ ob_start();
                 <input type="hidden" name="id" id="edit_category_id">
 
                 <div class="cat-modal-field">
-                    <label>نام دسته‌بندی <span style="color:var(--admin-danger);">*</span></label>
+                    <label>نام دسته‌بندی <span class="rbt-u-c-var-admin--jlx56t">*</span></label>
                     <input type="text" name="name" id="edit_category_name" required>
                 </div>
 
@@ -734,11 +734,11 @@ ob_start();
                 <div class="cat-modal-row">
                     <div class="cat-modal-field">
                         <label>ایموجی</label>
-                        <input type="text" name="icon" id="edit_category_icon" placeholder="🧦" style="text-align:center;font-size:1.1rem;">
+                        <input class="rbt-u-ta-center-fs-1-1rem-1xhu881" type="text" name="icon" id="edit_category_icon" placeholder="🧦">
                     </div>
                     <div class="cat-modal-field">
                         <label>ترتیب</label>
-                        <input type="number" name="sort_order" id="edit_category_sort" min="0" style="text-align:center;">
+                        <input class="rbt-u-ta-center-1txto41" type="number" name="sort_order" id="edit_category_sort" min="0">
                     </div>
                 </div>
 
@@ -828,7 +828,7 @@ ob_start();
                         return '<div class="cat-modal-existing-item ' + (k.active ? '' : 'is-inactive') + '">' +
                             thumb +
                             '<b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + k.name + '</b>' +
-                            '<span style="color:var(--admin-text-muted);font-size:.72rem;">' + k.count + ' محصول</span>' +
+                            '<span class="rbt-u-c-var-admin--fs-72rem-1up6jr0">' + k.count + ' محصول</span>' +
                             '</div>';
                     }).join('');
                 }
