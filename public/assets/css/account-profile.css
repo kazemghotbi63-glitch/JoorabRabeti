@@ -30,3 +30,7 @@
 .rbt-profile-inline input{max-width:270px}
 .rbt-profile-optional{font-size:10px;color:#879397;font-weight:400}
 @media(max-width:650px){.rbt-profile{margin:18px auto 40px}.rbt-profile-card{padding:17px;border-radius:14px}.rbt-profile-grid{grid-template-columns:1fr}.rbt-profile-head{align-items:flex-start;flex-direction:column}}
+
+a.rbt-profile-btn.secondary { text-decoration: none; }
+.rbt-profile-inline--spaced { margin-top: 14px; }
+.rbt-profile-grid--spaced { margin-top: 15px; }

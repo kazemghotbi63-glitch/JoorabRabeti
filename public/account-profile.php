@@ -565,7 +565,7 @@ ob_start();
             <h1>پروفایل من</h1>
             <p class="rbt-profile-sub">مشخصات و نشانی‌هایتان را مدیریت کنید؛ تکمیل اطلاعات اختیاری است.</p>
         </div>
-        <a class="rbt-profile-btn secondary" href="/account-orders" style="text-decoration:none">سفارش‌های من</a>
+        <a class="rbt-profile-btn secondary" href="/account-orders">سفارش‌های من</a>
     </header>
 
     <?php if ($flashSuccess !== ''): ?><div class="rbt-profile-alert success"><?= $h($flashSuccess) ?></div><?php endif; ?>
@@ -634,7 +634,7 @@ ob_start();
             </div>
             <button class="rbt-profile-btn" type="submit">ارسال کد تأیید</button>
         </form>
-        <form method="post" class="rbt-profile-inline" style="margin-top:14px">
+        <form method="post" class="rbt-profile-inline rbt-profile-inline--spaced">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="verify_mobile_code">
             <div class="rbt-profile-field">
@@ -774,7 +774,7 @@ ob_start();
 
         <details class="rbt-profile-address">
             <summary><strong>＋ افزودن نشانی جدید</strong></summary>
-            <form method="post" class="rbt-profile-grid" style="margin-top:15px">
+            <form method="post" class="rbt-profile-grid rbt-profile-grid--spaced">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="create_address">
                 <div class="rbt-profile-field"><label>عنوان نشانی</label><input name="label" placeholder="مثلاً منزل یا محل کار"></div>

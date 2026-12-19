@@ -1,0 +1,32 @@
+/* Shared legal document layout for terms and privacy pages. */
+.legal-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 40px 20px 70px;
+  line-height: 2.1;
+  color: #263d45;
+  font-size: 14.5px;
+}
+.legal-page h1 {
+  font-size: 26px;
+  font-weight: 900;
+  margin: 0 0 8px;
+}
+.legal-page-updated {
+  color: #6b7c85;
+  font-size: 12.5px;
+  margin: 0 0 28px;
+}
+.legal-page h2 {
+  font-size: 18px;
+  font-weight: 800;
+  margin: 26px 0 10px;
+}
+.legal-page ul {
+  padding-inline-start: 22px;
+}
+.legal-page-footer {
+  margin-top: 30px;
+  color: #6b7c85;
+  font-size: 12.5px;
+}

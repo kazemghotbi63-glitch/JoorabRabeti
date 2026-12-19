@@ -191,47 +191,47 @@ $pageTitle = 'دعوت به همکاری';
 $activeMenu = '';
 ob_start();
 ?>
-<main class="container" style="max-width:980px;margin:36px auto;padding:0 16px;direction:rtl">
-  <header style="margin-bottom:22px"><p style="color:#9a7842;font-weight:800">همکاری با رابطی</p><h1>دعوت به همکاری و بازاریابی</h1><p>با فروش واقعی محصولات رابطی پورسانت دریافت کنید. عضویت افراد جدید به‌تنهایی هیچ پورسانتی ندارد.</p></header>
-  <?php if($error!==''): ?><div role="alert" style="padding:12px;background:#fff0ed;border-radius:12px;color:#963c31"><?= $h($error) ?></div><?php endif; ?>
-  <?php if($success!==''): ?><div role="status" style="padding:12px;background:#edf8f0;border-radius:12px;color:#236b40"><?= $h($success) ?></div><?php endif; ?>
+<main class="container marketer-wrap marketer-wrap--dashboard">
+  <header class="marketer-head"><p>همکاری با رابطی</p><h1>دعوت به همکاری و بازاریابی</h1><p>با فروش واقعی محصولات رابطی پورسانت دریافت کنید. عضویت افراد جدید به‌تنهایی هیچ پورسانتی ندارد.</p></header>
+  <?php if($error!==''): ?><div class="marketer-alert marketer-error" role="alert"><?= $h($error) ?></div><?php endif; ?>
+  <?php if($success!==''): ?><div class="marketer-alert marketer-success" role="status"><?= $h($success) ?></div><?php endif; ?>
   <?php if(!$profile): ?>
-    <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff">
+    <section class="marketer-panel marketer-panel--first">
       <h2>درخواست همکاری با رابطی</h2><p>بازاریاب می‌تواند با یا بدون معرف درخواست همکاری بدهد؛ دستیار بازاریاب فقط با کد دعوت بازاریاب فعال ثبت‌نام می‌کند.</p>
       <form method="post"><?= csrf_field() ?><input type="hidden" name="do" value="apply">
         <label for="profile_type">نوع همکاری</label>
-        <select id="profile_type" name="profile_type" required style="display:block;width:100%;max-width:360px;padding:13px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0 16px">
+        <select id="profile_type" name="profile_type" required class="marketer-input marketer-input--compact">
           <option value="marketer" <?= $requestedProfileType === 'marketer' ? 'selected' : '' ?>>بازاریاب</option>
           <option value="assistant" <?= $requestedProfileType === 'assistant' ? 'selected' : '' ?>>دستیار بازاریاب</option>
         </select>
         <label for="referral_code">کد معرفی / دعوت <?= $requestedProfileType === 'assistant' ? '(الزامی)' : '(اختیاری)' ?></label>
-        <input id="referral_code" name="referral_code" value="<?= $h($prefillCode) ?>" maxlength="24" autocomplete="off" style="display:block;width:100%;max-width:360px;padding:13px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0 16px">
-        <button type="submit" style="padding:13px 22px;border:0;border-radius:11px;background:#9a7842;color:#fff;font-weight:800">ثبت درخواست همکاری</button>
+        <input id="referral_code" name="referral_code" value="<?= $h($prefillCode) ?>" maxlength="24" autocomplete="off" class="marketer-input marketer-input--compact">
+        <button type="submit" class="marketer-btn marketer-btn--large">ثبت درخواست همکاری</button>
       </form>
     </section>
   <?php else: ?>
-    <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff;margin-bottom:18px">
+    <section class="marketer-panel">
       <h2>وضعیت همکاری: <?= $h(['pending'=>'در انتظار تأیید مدیر','active'=>'فعال','suspended'=>'معلق','closed'=>'بسته'][$profile['status']] ?? $profile['status']) ?> — <?= $profile['profile_type'] === 'assistant' ? 'دستیار بازاریاب' : 'بازاریاب' ?></h2>
       <p>بازاریاب اصلی / معرف: <?= $h($profile['parent_name'] ?: 'بدون معرف') ?></p>
       <?php if ($profile['profile_type'] === 'marketer'): ?><p>کد اختصاصی شما: <strong dir="ltr"><?= $h($profile['referral_code']) ?></strong></p><?php endif; ?>
       <?php if($profile['status']==='active'): ?>
-        <p><a href="/marketer/order" style="display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:11px;background:#9a7842;color:#fff;text-decoration:none;font-weight:800">ثبت سفارش برای مشتری</a></p>
+        <p><a href="/marketer/order" class="marketer-order-link">ثبت سفارش برای مشتری</a></p>
         <?php if ($profile['profile_type'] === 'marketer'): ?>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+        <div class="marketer-link-grid">
           <div>
             <label for="sales-link">پیوند معرفی برای خرید مشتری</label>
-            <input id="sales-link" readonly value="<?= $h(SITE_URL . '/referral?code=' . rawurlencode($profile['referral_code'])) ?>" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0">
-            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('sales-link').value)" style="padding:10px 16px;border:0;border-radius:10px;background:#9a7842;color:#fff">کپی لینک خرید</button>
+            <input id="sales-link" readonly value="<?= $h(SITE_URL . '/referral?code=' . rawurlencode($profile['referral_code'])) ?>" class="marketer-link-input">
+            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('sales-link').value)" class="marketer-copy-btn">کپی لینک خرید</button>
           </div>
           <div>
             <label for="assistant-invite-link">پیوند دعوت دستیار بازاریاب</label>
-            <input id="assistant-invite-link" readonly value="<?= $h(SITE_URL . '/marketer?ref=' . rawurlencode($profile['referral_code']) . '&type=assistant') ?>" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0">
-            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('assistant-invite-link').value)" style="padding:10px 16px;border:0;border-radius:10px;background:#9a7842;color:#fff">کپی لینک دعوت دستیار</button>
+            <input id="assistant-invite-link" readonly value="<?= $h(SITE_URL . '/marketer?ref=' . rawurlencode($profile['referral_code']) . '&type=assistant') ?>" class="marketer-link-input">
+            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('assistant-invite-link').value)" class="marketer-copy-btn">کپی لینک دعوت دستیار</button>
           </div>
           <div>
             <label for="marketer-invite-link">پیوند دعوت بازاریاب زیرمجموعه</label>
-            <input id="marketer-invite-link" readonly value="<?= $h(SITE_URL . '/marketer?ref=' . rawurlencode($profile['referral_code']) . '&type=marketer') ?>" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin:8px 0">
-            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('marketer-invite-link').value)" style="padding:10px 16px;border:0;border-radius:10px;background:#9a7842;color:#fff">کپی لینک دعوت بازاریاب</button>
+            <input id="marketer-invite-link" readonly value="<?= $h(SITE_URL . '/marketer?ref=' . rawurlencode($profile['referral_code']) . '&type=marketer') ?>" class="marketer-link-input">
+            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('marketer-invite-link').value)" class="marketer-copy-btn">کپی لینک دعوت بازاریاب</button>
           </div>
         </div>
         <p>خرید مشتری از لینک معرفی به نام شما ثبت می‌شود. دستیار فقط سفارش را از طرف شما ثبت می‌کند؛ پورسانت مستقیم به حساب بازاریاب اصلی تعلق می‌گیرد و بابت عضوگیری پورسانتی پرداخت نمی‌شود.</p>
@@ -241,11 +241,11 @@ ob_start();
       <?php else: ?><p>پس از تأیید مدیر، امکانات متناسب با نقش همکاری فعال می‌شود.</p><?php endif; ?>
     </section>
     <?php if($profile['status']==='active'): ?>
-    <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff;margin-bottom:18px">
+    <section class="marketer-panel">
       <h2><?= $profile['profile_type'] === 'assistant' ? 'سفارش‌هایی که ثبت کرده‌اید' : 'سفارش‌های منتسب به شبکه فروش شما' ?></h2>
       <p>در این فهرست، دستیار فقط سفارش‌های ثبت‌شده توسط خودش و بازاریاب سفارش‌های منتسب به زنجیره فروش خودش را می‌بیند.</p>
-      <div style="overflow:auto">
-        <table style="width:100%;border-collapse:collapse;min-width:760px">
+      <div class="marketer-table-wrap">
+        <table class="marketer-table-layout marketer-table-layout--wide">
           <thead><tr><th>شماره سفارش</th><th>مشتری</th><th>ثبت‌کننده</th><th>مبلغ (تومان)</th><th>وضعیت سفارش</th><th>پرداخت</th><th>پورسانت</th><th>تاریخ</th></tr></thead>
           <tbody>
           <?php foreach($orders as $order): ?>
@@ -277,27 +277,27 @@ ob_start();
     </section>
     <?php endif; ?>
     <?php if($profile['status']==='active' && $profile['profile_type'] === 'marketer'): ?>
-    <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff;margin-bottom:18px">
+    <section class="marketer-panel">
       <h2>کیف پول و درخواست برداشت</h2>
       <p>موجودی دفترکل: <strong><?= number_format($walletBalance) ?> تومان</strong> — قابل درخواست: <strong><?= number_format($availableBalance) ?> تومان</strong></p>
-      <form method="post" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end">
+      <form method="post" class="marketer-withdrawal-form">
         <?= csrf_field() ?><input type="hidden" name="do" value="request_withdrawal">
-        <label>مبلغ برداشت (تومان)<input name="amount" required inputmode="numeric" min="1" max="<?= (int)$availableBalance ?>" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
-        <label>شماره شبا (IR...)<input name="iban" required maxlength="26" dir="ltr" placeholder="IR000000000000000000000000" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
-        <label>نام صاحب حساب<input name="account_holder" required maxlength="150" style="display:block;width:100%;padding:12px;border:1px solid #d8d0c4;border-radius:10px;margin-top:6px"></label>
-        <button type="submit" style="padding:12px 18px;border:0;border-radius:10px;background:#9a7842;color:#fff;font-weight:800">ثبت درخواست برداشت</button>
+        <label>مبلغ برداشت (تومان)<input name="amount" required inputmode="numeric" min="1" max="<?= (int)$availableBalance ?>" class="marketer-field-input"></label>
+        <label>شماره شبا (IR...)<input name="iban" required maxlength="26" dir="ltr" placeholder="IR000000000000000000000000" class="marketer-field-input"></label>
+        <label>نام صاحب حساب<input name="account_holder" required maxlength="150" class="marketer-field-input"></label>
+        <button type="submit" class="marketer-btn marketer-btn--withdraw">ثبت درخواست برداشت</button>
       </form>
-      <p style="font-size:12px;color:#786d5d">درخواست‌های در انتظار و تأییدشده از موجودی قابل درخواست کسر می‌شوند. پرداخت نهایی فقط پس از ثبت سند پرداخت توسط مدیر انجام می‌شود.</p>
-      <div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>شماره</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th><th>پیگیری</th></tr></thead><tbody>
+      <p class="marketer-note">درخواست‌های در انتظار و تأییدشده از موجودی قابل درخواست کسر می‌شوند. پرداخت نهایی فقط پس از ثبت سند پرداخت توسط مدیر انجام می‌شود.</p>
+      <div class="marketer-table-wrap"><table class="marketer-table-layout"><thead><tr><th>شماره</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th><th>پیگیری</th></tr></thead><tbody>
       <?php foreach($withdrawals as $w): ?><tr><td>#<?= (int)$w['id'] ?></td><td><?= number_format((int)$w['amount']) ?></td><td><?= $h(['pending'=>'در انتظار بررسی','approved'=>'تأیید شده','rejected'=>'رد شده','paid'=>'پرداخت شده'][$w['status']] ?? $w['status']) ?></td><td><?= $h(to_jalali((string)$w['requested_at'], true)) ?></td><td><?= $h($w['payment_reference'] ?: $w['admin_note'] ?: '—') ?></td></tr><?php endforeach; ?>
       <?php if(!$withdrawals): ?><tr><td colspan="5">هنوز درخواست برداشتی ثبت نشده است.</td></tr><?php endif; ?>
       </tbody></table></div>
     </section>
     <?php endif; ?>
     <?php if ($profile['profile_type'] === 'marketer'): ?>
-    <section style="padding:22px;border:1px solid #e8dfd1;border-radius:18px;background:#fff">
+    <section class="marketer-panel marketer-panel--last">
       <h2>زیرمجموعه‌های مستقیم (<?= count($children) ?>)</h2>
-      <div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>نام</th><th>موبایل</th><th>وضعیت</th></tr></thead><tbody>
+      <div class="marketer-table-wrap"><table class="marketer-table-layout"><thead><tr><th>نام</th><th>موبایل</th><th>وضعیت</th></tr></thead><tbody>
       <?php foreach($children as $child): ?><tr><td><?= $h($child['full_name']) ?></td><td dir="ltr"><?= $h($child['mobile']) ?></td><td><?= $child['profile_type'] === 'assistant' ? 'دستیار' : 'بازاریاب' ?> — <?= $h(['pending'=>'در انتظار','active'=>'فعال','suspended'=>'معلق','closed'=>'بسته'][$child['status']] ?? $child['status']) ?></td></tr><?php endforeach; ?>
       <?php if(!$children): ?><tr><td colspan="3">هنوز زیرمجموعه‌ای ثبت نشده است.</td></tr><?php endif; ?>
       </tbody></table></div>
