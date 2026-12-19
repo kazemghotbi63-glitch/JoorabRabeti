@@ -144,9 +144,9 @@ ob_start();
     <?php unset($_SESSION['flash_success']); ?>
 <?php endif; ?>
 
-<div class="admin-page-intro" style="margin-bottom: 20px;">
-    <h1 style="margin:0; font-size:1.4rem;">گزارش ارسال و مرجوعی</h1>
-    <p style="margin:4px 0 0; color:#64748b; font-size:0.9rem;">تاریخچه ارسال‌ها و مدیریت درخواست‌های بازگشت کالا.</p>
+<div class="admin-page-intro rbt-u-mb-20px-im5ct7">
+    <h1 class="rbt-u-m-0-fs-1-4rem-fuy3tg">گزارش ارسال و مرجوعی</h1>
+    <p class="rbt-u-m-4px-0-0-c-64748b-fs-0-9rem-emznk4">تاریخچه ارسال‌ها و مدیریت درخواست‌های بازگشت کالا.</p>
 </div>
 
 <!-- فیلترها -->
@@ -176,7 +176,7 @@ ob_start();
 </form>
 
 <!-- جدول گزارش ارسال‌ها -->
-<h2 style="font-size:1.1rem; margin:24px 0 12px;">تاریخچه ارسال‌ها (<?= count($shipments) ?>)</h2>
+<h2 class="rbt-u-fs-1-1rem-m-24px-0-12p-q5uhk6">تاریخچه ارسال‌ها (<?= count($shipments) ?>)</h2>
 <div style="overflow-x:auto;">
     <table class="report-table">
         <thead>
@@ -192,7 +192,7 @@ ob_start();
         <tbody>
             <?php if (empty($shipments)): ?>
                 <tr>
-                    <td colspan="6" style="text-align:center; padding:40px; color:#94a3b8;">هیچ ارسالی یافت نشد.</td>
+                    <td class="rbt-u-ta-center-p-40px-c-94a3b8-1itkzv7" colspan="6">هیچ ارسالی یافت نشد.</td>
                 </tr>
             <?php else: ?>
                 <?php foreach ($shipments as $s):
@@ -207,12 +207,12 @@ ob_start();
                     $badgeClass = in_array($s['status'], ['delivered']) ? 'badge-delivered' : 'badge-shipped';
                 ?>
                     <tr>
-                        <td><a href="/admin/order-detail?id=<?= (int)$s['id'] ?>" style="color:#0f172a; font-weight:600;"><?= $h($s['order_number']) ?></a></td>
-                        <td><?= $h($s['customer_name']) ?><br><span dir="ltr" style="font-size:0.7rem; color:#94a3b8;"><?= $h($s['customer_mobile']) ?></span></td>
+                        <td><a href="/admin/order-detail?id=<?= (int)$s['id'] ?>"><?= $h($s['order_number']) ?></a></td>
+                        <td><?= $h($s['customer_name']) ?><br><span class="rbt-u-fs-0-7rem-c-94a3b8-1hqqm2h" dir="ltr"><?= $h($s['customer_mobile']) ?></span></td>
                         <td><?= $h(['peyk' => 'پیک', 'post' => 'پست', 'tipax' => 'تیپاکس', 'barbari' => 'باربری', 'in_person' => 'تحویل حضوری'][(string)($s['shipping_method'] ?? '')] ?? '—') ?></td>
                         <td><?= number_format((float)$s['total']) ?> ت</td>
                         <td><span class="badge-status <?= $badgeClass ?>"><?= $statusLabel ?></span></td>
-                        <td style="font-size:0.75rem; color:#64748b;"><?= $h(jdate_fa($s['created_at'], true)) ?></td>
+                        <td class="rbt-u-fs-0-75rem-c-64748b-11szgua"><?= $h(jdate_fa($s['created_at'], true)) ?></td>
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>
@@ -222,7 +222,7 @@ ob_start();
 
 <!-- جدول مرجوعی‌ها -->
 <?php if (!empty($returns)): ?>
-    <h2 style="font-size:1.1rem; margin:32px 0 12px;">درخواست‌های بازگشت کالا (<?= count($returns) ?>)</h2>
+    <h2 class="rbt-u-fs-1-1rem-m-32px-0-12p-1nqhmhf">درخواست‌های بازگشت کالا (<?= count($returns) ?>)</h2>
     <div style="overflow-x:auto;">
         <table class="report-table">
             <thead>
@@ -259,14 +259,14 @@ ob_start();
                                     <input type="hidden" name="do" value="return_received">
                                     <input type="hidden" name="refund_id" value="<?= (int)$r['id'] ?>">
                                     <input type="number" name="qty" placeholder="تعداد" min="1" required style="width:60px; padding:4px; border:1px solid #cbd5e1; border-radius:4px;">
-                                    <select name="sellable" style="padding:4px; border:1px solid #cbd5e1; border-radius:4px;">
+                                    <select class="rbt-u-p-4px-bd-1px-solid--br-4px-1ousf3u" name="sellable">
                                         <option value="1">سالم</option>
                                         <option value="0">معیوب</option>
                                     </select>
-                                    <button type="submit" style="padding:4px 10px; background:#10b981; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:0.75rem;">دریافت</button>
+                                    <button class="rbt-u-p-4px-10px-bg-10b981-c-fff-9arn4s" type="submit">دریافت</button>
                                 </form>
                             <?php else: ?>
-                                <span style="color:#94a3b8; font-size:0.75rem;">—</span>
+                                <span class="rbt-u-c-94a3b8-fs-0-75rem-1dp3k46">—</span>
                             <?php endif; ?>
                         </td>
                     </tr>

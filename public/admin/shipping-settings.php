@@ -374,7 +374,7 @@ ob_start();
         <!-- ═══ ۱) ارسال رایگان ═══ -->
         <div class="ship-set-group">
             <h3>🎁 ارسال رایگان (مقدم بر همه محاسبات)</h3>
-            <p style="margin:0 0 12px;font-size:12px;color:#64748b;">
+            <p class="rbt-u-m-0-0-12px-fs-12px-c-64748b-1pigvfv">
                 اگر شرط برقرار باشد، هزینه ارسال صفر می‌شود و بقیه لایه‌ها نادیده گرفته می‌شوند.
                 برای «همه روش‌ها» فقط تیک «همه» را بزنید.
             </p>
@@ -428,20 +428,20 @@ ob_start();
                                     </label>
                                 <?php endforeach; ?>
                             </td>
-                            <td style="text-align:center">
+                            <td class="rbt-u-ta-center-1txto41">
                                 <input type="hidden" name="free[<?= $idx ?>][active]" value="0">
                                 <input type="checkbox" name="free[<?= $idx ?>][active]" value="1" <?= $fr['is_active'] ? 'checked' : '' ?>>
                             </td>
                             <td>
-                                <button type="button" onclick="this.closest('tr').remove()"
-                                    style="background:#fee2e2;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;color:#b91c1c">✕</button>
+                                <button class="rbt-u-bg-fee2e2-bd-0-br-6px-9hugdf" type="button" onclick="this.closest('tr').remove()"
+                                   >✕</button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
-            <button type="button" onclick="addFreeRule()"
-                style="margin-top:10px;background:#e0f2fe;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;color:#0369a1;font-weight:700">
+            <button class="rbt-u-mt-10px-bg-e0f2fe-bd-0-4hpos5" type="button" onclick="addFreeRule()"
+               >
                 + افزودن قانون
             </button>
         </div>
@@ -455,7 +455,7 @@ ob_start();
                     <?= ($current['ship_mode_tier_enabled'] ?? '0') === '1' ? 'checked' : '' ?>>
                 فعال
             </label>
-            <p style="margin:0 0 12px;font-size:12px;color:#64748b;">
+            <p class="rbt-u-m-0-0-12px-fs-12px-c-64748b-1pigvfv">
                 بازه‌ها بر اساس مبلغ کالا پس از تخفیف. اگر «تا مبلغ» خالی باشد = بی‌نهایت (پلکان آخر).
                 اولویت: پلکانی → ضریب → وزنی.
             </p>
@@ -488,14 +488,14 @@ ob_start();
                             <td><input type="number" name="tier[<?= $tIdx ?>][min]" value="<?= (int)$t['min_amount'] ?>" min="0" style="width:100%"></td>
                             <td><input type="number" name="tier[<?= $tIdx ?>][max]" value="<?= $t['max_amount'] !== null ? (int)$t['max_amount'] : '' ?>" min="0" placeholder="بی‌نهایت" style="width:100%"></td>
                             <td><input type="number" name="tier[<?= $tIdx ?>][fee]" value="<?= (int)$t['fee'] ?>" min="0" style="width:100%"></td>
-                            <td><button type="button" onclick="this.closest('tr').remove()"
-                                    style="background:#fee2e2;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;color:#b91c1c">✕</button></td>
+                            <td><button class="rbt-u-bg-fee2e2-bd-0-br-6px-9hugdf" type="button" onclick="this.closest('tr').remove()"
+                                   >✕</button></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
-            <button type="button" onclick="addTierRow()"
-                style="margin-top:10px;background:#e0f2fe;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;color:#0369a1;font-weight:700">
+            <button class="rbt-u-mt-10px-bg-e0f2fe-bd-0-4hpos5" type="button" onclick="addTierRow()"
+               >
                 + افزودن پلکان
             </button>
         </div>
@@ -509,7 +509,7 @@ ob_start();
                     <?= ($current['ship_mode_factor_enabled'] ?? '0') === '1' ? 'checked' : '' ?>>
                 فعال
             </label>
-            <p style="margin:0 0 12px;font-size:12px;color:#64748b;">
+            <p class="rbt-u-m-0-0-12px-fs-12px-c-64748b-1pigvfv">
                 فرمول: <code>fee = base + floor((amount - threshold) / step) × increment</code>
             </p>
             <div class="ship-set-grid">
@@ -546,7 +546,7 @@ ob_start();
         <!-- ═══ منطقه‌بندی استان‌ها ═══ -->
         <div class="ship-set-group">
             <h3>🗺 منطقه‌بندی استان‌ها (Zone)</h3>
-            <p style="margin:0 0 12px;font-size:12px;color:#64748b;">
+            <p class="rbt-u-m-0-0-12px-fs-12px-c-64748b-1pigvfv">
                 نزدیک = مرزهای مجاور مبدأ / دور = همان منطقه / خیلی دور = سایر استان‌ها.
                 نرخ هر کیلوی پست/تیپاکس/باربری بر اساس این zone محاسبه می‌شود (فقط در حالت وزنی).
             </p>
@@ -577,7 +577,7 @@ ob_start();
         <!-- ═══ تعطیلات ═══ -->
         <div class="ship-set-group">
             <h3>🗓 تعطیلات رسمی</h3>
-            <p style="margin:0 0 10px;font-size:12px;color:#64748b;">
+            <p class="rbt-u-m-0-0-10px-fs-12px-c-64748b-1qjma9x">
                 هر خط یک تاریخ <b>شمسی</b> سپس عنوان — مثال: <code>1405/01/01 نوروز</code>
             </p>
             <textarea name="holidays" rows="5" dir="rtl"
@@ -585,7 +585,7 @@ ob_start();
                 placeholder="1405/01/01 نوروز"><?= $h($holidaysText) ?></textarea>
         </div>
 
-        <button type="submit" class="btn btn-orange" style="padding:12px 30px;font-size:.85rem;">💾 ذخیره همه تنظیمات</button>
+        <button type="submit" class="btn btn-orange rbt-u-p-12px-30px-fs-85rem-5y24rd">💾 ذخیره همه تنظیمات</button>
     </form>
 </div>
 
@@ -606,11 +606,11 @@ ob_start();
             <label style="display:inline-block;font-size:11px;margin-left:6px;"><input type="checkbox" name="free[${idx}][methods][]" value="<?= $mk ?>"> <?= $mv ?></label>
             <?php endforeach; ?>
         </td>
-        <td style="text-align:center">
+        <td class="rbt-u-ta-center-1txto41">
             <input type="hidden" name="free[${idx}][active]" value="0">
             <input type="checkbox" name="free[${idx}][active]" value="1" checked>
         </td>
-        <td><button type="button" onclick="this.closest('tr').remove()" style="background:#fee2e2;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;color:#b91c1c">✕</button></td>
+        <td><button class="rbt-u-bg-fee2e2-bd-0-br-6px-9hugdf" type="button" onclick="this.closest('tr').remove()">✕</button></td>
     `;
         tbody.appendChild(tr);
     }
@@ -623,7 +623,7 @@ ob_start();
         <td><input type="number" name="tier[${idx}][min]" min="0" style="width:100%"></td>
         <td><input type="number" name="tier[${idx}][max]" min="0" placeholder="بی‌نهایت" style="width:100%"></td>
         <td><input type="number" name="tier[${idx}][fee]" min="0" style="width:100%"></td>
-        <td><button type="button" onclick="this.closest('tr').remove()" style="background:#fee2e2;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;color:#b91c1c">✕</button></td>
+        <td><button class="rbt-u-bg-fee2e2-bd-0-br-6px-9hugdf" type="button" onclick="this.closest('tr').remove()">✕</button></td>
     `;
         tbody.appendChild(tr);
     }

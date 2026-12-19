@@ -72,12 +72,12 @@ ob_start();
 </div>
 
 <?php if ($flash): ?>
-    <div class="alert alert-success" style="background:#e8f5ee;color:#1a7f4b;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <div class="alert alert-success rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg">
         ✓ <?= htmlspecialchars($flash) ?>
     </div>
 <?php endif; ?>
 <?php if ($flashErr): ?>
-    <div class="alert alert-error" style="background:#fff0f0;color:#c62828;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <div class="alert alert-error rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy">
         ✗ <?= htmlspecialchars($flashErr) ?>
     </div>
 <?php endif; ?>
