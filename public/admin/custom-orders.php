@@ -361,17 +361,10 @@ $activeMenu = 'custom';
 $pageTitle  = 'مدیریت سفارش‌های اختصاصی';
 
 // ⭐ ست کردن استایل‌ها برای قرار گرفتن در <head> پنجره ادمین
-$coCssVer   = (string)@filemtime(ROOT_PATH . '/assets/css/custom-order-admin.css');
-if ($coCssVer === '') $coCssVer = '1';
-$pageStyles = '<link rel="stylesheet" href="/assets/css/custom-order-admin.css?v=' . $coCssVer . '">';
+$pageCss = ['/assets/css/custom-order-admin.css'];
 
 ob_start();
-?>
-
-<!-- ⭐ تزریق مستقیم لینک به بدنه (برای جلوگیری از مشکل در صورت نبود لایوت) -->
-<link rel="stylesheet" href="/assets/css/custom-order-admin.css?v=<?= $coCssVer ?>">
-
-<div class="coa-admin-page">
+?><div class="coa-admin-page">
 
     <!-- هدر صفحه -->
     <div class="admin-page-intro">
