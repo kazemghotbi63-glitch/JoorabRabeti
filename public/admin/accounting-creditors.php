@@ -246,8 +246,8 @@ ob_start();
         <div class="finc-alert err">⚠️ <?= $h($error) ?></div>
     <?php endif; ?>
 
-    <h1 style="margin:10px 0 16px;font-size:1.3rem;">حسابداری بستانکاران</h1>
-    <p style="color:#64748b;font-size:.85rem;margin-bottom:16px;line-height:1.7;">
+    <h1 class="rbt-u-m-10px-0-16p-fs-1-3rem-60m16v">حسابداری بستانکاران</h1>
+    <p class="rbt-u-c-64748b-fs-85rem-mb-16px-mg6qmw">
         فاکتورهایی که مشتری بیش از مبلغ فاکتور پرداخت کرده یا سفارش لغو شده و پول نزد شرکت مانده است.
         هر عودت با شماره سند، شماره پیگیری و شماره سفارش ثبت می‌شود و در دفتر کل قابل رصد است.
     </p>
@@ -270,15 +270,14 @@ ob_start();
 
     ?>
 
-        <div class="finc-card" style="margin-bottom:14px;padding:16px;border:1px solid #e2e8f0;
-                                      border-radius:12px;background:#fff;">
+        <div class="finc-card rbt-u-mb-14px-p-16px-bd-1px-solid--z6pbgq">
 
             <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
                 <div>
                     <strong dir="ltr"><?= $h($r['invoice_number']) ?></strong>
                     <small dir="ltr"> · سفارش: <?= $h($r['order_number']) ?></small>
                     <?php if ($isCancelled): ?>
-                        <span class="finc-badge danger" style="margin-right:6px;">لغو شده</span>
+                        <span class="finc-badge danger rbt-u-marginright-6px-tcu8vk">لغو شده</span>
                     <?php endif; ?>
                 </div>
                 <div>
@@ -310,8 +309,7 @@ ob_start();
             <?php if ($remaining > 0 || $hasPendingNote): ?>
 
                 <?php if ($hasPendingNote): ?>
-                    <div style="margin-bottom:8px;padding:8px;background:#fffbeb;border:1px solid #fde68a;
-                                border-radius:8px;color:#92400e;font-size:12px;">
+                    <div class="rbt-u-mb-8px-p-8px-bg-fffbeb-v8zery">
                         ⏳ برای این فاکتور «تعهد عودت (credit note)» در وضعیت pending ثبت شده است؛
                         پس از تسویه در مرجع (migration 100 → completed) در مانده لحاظ می‌شود.
                     </div>
@@ -346,12 +344,12 @@ ob_start();
                             foreach ($instructions as $it) if ($it['status'] === 'issued') $issuedTotal += (int)$it['amount'];
                             $freeToIssue = max(0, $reqRemaining - $issuedTotal);
                         ?>
-                            <section style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#fbfdff;">
+                            <section class="rbt-u-bd-1px-solid--br-12px-p-12px-1thoujs">
                                 <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                                     <b>درخواست <?= $h($req['request_number']) ?> · <?= $money($reqAmount) ?></b>
-                                    <span style="font-size:12px;color:#475569;">پرداخت قطعی: <?= $money($reqPaid) ?> · مانده درخواست: <?= $money($reqRemaining) ?></span>
+                                    <span class="rbt-u-fs-12px-c-475569-dxi1j6">پرداخت قطعی: <?= $money($reqPaid) ?> · مانده درخواست: <?= $money($reqRemaining) ?></span>
                                 </div>
-                                <div style="font-size:12px;color:#475569;margin:7px 0;line-height:1.9;">
+                                <div class="rbt-u-fs-12px-c-475569-m-7px-0-tzb8j7">
                                     وضعیت: <?= $h([
                                         'pending'=>'در انتظار بررسی',
                                         'approved'=>'تأیید شده',
@@ -372,13 +370,13 @@ ob_start();
                                 <?php if ($instructions): ?>
                                     <div style="display:grid;gap:8px;margin:10px 0;">
                                         <?php foreach ($instructions as $it): ?>
-                                            <div style="border:1px solid #e5e7eb;border-radius:9px;padding:10px;background:#fff;">
+                                            <div class="rbt-u-bd-1px-solid--br-9px-p-10px-1ehzqr9">
                                                 <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;">
                                                     <b dir="ltr"><?= $h($it['instruction_number']) ?></b>
                                                     <b><?= $money($it['amount']) ?></b>
                                                     <span><?= $it['status']==='issued' ? (($it['method']??'')==='cash'?'صادرشده — منتظر تأیید تحویل نقدی':'صادرشده — منتظر انتقال بانکی') : ($it['status']==='confirmed'?(($it['method']??'')==='cash'?'تحویل نقدی تأیید و ثبت مالی شده':'انتقال بانکی تأیید و ثبت مالی شده'):'لغوشده') ?></span>
                                                 </div>
-                                                <div style="font-size:11px;color:#64748b;margin-top:5px;">
+                                                <div class="rbt-u-fs-11px-c-64748b-mt-5px-d8qbxa">
                                                     مقصد: <?= $h($it['destination_account_holder']??'—') ?> ·
                                                     <?php if(!empty($it['destination_card_number'])): ?><bdi dir="ltr"><?= $h($it['destination_card_number']) ?></bdi><?php elseif(!empty($it['destination_iban'])): ?><bdi dir="ltr"><?= $h($it['destination_iban']) ?></bdi><?php elseif(!empty($it['destination_account_number'])): ?><bdi dir="ltr"><?= $h($it['destination_account_number']) ?></bdi><?php else: ?>نقدی حضوری<?php endif; ?>
                                                 </div>
@@ -387,16 +385,16 @@ ob_start();
                                                         <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
                                                         <input type="hidden" name="action" value="confirm_refund_instruction">
                                                         <input type="hidden" name="instruction_id" value="<?= (int)$it['id'] ?>">
-                                                        <input name="bank_document_no" maxlength="100" placeholder="<?= ($it['method']??'')==='cash' ? 'شماره رسید تحویل نقدی' : 'شماره سند بانکی (اختیاری)' ?>" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
-                                                        <input name="bank_reference_no" maxlength="100" placeholder="<?= ($it['method']??'')==='cash' ? 'شماره صورتجلسه / پیگیری تحویل' : 'شماره پیگیری واقعی بانک' ?>" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
-                                                        <button type="submit" onclick="return confirm('<?= ($it['method']??'')==='cash' ? 'آیا وجه نقد واقعاً به مشتری تحویل شده و رسید آن ثبت شده است؟' : 'آیا انتقال وجه واقعاً در بانک انجام شده و قابل تأیید است؟' ?>');" style="background:#047857;color:#fff;border:0;border-radius:8px;padding:9px;font-weight:700;"><?= ($it['method']??'')==='cash' ? 'تأیید تحویل نقدی و ثبت سند' : 'تأیید انتقال واقعی و ثبت سند' ?></button>
+                                                        <input name="bank_document_no" maxlength="100" placeholder="<?= ($it['method']??'')==='cash' ? 'شماره رسید تحویل نقدی' : 'شماره سند بانکی (اختیاری)' ?>">
+                                                        <input name="bank_reference_no" maxlength="100" placeholder="<?= ($it['method']??'')==='cash' ? 'شماره صورتجلسه / پیگیری تحویل' : 'شماره پیگیری واقعی بانک' ?>">
+                                                        <button type="submit" onclick="return confirm('<?= ($it['method']??'')==='cash' ? 'آیا وجه نقد واقعاً به مشتری تحویل شده و رسید آن ثبت شده است؟' : 'آیا انتقال وجه واقعاً در بانک انجام شده و قابل تأیید است؟' ?>');"><?= ($it['method']??'')==='cash' ? 'تأیید تحویل نقدی و ثبت سند' : 'تأیید انتقال واقعی و ثبت سند' ?></button>
                                                     </form>
                                                     <form method="post" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
                                                         <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
                                                         <input type="hidden" name="action" value="cancel_refund_instruction">
                                                         <input type="hidden" name="instruction_id" value="<?= (int)$it['id'] ?>">
                                                         <input required name="cancellation_reason" maxlength="500" placeholder="دلیل لغو دستور پرداخت" style="flex:1;min-width:180px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
-                                                        <button type="submit" onclick="return confirm('دستور پرداخت لغو شود؟');" style="background:#fff;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:8px;">لغو دستور</button>
+                                                        <button class="rbt-u-bg-fff-c-b91c1c-bd-1px-solid--31raft" type="submit" onclick="return confirm('دستور پرداخت لغو شود؟');">لغو دستور</button>
                                                     </form>
                                                 <?php elseif ($it['status'] === 'confirmed'): ?>
                                                     <small style="display:block;color:#64748b;margin-top:6px;">تراکنش مالی: #<?= (int)$it['financial_transaction_id'] ?> · پیگیری: <?= $h($it['bank_reference_no'] ?: '—') ?></small>
@@ -413,10 +411,10 @@ ob_start();
                                         <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
                                         <input type="hidden" name="action" value="issue_refund_instruction">
                                         <input type="hidden" name="refund_request_id" value="<?= $reqId ?>">
-                                        <label style="font-size:12px;">مبلغ دستور پرداخت
+                                        <label class="rbt-u-fs-12px-15iioen">مبلغ دستور پرداخت
                                             <input required type="number" name="amount" min="1" max="<?= $freeToIssue ?>" value="<?= $freeToIssue ?>" style="display:block;width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
                                         </label>
-                                        <label style="font-size:12px;">روش انتقال
+                                        <label class="rbt-u-fs-12px-15iioen">روش انتقال
                                             <select name="method" required style="display:block;width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
                                                 <?php foreach ($methods as $mk=>$mv): if ($mk === $requestedRefundMethod): ?><option value="<?= $h($mk) ?>" selected><?= $h($mv) ?></option><?php endif; endforeach; ?>
                                             </select>
@@ -424,20 +422,20 @@ ob_start();
                                         <button type="submit" onclick="return confirm('دستور پرداخت صادر شود؟ توجه: این کار هنوز برداشت بانکی یا سند قطعی ایجاد نمی‌کند.');" style="align-self:end;background:#1d4ed8;color:#fff;border:0;border-radius:8px;padding:10px;font-weight:700;">صدور دستور پرداخت</button>
                                     </form>
                                 <?php elseif ($canIssue): ?>
-                                    <small style="color:#a16207;">تمام مانده درخواست در دستورهای صادرشده قرار دارد؛ ابتدا دستورها را تأیید یا لغو کنید.</small>
+                                    <small class="rbt-u-c-a16207-1m6p8e0">تمام مانده درخواست در دستورهای صادرشده قرار دارد؛ ابتدا دستورها را تأیید یا لغو کنید.</small>
                                 <?php endif; ?>
                             </section>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
             <?php else: ?>
-                <div style="padding:8px;background:#ecfdf5;border-radius:8px;color:#065f46;font-size:12px;">
+                <div class="rbt-u-p-8px-bg-ecfdf5-br-8px-1yrn892">
                     ✅ بستانکاری این فاکتور تسویه شده است
                     <?= $isCancelled ? '— سفارش لغو‌شده و مبلغ دریافتی کامل عودت شده است.' : '' ?>
                 </div>
             <?php endif; ?>
 
-            <div style="margin-top:10px;font-size:11px;color:#64748b;">
+            <div class="rbt-u-mt-10px-fs-11px-c-64748b-xjdby">
                 <?php if ($r['cancelled_at']): ?>
                     زمان لغو سفارش: <?= $jalali($r['cancelled_at'], true) ?>
                 <?php endif; ?>

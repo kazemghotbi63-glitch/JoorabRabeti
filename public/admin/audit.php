@@ -148,11 +148,11 @@ ob_start();
         <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">عملیات:</label>
         <input type="text" name="action" value="<?= htmlspecialchars($filterAction) ?>"
             placeholder="مثلاً: order."
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+           >
     </div>
     <div>
         <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">موجودیت:</label>
-        <select name="entity" style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <select class="rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6" name="entity">
             <option value="">همه</option>
             <option value="order"   <?= $filterEntity === 'order' ? 'selected' : '' ?>>سفارش</option>
             <option value="company" <?= $filterEntity === 'company' ? 'selected' : '' ?>>شرکت</option>
@@ -163,7 +163,7 @@ ob_start();
     </div>
     <div>
         <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">کاربر:</label>
-        <select name="user_id" style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <select class="rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6" name="user_id">
             <option value="">همه</option>
             <?php foreach ($users as $u): ?>
                 <option value="<?= (int)$u['id'] ?>" <?= $filterUser === (int)$u['id'] ? 'selected' : '' ?>>
@@ -176,17 +176,17 @@ ob_start();
         <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">دلیل:</label>
         <input type="text" name="reason" value="<?= htmlspecialchars($filterReason ?? '') ?>"
             placeholder="مثلاً: لغو، تغییر، تأیید"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+           >
     </div>
     <div>
         <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">از:</label>
         <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+           >
     </div>
     <div>
         <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">تا:</label>
         <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+           >
     </div>
     <button type="submit" class="btn btn-orange btn-sm">
         فیلتر
@@ -209,25 +209,25 @@ ob_start();
         </thead>
         <tbody>
             <?php if (empty($logs)): ?>
-                <tr><td colspan="8" style="text-align:center;padding:24px;color:#999;">رویدادی یافت نشد.</td></tr>
+                <tr><td class="rbt-u-ta-center-p-24px-c-999-1mrhn07" colspan="8">رویدادی یافت نشد.</td></tr>
             <?php else: ?>
                 <?php foreach ($logs as $l): ?>
                     <tr>
                         <td class="td-muted td-nowrap"><?= jdate_fa($l['created_at'], true) ?></td>
                         <td><?= htmlspecialchars($l['user_name'] ?? 'سیستم') ?></td>
-                        <td dir="ltr" style="text-align:right;font-size:.75rem;">
+                        <td class="rbt-u-ta-right-fs-75rem-1ftvsp4" dir="ltr">
                             <b><?= htmlspecialchars($l['action']) ?></b>
                         </td>
-                        <td style="font-size:.75rem;">
+                        <td class="rbt-u-fs-75rem-1l0qd0m">
                             <?php if (!empty($l['reason'])): ?>
                                 <?= htmlspecialchars($l['reason']) ?>
                             <?php else: ?>
-                                <span style="color:#999;">—</span>
+                                <span class="rbt-u-c-999-1pwh16g">—</span>
                             <?php endif; ?>
                         </td>
                         <td><?= htmlspecialchars($l['entity'] ?? '—') ?></td>
-                        <td dir="ltr" style="text-align:right;"><?= htmlspecialchars((string)($l['entity_id'] ?? '')) ?></td>
-                        <td style="font-size:.7rem;color:#666;">
+                        <td class="rbt-u-ta-right-106slq2" dir="ltr"><?= htmlspecialchars((string)($l['entity_id'] ?? '')) ?></td>
+                        <td class="rbt-u-fs-7rem-c-666-1mdfvkw">
                             <?php
                             if (!empty($l['context'])) {
                                 $decoded = json_decode($l['context'], true);
@@ -239,14 +239,14 @@ ob_start();
                                     }
                                     echo implode('<br>', $parts);
                                 } else {
-                                    echo '<span style="color:#999;">—</span>';
+                                    echo '<span class="rbt-u-c-999-1pwh16g">—</span>';
                                 }
                             } else {
-                                echo '<span style="color:#999;">—</span>';
+                                echo '<span class="rbt-u-c-999-1pwh16g">—</span>';
                             }
                             ?>
                         </td>
-                        <td dir="ltr" style="text-align:right;font-size:.7rem;color:#999;"><?= htmlspecialchars($l['ip'] ?? '') ?></td>
+                        <td class="rbt-u-ta-right-fs-7rem-c-999-dj4yqh" dir="ltr"><?= htmlspecialchars($l['ip'] ?? '') ?></td>
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>
@@ -255,7 +255,7 @@ ob_start();
 </div>
 
 <?php if (count($logs) === $perPage): ?>
-    <div style="text-align:center;margin-top:16px;">
+    <div class="rbt-u-ta-center-mt-16px-7bw6hv">
         <a href="?<?= http_build_query(array_merge($_GET, ['page' => $page + 1])) ?>" class="btn">
             صفحهٔ بعد ←
         </a>

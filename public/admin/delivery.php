@@ -282,12 +282,12 @@ ob_start();
 ?>
 
 <?php if ($flash): ?>
-    <div class="alert alert-success" style="background:#e8f5ee;color:#1a7f4b;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <div class="alert alert-success rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg">
         ✓ <?= $h($flash) ?>
     </div>
 <?php endif; ?>
 <?php if ($flashErr): ?>
-    <div class="alert alert-error" style="background:#fff0f0;color:#c62828;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <div class="alert alert-error rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy">
         ✗ <?= $h($flashErr) ?>
     </div>
 <?php endif; ?>
@@ -302,21 +302,21 @@ ob_start();
 
 <!-- ═══ شمارنده‌های بالا ═══ -->
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px;">
-    <div style="background:#fff7e6;border:1px solid #ffe0a3;border-radius:10px;padding:14px;text-align:center;">
-        <div style="font-size:.7rem;color:#996;">آماده ارسال</div>
-        <div style="font-size:1.6rem;font-weight:800;color:#c47b00;"><?= fa_digits((string)$counts['ready']) ?></div>
+    <div class="rbt-u-bg-fff7e6-bd-1px-solid--br-10px-jjtpvq">
+        <div class="rbt-u-fs-7rem-c-996-1yg2vk2">آماده ارسال</div>
+        <div class="rbt-u-fs-1-6rem-fw-800-c-c47b00-2jz291"><?= fa_digits((string)$counts['ready']) ?></div>
     </div>
-    <div style="background:#e8f0ff;border:1px solid #b3d1ff;border-radius:10px;padding:14px;text-align:center;">
-        <div style="font-size:.7rem;color:#446;">در مسیر</div>
-        <div style="font-size:1.6rem;font-weight:800;color:#1a4fa0;"><?= fa_digits((string)$counts['in_transit']) ?></div>
+    <div class="rbt-u-bg-e8f0ff-bd-1px-solid--br-10px-186pqi">
+        <div class="rbt-u-fs-7rem-c-446-1gehh1g">در مسیر</div>
+        <div class="rbt-u-fs-1-6rem-fw-800-c-1a4fa0-1fn2rtu"><?= fa_digits((string)$counts['in_transit']) ?></div>
     </div>
-    <div style="background:#e8f5ee;border:1px solid #b3e0c2;border-radius:10px;padding:14px;text-align:center;">
-        <div style="font-size:.7rem;color:#475;">تحویل شده</div>
-        <div style="font-size:1.6rem;font-weight:800;color:#1a7f4b;"><?= fa_digits((string)$counts['delivered']) ?></div>
+    <div class="rbt-u-bg-e8f5ee-bd-1px-solid--br-10px-14u0dca">
+        <div class="rbt-u-fs-7rem-c-475-1csjhiu">تحویل شده</div>
+        <div class="rbt-u-fs-1-6rem-fw-800-c-1a7f4b-so4jti"><?= fa_digits((string)$counts['delivered']) ?></div>
     </div>
-    <div style="background:#fff0f0;border:1px solid #ffcaca;border-radius:10px;padding:14px;text-align:center;">
-        <div style="font-size:.7rem;color:#954;">شکست</div>
-        <div style="font-size:1.6rem;font-weight:800;color:#c62828;"><?= fa_digits((string)$counts['failed']) ?></div>
+    <div class="rbt-u-bg-fff0f0-bd-1px-solid--br-10px-zmovb7">
+        <div class="rbt-u-fs-7rem-c-954-yeoskw">شکست</div>
+        <div class="rbt-u-fs-1-6rem-fw-800-c-c62828-1tmzqdq"><?= fa_digits((string)$counts['failed']) ?></div>
     </div>
 </div>
 
@@ -324,22 +324,22 @@ ob_start();
 <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
     <a href="/admin/delivery?tab=all"
         class="st-badge <?= $filterTab === 'all' ? 'st-quoted' : '' ?>"
-        style="text-decoration:none;padding:8px 18px;">
+       >
         همه (<?= fa_digits((string)$tabCounts['all']) ?>)
     </a>
     <a href="/admin/delivery?tab=peyk"
         class="st-badge <?= $filterTab === 'peyk' ? 'st-quoted' : '' ?>"
-        style="text-decoration:none;padding:8px 18px;">
+       >
         🛵 پیک (<?= fa_digits((string)$tabCounts['peyk']) ?>)
     </a>
     <a href="/admin/delivery?tab=post"
         class="st-badge <?= $filterTab === 'post' ? 'st-quoted' : '' ?>"
-        style="text-decoration:none;padding:8px 18px;">
+       >
         📦 پست (<?= fa_digits((string)$tabCounts['post']) ?>)
     </a>
     <a href="/admin/delivery?tab=in_person"
         class="st-badge <?= $filterTab === 'in_person' ? 'st-quoted' : '' ?>"
-        style="text-decoration:none;padding:8px 18px;">
+       >
         🏪 حضوری (<?= fa_digits((string)$tabCounts['in_person']) ?>)
     </a>
 </div>
@@ -349,7 +349,7 @@ ob_start();
     <input type="hidden" name="tab" value="<?= $h($filterTab) ?>">
     <div>
         <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">وضعیت ارسال:</label>
-        <select name="status" style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <select class="rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6" name="status">
             <option value="">همه</option>
             <option value="ready" <?= $filterStatus === 'ready' ? 'selected' : '' ?>>آماده ارسال</option>
             <option value="in_transit" <?= $filterStatus === 'in_transit' ? 'selected' : '' ?>>در مسیر</option>
@@ -372,11 +372,11 @@ ob_start();
         <input type="text" name="to" value="<?= $h($filterTo) ?>" placeholder="<?= jalali_today() ?>"
             style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:130px;">
     </div>
-    <button type="submit" style="padding:6px 14px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer;">
+    <button class="rbt-u-p-6px-14px-bg-var-teal-7-c-fff-wwd4dy" type="submit">
         فیلتر
     </button>
     <a href="/admin/delivery?tab=<?= $h($filterTab) ?>"
-        style="padding:6px 14px;background:#f0f0f0;border-radius:6px;font-size:.78rem;text-decoration:none;color:#333;">
+       >
         پاک کردن
     </a>
 </form>
@@ -406,7 +406,7 @@ ob_start();
         </thead>
         <tbody>
             <?php if (empty($shipments)): ?>
-                <tr><td colspan="9" style="text-align:center;padding:24px;color:#999;">موردی یافت نشد.</td></tr>
+                <tr><td class="rbt-u-ta-center-p-24px-c-999-1mrhn07" colspan="9">موردی یافت نشد.</td></tr>
             <?php else: ?>
                 <?php foreach ($shipments as $s): ?>
                     <?php
@@ -421,42 +421,42 @@ ob_start();
                     ?>
                     <tr>
                         <td>
-                            <a dir="ltr" href="/admin/order-detail?id=<?= (int)$s['id'] ?>" style="color:var(--teal-700);font-weight:700;">
+                            <a dir="ltr" href="/admin/order-detail?id=<?= (int)$s['id'] ?>">
                                 <?= $h($s['order_number']) ?>
                             </a>
                         </td>
                         <td>
                             <b><?= $h($s['customer_name'] ?? '') ?></b><br>
-                            <span dir="ltr" style="font-size:.7rem;color:#999;"><?= $h($s['customer_mobile'] ?? '') ?></span>
+                            <span class="rbt-u-fs-7rem-c-999-8xmnv" dir="ltr"><?= $h($s['customer_mobile'] ?? '') ?></span>
                         </td>
                         <td>
                             <span class="st-badge st-quoted"><?= $h($mLabel) ?></span>
                             <?php if ($s['ship_city']): ?>
-                                <div style="font-size:.65rem;color:#999;margin-top:2px;"><?= $h($s['ship_city']) ?></div>
+                                <div class="rbt-u-fs-65rem-c-999-mt-2px-1q7aai8"><?= $h($s['ship_city']) ?></div>
                             <?php endif; ?>
                         </td>
                         <td style="font-size:.72rem;max-width:180px;">
                             <?= $h(mb_substr((string)$s['ship_address'], 0, 35)) ?>…
                         </td>
-                        <td style="font-size:.72rem;">
+                        <td class="rbt-u-fs-72rem-4cvx2l">
                             <?php if ($method === 'peyk' && !empty($s['peyk_name'])): ?>
                                 <b><?= $h($s['peyk_name']) ?></b><br>
-                                <span dir="ltr" style="color:#999;"><?= $h($s['peyk_mobile']) ?></span>
+                                <span class="rbt-u-c-999-1pwh16g" dir="ltr"><?= $h($s['peyk_mobile']) ?></span>
                                 <?php if ($s['peyk_company']): ?>
-                                    <div style="font-size:.65rem;color:#999;"><?= $h($s['peyk_company']) ?></div>
+                                    <div class="rbt-u-fs-65rem-c-999-115dfyn"><?= $h($s['peyk_company']) ?></div>
                                 <?php endif; ?>
                             <?php elseif ($method === 'post' && !empty($s['tracking_code'])): ?>
-                                <span dir="ltr" style="font-weight:700;"><?= $h($s['tracking_code']) ?></span>
+                                <span class="rbt-u-fw-700-17jb6qs" dir="ltr"><?= $h($s['tracking_code']) ?></span>
                                 <?php if ($s['courier_company']): ?>
-                                    <div style="font-size:.65rem;color:#999;"><?= $h($s['courier_company']) ?></div>
+                                    <div class="rbt-u-fs-65rem-c-999-115dfyn"><?= $h($s['courier_company']) ?></div>
                                 <?php endif; ?>
                             <?php elseif ($method === 'in_person' && !empty($s['store_name'])): ?>
                                 🏪 <?= $h($s['store_name']) ?>
                                 <?php if ($s['store_code']): ?>
-                                    <div dir="ltr" style="font-size:.65rem;color:#999;">کد: <?= $h($s['store_code']) ?></div>
+                                    <div class="rbt-u-fs-65rem-c-999-115dfyn" dir="ltr">کد: <?= $h($s['store_code']) ?></div>
                                 <?php endif; ?>
                             <?php else: ?>
-                                <span style="color:#ccc;">—</span>
+                                <span class="rbt-u-c-ccc-1mzg0hu">—</span>
                             <?php endif; ?>
                         </td>
                         <td>
@@ -467,8 +467,8 @@ ob_start();
                                 <?= $shipStat === 'failed' ? 'st-rejected' : '' ?>
                             "><?= $h($sLabel) ?></span>
                         </td>
-                        <td style="font-size:.72rem;"><?= $s['shipped_at'] ? to_jalali($s['shipped_at']) : '—' ?></td>
-                        <td style="font-size:.72rem;"><?= $s['delivered_at'] ? to_jalali($s['delivered_at'], true) : '—' ?></td>
+                        <td class="rbt-u-fs-72rem-4cvx2l"><?= $s['shipped_at'] ? to_jalali($s['shipped_at']) : '—' ?></td>
+                        <td class="rbt-u-fs-72rem-4cvx2l"><?= $s['delivered_at'] ? to_jalali($s['delivered_at'], true) : '—' ?></td>
                         <td>
                             <!-- ═══ عملیات بر اساس کانال و وضعیت ═══ -->
 
@@ -476,7 +476,7 @@ ob_start();
                                 <!-- تحویل به پیک -->
                                 <button type="button"
                                     onclick="document.getElementById('peyk-modal-<?= (int)$s['id'] ?>').showModal()"
-                                    style="padding:5px 10px;font-size:.72rem;background:#e8f5ee;color:#1a7f4b;border:none;border-radius:4px;cursor:pointer;">
+                                   >
                                     🛵 تحویل به پیک
                                 </button>
                                 <dialog id="peyk-modal-<?= (int)$s['id'] ?>" style="max-width:480px;border-radius:10px;border:1px solid #ccc;padding:20px;">
@@ -484,7 +484,7 @@ ob_start();
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="ship_to_peyk">
                                         <input type="hidden" name="order_id" value="<?= (int)$s['id'] ?>">
-                                        <h3 style="margin:0 0 12px;">تحویل به پیک: <?= $h($s['order_number']) ?></h3>
+                                        <h3 class="rbt-u-m-0-0-12px-ghfds4">تحویل به پیک: <?= $h($s['order_number']) ?></h3>
 
                                         <label style="font-size:.78rem;display:block;margin-bottom:4px;">نام پیک:</label>
                                         <input type="text" name="peyk_name" required
@@ -501,11 +501,11 @@ ob_start();
                                             placeholder="اسنپ، تپسی، آژانس شخصی، ..."
                                             style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:14px;">
 
-                                        <div style="text-align:left;">
+                                        <div class="rbt-u-ta-left-1h52jh5">
                                             <button type="button" onclick="document.getElementById('peyk-modal-<?= (int)$s['id'] ?>').close()"
-                                                style="padding:6px 12px;background:#f0f0f0;border:none;border-radius:4px;cursor:pointer;">انصراف</button>
-                                            <button type="submit"
-                                                style="padding:6px 14px;background:var(--teal-700);color:#fff;border:none;border-radius:4px;cursor:pointer;">
+                                               >انصراف</button>
+                                            <button class="rbt-u-p-6px-14px-bg-var-teal-7-c-fff-1qee9os" type="submit"
+                                               >
                                                 ثبت تحویل
                                             </button>
                                         </div>
@@ -516,7 +516,7 @@ ob_start();
                                 <!-- تحویل به پست -->
                                 <button type="button"
                                     onclick="document.getElementById('post-modal-<?= (int)$s['id'] ?>').showModal()"
-                                    style="padding:5px 10px;font-size:.72rem;background:#e8f0ff;color:#1a4fa0;border:none;border-radius:4px;cursor:pointer;">
+                                   >
                                     📦 تحویل به پست
                                 </button>
                                 <dialog id="post-modal-<?= (int)$s['id'] ?>" style="max-width:480px;border-radius:10px;border:1px solid #ccc;padding:20px;">
@@ -524,7 +524,7 @@ ob_start();
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="ship_to_post">
                                         <input type="hidden" name="order_id" value="<?= (int)$s['id'] ?>">
-                                        <h3 style="margin:0 0 12px;">تحویل به پست: <?= $h($s['order_number']) ?></h3>
+                                        <h3 class="rbt-u-m-0-0-12px-ghfds4">تحویل به پست: <?= $h($s['order_number']) ?></h3>
 
                                         <label style="font-size:.78rem;display:block;margin-bottom:4px;">شرکت پست:</label>
                                         <select name="courier_company"
@@ -541,11 +541,11 @@ ob_start();
                                             placeholder="کد رهگیری پستی"
                                             style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:14px;">
 
-                                        <div style="text-align:left;">
+                                        <div class="rbt-u-ta-left-1h52jh5">
                                             <button type="button" onclick="document.getElementById('post-modal-<?= (int)$s['id'] ?>').close()"
-                                                style="padding:6px 12px;background:#f0f0f0;border:none;border-radius:4px;cursor:pointer;">انصراف</button>
-                                            <button type="submit"
-                                                style="padding:6px 14px;background:#1a4fa0;color:#fff;border:none;border-radius:4px;cursor:pointer;">
+                                               >انصراف</button>
+                                            <button class="rbt-u-p-6px-14px-bg-1a4fa0-c-fff-1gxpwzy" type="submit"
+                                               >
                                                 ثبت تحویل
                                             </button>
                                         </div>
@@ -556,7 +556,7 @@ ob_start();
                                 <!-- آماده تحویل حضوری -->
                                 <button type="button"
                                     onclick="document.getElementById('pickup-modal-<?= (int)$s['id'] ?>').showModal()"
-                                    style="padding:5px 10px;font-size:.72rem;background:#fff0f0;color:#c62828;border:none;border-radius:4px;cursor:pointer;">
+                                   >
                                     🏪 آماده تحویل حضوری
                                 </button>
                                 <dialog id="pickup-modal-<?= (int)$s['id'] ?>" style="max-width:480px;border-radius:10px;border:1px solid #ccc;padding:20px;">
@@ -564,7 +564,7 @@ ob_start();
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="ready_for_pickup">
                                         <input type="hidden" name="order_id" value="<?= (int)$s['id'] ?>">
-                                        <h3 style="margin:0 0 12px;">آماده تحویل حضوری: <?= $h($s['order_number']) ?></h3>
+                                        <h3 class="rbt-u-m-0-0-12px-ghfds4">آماده تحویل حضوری: <?= $h($s['order_number']) ?></h3>
 
                                         <label style="font-size:.78rem;display:block;margin-bottom:4px;">نام فروشگاه مقصد:</label>
                                         <input type="text" name="store_name" required
@@ -576,11 +576,11 @@ ob_start();
                                             placeholder="کد رهگیری داخلی"
                                             style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:14px;">
 
-                                        <div style="text-align:left;">
+                                        <div class="rbt-u-ta-left-1h52jh5">
                                             <button type="button" onclick="document.getElementById('pickup-modal-<?= (int)$s['id'] ?>').close()"
-                                                style="padding:6px 12px;background:#f0f0f0;border:none;border-radius:4px;cursor:pointer;">انصراف</button>
-                                            <button type="submit"
-                                                style="padding:6px 14px;background:#c62828;color:#fff;border:none;border-radius:4px;cursor:pointer;">
+                                               >انصراف</button>
+                                            <button class="rbt-u-p-6px-14px-bg-c62828-c-fff-1bfhi6i" type="submit"
+                                               >
                                                 ثبت آمادگی
                                             </button>
                                         </div>
@@ -593,8 +593,8 @@ ob_start();
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="do" value="confirm_delivery">
                                     <input type="hidden" name="order_id" value="<?= (int)$s['id'] ?>">
-                                    <button type="submit"
-                                        style="padding:5px 10px;font-size:.72rem;background:#e8f5ee;color:#1a7f4b;border:none;border-radius:4px;cursor:pointer;"
+                                    <button class="rbt-u-p-5px-10px-fs-72rem-bg-e8f5ee-1nkr5u2" type="submit"
+                                       
                                         onclick="return confirm('تحویل به مشتری تأیید شود؟');">
                                         ✓ تأیید تحویل
                                     </button>
@@ -602,7 +602,7 @@ ob_start();
 
                                 <button type="button"
                                     onclick="document.getElementById('fail-modal-<?= (int)$s['id'] ?>').showModal()"
-                                    style="padding:5px 10px;font-size:.72rem;background:#fff0f0;color:#c62828;border:none;border-radius:4px;cursor:pointer;">
+                                   >
                                     ✗ شکست
                                 </button>
                                 <dialog id="fail-modal-<?= (int)$s['id'] ?>" style="max-width:480px;border-radius:10px;border:1px solid #ccc;padding:20px;">
@@ -610,21 +610,21 @@ ob_start();
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="fail_shipment">
                                         <input type="hidden" name="order_id" value="<?= (int)$s['id'] ?>">
-                                        <h3 style="margin:0 0 12px;">شکست ارسال: <?= $h($s['order_number']) ?></h3>
+                                        <h3 class="rbt-u-m-0-0-12px-ghfds4">شکست ارسال: <?= $h($s['order_number']) ?></h3>
                                         <label style="font-size:.78rem;display:block;margin-bottom:4px;">دلیل (الزامی):</label>
                                         <textarea name="reason" required rows="3"
                                             placeholder="مثلاً: گم‌شدگی محموله، رد توسط مشتری، ..."
                                             style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:14px;"></textarea>
-                                        <div style="text-align:left;">
+                                        <div class="rbt-u-ta-left-1h52jh5">
                                             <button type="button" onclick="document.getElementById('fail-modal-<?= (int)$s['id'] ?>').close()"
-                                                style="padding:6px 12px;background:#f0f0f0;border:none;border-radius:4px;cursor:pointer;">انصراف</button>
-                                            <button type="submit" style="padding:6px 14px;background:#c62828;color:#fff;border:none;border-radius:4px;cursor:pointer;">ثبت</button>
+                                               >انصراف</button>
+                                            <button class="rbt-u-p-6px-14px-bg-c62828-c-fff-1bfhi6i" type="submit">ثبت</button>
                                         </div>
                                     </form>
                                 </dialog>
 
                             <?php else: ?>
-                                <a href="/admin/order-detail?id=<?= (int)$s['id'] ?>" style="color:var(--teal-700);font-size:.72rem;">
+                                <a href="/admin/order-detail?id=<?= (int)$s['id'] ?>">
                                     جزئیات ←
                                 </a>
                             <?php endif; ?>

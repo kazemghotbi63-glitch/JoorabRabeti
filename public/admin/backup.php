@@ -104,19 +104,19 @@ ob_start();
 </div>
 
 <?php if ($flash): ?>
-    <div class="alert alert-success" style="background:#e8f5ee;color:#1a7f4b;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <div class="alert alert-success rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg">
         ✓ <?= $flash ?>
     </div>
 <?php endif; ?>
 <?php if ($flashErr): ?>
-    <div class="alert alert-error" style="background:#fff0f0;color:#c62828;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <div class="alert alert-error rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy">
         ✗ <?= $flashErr ?>
     </div>
 <?php endif; ?>
 
-<div class="admin-card" style="background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px;margin-bottom:20px;">
-    <h3 style="font-size:.95rem;margin:0 0 12px;">ساخت پشتیبان جدید</h3>
-    <p style="font-size:.82rem;color:#666;margin-bottom:12px;">
+<div class="admin-card rbt-u-bg-fff-bd-1px-solid--br-14px-6mz9h7">
+    <h3 class="rbt-u-fs-95rem-m-0-0-12px-ycyaos">ساخت پشتیبان جدید</h3>
+    <p class="rbt-u-fs-82rem-c-666-mb-12px-60vqxz">
         این عملیات اسکریپت <code>scripts/backup.sh</code> را اجرا می‌کند که با
         <code>mysqldump --single-transaction</code> یک پشتیبان gzip از پایگاه داده می‌سازد.
     </p>
@@ -129,10 +129,10 @@ ob_start();
     </form>
 </div>
 
-<div class="admin-card" style="background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px;">
-    <h3 style="font-size:.95rem;margin:0 0 12px;">پشتیبان‌های موجود (<?= count($backups) ?> فایل)</h3>
+<div class="admin-card rbt-u-bg-fff-bd-1px-solid--br-14px-19fi42k">
+    <h3 class="rbt-u-fs-95rem-m-0-0-12px-ycyaos">پشتیبان‌های موجود (<?= count($backups) ?> فایل)</h3>
     <?php if (empty($backups)): ?>
-        <p style="font-size:.82rem;color:#999;">هنوز پشتیبانی ساخته نشده است.</p>
+        <p class="rbt-u-fs-82rem-c-999-1y6zz2o">هنوز پشتیبانی ساخته نشده است.</p>
     <?php else: ?>
         <table class="admin-table">
             <thead>
@@ -146,7 +146,7 @@ ob_start();
             <tbody>
                 <?php foreach ($backups as $b): ?>
                     <tr>
-                        <td dir="ltr" style="text-align:right;"><?= htmlspecialchars($b['filename']) ?></td>
+                        <td class="rbt-u-ta-right-106slq2" dir="ltr"><?= htmlspecialchars($b['filename']) ?></td>
                         <td><?= number_format(round($b['size'] / 1024)) ?> KB</td>
                         <td class="td-muted td-nowrap"><?= jdate_fa(date('Y-m-d H:i:s', (int)$b['mtime']), true) ?></td>
                         <td>
@@ -164,7 +164,7 @@ ob_start();
                 <?php endforeach; ?>
             </tbody>
         </table>
-        <p style="font-size:.72rem;color:#999;margin-top:8px;">
+        <p class="rbt-u-fs-72rem-c-999-mt-8px-zrw476">
             ⚠ برای بازگردانی واقعی، دستور SQL از طریق SSH اجرا شود. پشتیبان‌گیری خودکار از طریق cron قابل‌تنظیم است.
         </p>
     <?php endif; ?>

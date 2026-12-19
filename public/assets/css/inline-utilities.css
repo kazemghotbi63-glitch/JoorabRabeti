@@ -3,3 +3,1244 @@
  * Generated, stable classes replace safe static style attributes.
  * Do not add new rules manually; prefer semantic component classes.
  */
+
+body.admin-body .rbt-u-mt-10px-fs-11px-c-64748b-xjdby,
+body.app-body .rbt-u-mt-10px-fs-11px-c-64748b-xjdby,
+body.invoice-page .rbt-u-mt-10px-fs-11px-c-64748b-xjdby,
+body.doc-final .rbt-u-mt-10px-fs-11px-c-64748b-xjdby,
+body.doc-quotation .rbt-u-mt-10px-fs-11px-c-64748b-xjdby,
+body .rbt-u-mt-10px-fs-11px-c-64748b-xjdby,
+body.admin-body.rbt-u-mt-10px-fs-11px-c-64748b-xjdby,
+body.app-body.rbt-u-mt-10px-fs-11px-c-64748b-xjdby,
+body.invoice-page.rbt-u-mt-10px-fs-11px-c-64748b-xjdby,
+body.doc-final.rbt-u-mt-10px-fs-11px-c-64748b-xjdby,
+body.doc-quotation.rbt-u-mt-10px-fs-11px-c-64748b-xjdby {
+  margin-top: 10px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+body.admin-body .rbt-u-p-8px-bg-ecfdf5-br-8px-1yrn892,
+body.app-body .rbt-u-p-8px-bg-ecfdf5-br-8px-1yrn892,
+body.invoice-page .rbt-u-p-8px-bg-ecfdf5-br-8px-1yrn892,
+body.doc-final .rbt-u-p-8px-bg-ecfdf5-br-8px-1yrn892,
+body.doc-quotation .rbt-u-p-8px-bg-ecfdf5-br-8px-1yrn892,
+body .rbt-u-p-8px-bg-ecfdf5-br-8px-1yrn892,
+body.admin-body.rbt-u-p-8px-bg-ecfdf5-br-8px-1yrn892,
+body.app-body.rbt-u-p-8px-bg-ecfdf5-br-8px-1yrn892,
+body.invoice-page.rbt-u-p-8px-bg-ecfdf5-br-8px-1yrn892,
+body.doc-final.rbt-u-p-8px-bg-ecfdf5-br-8px-1yrn892,
+body.doc-quotation.rbt-u-p-8px-bg-ecfdf5-br-8px-1yrn892 {
+  padding: 8px;
+  background: #ecfdf5;
+  border-radius: 8px;
+  color: #065f46;
+  font-size: 12px;
+}
+
+body.admin-body .rbt-u-c-a16207-1m6p8e0,
+body.app-body .rbt-u-c-a16207-1m6p8e0,
+body.invoice-page .rbt-u-c-a16207-1m6p8e0,
+body.doc-final .rbt-u-c-a16207-1m6p8e0,
+body.doc-quotation .rbt-u-c-a16207-1m6p8e0,
+body .rbt-u-c-a16207-1m6p8e0,
+body.admin-body.rbt-u-c-a16207-1m6p8e0,
+body.app-body.rbt-u-c-a16207-1m6p8e0,
+body.invoice-page.rbt-u-c-a16207-1m6p8e0,
+body.doc-final.rbt-u-c-a16207-1m6p8e0,
+body.doc-quotation.rbt-u-c-a16207-1m6p8e0 {
+  color: #a16207;
+}
+
+body.admin-body .rbt-u-fs-12px-15iioen,
+body.app-body .rbt-u-fs-12px-15iioen,
+body.invoice-page .rbt-u-fs-12px-15iioen,
+body.doc-final .rbt-u-fs-12px-15iioen,
+body.doc-quotation .rbt-u-fs-12px-15iioen,
+body .rbt-u-fs-12px-15iioen,
+body.admin-body.rbt-u-fs-12px-15iioen,
+body.app-body.rbt-u-fs-12px-15iioen,
+body.invoice-page.rbt-u-fs-12px-15iioen,
+body.doc-final.rbt-u-fs-12px-15iioen,
+body.doc-quotation.rbt-u-fs-12px-15iioen {
+  font-size: 12px;
+}
+
+body.admin-body .rbt-u-bg-fff-c-b91c1c-bd-1px-solid--31raft,
+body.app-body .rbt-u-bg-fff-c-b91c1c-bd-1px-solid--31raft,
+body.invoice-page .rbt-u-bg-fff-c-b91c1c-bd-1px-solid--31raft,
+body.doc-final .rbt-u-bg-fff-c-b91c1c-bd-1px-solid--31raft,
+body.doc-quotation .rbt-u-bg-fff-c-b91c1c-bd-1px-solid--31raft,
+body .rbt-u-bg-fff-c-b91c1c-bd-1px-solid--31raft,
+body.admin-body.rbt-u-bg-fff-c-b91c1c-bd-1px-solid--31raft,
+body.app-body.rbt-u-bg-fff-c-b91c1c-bd-1px-solid--31raft,
+body.invoice-page.rbt-u-bg-fff-c-b91c1c-bd-1px-solid--31raft,
+body.doc-final.rbt-u-bg-fff-c-b91c1c-bd-1px-solid--31raft,
+body.doc-quotation.rbt-u-bg-fff-c-b91c1c-bd-1px-solid--31raft {
+  background: #fff;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+body.admin-body .rbt-u-bg-047857-c-fff-bd-0-15snyg0,
+body.app-body .rbt-u-bg-047857-c-fff-bd-0-15snyg0,
+body.invoice-page .rbt-u-bg-047857-c-fff-bd-0-15snyg0,
+body.doc-final .rbt-u-bg-047857-c-fff-bd-0-15snyg0,
+body.doc-quotation .rbt-u-bg-047857-c-fff-bd-0-15snyg0,
+body .rbt-u-bg-047857-c-fff-bd-0-15snyg0,
+body.admin-body.rbt-u-bg-047857-c-fff-bd-0-15snyg0,
+body.app-body.rbt-u-bg-047857-c-fff-bd-0-15snyg0,
+body.invoice-page.rbt-u-bg-047857-c-fff-bd-0-15snyg0,
+body.doc-final.rbt-u-bg-047857-c-fff-bd-0-15snyg0,
+body.doc-quotation.rbt-u-bg-047857-c-fff-bd-0-15snyg0 {
+  background: #047857;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px;
+  font-weight: 700;
+}
+
+body.admin-body .rbt-u-p-8px-bd-1px-solid--br-8px-u0cfh6,
+body.app-body .rbt-u-p-8px-bd-1px-solid--br-8px-u0cfh6,
+body.invoice-page .rbt-u-p-8px-bd-1px-solid--br-8px-u0cfh6,
+body.doc-final .rbt-u-p-8px-bd-1px-solid--br-8px-u0cfh6,
+body.doc-quotation .rbt-u-p-8px-bd-1px-solid--br-8px-u0cfh6,
+body .rbt-u-p-8px-bd-1px-solid--br-8px-u0cfh6,
+body.admin-body.rbt-u-p-8px-bd-1px-solid--br-8px-u0cfh6,
+body.app-body.rbt-u-p-8px-bd-1px-solid--br-8px-u0cfh6,
+body.invoice-page.rbt-u-p-8px-bd-1px-solid--br-8px-u0cfh6,
+body.doc-final.rbt-u-p-8px-bd-1px-solid--br-8px-u0cfh6,
+body.doc-quotation.rbt-u-p-8px-bd-1px-solid--br-8px-u0cfh6 {
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+body.admin-body .rbt-u-fs-11px-c-64748b-mt-5px-d8qbxa,
+body.app-body .rbt-u-fs-11px-c-64748b-mt-5px-d8qbxa,
+body.invoice-page .rbt-u-fs-11px-c-64748b-mt-5px-d8qbxa,
+body.doc-final .rbt-u-fs-11px-c-64748b-mt-5px-d8qbxa,
+body.doc-quotation .rbt-u-fs-11px-c-64748b-mt-5px-d8qbxa,
+body .rbt-u-fs-11px-c-64748b-mt-5px-d8qbxa,
+body.admin-body.rbt-u-fs-11px-c-64748b-mt-5px-d8qbxa,
+body.app-body.rbt-u-fs-11px-c-64748b-mt-5px-d8qbxa,
+body.invoice-page.rbt-u-fs-11px-c-64748b-mt-5px-d8qbxa,
+body.doc-final.rbt-u-fs-11px-c-64748b-mt-5px-d8qbxa,
+body.doc-quotation.rbt-u-fs-11px-c-64748b-mt-5px-d8qbxa {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 5px;
+}
+
+body.admin-body .rbt-u-bd-1px-solid--br-9px-p-10px-1ehzqr9,
+body.app-body .rbt-u-bd-1px-solid--br-9px-p-10px-1ehzqr9,
+body.invoice-page .rbt-u-bd-1px-solid--br-9px-p-10px-1ehzqr9,
+body.doc-final .rbt-u-bd-1px-solid--br-9px-p-10px-1ehzqr9,
+body.doc-quotation .rbt-u-bd-1px-solid--br-9px-p-10px-1ehzqr9,
+body .rbt-u-bd-1px-solid--br-9px-p-10px-1ehzqr9,
+body.admin-body.rbt-u-bd-1px-solid--br-9px-p-10px-1ehzqr9,
+body.app-body.rbt-u-bd-1px-solid--br-9px-p-10px-1ehzqr9,
+body.invoice-page.rbt-u-bd-1px-solid--br-9px-p-10px-1ehzqr9,
+body.doc-final.rbt-u-bd-1px-solid--br-9px-p-10px-1ehzqr9,
+body.doc-quotation.rbt-u-bd-1px-solid--br-9px-p-10px-1ehzqr9 {
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  padding: 10px;
+  background: #fff;
+}
+
+body.admin-body .rbt-u-fs-12px-c-475569-m-7px-0-tzb8j7,
+body.app-body .rbt-u-fs-12px-c-475569-m-7px-0-tzb8j7,
+body.invoice-page .rbt-u-fs-12px-c-475569-m-7px-0-tzb8j7,
+body.doc-final .rbt-u-fs-12px-c-475569-m-7px-0-tzb8j7,
+body.doc-quotation .rbt-u-fs-12px-c-475569-m-7px-0-tzb8j7,
+body .rbt-u-fs-12px-c-475569-m-7px-0-tzb8j7,
+body.admin-body.rbt-u-fs-12px-c-475569-m-7px-0-tzb8j7,
+body.app-body.rbt-u-fs-12px-c-475569-m-7px-0-tzb8j7,
+body.invoice-page.rbt-u-fs-12px-c-475569-m-7px-0-tzb8j7,
+body.doc-final.rbt-u-fs-12px-c-475569-m-7px-0-tzb8j7,
+body.doc-quotation.rbt-u-fs-12px-c-475569-m-7px-0-tzb8j7 {
+  font-size: 12px;
+  color: #475569;
+  margin: 7px 0;
+  line-height: 1.9;
+}
+
+body.admin-body .rbt-u-fs-12px-c-475569-dxi1j6,
+body.app-body .rbt-u-fs-12px-c-475569-dxi1j6,
+body.invoice-page .rbt-u-fs-12px-c-475569-dxi1j6,
+body.doc-final .rbt-u-fs-12px-c-475569-dxi1j6,
+body.doc-quotation .rbt-u-fs-12px-c-475569-dxi1j6,
+body .rbt-u-fs-12px-c-475569-dxi1j6,
+body.admin-body.rbt-u-fs-12px-c-475569-dxi1j6,
+body.app-body.rbt-u-fs-12px-c-475569-dxi1j6,
+body.invoice-page.rbt-u-fs-12px-c-475569-dxi1j6,
+body.doc-final.rbt-u-fs-12px-c-475569-dxi1j6,
+body.doc-quotation.rbt-u-fs-12px-c-475569-dxi1j6 {
+  font-size: 12px;
+  color: #475569;
+}
+
+body.admin-body .rbt-u-bd-1px-solid--br-12px-p-12px-1thoujs,
+body.app-body .rbt-u-bd-1px-solid--br-12px-p-12px-1thoujs,
+body.invoice-page .rbt-u-bd-1px-solid--br-12px-p-12px-1thoujs,
+body.doc-final .rbt-u-bd-1px-solid--br-12px-p-12px-1thoujs,
+body.doc-quotation .rbt-u-bd-1px-solid--br-12px-p-12px-1thoujs,
+body .rbt-u-bd-1px-solid--br-12px-p-12px-1thoujs,
+body.admin-body.rbt-u-bd-1px-solid--br-12px-p-12px-1thoujs,
+body.app-body.rbt-u-bd-1px-solid--br-12px-p-12px-1thoujs,
+body.invoice-page.rbt-u-bd-1px-solid--br-12px-p-12px-1thoujs,
+body.doc-final.rbt-u-bd-1px-solid--br-12px-p-12px-1thoujs,
+body.doc-quotation.rbt-u-bd-1px-solid--br-12px-p-12px-1thoujs {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  background: #fbfdff;
+}
+
+body.admin-body .rbt-u-mb-8px-p-8px-bg-fffbeb-v8zery,
+body.app-body .rbt-u-mb-8px-p-8px-bg-fffbeb-v8zery,
+body.invoice-page .rbt-u-mb-8px-p-8px-bg-fffbeb-v8zery,
+body.doc-final .rbt-u-mb-8px-p-8px-bg-fffbeb-v8zery,
+body.doc-quotation .rbt-u-mb-8px-p-8px-bg-fffbeb-v8zery,
+body .rbt-u-mb-8px-p-8px-bg-fffbeb-v8zery,
+body.admin-body.rbt-u-mb-8px-p-8px-bg-fffbeb-v8zery,
+body.app-body.rbt-u-mb-8px-p-8px-bg-fffbeb-v8zery,
+body.invoice-page.rbt-u-mb-8px-p-8px-bg-fffbeb-v8zery,
+body.doc-final.rbt-u-mb-8px-p-8px-bg-fffbeb-v8zery,
+body.doc-quotation.rbt-u-mb-8px-p-8px-bg-fffbeb-v8zery {
+  margin-bottom: 8px;
+  padding: 8px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  color: #92400e;
+  font-size: 12px;
+}
+
+body.admin-body .rbt-u-marginright-6px-tcu8vk,
+body.app-body .rbt-u-marginright-6px-tcu8vk,
+body.invoice-page .rbt-u-marginright-6px-tcu8vk,
+body.doc-final .rbt-u-marginright-6px-tcu8vk,
+body.doc-quotation .rbt-u-marginright-6px-tcu8vk,
+body .rbt-u-marginright-6px-tcu8vk,
+body.admin-body.rbt-u-marginright-6px-tcu8vk,
+body.app-body.rbt-u-marginright-6px-tcu8vk,
+body.invoice-page.rbt-u-marginright-6px-tcu8vk,
+body.doc-final.rbt-u-marginright-6px-tcu8vk,
+body.doc-quotation.rbt-u-marginright-6px-tcu8vk {
+  margin-right: 6px;
+}
+
+body.admin-body .rbt-u-mb-14px-p-16px-bd-1px-solid--z6pbgq,
+body.app-body .rbt-u-mb-14px-p-16px-bd-1px-solid--z6pbgq,
+body.invoice-page .rbt-u-mb-14px-p-16px-bd-1px-solid--z6pbgq,
+body.doc-final .rbt-u-mb-14px-p-16px-bd-1px-solid--z6pbgq,
+body.doc-quotation .rbt-u-mb-14px-p-16px-bd-1px-solid--z6pbgq,
+body .rbt-u-mb-14px-p-16px-bd-1px-solid--z6pbgq,
+body.admin-body.rbt-u-mb-14px-p-16px-bd-1px-solid--z6pbgq,
+body.app-body.rbt-u-mb-14px-p-16px-bd-1px-solid--z6pbgq,
+body.invoice-page.rbt-u-mb-14px-p-16px-bd-1px-solid--z6pbgq,
+body.doc-final.rbt-u-mb-14px-p-16px-bd-1px-solid--z6pbgq,
+body.doc-quotation.rbt-u-mb-14px-p-16px-bd-1px-solid--z6pbgq {
+  margin-bottom: 14px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+body.admin-body .rbt-u-c-64748b-fs-85rem-mb-16px-mg6qmw,
+body.app-body .rbt-u-c-64748b-fs-85rem-mb-16px-mg6qmw,
+body.invoice-page .rbt-u-c-64748b-fs-85rem-mb-16px-mg6qmw,
+body.doc-final .rbt-u-c-64748b-fs-85rem-mb-16px-mg6qmw,
+body.doc-quotation .rbt-u-c-64748b-fs-85rem-mb-16px-mg6qmw,
+body .rbt-u-c-64748b-fs-85rem-mb-16px-mg6qmw,
+body.admin-body.rbt-u-c-64748b-fs-85rem-mb-16px-mg6qmw,
+body.app-body.rbt-u-c-64748b-fs-85rem-mb-16px-mg6qmw,
+body.invoice-page.rbt-u-c-64748b-fs-85rem-mb-16px-mg6qmw,
+body.doc-final.rbt-u-c-64748b-fs-85rem-mb-16px-mg6qmw,
+body.doc-quotation.rbt-u-c-64748b-fs-85rem-mb-16px-mg6qmw {
+  color: #64748b;
+  font-size: .85rem;
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+
+body.admin-body .rbt-u-m-10px-0-16p-fs-1-3rem-60m16v,
+body.app-body .rbt-u-m-10px-0-16p-fs-1-3rem-60m16v,
+body.invoice-page .rbt-u-m-10px-0-16p-fs-1-3rem-60m16v,
+body.doc-final .rbt-u-m-10px-0-16p-fs-1-3rem-60m16v,
+body.doc-quotation .rbt-u-m-10px-0-16p-fs-1-3rem-60m16v,
+body .rbt-u-m-10px-0-16p-fs-1-3rem-60m16v,
+body.admin-body.rbt-u-m-10px-0-16p-fs-1-3rem-60m16v,
+body.app-body.rbt-u-m-10px-0-16p-fs-1-3rem-60m16v,
+body.invoice-page.rbt-u-m-10px-0-16p-fs-1-3rem-60m16v,
+body.doc-final.rbt-u-m-10px-0-16p-fs-1-3rem-60m16v,
+body.doc-quotation.rbt-u-m-10px-0-16p-fs-1-3rem-60m16v {
+  margin: 10px 0 16px;
+  font-size: 1.3rem;
+}
+
+body.admin-body .rbt-u-p-10px-ta-right-1ey8b7l,
+body.app-body .rbt-u-p-10px-ta-right-1ey8b7l,
+body.invoice-page .rbt-u-p-10px-ta-right-1ey8b7l,
+body.doc-final .rbt-u-p-10px-ta-right-1ey8b7l,
+body.doc-quotation .rbt-u-p-10px-ta-right-1ey8b7l,
+body .rbt-u-p-10px-ta-right-1ey8b7l,
+body.admin-body.rbt-u-p-10px-ta-right-1ey8b7l,
+body.app-body.rbt-u-p-10px-ta-right-1ey8b7l,
+body.invoice-page.rbt-u-p-10px-ta-right-1ey8b7l,
+body.doc-final.rbt-u-p-10px-ta-right-1ey8b7l,
+body.doc-quotation.rbt-u-p-10px-ta-right-1ey8b7l {
+  padding: 10px;
+  text-align: right;
+}
+
+body.admin-body .rbt-u-bg-f9fafb-1glr0pa,
+body.app-body .rbt-u-bg-f9fafb-1glr0pa,
+body.invoice-page .rbt-u-bg-f9fafb-1glr0pa,
+body.doc-final .rbt-u-bg-f9fafb-1glr0pa,
+body.doc-quotation .rbt-u-bg-f9fafb-1glr0pa,
+body .rbt-u-bg-f9fafb-1glr0pa,
+body.admin-body.rbt-u-bg-f9fafb-1glr0pa,
+body.app-body.rbt-u-bg-f9fafb-1glr0pa,
+body.invoice-page.rbt-u-bg-f9fafb-1glr0pa,
+body.doc-final.rbt-u-bg-f9fafb-1glr0pa,
+body.doc-quotation.rbt-u-bg-f9fafb-1glr0pa {
+  background: #f9fafb;
+}
+
+body.admin-body .rbt-u-p-13px-bd-1px-solid--bg-eff8ff-u35p0z,
+body.app-body .rbt-u-p-13px-bd-1px-solid--bg-eff8ff-u35p0z,
+body.invoice-page .rbt-u-p-13px-bd-1px-solid--bg-eff8ff-u35p0z,
+body.doc-final .rbt-u-p-13px-bd-1px-solid--bg-eff8ff-u35p0z,
+body.doc-quotation .rbt-u-p-13px-bd-1px-solid--bg-eff8ff-u35p0z,
+body .rbt-u-p-13px-bd-1px-solid--bg-eff8ff-u35p0z,
+body.admin-body.rbt-u-p-13px-bd-1px-solid--bg-eff8ff-u35p0z,
+body.app-body.rbt-u-p-13px-bd-1px-solid--bg-eff8ff-u35p0z,
+body.invoice-page.rbt-u-p-13px-bd-1px-solid--bg-eff8ff-u35p0z,
+body.doc-final.rbt-u-p-13px-bd-1px-solid--bg-eff8ff-u35p0z,
+body.doc-quotation.rbt-u-p-13px-bd-1px-solid--bg-eff8ff-u35p0z {
+  padding: 13px;
+  border: 1px solid #b2ddff;
+  background: #eff8ff;
+  border-radius: 12px;
+  line-height: 1.9;
+  margin: 14px 0;
+}
+
+body.admin-body .rbt-u-c-667085-lh-1-9-dd9i3i,
+body.app-body .rbt-u-c-667085-lh-1-9-dd9i3i,
+body.invoice-page .rbt-u-c-667085-lh-1-9-dd9i3i,
+body.doc-final .rbt-u-c-667085-lh-1-9-dd9i3i,
+body.doc-quotation .rbt-u-c-667085-lh-1-9-dd9i3i,
+body .rbt-u-c-667085-lh-1-9-dd9i3i,
+body.admin-body.rbt-u-c-667085-lh-1-9-dd9i3i,
+body.app-body.rbt-u-c-667085-lh-1-9-dd9i3i,
+body.invoice-page.rbt-u-c-667085-lh-1-9-dd9i3i,
+body.doc-final.rbt-u-c-667085-lh-1-9-dd9i3i,
+body.doc-quotation.rbt-u-c-667085-lh-1-9-dd9i3i {
+  color: #667085;
+  line-height: 1.9;
+}
+
+body.admin-body .rbt-u-fs-1-4rem-1y41kkv,
+body.app-body .rbt-u-fs-1-4rem-1y41kkv,
+body.invoice-page .rbt-u-fs-1-4rem-1y41kkv,
+body.doc-final .rbt-u-fs-1-4rem-1y41kkv,
+body.doc-quotation .rbt-u-fs-1-4rem-1y41kkv,
+body .rbt-u-fs-1-4rem-1y41kkv,
+body.admin-body.rbt-u-fs-1-4rem-1y41kkv,
+body.app-body.rbt-u-fs-1-4rem-1y41kkv,
+body.invoice-page.rbt-u-fs-1-4rem-1y41kkv,
+body.doc-final.rbt-u-fs-1-4rem-1y41kkv,
+body.doc-quotation.rbt-u-fs-1-4rem-1y41kkv {
+  font-size: 1.4rem;
+}
+
+body.admin-body .rbt-u-ta-center-mt-16px-7bw6hv,
+body.app-body .rbt-u-ta-center-mt-16px-7bw6hv,
+body.invoice-page .rbt-u-ta-center-mt-16px-7bw6hv,
+body.doc-final .rbt-u-ta-center-mt-16px-7bw6hv,
+body.doc-quotation .rbt-u-ta-center-mt-16px-7bw6hv,
+body .rbt-u-ta-center-mt-16px-7bw6hv,
+body.admin-body.rbt-u-ta-center-mt-16px-7bw6hv,
+body.app-body.rbt-u-ta-center-mt-16px-7bw6hv,
+body.invoice-page.rbt-u-ta-center-mt-16px-7bw6hv,
+body.doc-final.rbt-u-ta-center-mt-16px-7bw6hv,
+body.doc-quotation.rbt-u-ta-center-mt-16px-7bw6hv {
+  text-align: center;
+  margin-top: 16px;
+}
+
+body.admin-body .rbt-u-ta-right-fs-7rem-c-999-dj4yqh,
+body.app-body .rbt-u-ta-right-fs-7rem-c-999-dj4yqh,
+body.invoice-page .rbt-u-ta-right-fs-7rem-c-999-dj4yqh,
+body.doc-final .rbt-u-ta-right-fs-7rem-c-999-dj4yqh,
+body.doc-quotation .rbt-u-ta-right-fs-7rem-c-999-dj4yqh,
+body .rbt-u-ta-right-fs-7rem-c-999-dj4yqh,
+body.admin-body.rbt-u-ta-right-fs-7rem-c-999-dj4yqh,
+body.app-body.rbt-u-ta-right-fs-7rem-c-999-dj4yqh,
+body.invoice-page.rbt-u-ta-right-fs-7rem-c-999-dj4yqh,
+body.doc-final.rbt-u-ta-right-fs-7rem-c-999-dj4yqh,
+body.doc-quotation.rbt-u-ta-right-fs-7rem-c-999-dj4yqh {
+  text-align: right;
+  font-size: .7rem;
+  color: #999;
+}
+
+body.admin-body .rbt-u-c-999-1pwh16g,
+body.app-body .rbt-u-c-999-1pwh16g,
+body.invoice-page .rbt-u-c-999-1pwh16g,
+body.doc-final .rbt-u-c-999-1pwh16g,
+body.doc-quotation .rbt-u-c-999-1pwh16g,
+body .rbt-u-c-999-1pwh16g,
+body.admin-body.rbt-u-c-999-1pwh16g,
+body.app-body.rbt-u-c-999-1pwh16g,
+body.invoice-page.rbt-u-c-999-1pwh16g,
+body.doc-final.rbt-u-c-999-1pwh16g,
+body.doc-quotation.rbt-u-c-999-1pwh16g {
+  color: #999;
+}
+
+body.admin-body .rbt-u-fs-7rem-c-666-1mdfvkw,
+body.app-body .rbt-u-fs-7rem-c-666-1mdfvkw,
+body.invoice-page .rbt-u-fs-7rem-c-666-1mdfvkw,
+body.doc-final .rbt-u-fs-7rem-c-666-1mdfvkw,
+body.doc-quotation .rbt-u-fs-7rem-c-666-1mdfvkw,
+body .rbt-u-fs-7rem-c-666-1mdfvkw,
+body.admin-body.rbt-u-fs-7rem-c-666-1mdfvkw,
+body.app-body.rbt-u-fs-7rem-c-666-1mdfvkw,
+body.invoice-page.rbt-u-fs-7rem-c-666-1mdfvkw,
+body.doc-final.rbt-u-fs-7rem-c-666-1mdfvkw,
+body.doc-quotation.rbt-u-fs-7rem-c-666-1mdfvkw {
+  font-size: .7rem;
+  color: #666;
+}
+
+body.admin-body .rbt-u-ta-right-106slq2,
+body.app-body .rbt-u-ta-right-106slq2,
+body.invoice-page .rbt-u-ta-right-106slq2,
+body.doc-final .rbt-u-ta-right-106slq2,
+body.doc-quotation .rbt-u-ta-right-106slq2,
+body .rbt-u-ta-right-106slq2,
+body.admin-body.rbt-u-ta-right-106slq2,
+body.app-body.rbt-u-ta-right-106slq2,
+body.invoice-page.rbt-u-ta-right-106slq2,
+body.doc-final.rbt-u-ta-right-106slq2,
+body.doc-quotation.rbt-u-ta-right-106slq2 {
+  text-align: right;
+}
+
+body.admin-body .rbt-u-fs-75rem-1l0qd0m,
+body.app-body .rbt-u-fs-75rem-1l0qd0m,
+body.invoice-page .rbt-u-fs-75rem-1l0qd0m,
+body.doc-final .rbt-u-fs-75rem-1l0qd0m,
+body.doc-quotation .rbt-u-fs-75rem-1l0qd0m,
+body .rbt-u-fs-75rem-1l0qd0m,
+body.admin-body.rbt-u-fs-75rem-1l0qd0m,
+body.app-body.rbt-u-fs-75rem-1l0qd0m,
+body.invoice-page.rbt-u-fs-75rem-1l0qd0m,
+body.doc-final.rbt-u-fs-75rem-1l0qd0m,
+body.doc-quotation.rbt-u-fs-75rem-1l0qd0m {
+  font-size: .75rem;
+}
+
+body.admin-body .rbt-u-ta-right-fs-75rem-1ftvsp4,
+body.app-body .rbt-u-ta-right-fs-75rem-1ftvsp4,
+body.invoice-page .rbt-u-ta-right-fs-75rem-1ftvsp4,
+body.doc-final .rbt-u-ta-right-fs-75rem-1ftvsp4,
+body.doc-quotation .rbt-u-ta-right-fs-75rem-1ftvsp4,
+body .rbt-u-ta-right-fs-75rem-1ftvsp4,
+body.admin-body.rbt-u-ta-right-fs-75rem-1ftvsp4,
+body.app-body.rbt-u-ta-right-fs-75rem-1ftvsp4,
+body.invoice-page.rbt-u-ta-right-fs-75rem-1ftvsp4,
+body.doc-final.rbt-u-ta-right-fs-75rem-1ftvsp4,
+body.doc-quotation.rbt-u-ta-right-fs-75rem-1ftvsp4 {
+  text-align: right;
+  font-size: .75rem;
+}
+
+body.admin-body .rbt-u-ta-center-p-24px-c-999-1mrhn07,
+body.app-body .rbt-u-ta-center-p-24px-c-999-1mrhn07,
+body.invoice-page .rbt-u-ta-center-p-24px-c-999-1mrhn07,
+body.doc-final .rbt-u-ta-center-p-24px-c-999-1mrhn07,
+body.doc-quotation .rbt-u-ta-center-p-24px-c-999-1mrhn07,
+body .rbt-u-ta-center-p-24px-c-999-1mrhn07,
+body.admin-body.rbt-u-ta-center-p-24px-c-999-1mrhn07,
+body.app-body.rbt-u-ta-center-p-24px-c-999-1mrhn07,
+body.invoice-page.rbt-u-ta-center-p-24px-c-999-1mrhn07,
+body.doc-final.rbt-u-ta-center-p-24px-c-999-1mrhn07,
+body.doc-quotation.rbt-u-ta-center-p-24px-c-999-1mrhn07 {
+  text-align: center;
+  padding: 24px;
+  color: #999;
+}
+
+body.admin-body .rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6,
+body.app-body .rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6,
+body.invoice-page .rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6,
+body.doc-final .rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6,
+body.doc-quotation .rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6,
+body .rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6,
+body.admin-body.rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6,
+body.app-body.rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6,
+body.invoice-page.rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6,
+body.doc-final.rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6,
+body.doc-quotation.rbt-u-p-6px-10px-bd-1px-solid--br-6px-jjpkc6 {
+  padding: 6px 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: .78rem;
+}
+
+body.admin-body .rbt-u-fs-72rem-c-999-mt-8px-zrw476,
+body.app-body .rbt-u-fs-72rem-c-999-mt-8px-zrw476,
+body.invoice-page .rbt-u-fs-72rem-c-999-mt-8px-zrw476,
+body.doc-final .rbt-u-fs-72rem-c-999-mt-8px-zrw476,
+body.doc-quotation .rbt-u-fs-72rem-c-999-mt-8px-zrw476,
+body .rbt-u-fs-72rem-c-999-mt-8px-zrw476,
+body.admin-body.rbt-u-fs-72rem-c-999-mt-8px-zrw476,
+body.app-body.rbt-u-fs-72rem-c-999-mt-8px-zrw476,
+body.invoice-page.rbt-u-fs-72rem-c-999-mt-8px-zrw476,
+body.doc-final.rbt-u-fs-72rem-c-999-mt-8px-zrw476,
+body.doc-quotation.rbt-u-fs-72rem-c-999-mt-8px-zrw476 {
+  font-size: .72rem;
+  color: #999;
+  margin-top: 8px;
+}
+
+body.admin-body .rbt-u-fs-82rem-c-999-1y6zz2o,
+body.app-body .rbt-u-fs-82rem-c-999-1y6zz2o,
+body.invoice-page .rbt-u-fs-82rem-c-999-1y6zz2o,
+body.doc-final .rbt-u-fs-82rem-c-999-1y6zz2o,
+body.doc-quotation .rbt-u-fs-82rem-c-999-1y6zz2o,
+body .rbt-u-fs-82rem-c-999-1y6zz2o,
+body.admin-body.rbt-u-fs-82rem-c-999-1y6zz2o,
+body.app-body.rbt-u-fs-82rem-c-999-1y6zz2o,
+body.invoice-page.rbt-u-fs-82rem-c-999-1y6zz2o,
+body.doc-final.rbt-u-fs-82rem-c-999-1y6zz2o,
+body.doc-quotation.rbt-u-fs-82rem-c-999-1y6zz2o {
+  font-size: .82rem;
+  color: #999;
+}
+
+body.admin-body .rbt-u-fs-95rem-m-0-0-12px-ycyaos,
+body.app-body .rbt-u-fs-95rem-m-0-0-12px-ycyaos,
+body.invoice-page .rbt-u-fs-95rem-m-0-0-12px-ycyaos,
+body.doc-final .rbt-u-fs-95rem-m-0-0-12px-ycyaos,
+body.doc-quotation .rbt-u-fs-95rem-m-0-0-12px-ycyaos,
+body .rbt-u-fs-95rem-m-0-0-12px-ycyaos,
+body.admin-body.rbt-u-fs-95rem-m-0-0-12px-ycyaos,
+body.app-body.rbt-u-fs-95rem-m-0-0-12px-ycyaos,
+body.invoice-page.rbt-u-fs-95rem-m-0-0-12px-ycyaos,
+body.doc-final.rbt-u-fs-95rem-m-0-0-12px-ycyaos,
+body.doc-quotation.rbt-u-fs-95rem-m-0-0-12px-ycyaos {
+  font-size: .95rem;
+  margin: 0 0 12px;
+}
+
+body.admin-body .rbt-u-bg-fff-bd-1px-solid--br-14px-19fi42k,
+body.app-body .rbt-u-bg-fff-bd-1px-solid--br-14px-19fi42k,
+body.invoice-page .rbt-u-bg-fff-bd-1px-solid--br-14px-19fi42k,
+body.doc-final .rbt-u-bg-fff-bd-1px-solid--br-14px-19fi42k,
+body.doc-quotation .rbt-u-bg-fff-bd-1px-solid--br-14px-19fi42k,
+body .rbt-u-bg-fff-bd-1px-solid--br-14px-19fi42k,
+body.admin-body.rbt-u-bg-fff-bd-1px-solid--br-14px-19fi42k,
+body.app-body.rbt-u-bg-fff-bd-1px-solid--br-14px-19fi42k,
+body.invoice-page.rbt-u-bg-fff-bd-1px-solid--br-14px-19fi42k,
+body.doc-final.rbt-u-bg-fff-bd-1px-solid--br-14px-19fi42k,
+body.doc-quotation.rbt-u-bg-fff-bd-1px-solid--br-14px-19fi42k {
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+body.admin-body .rbt-u-fs-82rem-c-666-mb-12px-60vqxz,
+body.app-body .rbt-u-fs-82rem-c-666-mb-12px-60vqxz,
+body.invoice-page .rbt-u-fs-82rem-c-666-mb-12px-60vqxz,
+body.doc-final .rbt-u-fs-82rem-c-666-mb-12px-60vqxz,
+body.doc-quotation .rbt-u-fs-82rem-c-666-mb-12px-60vqxz,
+body .rbt-u-fs-82rem-c-666-mb-12px-60vqxz,
+body.admin-body.rbt-u-fs-82rem-c-666-mb-12px-60vqxz,
+body.app-body.rbt-u-fs-82rem-c-666-mb-12px-60vqxz,
+body.invoice-page.rbt-u-fs-82rem-c-666-mb-12px-60vqxz,
+body.doc-final.rbt-u-fs-82rem-c-666-mb-12px-60vqxz,
+body.doc-quotation.rbt-u-fs-82rem-c-666-mb-12px-60vqxz {
+  font-size: .82rem;
+  color: #666;
+  margin-bottom: 12px;
+}
+
+body.admin-body .rbt-u-bg-fff-bd-1px-solid--br-14px-6mz9h7,
+body.app-body .rbt-u-bg-fff-bd-1px-solid--br-14px-6mz9h7,
+body.invoice-page .rbt-u-bg-fff-bd-1px-solid--br-14px-6mz9h7,
+body.doc-final .rbt-u-bg-fff-bd-1px-solid--br-14px-6mz9h7,
+body.doc-quotation .rbt-u-bg-fff-bd-1px-solid--br-14px-6mz9h7,
+body .rbt-u-bg-fff-bd-1px-solid--br-14px-6mz9h7,
+body.admin-body.rbt-u-bg-fff-bd-1px-solid--br-14px-6mz9h7,
+body.app-body.rbt-u-bg-fff-bd-1px-solid--br-14px-6mz9h7,
+body.invoice-page.rbt-u-bg-fff-bd-1px-solid--br-14px-6mz9h7,
+body.doc-final.rbt-u-bg-fff-bd-1px-solid--br-14px-6mz9h7,
+body.doc-quotation.rbt-u-bg-fff-bd-1px-solid--br-14px-6mz9h7 {
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 20px;
+}
+
+body.admin-body .rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy,
+body.app-body .rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy,
+body.invoice-page .rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy,
+body.doc-final .rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy,
+body.doc-quotation .rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy,
+body .rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy,
+body.admin-body.rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy,
+body.app-body.rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy,
+body.invoice-page.rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy,
+body.doc-final.rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy,
+body.doc-quotation.rbt-u-bg-fff0f0-c-c62828-p-12px-16px-1bh3hvy {
+  background: #fff0f0;
+  color: #c62828;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+body.admin-body .rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg,
+body.app-body .rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg,
+body.invoice-page .rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg,
+body.doc-final .rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg,
+body.doc-quotation .rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg,
+body .rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg,
+body.admin-body.rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg,
+body.app-body.rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg,
+body.invoice-page.rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg,
+body.doc-final.rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg,
+body.doc-quotation.rbt-u-bg-e8f5ee-c-1a7f4b-p-12px-16px-ordepg {
+  background: #e8f5ee;
+  color: #1a7f4b;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+body.admin-body .rbt-u-c-var-teal-7-fs-72rem-8rs01h,
+body.app-body .rbt-u-c-var-teal-7-fs-72rem-8rs01h,
+body.invoice-page .rbt-u-c-var-teal-7-fs-72rem-8rs01h,
+body.doc-final .rbt-u-c-var-teal-7-fs-72rem-8rs01h,
+body.doc-quotation .rbt-u-c-var-teal-7-fs-72rem-8rs01h,
+body .rbt-u-c-var-teal-7-fs-72rem-8rs01h,
+body.admin-body.rbt-u-c-var-teal-7-fs-72rem-8rs01h,
+body.app-body.rbt-u-c-var-teal-7-fs-72rem-8rs01h,
+body.invoice-page.rbt-u-c-var-teal-7-fs-72rem-8rs01h,
+body.doc-final.rbt-u-c-var-teal-7-fs-72rem-8rs01h,
+body.doc-quotation.rbt-u-c-var-teal-7-fs-72rem-8rs01h {
+  color: var(--teal-700);
+  font-size: .72rem;
+}
+
+body.admin-body .rbt-u-p-6px-14px-bg-c62828-c-fff-1bfhi6i,
+body.app-body .rbt-u-p-6px-14px-bg-c62828-c-fff-1bfhi6i,
+body.invoice-page .rbt-u-p-6px-14px-bg-c62828-c-fff-1bfhi6i,
+body.doc-final .rbt-u-p-6px-14px-bg-c62828-c-fff-1bfhi6i,
+body.doc-quotation .rbt-u-p-6px-14px-bg-c62828-c-fff-1bfhi6i,
+body .rbt-u-p-6px-14px-bg-c62828-c-fff-1bfhi6i,
+body.admin-body.rbt-u-p-6px-14px-bg-c62828-c-fff-1bfhi6i,
+body.app-body.rbt-u-p-6px-14px-bg-c62828-c-fff-1bfhi6i,
+body.invoice-page.rbt-u-p-6px-14px-bg-c62828-c-fff-1bfhi6i,
+body.doc-final.rbt-u-p-6px-14px-bg-c62828-c-fff-1bfhi6i,
+body.doc-quotation.rbt-u-p-6px-14px-bg-c62828-c-fff-1bfhi6i {
+  padding: 6px 14px;
+  background: #c62828;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+body.admin-body .rbt-u-p-6px-12px-bg-f0f0f0-bd-none-1fq2nb8,
+body.app-body .rbt-u-p-6px-12px-bg-f0f0f0-bd-none-1fq2nb8,
+body.invoice-page .rbt-u-p-6px-12px-bg-f0f0f0-bd-none-1fq2nb8,
+body.doc-final .rbt-u-p-6px-12px-bg-f0f0f0-bd-none-1fq2nb8,
+body.doc-quotation .rbt-u-p-6px-12px-bg-f0f0f0-bd-none-1fq2nb8,
+body .rbt-u-p-6px-12px-bg-f0f0f0-bd-none-1fq2nb8,
+body.admin-body.rbt-u-p-6px-12px-bg-f0f0f0-bd-none-1fq2nb8,
+body.app-body.rbt-u-p-6px-12px-bg-f0f0f0-bd-none-1fq2nb8,
+body.invoice-page.rbt-u-p-6px-12px-bg-f0f0f0-bd-none-1fq2nb8,
+body.doc-final.rbt-u-p-6px-12px-bg-f0f0f0-bd-none-1fq2nb8,
+body.doc-quotation.rbt-u-p-6px-12px-bg-f0f0f0-bd-none-1fq2nb8 {
+  padding: 6px 12px;
+  background: #f0f0f0;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+body.admin-body .rbt-u-ta-left-1h52jh5,
+body.app-body .rbt-u-ta-left-1h52jh5,
+body.invoice-page .rbt-u-ta-left-1h52jh5,
+body.doc-final .rbt-u-ta-left-1h52jh5,
+body.doc-quotation .rbt-u-ta-left-1h52jh5,
+body .rbt-u-ta-left-1h52jh5,
+body.admin-body.rbt-u-ta-left-1h52jh5,
+body.app-body.rbt-u-ta-left-1h52jh5,
+body.invoice-page.rbt-u-ta-left-1h52jh5,
+body.doc-final.rbt-u-ta-left-1h52jh5,
+body.doc-quotation.rbt-u-ta-left-1h52jh5 {
+  text-align: left;
+}
+
+body.admin-body .rbt-u-m-0-0-12px-ghfds4,
+body.app-body .rbt-u-m-0-0-12px-ghfds4,
+body.invoice-page .rbt-u-m-0-0-12px-ghfds4,
+body.doc-final .rbt-u-m-0-0-12px-ghfds4,
+body.doc-quotation .rbt-u-m-0-0-12px-ghfds4,
+body .rbt-u-m-0-0-12px-ghfds4,
+body.admin-body.rbt-u-m-0-0-12px-ghfds4,
+body.app-body.rbt-u-m-0-0-12px-ghfds4,
+body.invoice-page.rbt-u-m-0-0-12px-ghfds4,
+body.doc-final.rbt-u-m-0-0-12px-ghfds4,
+body.doc-quotation.rbt-u-m-0-0-12px-ghfds4 {
+  margin: 0 0 12px;
+}
+
+body.admin-body .rbt-u-p-5px-10px-fs-72rem-bg-fff0f0-8tajo8,
+body.app-body .rbt-u-p-5px-10px-fs-72rem-bg-fff0f0-8tajo8,
+body.invoice-page .rbt-u-p-5px-10px-fs-72rem-bg-fff0f0-8tajo8,
+body.doc-final .rbt-u-p-5px-10px-fs-72rem-bg-fff0f0-8tajo8,
+body.doc-quotation .rbt-u-p-5px-10px-fs-72rem-bg-fff0f0-8tajo8,
+body .rbt-u-p-5px-10px-fs-72rem-bg-fff0f0-8tajo8,
+body.admin-body.rbt-u-p-5px-10px-fs-72rem-bg-fff0f0-8tajo8,
+body.app-body.rbt-u-p-5px-10px-fs-72rem-bg-fff0f0-8tajo8,
+body.invoice-page.rbt-u-p-5px-10px-fs-72rem-bg-fff0f0-8tajo8,
+body.doc-final.rbt-u-p-5px-10px-fs-72rem-bg-fff0f0-8tajo8,
+body.doc-quotation.rbt-u-p-5px-10px-fs-72rem-bg-fff0f0-8tajo8 {
+  padding: 5px 10px;
+  font-size: .72rem;
+  background: #fff0f0;
+  color: #c62828;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+body.admin-body .rbt-u-p-5px-10px-fs-72rem-bg-e8f5ee-1nkr5u2,
+body.app-body .rbt-u-p-5px-10px-fs-72rem-bg-e8f5ee-1nkr5u2,
+body.invoice-page .rbt-u-p-5px-10px-fs-72rem-bg-e8f5ee-1nkr5u2,
+body.doc-final .rbt-u-p-5px-10px-fs-72rem-bg-e8f5ee-1nkr5u2,
+body.doc-quotation .rbt-u-p-5px-10px-fs-72rem-bg-e8f5ee-1nkr5u2,
+body .rbt-u-p-5px-10px-fs-72rem-bg-e8f5ee-1nkr5u2,
+body.admin-body.rbt-u-p-5px-10px-fs-72rem-bg-e8f5ee-1nkr5u2,
+body.app-body.rbt-u-p-5px-10px-fs-72rem-bg-e8f5ee-1nkr5u2,
+body.invoice-page.rbt-u-p-5px-10px-fs-72rem-bg-e8f5ee-1nkr5u2,
+body.doc-final.rbt-u-p-5px-10px-fs-72rem-bg-e8f5ee-1nkr5u2,
+body.doc-quotation.rbt-u-p-5px-10px-fs-72rem-bg-e8f5ee-1nkr5u2 {
+  padding: 5px 10px;
+  font-size: .72rem;
+  background: #e8f5ee;
+  color: #1a7f4b;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+body.admin-body .rbt-u-p-6px-14px-bg-1a4fa0-c-fff-1gxpwzy,
+body.app-body .rbt-u-p-6px-14px-bg-1a4fa0-c-fff-1gxpwzy,
+body.invoice-page .rbt-u-p-6px-14px-bg-1a4fa0-c-fff-1gxpwzy,
+body.doc-final .rbt-u-p-6px-14px-bg-1a4fa0-c-fff-1gxpwzy,
+body.doc-quotation .rbt-u-p-6px-14px-bg-1a4fa0-c-fff-1gxpwzy,
+body .rbt-u-p-6px-14px-bg-1a4fa0-c-fff-1gxpwzy,
+body.admin-body.rbt-u-p-6px-14px-bg-1a4fa0-c-fff-1gxpwzy,
+body.app-body.rbt-u-p-6px-14px-bg-1a4fa0-c-fff-1gxpwzy,
+body.invoice-page.rbt-u-p-6px-14px-bg-1a4fa0-c-fff-1gxpwzy,
+body.doc-final.rbt-u-p-6px-14px-bg-1a4fa0-c-fff-1gxpwzy,
+body.doc-quotation.rbt-u-p-6px-14px-bg-1a4fa0-c-fff-1gxpwzy {
+  padding: 6px 14px;
+  background: #1a4fa0;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+body.admin-body .rbt-u-p-5px-10px-fs-72rem-bg-e8f0ff-1x6gbq1,
+body.app-body .rbt-u-p-5px-10px-fs-72rem-bg-e8f0ff-1x6gbq1,
+body.invoice-page .rbt-u-p-5px-10px-fs-72rem-bg-e8f0ff-1x6gbq1,
+body.doc-final .rbt-u-p-5px-10px-fs-72rem-bg-e8f0ff-1x6gbq1,
+body.doc-quotation .rbt-u-p-5px-10px-fs-72rem-bg-e8f0ff-1x6gbq1,
+body .rbt-u-p-5px-10px-fs-72rem-bg-e8f0ff-1x6gbq1,
+body.admin-body.rbt-u-p-5px-10px-fs-72rem-bg-e8f0ff-1x6gbq1,
+body.app-body.rbt-u-p-5px-10px-fs-72rem-bg-e8f0ff-1x6gbq1,
+body.invoice-page.rbt-u-p-5px-10px-fs-72rem-bg-e8f0ff-1x6gbq1,
+body.doc-final.rbt-u-p-5px-10px-fs-72rem-bg-e8f0ff-1x6gbq1,
+body.doc-quotation.rbt-u-p-5px-10px-fs-72rem-bg-e8f0ff-1x6gbq1 {
+  padding: 5px 10px;
+  font-size: .72rem;
+  background: #e8f0ff;
+  color: #1a4fa0;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+body.admin-body .rbt-u-p-6px-14px-bg-var-teal-7-c-fff-1qee9os,
+body.app-body .rbt-u-p-6px-14px-bg-var-teal-7-c-fff-1qee9os,
+body.invoice-page .rbt-u-p-6px-14px-bg-var-teal-7-c-fff-1qee9os,
+body.doc-final .rbt-u-p-6px-14px-bg-var-teal-7-c-fff-1qee9os,
+body.doc-quotation .rbt-u-p-6px-14px-bg-var-teal-7-c-fff-1qee9os,
+body .rbt-u-p-6px-14px-bg-var-teal-7-c-fff-1qee9os,
+body.admin-body.rbt-u-p-6px-14px-bg-var-teal-7-c-fff-1qee9os,
+body.app-body.rbt-u-p-6px-14px-bg-var-teal-7-c-fff-1qee9os,
+body.invoice-page.rbt-u-p-6px-14px-bg-var-teal-7-c-fff-1qee9os,
+body.doc-final.rbt-u-p-6px-14px-bg-var-teal-7-c-fff-1qee9os,
+body.doc-quotation.rbt-u-p-6px-14px-bg-var-teal-7-c-fff-1qee9os {
+  padding: 6px 14px;
+  background: var(--teal-700);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+body.admin-body .rbt-u-fs-72rem-4cvx2l,
+body.app-body .rbt-u-fs-72rem-4cvx2l,
+body.invoice-page .rbt-u-fs-72rem-4cvx2l,
+body.doc-final .rbt-u-fs-72rem-4cvx2l,
+body.doc-quotation .rbt-u-fs-72rem-4cvx2l,
+body .rbt-u-fs-72rem-4cvx2l,
+body.admin-body.rbt-u-fs-72rem-4cvx2l,
+body.app-body.rbt-u-fs-72rem-4cvx2l,
+body.invoice-page.rbt-u-fs-72rem-4cvx2l,
+body.doc-final.rbt-u-fs-72rem-4cvx2l,
+body.doc-quotation.rbt-u-fs-72rem-4cvx2l {
+  font-size: .72rem;
+}
+
+body.admin-body .rbt-u-c-ccc-1mzg0hu,
+body.app-body .rbt-u-c-ccc-1mzg0hu,
+body.invoice-page .rbt-u-c-ccc-1mzg0hu,
+body.doc-final .rbt-u-c-ccc-1mzg0hu,
+body.doc-quotation .rbt-u-c-ccc-1mzg0hu,
+body .rbt-u-c-ccc-1mzg0hu,
+body.admin-body.rbt-u-c-ccc-1mzg0hu,
+body.app-body.rbt-u-c-ccc-1mzg0hu,
+body.invoice-page.rbt-u-c-ccc-1mzg0hu,
+body.doc-final.rbt-u-c-ccc-1mzg0hu,
+body.doc-quotation.rbt-u-c-ccc-1mzg0hu {
+  color: #ccc;
+}
+
+body.admin-body .rbt-u-fs-65rem-c-999-115dfyn,
+body.app-body .rbt-u-fs-65rem-c-999-115dfyn,
+body.invoice-page .rbt-u-fs-65rem-c-999-115dfyn,
+body.doc-final .rbt-u-fs-65rem-c-999-115dfyn,
+body.doc-quotation .rbt-u-fs-65rem-c-999-115dfyn,
+body .rbt-u-fs-65rem-c-999-115dfyn,
+body.admin-body.rbt-u-fs-65rem-c-999-115dfyn,
+body.app-body.rbt-u-fs-65rem-c-999-115dfyn,
+body.invoice-page.rbt-u-fs-65rem-c-999-115dfyn,
+body.doc-final.rbt-u-fs-65rem-c-999-115dfyn,
+body.doc-quotation.rbt-u-fs-65rem-c-999-115dfyn {
+  font-size: .65rem;
+  color: #999;
+}
+
+body.admin-body .rbt-u-fw-700-17jb6qs,
+body.app-body .rbt-u-fw-700-17jb6qs,
+body.invoice-page .rbt-u-fw-700-17jb6qs,
+body.doc-final .rbt-u-fw-700-17jb6qs,
+body.doc-quotation .rbt-u-fw-700-17jb6qs,
+body .rbt-u-fw-700-17jb6qs,
+body.admin-body.rbt-u-fw-700-17jb6qs,
+body.app-body.rbt-u-fw-700-17jb6qs,
+body.invoice-page.rbt-u-fw-700-17jb6qs,
+body.doc-final.rbt-u-fw-700-17jb6qs,
+body.doc-quotation.rbt-u-fw-700-17jb6qs {
+  font-weight: 700;
+}
+
+body.admin-body .rbt-u-fs-65rem-c-999-mt-2px-1q7aai8,
+body.app-body .rbt-u-fs-65rem-c-999-mt-2px-1q7aai8,
+body.invoice-page .rbt-u-fs-65rem-c-999-mt-2px-1q7aai8,
+body.doc-final .rbt-u-fs-65rem-c-999-mt-2px-1q7aai8,
+body.doc-quotation .rbt-u-fs-65rem-c-999-mt-2px-1q7aai8,
+body .rbt-u-fs-65rem-c-999-mt-2px-1q7aai8,
+body.admin-body.rbt-u-fs-65rem-c-999-mt-2px-1q7aai8,
+body.app-body.rbt-u-fs-65rem-c-999-mt-2px-1q7aai8,
+body.invoice-page.rbt-u-fs-65rem-c-999-mt-2px-1q7aai8,
+body.doc-final.rbt-u-fs-65rem-c-999-mt-2px-1q7aai8,
+body.doc-quotation.rbt-u-fs-65rem-c-999-mt-2px-1q7aai8 {
+  font-size: .65rem;
+  color: #999;
+  margin-top: 2px;
+}
+
+body.admin-body .rbt-u-fs-7rem-c-999-8xmnv,
+body.app-body .rbt-u-fs-7rem-c-999-8xmnv,
+body.invoice-page .rbt-u-fs-7rem-c-999-8xmnv,
+body.doc-final .rbt-u-fs-7rem-c-999-8xmnv,
+body.doc-quotation .rbt-u-fs-7rem-c-999-8xmnv,
+body .rbt-u-fs-7rem-c-999-8xmnv,
+body.admin-body.rbt-u-fs-7rem-c-999-8xmnv,
+body.app-body.rbt-u-fs-7rem-c-999-8xmnv,
+body.invoice-page.rbt-u-fs-7rem-c-999-8xmnv,
+body.doc-final.rbt-u-fs-7rem-c-999-8xmnv,
+body.doc-quotation.rbt-u-fs-7rem-c-999-8xmnv {
+  font-size: .7rem;
+  color: #999;
+}
+
+body.admin-body .rbt-u-c-var-teal-7-fw-700-1opj4kc,
+body.app-body .rbt-u-c-var-teal-7-fw-700-1opj4kc,
+body.invoice-page .rbt-u-c-var-teal-7-fw-700-1opj4kc,
+body.doc-final .rbt-u-c-var-teal-7-fw-700-1opj4kc,
+body.doc-quotation .rbt-u-c-var-teal-7-fw-700-1opj4kc,
+body .rbt-u-c-var-teal-7-fw-700-1opj4kc,
+body.admin-body.rbt-u-c-var-teal-7-fw-700-1opj4kc,
+body.app-body.rbt-u-c-var-teal-7-fw-700-1opj4kc,
+body.invoice-page.rbt-u-c-var-teal-7-fw-700-1opj4kc,
+body.doc-final.rbt-u-c-var-teal-7-fw-700-1opj4kc,
+body.doc-quotation.rbt-u-c-var-teal-7-fw-700-1opj4kc {
+  color: var(--teal-700);
+  font-weight: 700;
+}
+
+body.admin-body .rbt-u-p-6px-14px-bg-f0f0f0-br-6px-13yiaet,
+body.app-body .rbt-u-p-6px-14px-bg-f0f0f0-br-6px-13yiaet,
+body.invoice-page .rbt-u-p-6px-14px-bg-f0f0f0-br-6px-13yiaet,
+body.doc-final .rbt-u-p-6px-14px-bg-f0f0f0-br-6px-13yiaet,
+body.doc-quotation .rbt-u-p-6px-14px-bg-f0f0f0-br-6px-13yiaet,
+body .rbt-u-p-6px-14px-bg-f0f0f0-br-6px-13yiaet,
+body.admin-body.rbt-u-p-6px-14px-bg-f0f0f0-br-6px-13yiaet,
+body.app-body.rbt-u-p-6px-14px-bg-f0f0f0-br-6px-13yiaet,
+body.invoice-page.rbt-u-p-6px-14px-bg-f0f0f0-br-6px-13yiaet,
+body.doc-final.rbt-u-p-6px-14px-bg-f0f0f0-br-6px-13yiaet,
+body.doc-quotation.rbt-u-p-6px-14px-bg-f0f0f0-br-6px-13yiaet {
+  padding: 6px 14px;
+  background: #f0f0f0;
+  border-radius: 6px;
+  font-size: .78rem;
+  text-decoration: none;
+  color: #333;
+}
+
+body.admin-body .rbt-u-p-6px-14px-bg-var-teal-7-c-fff-wwd4dy,
+body.app-body .rbt-u-p-6px-14px-bg-var-teal-7-c-fff-wwd4dy,
+body.invoice-page .rbt-u-p-6px-14px-bg-var-teal-7-c-fff-wwd4dy,
+body.doc-final .rbt-u-p-6px-14px-bg-var-teal-7-c-fff-wwd4dy,
+body.doc-quotation .rbt-u-p-6px-14px-bg-var-teal-7-c-fff-wwd4dy,
+body .rbt-u-p-6px-14px-bg-var-teal-7-c-fff-wwd4dy,
+body.admin-body.rbt-u-p-6px-14px-bg-var-teal-7-c-fff-wwd4dy,
+body.app-body.rbt-u-p-6px-14px-bg-var-teal-7-c-fff-wwd4dy,
+body.invoice-page.rbt-u-p-6px-14px-bg-var-teal-7-c-fff-wwd4dy,
+body.doc-final.rbt-u-p-6px-14px-bg-var-teal-7-c-fff-wwd4dy,
+body.doc-quotation.rbt-u-p-6px-14px-bg-var-teal-7-c-fff-wwd4dy {
+  padding: 6px 14px;
+  background: var(--teal-700);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+body.admin-body .rbt-u-textdecoration-none-p-8px-18px-g7zqs6,
+body.app-body .rbt-u-textdecoration-none-p-8px-18px-g7zqs6,
+body.invoice-page .rbt-u-textdecoration-none-p-8px-18px-g7zqs6,
+body.doc-final .rbt-u-textdecoration-none-p-8px-18px-g7zqs6,
+body.doc-quotation .rbt-u-textdecoration-none-p-8px-18px-g7zqs6,
+body .rbt-u-textdecoration-none-p-8px-18px-g7zqs6,
+body.admin-body.rbt-u-textdecoration-none-p-8px-18px-g7zqs6,
+body.app-body.rbt-u-textdecoration-none-p-8px-18px-g7zqs6,
+body.invoice-page.rbt-u-textdecoration-none-p-8px-18px-g7zqs6,
+body.doc-final.rbt-u-textdecoration-none-p-8px-18px-g7zqs6,
+body.doc-quotation.rbt-u-textdecoration-none-p-8px-18px-g7zqs6 {
+  text-decoration: none;
+  padding: 8px 18px;
+}
+
+body.admin-body .rbt-u-fs-1-6rem-fw-800-c-c62828-1tmzqdq,
+body.app-body .rbt-u-fs-1-6rem-fw-800-c-c62828-1tmzqdq,
+body.invoice-page .rbt-u-fs-1-6rem-fw-800-c-c62828-1tmzqdq,
+body.doc-final .rbt-u-fs-1-6rem-fw-800-c-c62828-1tmzqdq,
+body.doc-quotation .rbt-u-fs-1-6rem-fw-800-c-c62828-1tmzqdq,
+body .rbt-u-fs-1-6rem-fw-800-c-c62828-1tmzqdq,
+body.admin-body.rbt-u-fs-1-6rem-fw-800-c-c62828-1tmzqdq,
+body.app-body.rbt-u-fs-1-6rem-fw-800-c-c62828-1tmzqdq,
+body.invoice-page.rbt-u-fs-1-6rem-fw-800-c-c62828-1tmzqdq,
+body.doc-final.rbt-u-fs-1-6rem-fw-800-c-c62828-1tmzqdq,
+body.doc-quotation.rbt-u-fs-1-6rem-fw-800-c-c62828-1tmzqdq {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #c62828;
+}
+
+body.admin-body .rbt-u-fs-7rem-c-954-yeoskw,
+body.app-body .rbt-u-fs-7rem-c-954-yeoskw,
+body.invoice-page .rbt-u-fs-7rem-c-954-yeoskw,
+body.doc-final .rbt-u-fs-7rem-c-954-yeoskw,
+body.doc-quotation .rbt-u-fs-7rem-c-954-yeoskw,
+body .rbt-u-fs-7rem-c-954-yeoskw,
+body.admin-body.rbt-u-fs-7rem-c-954-yeoskw,
+body.app-body.rbt-u-fs-7rem-c-954-yeoskw,
+body.invoice-page.rbt-u-fs-7rem-c-954-yeoskw,
+body.doc-final.rbt-u-fs-7rem-c-954-yeoskw,
+body.doc-quotation.rbt-u-fs-7rem-c-954-yeoskw {
+  font-size: .7rem;
+  color: #954;
+}
+
+body.admin-body .rbt-u-bg-fff0f0-bd-1px-solid--br-10px-zmovb7,
+body.app-body .rbt-u-bg-fff0f0-bd-1px-solid--br-10px-zmovb7,
+body.invoice-page .rbt-u-bg-fff0f0-bd-1px-solid--br-10px-zmovb7,
+body.doc-final .rbt-u-bg-fff0f0-bd-1px-solid--br-10px-zmovb7,
+body.doc-quotation .rbt-u-bg-fff0f0-bd-1px-solid--br-10px-zmovb7,
+body .rbt-u-bg-fff0f0-bd-1px-solid--br-10px-zmovb7,
+body.admin-body.rbt-u-bg-fff0f0-bd-1px-solid--br-10px-zmovb7,
+body.app-body.rbt-u-bg-fff0f0-bd-1px-solid--br-10px-zmovb7,
+body.invoice-page.rbt-u-bg-fff0f0-bd-1px-solid--br-10px-zmovb7,
+body.doc-final.rbt-u-bg-fff0f0-bd-1px-solid--br-10px-zmovb7,
+body.doc-quotation.rbt-u-bg-fff0f0-bd-1px-solid--br-10px-zmovb7 {
+  background: #fff0f0;
+  border: 1px solid #ffcaca;
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+body.admin-body .rbt-u-fs-1-6rem-fw-800-c-1a7f4b-so4jti,
+body.app-body .rbt-u-fs-1-6rem-fw-800-c-1a7f4b-so4jti,
+body.invoice-page .rbt-u-fs-1-6rem-fw-800-c-1a7f4b-so4jti,
+body.doc-final .rbt-u-fs-1-6rem-fw-800-c-1a7f4b-so4jti,
+body.doc-quotation .rbt-u-fs-1-6rem-fw-800-c-1a7f4b-so4jti,
+body .rbt-u-fs-1-6rem-fw-800-c-1a7f4b-so4jti,
+body.admin-body.rbt-u-fs-1-6rem-fw-800-c-1a7f4b-so4jti,
+body.app-body.rbt-u-fs-1-6rem-fw-800-c-1a7f4b-so4jti,
+body.invoice-page.rbt-u-fs-1-6rem-fw-800-c-1a7f4b-so4jti,
+body.doc-final.rbt-u-fs-1-6rem-fw-800-c-1a7f4b-so4jti,
+body.doc-quotation.rbt-u-fs-1-6rem-fw-800-c-1a7f4b-so4jti {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #1a7f4b;
+}
+
+body.admin-body .rbt-u-fs-7rem-c-475-1csjhiu,
+body.app-body .rbt-u-fs-7rem-c-475-1csjhiu,
+body.invoice-page .rbt-u-fs-7rem-c-475-1csjhiu,
+body.doc-final .rbt-u-fs-7rem-c-475-1csjhiu,
+body.doc-quotation .rbt-u-fs-7rem-c-475-1csjhiu,
+body .rbt-u-fs-7rem-c-475-1csjhiu,
+body.admin-body.rbt-u-fs-7rem-c-475-1csjhiu,
+body.app-body.rbt-u-fs-7rem-c-475-1csjhiu,
+body.invoice-page.rbt-u-fs-7rem-c-475-1csjhiu,
+body.doc-final.rbt-u-fs-7rem-c-475-1csjhiu,
+body.doc-quotation.rbt-u-fs-7rem-c-475-1csjhiu {
+  font-size: .7rem;
+  color: #475;
+}
+
+body.admin-body .rbt-u-bg-e8f5ee-bd-1px-solid--br-10px-14u0dca,
+body.app-body .rbt-u-bg-e8f5ee-bd-1px-solid--br-10px-14u0dca,
+body.invoice-page .rbt-u-bg-e8f5ee-bd-1px-solid--br-10px-14u0dca,
+body.doc-final .rbt-u-bg-e8f5ee-bd-1px-solid--br-10px-14u0dca,
+body.doc-quotation .rbt-u-bg-e8f5ee-bd-1px-solid--br-10px-14u0dca,
+body .rbt-u-bg-e8f5ee-bd-1px-solid--br-10px-14u0dca,
+body.admin-body.rbt-u-bg-e8f5ee-bd-1px-solid--br-10px-14u0dca,
+body.app-body.rbt-u-bg-e8f5ee-bd-1px-solid--br-10px-14u0dca,
+body.invoice-page.rbt-u-bg-e8f5ee-bd-1px-solid--br-10px-14u0dca,
+body.doc-final.rbt-u-bg-e8f5ee-bd-1px-solid--br-10px-14u0dca,
+body.doc-quotation.rbt-u-bg-e8f5ee-bd-1px-solid--br-10px-14u0dca {
+  background: #e8f5ee;
+  border: 1px solid #b3e0c2;
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+body.admin-body .rbt-u-fs-1-6rem-fw-800-c-1a4fa0-1fn2rtu,
+body.app-body .rbt-u-fs-1-6rem-fw-800-c-1a4fa0-1fn2rtu,
+body.invoice-page .rbt-u-fs-1-6rem-fw-800-c-1a4fa0-1fn2rtu,
+body.doc-final .rbt-u-fs-1-6rem-fw-800-c-1a4fa0-1fn2rtu,
+body.doc-quotation .rbt-u-fs-1-6rem-fw-800-c-1a4fa0-1fn2rtu,
+body .rbt-u-fs-1-6rem-fw-800-c-1a4fa0-1fn2rtu,
+body.admin-body.rbt-u-fs-1-6rem-fw-800-c-1a4fa0-1fn2rtu,
+body.app-body.rbt-u-fs-1-6rem-fw-800-c-1a4fa0-1fn2rtu,
+body.invoice-page.rbt-u-fs-1-6rem-fw-800-c-1a4fa0-1fn2rtu,
+body.doc-final.rbt-u-fs-1-6rem-fw-800-c-1a4fa0-1fn2rtu,
+body.doc-quotation.rbt-u-fs-1-6rem-fw-800-c-1a4fa0-1fn2rtu {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #1a4fa0;
+}
+
+body.admin-body .rbt-u-fs-7rem-c-446-1gehh1g,
+body.app-body .rbt-u-fs-7rem-c-446-1gehh1g,
+body.invoice-page .rbt-u-fs-7rem-c-446-1gehh1g,
+body.doc-final .rbt-u-fs-7rem-c-446-1gehh1g,
+body.doc-quotation .rbt-u-fs-7rem-c-446-1gehh1g,
+body .rbt-u-fs-7rem-c-446-1gehh1g,
+body.admin-body.rbt-u-fs-7rem-c-446-1gehh1g,
+body.app-body.rbt-u-fs-7rem-c-446-1gehh1g,
+body.invoice-page.rbt-u-fs-7rem-c-446-1gehh1g,
+body.doc-final.rbt-u-fs-7rem-c-446-1gehh1g,
+body.doc-quotation.rbt-u-fs-7rem-c-446-1gehh1g {
+  font-size: .7rem;
+  color: #446;
+}
+
+body.admin-body .rbt-u-bg-e8f0ff-bd-1px-solid--br-10px-186pqi,
+body.app-body .rbt-u-bg-e8f0ff-bd-1px-solid--br-10px-186pqi,
+body.invoice-page .rbt-u-bg-e8f0ff-bd-1px-solid--br-10px-186pqi,
+body.doc-final .rbt-u-bg-e8f0ff-bd-1px-solid--br-10px-186pqi,
+body.doc-quotation .rbt-u-bg-e8f0ff-bd-1px-solid--br-10px-186pqi,
+body .rbt-u-bg-e8f0ff-bd-1px-solid--br-10px-186pqi,
+body.admin-body.rbt-u-bg-e8f0ff-bd-1px-solid--br-10px-186pqi,
+body.app-body.rbt-u-bg-e8f0ff-bd-1px-solid--br-10px-186pqi,
+body.invoice-page.rbt-u-bg-e8f0ff-bd-1px-solid--br-10px-186pqi,
+body.doc-final.rbt-u-bg-e8f0ff-bd-1px-solid--br-10px-186pqi,
+body.doc-quotation.rbt-u-bg-e8f0ff-bd-1px-solid--br-10px-186pqi {
+  background: #e8f0ff;
+  border: 1px solid #b3d1ff;
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+body.admin-body .rbt-u-fs-1-6rem-fw-800-c-c47b00-2jz291,
+body.app-body .rbt-u-fs-1-6rem-fw-800-c-c47b00-2jz291,
+body.invoice-page .rbt-u-fs-1-6rem-fw-800-c-c47b00-2jz291,
+body.doc-final .rbt-u-fs-1-6rem-fw-800-c-c47b00-2jz291,
+body.doc-quotation .rbt-u-fs-1-6rem-fw-800-c-c47b00-2jz291,
+body .rbt-u-fs-1-6rem-fw-800-c-c47b00-2jz291,
+body.admin-body.rbt-u-fs-1-6rem-fw-800-c-c47b00-2jz291,
+body.app-body.rbt-u-fs-1-6rem-fw-800-c-c47b00-2jz291,
+body.invoice-page.rbt-u-fs-1-6rem-fw-800-c-c47b00-2jz291,
+body.doc-final.rbt-u-fs-1-6rem-fw-800-c-c47b00-2jz291,
+body.doc-quotation.rbt-u-fs-1-6rem-fw-800-c-c47b00-2jz291 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #c47b00;
+}
+
+body.admin-body .rbt-u-fs-7rem-c-996-1yg2vk2,
+body.app-body .rbt-u-fs-7rem-c-996-1yg2vk2,
+body.invoice-page .rbt-u-fs-7rem-c-996-1yg2vk2,
+body.doc-final .rbt-u-fs-7rem-c-996-1yg2vk2,
+body.doc-quotation .rbt-u-fs-7rem-c-996-1yg2vk2,
+body .rbt-u-fs-7rem-c-996-1yg2vk2,
+body.admin-body.rbt-u-fs-7rem-c-996-1yg2vk2,
+body.app-body.rbt-u-fs-7rem-c-996-1yg2vk2,
+body.invoice-page.rbt-u-fs-7rem-c-996-1yg2vk2,
+body.doc-final.rbt-u-fs-7rem-c-996-1yg2vk2,
+body.doc-quotation.rbt-u-fs-7rem-c-996-1yg2vk2 {
+  font-size: .7rem;
+  color: #996;
+}
+
+body.admin-body .rbt-u-bg-fff7e6-bd-1px-solid--br-10px-jjtpvq,
+body.app-body .rbt-u-bg-fff7e6-bd-1px-solid--br-10px-jjtpvq,
+body.invoice-page .rbt-u-bg-fff7e6-bd-1px-solid--br-10px-jjtpvq,
+body.doc-final .rbt-u-bg-fff7e6-bd-1px-solid--br-10px-jjtpvq,
+body.doc-quotation .rbt-u-bg-fff7e6-bd-1px-solid--br-10px-jjtpvq,
+body .rbt-u-bg-fff7e6-bd-1px-solid--br-10px-jjtpvq,
+body.admin-body.rbt-u-bg-fff7e6-bd-1px-solid--br-10px-jjtpvq,
+body.app-body.rbt-u-bg-fff7e6-bd-1px-solid--br-10px-jjtpvq,
+body.invoice-page.rbt-u-bg-fff7e6-bd-1px-solid--br-10px-jjtpvq,
+body.doc-final.rbt-u-bg-fff7e6-bd-1px-solid--br-10px-jjtpvq,
+body.doc-quotation.rbt-u-bg-fff7e6-bd-1px-solid--br-10px-jjtpvq {
+  background: #fff7e6;
+  border: 1px solid #ffe0a3;
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+body.admin-body .rbt-u-p-5px-12px-fs-72rem-bg-e8f5ee-1rvdt0o,
+body.app-body .rbt-u-p-5px-12px-fs-72rem-bg-e8f5ee-1rvdt0o,
+body.invoice-page .rbt-u-p-5px-12px-fs-72rem-bg-e8f5ee-1rvdt0o,
+body.doc-final .rbt-u-p-5px-12px-fs-72rem-bg-e8f5ee-1rvdt0o,
+body.doc-quotation .rbt-u-p-5px-12px-fs-72rem-bg-e8f5ee-1rvdt0o,
+body .rbt-u-p-5px-12px-fs-72rem-bg-e8f5ee-1rvdt0o,
+body.admin-body.rbt-u-p-5px-12px-fs-72rem-bg-e8f5ee-1rvdt0o,
+body.app-body.rbt-u-p-5px-12px-fs-72rem-bg-e8f5ee-1rvdt0o,
+body.invoice-page.rbt-u-p-5px-12px-fs-72rem-bg-e8f5ee-1rvdt0o,
+body.doc-final.rbt-u-p-5px-12px-fs-72rem-bg-e8f5ee-1rvdt0o,
+body.doc-quotation.rbt-u-p-5px-12px-fs-72rem-bg-e8f5ee-1rvdt0o {
+  padding: 5px 12px;
+  font-size: .72rem;
+  background: #e8f5ee;
+  color: #1a7f4b;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+body.admin-body .rbt-u-fs-1-8rem-fw-800-c-1a7f4b-nn6s44,
+body.app-body .rbt-u-fs-1-8rem-fw-800-c-1a7f4b-nn6s44,
+body.invoice-page .rbt-u-fs-1-8rem-fw-800-c-1a7f4b-nn6s44,
+body.doc-final .rbt-u-fs-1-8rem-fw-800-c-1a7f4b-nn6s44,
+body.doc-quotation .rbt-u-fs-1-8rem-fw-800-c-1a7f4b-nn6s44,
+body .rbt-u-fs-1-8rem-fw-800-c-1a7f4b-nn6s44,
+body.admin-body.rbt-u-fs-1-8rem-fw-800-c-1a7f4b-nn6s44,
+body.app-body.rbt-u-fs-1-8rem-fw-800-c-1a7f4b-nn6s44,
+body.invoice-page.rbt-u-fs-1-8rem-fw-800-c-1a7f4b-nn6s44,
+body.doc-final.rbt-u-fs-1-8rem-fw-800-c-1a7f4b-nn6s44,
+body.doc-quotation.rbt-u-fs-1-8rem-fw-800-c-1a7f4b-nn6s44 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #1a7f4b;
+}
+
+body.admin-body .rbt-u-fs-7rem-c-var-muted-abdjrm,
+body.app-body .rbt-u-fs-7rem-c-var-muted-abdjrm,
+body.invoice-page .rbt-u-fs-7rem-c-var-muted-abdjrm,
+body.doc-final .rbt-u-fs-7rem-c-var-muted-abdjrm,
+body.doc-quotation .rbt-u-fs-7rem-c-var-muted-abdjrm,
+body .rbt-u-fs-7rem-c-var-muted-abdjrm,
+body.admin-body.rbt-u-fs-7rem-c-var-muted-abdjrm,
+body.app-body.rbt-u-fs-7rem-c-var-muted-abdjrm,
+body.invoice-page.rbt-u-fs-7rem-c-var-muted-abdjrm,
+body.doc-final.rbt-u-fs-7rem-c-var-muted-abdjrm,
+body.doc-quotation.rbt-u-fs-7rem-c-var-muted-abdjrm {
+  font-size: .7rem;
+  color: var(--muted);
+}
+
+body.admin-body .rbt-u-bg-fff-bd-1px-solid--br-10px-1hmz8b8,
+body.app-body .rbt-u-bg-fff-bd-1px-solid--br-10px-1hmz8b8,
+body.invoice-page .rbt-u-bg-fff-bd-1px-solid--br-10px-1hmz8b8,
+body.doc-final .rbt-u-bg-fff-bd-1px-solid--br-10px-1hmz8b8,
+body.doc-quotation .rbt-u-bg-fff-bd-1px-solid--br-10px-1hmz8b8,
+body .rbt-u-bg-fff-bd-1px-solid--br-10px-1hmz8b8,
+body.admin-body.rbt-u-bg-fff-bd-1px-solid--br-10px-1hmz8b8,
+body.app-body.rbt-u-bg-fff-bd-1px-solid--br-10px-1hmz8b8,
+body.invoice-page.rbt-u-bg-fff-bd-1px-solid--br-10px-1hmz8b8,
+body.doc-final.rbt-u-bg-fff-bd-1px-solid--br-10px-1hmz8b8,
+body.doc-quotation.rbt-u-bg-fff-bd-1px-solid--br-10px-1hmz8b8 {
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+body.admin-body .rbt-u-fs-1-8rem-fw-800-c-c62828-1sbrb5c,
+body.app-body .rbt-u-fs-1-8rem-fw-800-c-c62828-1sbrb5c,
+body.invoice-page .rbt-u-fs-1-8rem-fw-800-c-c62828-1sbrb5c,
+body.doc-final .rbt-u-fs-1-8rem-fw-800-c-c62828-1sbrb5c,
+body.doc-quotation .rbt-u-fs-1-8rem-fw-800-c-c62828-1sbrb5c,
+body .rbt-u-fs-1-8rem-fw-800-c-c62828-1sbrb5c,
+body.admin-body.rbt-u-fs-1-8rem-fw-800-c-c62828-1sbrb5c,
+body.app-body.rbt-u-fs-1-8rem-fw-800-c-c62828-1sbrb5c,
+body.invoice-page.rbt-u-fs-1-8rem-fw-800-c-c62828-1sbrb5c,
+body.doc-final.rbt-u-fs-1-8rem-fw-800-c-c62828-1sbrb5c,
+body.doc-quotation.rbt-u-fs-1-8rem-fw-800-c-c62828-1sbrb5c {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #c62828;
+}
