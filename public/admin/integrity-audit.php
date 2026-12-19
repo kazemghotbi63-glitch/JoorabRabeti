@@ -38,8 +38,8 @@ $activeMenu = 'integrity-audit';
 ob_start();
 ?>
 <div style="max-width:1180px;margin:0 auto;padding:10px 0;color:#172033">
-    <h1 style="font-size:1.45rem;margin:0 0 8px">ممیزی یکپارچگی سفارش، پرداخت، انبار و حسابداری</h1>
-    <p style="color:#667085;line-height:1.9;margin:0 0 18px">
+    <h1 class="rbt-u-fs-1-45rem-m-0-0-8px-1ti292x">ممیزی یکپارچگی سفارش، پرداخت، انبار و حسابداری</h1>
+    <p class="rbt-u-c-667085-lh-1-9-m-0-0-18px-ogrymw">
         این گزارش فقط داده‌ها را می‌خواند و هیچ تغییری در سفارش، پرداخت، موجودی، فاکتور یا اسناد مالی ایجاد نمی‌کند.
         زمان اجرا: <?= $h($report['generated_at']) ?>
     </p>
@@ -50,33 +50,33 @@ ob_start();
             ['نیازمند بررسی','warnings','#b54708'],
             ['کنترل اجرا نشده','blocked','#475467'],
         ] as [$label,$key,$color]): ?>
-            <div style="border:1px solid #e4e7ec;border-radius:12px;padding:14px;background:#fff">
-                <div style="font-size:.8rem;color:#667085"><?= $h($label) ?></div>
+            <div class="rbt-u-bd-1px-solid--br-12px-p-14px-ewk1rj">
+                <div class="rbt-u-fs-8rem-c-667085-iubae9"><?= $h($label) ?></div>
                 <strong style="display:block;font-size:1.55rem;color:<?= $h($color) ?>"><?= (int)$report['summary'][$key] ?></strong>
             </div>
         <?php endforeach; ?>
     </div>
 
-    <div style="padding:13px 15px;border:1px solid #b2ddff;background:#eff8ff;color:#1849a9;border-radius:12px;line-height:1.8;margin-bottom:18px">
+    <div class="rbt-u-p-13px-15px-bd-1px-solid--bg-eff8ff-1s53r77">
         <strong>حالت فقط‌خواندنی:</strong>
         این صفحه هیچ دکمه اصلاح خودکار ندارد. هر مغایرت باید با سند بانکی، فاکتور، گردش انبار و سابقه ممیزی تطبیق داده شود؛ اصلاح کورکورانه ممنوع است.
     </div>
 
     <?php foreach ($report['checks'] as $check): ?>
-        <section style="border:1px solid #e4e7ec;border-radius:14px;background:#fff;padding:15px;margin:12px 0">
+        <section class="rbt-u-bd-1px-solid--br-14px-bg-fff-1fn55y6">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
                 <div>
-                    <h2 style="font-size:1rem;margin:0 0 6px"><?= $h($check['title']) ?></h2>
+                    <h2 class="rbt-u-fs-1rem-m-0-0-6px-1pwyvls"><?= $h($check['title']) ?></h2>
                     <div style="font-size:.75rem;color:#98a2b3;direction:ltr;text-align:right"><?= $h($check['code']) ?></div>
                 </div>
                 <span style="display:inline-block;padding:5px 9px;border-radius:20px;background:#f2f4f7;color:<?= $h($colors[$check['severity']] ?? '#344054') ?>;font-size:.78rem;font-weight:700">
                     <?= $h($labels[$check['severity']] ?? $check['severity']) ?> · <?= (int)$check['count'] ?>
                 </span>
             </div>
-            <p style="margin:10px 0 0;line-height:1.85;color:#475467;font-size:.88rem"><?= $h($check['description']) ?></p>
+            <p class="rbt-u-m-10px-0-0-lh-1-85-c-475467-qsdx1r"><?= $h($check['description']) ?></p>
             <?php if (!empty($check['samples'])): ?>
-                <details style="margin-top:10px">
-                    <summary style="cursor:pointer;color:#175cd3;font-size:.84rem">مشاهده نمونه رکوردها (حداکثر ۳۰ مورد)</summary>
+                <details class="rbt-u-mt-10px-so79xg">
+                    <summary class="rbt-u-cursor-pointer-c-175cd3-fs-84rem-1flzj7k">مشاهده نمونه رکوردها (حداکثر ۳۰ مورد)</summary>
                     <div style="overflow:auto;margin-top:8px">
                         <table style="width:100%;border-collapse:collapse;font-size:.78rem">
                             <thead><tr>
@@ -100,7 +100,7 @@ ob_start();
         </section>
     <?php endforeach; ?>
 
-    <p style="font-size:.78rem;color:#667085;line-height:1.8;margin-top:18px">
+    <p class="rbt-u-fs-78rem-c-667085-lh-1-8-c149um">
         این ممیزی جایگزین تطبیق حساب بانکی، تأییدیه رسمی سامانه مالیاتی یا تست عملی درگاه پرداخت نیست.
         برای بررسی نهایی، خروجی این گزارش همراه با لاگ‌های همان بازه نگهداری شود.
     </p>

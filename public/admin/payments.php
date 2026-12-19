@@ -1467,7 +1467,7 @@ ob_start();
 
             </div>
 
-            <div style="margin-bottom:12px;">
+            <div class="rbt-u-mb-12px-n3c866">
 
                 <span
                     class="finc-badge <?= $recClasses[$recKey] ?? 'muted' ?>">
@@ -1500,8 +1500,8 @@ ob_start();
                 <!-- ═══ تسویه بستانکاری — مسیر مستقل از اصلاح پرداخت ═══ -->
 
                 <div
-                    class="finc-creditor-settlement"
-                    style="margin:0 0 16px;padding:14px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff;">
+                    class="finc-creditor-settlement rbt-u-m-0-0-16px-p-14px-bd-1px-solid--y5ipga"
+                   >
 
                     <div
                         style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
@@ -1520,8 +1520,8 @@ ob_start();
 
                         </div>
 
-                        <div
-                            style="font-size:16px;font-weight:800;color:#1d4ed8;">
+                        <div class="rbt-u-fs-16px-fw-800-c-1d4ed8-15n776b"
+                           >
                             مبلغ قابل تسویه:
                             <?= $money($creditorAmount) ?>
                         </div>
@@ -1651,8 +1651,8 @@ ob_start();
                     <div class="finc-sub-head">
 
                         <div
-                            class="finc-meta"
-                            style="margin:0;">
+                            class="finc-meta rbt-u-m-0-1097461"
+                           >
 
                             <b>
                                 <?= $h(
@@ -1758,7 +1758,7 @@ ob_start();
                         $s['status'] === 'pending'
                     ): ?>
                         <?php if (($s['method'] ?? '') === 'online'): ?>
-                            <div role="status" style="font-size:11px;line-height:1.8;color:#667085;padding:8px 10px;background:#f8fafc;border-radius:8px;">پرداخت آنلاین در انتظار تأیید خودکار سداد است؛ بررسی دستی مجاز نیست.</div>
+                            <div class="rbt-u-fs-11px-lh-1-8-c-667085-l77cdw" role="status">پرداخت آنلاین در انتظار تأیید خودکار سداد است؛ بررسی دستی مجاز نیست.</div>
                         <?php else: ?>
 
                         <form
@@ -1780,8 +1780,8 @@ ob_start();
                                 name="submission_id"
                                 value="<?= (int)$s['id'] ?>">
 
-                            <label
-                                style="font-size:11px;font-weight:700;">
+                            <label class="rbt-u-fs-11px-fw-700-vt0md6"
+                               >
                                 مبلغ واقعی بانک:
                             </label>
 
@@ -1881,8 +1881,8 @@ ob_start();
                                 name="submission_id"
                                 value="<?= (int)$s['id'] ?>">
 
-                            <label
-                                style="font-size:11px;font-weight:700;">
+                            <label class="rbt-u-fs-11px-fw-700-vt0md6"
+                               >
                                 اصلاح مبلغ تأییدشده:
                             </label>
 
@@ -1901,8 +1901,8 @@ ob_start();
 
                             <button
                                 type="submit"
-                                class="go"
-                                style="background:#2563eb;">
+                                class="go rbt-u-bg-2563eb-e92iov"
+                               >
                                 ثبت اصلاح
                             </button>
 

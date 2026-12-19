@@ -164,7 +164,7 @@ ob_start();
 
 
 <!-- ═══ افزودن پست جدید ═══ -->
-<div class="admin-card" style="padding:22px;margin-bottom:22px;">
+<div class="admin-card rbt-u-p-22px-mb-22px-1chjtyl">
 
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
         <div style="width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--admin-primary-soft);color:var(--admin-primary);">
@@ -174,7 +174,7 @@ ob_start();
                 <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" />
             </svg>
         </div>
-        <h2 style="margin:0;font-size:1rem;font-weight:800;color:var(--admin-text);">
+        <h2 class="rbt-u-m-0-fs-1rem-fw-800-1de94m2">
             افزودن پست جدید
         </h2>
     </div>
@@ -187,13 +187,13 @@ ob_start();
 
         <div>
             <label style="display:block;font-size:.72rem;font-weight:700;color:var(--admin-text);margin-bottom:6px;">
-                تصویر <span style="color:var(--admin-danger);">*</span>
+                تصویر <span class="rbt-u-c-var-admin--jlx56t">*</span>
             </label>
             <label class="admin-file" style="padding:6px 10px;min-height:42px;">
                 <input type="file" name="image" required
                     accept="image/jpeg,image/png,image/webp"
                     onchange="updateFileName(this)">
-                <span class="admin-file-btn" style="padding:6px 12px;font-size:.72rem;">
+                <span class="admin-file-btn rbt-u-p-6px-12px-fs-72rem-1jvx4xq">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
                         <polyline points="17 8 12 3 7 8" />
@@ -201,7 +201,7 @@ ob_start();
                     </svg>
                     انتخاب
                 </span>
-                <span class="admin-file-name" data-placeholder="—" style="font-size:.7rem;">—</span>
+                <span class="admin-file-name rbt-u-fs-7rem-1dnxcst" data-placeholder="—">—</span>
             </label>
         </div>
 
@@ -231,7 +231,7 @@ ob_start();
                 style="width:100%;padding:10px;border:1.5px solid var(--admin-border);border-radius:10px;text-align:center;font-family:inherit;font-size:.86rem;">
         </div>
 
-        <button type="submit" class="btn btn-orange" style="padding:11px 22px;font-size:.82rem;">
+        <button type="submit" class="btn btn-orange rbt-u-p-11px-22px-fs-82rem-wxaj1a">
             + افزودن
         </button>
     </form>
@@ -255,7 +255,7 @@ ob_start();
 
             <?php if (!$posts): ?>
                 <tr>
-                    <td colspan="6" style="text-align:center;padding:30px;color:var(--admin-text-muted);">
+                    <td class="rbt-u-ta-center-p-30px-c-var-admin--a74ue7" colspan="6">
                         هنوز پستی اضافه نشده.
                     </td>
                 </tr>
@@ -277,15 +277,15 @@ ob_start();
                             <a href="<?= htmlspecialchars($post['link']) ?>"
                                 target="_blank" rel="noopener"
                                 dir="ltr"
-                                style="color:var(--admin-primary);font-size:.75rem;font-weight:600;">
+                               >
                                 مشاهده ↗
                             </a>
                         <?php else: ?>
-                            <span style="color:var(--admin-text-muted);">—</span>
+                            <span class="rbt-u-c-var-admin--1riwr93">—</span>
                         <?php endif; ?>
                     </td>
 
-                    <td style="text-align:center;">
+                    <td class="rbt-u-ta-center-1txto41">
                         <?= (int)$post['sort_order'] ?>
                     </td>
 
@@ -305,7 +305,7 @@ ob_start();
                                     <?= htmlspecialchars(json_encode($post["link"] ?? "", JSON_UNESCAPED_UNICODE), ENT_QUOTES, "UTF-8") ?>,
                                     <?= (int)$post["sort_order"] ?>
                                 )'
-                                style="background:var(--admin-primary-soft);color:var(--admin-primary);border-color:transparent;">
+                               >
                                 ✏️ ویرایش
                             </button>
 
@@ -323,8 +323,8 @@ ob_start();
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="do" value="delete">
                                 <input type="hidden" name="id" value="<?= (int)$post['id'] ?>">
-                                <button class="btn btn-sm"
-                                    style="background:var(--admin-danger-soft);color:var(--admin-danger);border-color:transparent;">
+                                <button class="btn btn-sm rbt-u-bg-var-admin--c-var-admin--bordercolor-transparen-h4howr"
+                                   >
                                     🗑
                                 </button>
                             </form>
