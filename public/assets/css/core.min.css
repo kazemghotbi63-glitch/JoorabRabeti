@@ -3821,14 +3821,6 @@ body.drawer-open a.cart-fix {
   }
 }
 @media (max-width: 900px) {
-  .r6-footer-box {
-    padding: 40px 5% 24px;
-  }
-  .r6-footer-top {
-    grid-template-columns: 1fr;
-    gap: 30px;
-    padding-bottom: 30px;
-  }
   .r6-footer-brand {
     text-align: center;
   }
@@ -3844,11 +3836,6 @@ body.drawer-open a.cart-fix {
   .r6-footer-trust {
     justify-content: center;
   }
-  .r6-footer-contact {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 24px 0;
-  }
   .r6-footer {
     margin-top: 40px !important;
   }
@@ -3859,9 +3846,6 @@ body.drawer-open a.cart-fix {
     grid-template-columns: 1fr;
     gap: 30px;
     padding-bottom: 24px;
-  }
-  .r6-footer-brand p {
-    max-width: 100%;
   }
   .r6-footer-contact {
     grid-template-columns: 1fr;
@@ -3971,24 +3955,11 @@ body.drawer-open a.cart-fix {
   .app-body {
     padding-bottom: 74px !important;
   }
-  .r6-drawer {
-    width: min(280px, 90vw);
-  }
   .home-hero {
     min-height: min(540px, calc(100svh - 130px));
   }
-  .auth-modal {
-    padding: 20px;
-  }
-  .auth-modal-overlay {
-    padding: 10px;
-  }
   .r-sec-head h2 {
     font-size: 1.05rem;
-  }
-  .auth-modal-overlay {
-    align-items: flex-start;
-    padding: 0;
   }
   .auth-modal {
     max-width: 100%;
@@ -3999,12 +3970,6 @@ body.drawer-open a.cart-fix {
     display: flex;
     flex-direction: column;
     justify-content: center;
-  }
-  .auth-modal-close {
-    position: fixed;
-    top: 12px;
-    left: 12px;
-    z-index: 10;
   }
   .auth-modal-overlay::before {
     content: "×";
@@ -4020,7 +3985,8 @@ body.drawer-open a.cart-fix {
   .prod-name {
     min-height: 42px;
     height: 42px;
-    font-size: 0.76rem;
+    font-size: 12px;
+    line-height: 1.7;
   }
 
   .prod-name a {
@@ -4126,6 +4092,7 @@ body.drawer-open a.cart-fix {
     position: fixed !important;
     top: calc(10px + env(safe-area-inset-top)) !important;
     left: 12px !important;
+    z-index: 10;
   }
   .header-account-name,
   .header-account-logout,
@@ -4143,10 +4110,6 @@ body.drawer-open a.cart-fix {
   .social-popup {
     bottom: calc(56px + env(safe-area-inset-bottom, 0) + 10px);
     left: 12px;
-  }
-  .prod-name {
-    font-size: 12px;
-    line-height: 1.7;
   }
   .prod-price-value {
     font-size: 14px;
@@ -4221,9 +4184,6 @@ body.drawer-open a.cart-fix {
   .brand-name {
     font-size: 20px;
   }
-  .brand-subtitle {
-    font-size: 9px;
-  }
   .meta-card {
     padding: 9px 11px;
   }
@@ -4297,16 +4257,8 @@ body.drawer-open a.cart-fix {
     width: 40px;
     height: 40px;
   }
-  .r6-footer-bottom {
-    justify-content: center;
-    text-align: center;
-  }
 }
 @media (max-width: 480px) {
-  .prod-info {
-    padding: 9px 10px 11px;
-    gap: 3px;
-  }
   .prod-cat,
   .prod-code {
     font-size: 0.6rem;
