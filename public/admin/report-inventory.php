@@ -125,14 +125,14 @@ ob_start();
 <?php fin_rangeForm('/admin/report-inventory', ['cat' => $catId, 'q' => $q]); ?>
 
 <!-- دکمه خروجی CSV -->
-<div style="text-align:left;margin:8px 0 14px;">
-    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>&cat=<?= (int)$catId ?>&q=<?= $h($q) ?>" class="btn btn-orange" style="padding:7px 16px;font-size:.78rem;">
+<div class="rbt-u-ta-left-m-8px-0-14px-13qzdbv">
+    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>&cat=<?= (int)$catId ?>&q=<?= $h($q) ?>" class="btn btn-orange rbt-u-p-7px-16px-fs-78rem-1bxgzvb">
         ⬇ خروجی CSV
     </a>
 </div>
 
 <!-- ═══ فیلتر دسته + جستجو ═══ -->
-<div class="admin-card" style="padding:14px;margin-bottom:16px;">
+<div class="admin-card rbt-u-p-14px-mb-16px-cps7l">
     <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
         <input type="hidden" name="from" value="<?= $h($from) ?>">
         <input type="hidden" name="to" value="<?= $h($to) ?>">
@@ -155,7 +155,7 @@ ob_start();
                 style="width:100%;padding:8px 10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit;">
         </div>
 
-        <button type="submit" class="btn btn-orange" style="padding:9px 20px;font-size:.78rem;">اعمال</button>
+        <button type="submit" class="btn btn-orange rbt-u-p-9px-20px-fs-78rem-pi261e">اعمال</button>
     </form>
 </div>
 
@@ -212,8 +212,8 @@ ob_start();
                     <td><?= $money((int)$r['sold_amount']) ?></td>
                 </tr>
             <?php endforeach; ?>
-            <tr style="background:#f8fafc;font-weight:800;">
-                <td colspan="4" style="text-align:left;">جمع کل</td>
+            <tr class="rbt-u-bg-f8fafc-fw-800-lfh8f">
+                <td class="rbt-u-ta-left-1h52jh5" colspan="4">جمع کل</td>
                 <td><?= number_format($totalStock) ?> واحد</td>
                 <td><?= number_format($totalSold) ?> واحد</td>
                 <td><?= $money($totalAmount) ?></td>

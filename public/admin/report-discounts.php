@@ -145,8 +145,8 @@ ob_start();
 
 <?php fin_rangeForm('/admin/report-discounts'); ?>
 
-<div style="text-align:left;margin:8px 0 14px;">
-    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>" class="btn btn-orange" style="padding:7px 16px;font-size:.78rem;">
+<div class="rbt-u-ta-left-m-8px-0-14px-13qzdbv">
+    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>" class="btn btn-orange rbt-u-p-7px-16px-fs-78rem-1bxgzvb">
         ⬇ خروجی CSV
     </a>
 </div>
@@ -226,11 +226,11 @@ ob_start();
                     <td><?= $groupDisc > 0 ? $money($groupDisc) : '—' ?></td>
                     <td><?= $tierDisc > 0 ? $money($tierDisc) : '—' ?></td>
                     <td><?= $orderDisc > 0 ? $money($orderDisc) : '—' ?></td>
-                    <td style="font-weight:800;"><?= $total > 0 ? $money($total) : '—' ?></td>
+                    <td class="rbt-u-fw-800-1j2n9fl"><?= $total > 0 ? $money($total) : '—' ?></td>
                 </tr>
             <?php endforeach; ?>
-            <tr style="background:#f8fafc;font-weight:800;">
-                <td colspan="6" style="text-align:left;">جمع کل تخفیف‌ها</td>
+            <tr class="rbt-u-bg-f8fafc-fw-800-lfh8f">
+                <td class="rbt-u-ta-left-1h52jh5" colspan="6">جمع کل تخفیف‌ها</td>
                 <td><?= $money($totalGroupDisc) ?></td>
                 <td><?= $money($totalTierDisc) ?></td>
                 <td><?= $money($totalOrderDisc) ?></td>

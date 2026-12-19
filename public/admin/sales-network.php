@@ -174,7 +174,7 @@ ob_start();
   <div class="stat-card"><div class="stat-card-label">فعال</div><div class="num"><?= number_format((int)($stats['active']??0)) ?></div></div>
   <div class="stat-card"><div class="stat-card-label">معلق</div><div class="num"><?= number_format((int)($stats['suspended']??0)) ?></div></div>
 </div>
-<section class="admin-card" style="margin-top:20px">
+<section class="admin-card rbt-u-mt-20px-f4v9hz">
   <h2>طرح پورسانت فعال</h2>
   <?php if ($activePlan): ?>
     <p><strong><?= $h($activePlan['title']) ?></strong> — نسخه <?= (int)$activePlan['version_no'] ?> | بازاریاب مستقیم: ۵٪ | سقف کل سطوح بالادستی: ۵٪ | سقف کل شبکه: ۱۰٪</p>
@@ -182,8 +182,8 @@ ob_start();
       <?php if ($planLevels): foreach ($planLevels as $level): ?><span class="st-badge st-quoted">سطح <?= (int)$level['level_no'] ?>: <?= number_format((int)$level['rate_bps']/100, 2) ?>٪</span> <?php endforeach; else: ?>بدون پورسانت بالادستی<?php endif; ?>
     </p>
   <?php else: ?><p>هنوز طرح پورسانت فعالی وجود ندارد. تا زمان فعال‌سازی طرح، هیچ پورسانت خودکاری محاسبه نمی‌شود.</p><?php endif; ?>
-  <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:800">تعریف و فعال‌سازی نسخه جدید طرح پورسانت</summary>
-    <form method="post" style="margin-top:14px">
+  <details class="rbt-u-mt-14px-1bzpq1k"><summary class="rbt-u-cursor-pointer-fw-800-1nindxd">تعریف و فعال‌سازی نسخه جدید طرح پورسانت</summary>
+    <form class="rbt-u-mt-14px-1bzpq1k" method="post">
       <?= csrf_field() ?><input type="hidden" name="do" value="create_plan">
       <label>عنوان طرح <input class="form-control" name="title" maxlength="120" required placeholder="مثلاً طرح فروش زمستان ۱۴۰۵"></label>
       <p class="admin-muted">درصد هر سطح را به‌صورت درصد وارد کنید؛ مجموع سطوح بالادستی حداکثر ۵٪ است. فعال‌سازی، نسخه قبلی را بازنشسته می‌کند اما سوابق سفارش‌ها و پورسانت‌های قبلی تغییر نمی‌کند.</p>
@@ -194,11 +194,11 @@ ob_start();
         </label>
       <?php endfor; ?>
       </div>
-      <button class="btn btn-primary" type="submit" style="margin-top:12px">فعال‌سازی نسخه جدید</button>
+      <button class="btn btn-primary rbt-u-mt-12px-jm24uy" type="submit">فعال‌سازی نسخه جدید</button>
     </form>
   </details>
 </section>
-<section class="admin-card" style="margin-top:20px">
+<section class="admin-card rbt-u-mt-20px-f4v9hz">
   <h2>بازاریابان و ساختار زیرمجموعه</h2>
   <p class="admin-muted">تأیید عضویت فقط دسترسی بازاریابی را فعال می‌کند؛ عضوگیری به‌تنهایی پورسانت ندارد.</p>
   <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>همکار</th><th>نوع همکاری</th><th>موبایل</th><th>کد معرفی</th><th>معرف بالادست</th><th>کیف پول (تومان)</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
@@ -213,7 +213,7 @@ ob_start();
   <?php if(!$marketers): ?><tr><td colspan="7">هنوز درخواست بازاریابی ثبت نشده است.</td></tr><?php endif; ?>
   </tbody></table></div>
 </section>
-<section class="admin-card" style="margin-top:20px">
+<section class="admin-card rbt-u-mt-20px-f4v9hz">
   <h2>درخواست‌های برداشت و تسویه کیف پول</h2>
   <p class="admin-muted">تأیید درخواست فقط مبلغ را رزرو می‌کند؛ کسر از دفترکل فقط هنگام ثبت شماره سند پرداخت انجام می‌شود.</p>
   <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>بازاریاب</th><th>مبلغ</th><th>شبا</th><th>صاحب حساب</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
@@ -232,7 +232,7 @@ ob_start();
   <?php if(!$withdrawals): ?><tr><td colspan="6">درخواستی برای برداشت ثبت نشده است.</td></tr><?php endif; ?>
   </tbody></table></div>
 </section>
-<section class="admin-card" style="margin-top:20px">
+<section class="admin-card rbt-u-mt-20px-f4v9hz">
   <h2>آخرین ریزپورسانت‌ها</h2><p class="admin-muted">این جدول فقط ردیف‌های ثبت‌شده را نمایش می‌دهد؛ تا زمان اتصال چرخه سفارش و تسویه، محاسبه/پرداخت خودکار فعال نیست.</p>
   <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>سفارش</th><th>بازاریاب</th><th>سطح</th><th>مبنای محاسبه</th><th>نرخ</th><th>مبلغ</th><th>وضعیت</th></tr></thead><tbody>
   <?php foreach($commissions as $c): ?><tr><td><?= $h($c['order_number']) ?></td><td><?= $h($c['full_name']) ?></td><td><?= (int)$c['level_no']===0?'مستقیم':'سطح '.(int)$c['level_no'] ?></td><td><?= number_format((int)$c['eligible_base_amount']) ?></td><td><?= number_format((int)$c['rate_bps']/100,2) ?>٪</td><td><?= number_format((int)$c['amount']) ?></td><td><?= $h($c['status']) ?></td></tr><?php endforeach; ?>

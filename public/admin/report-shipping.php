@@ -89,12 +89,12 @@ ob_start();
 
 <?php fin_rangeForm('/admin/report-shipping'); ?>
 
-<div style="text-align:left;margin:8px 0 14px;">
-    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>" class="btn btn-orange" style="padding:7px 16px;font-size:.78rem;">⬇ خروجی CSV</a>
+<div class="rbt-u-ta-left-m-8px-0-14px-13qzdbv">
+    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>" class="btn btn-orange rbt-u-p-7px-16px-fs-78rem-1bxgzvb">⬇ خروجی CSV</a>
 </div>
 
 <!-- ═══ خلاصه به تفکیک روش ═══ -->
-<div class="admin-table-wrap" style="margin-bottom:20px;">
+<div class="admin-table-wrap rbt-u-mb-20px-im5ct7">
     <table class="admin-table">
         <thead>
             <tr>
@@ -112,7 +112,7 @@ ob_start();
                     <td><b><?= $money((int)$m['total_fee']) ?></b></td>
                 </tr>
             <?php endforeach; ?>
-            <tr style="background:#f8fafc;font-weight:800;">
+            <tr class="rbt-u-bg-f8fafc-fw-800-lfh8f">
                 <td>جمع کل</td>
                 <td><?= number_format(count($rows)) ?></td>
                 <td><?= $money($grandTotal) ?></td>
@@ -150,8 +150,8 @@ ob_start();
                     <td><b><?= $money((int)$r['fee']) ?></b></td>
                 </tr>
             <?php endforeach; ?>
-            <tr style="background:#f8fafc;font-weight:800;">
-                <td colspan="7" style="text-align:left;">جمع کل هزینه‌های ارسال</td>
+            <tr class="rbt-u-bg-f8fafc-fw-800-lfh8f">
+                <td class="rbt-u-ta-left-1h52jh5" colspan="7">جمع کل هزینه‌های ارسال</td>
                 <td><?= $money($grandTotal) ?></td>
             </tr>
         </tbody>
