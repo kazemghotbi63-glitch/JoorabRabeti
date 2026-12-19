@@ -37,6 +37,23 @@ unset($adminCount);
 
 $adminPageTitle = $pageTitle ?? 'پنل مدیریت';
 $activeMenu     = $activeMenu ?? '';
+
+$adminCssAssetUrl = static function (string $assetPath): string {
+    if (!preg_match('~^/assets/css/[a-z0-9/_-]+\\.css$~i', $assetPath)) {
+        return '';
+    }
+
+    $publicRoot = defined('PUBLIC_PATH') ? PUBLIC_PATH : ROOT_PATH . '/public';
+    $filePath = rtrim($publicRoot, '/\\\\') . DIRECTORY_SEPARATOR
+        . ltrim(str_replace('/', DIRECTORY_SEPARATOR, $assetPath), DIRECTORY_SEPARATOR);
+
+    clearstatcache(true, $filePath);
+    $version = is_file($filePath)
+        ? (string) filemtime($filePath) . '-' . (string) filesize($filePath)
+        : '1';
+
+    return $assetPath . '?v=' . rawurlencode($version);
+};
 /*
 |--------------------------------------------------------------------------
 | SVG Icons
@@ -358,16 +375,19 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
         | پنل مدیریت
     </title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="<?= htmlspecialchars($adminCssAssetUrl('/assets/css/fonts.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars($adminCssAssetUrl('/assets/css/design-tokens.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars($adminCssAssetUrl('/assets/css/admin.css'), ENT_QUOTES, 'UTF-8') ?>">
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
-
-    <link rel="stylesheet" href="/assets/css/admin.css?v=1018">
+    <?php foreach (($pageCss ?? []) as $adminPageCss): ?>
+        <?php $adminPageCssUrl = $adminCssAssetUrl((string) $adminPageCss); ?>
+        <?php if ($adminPageCssUrl !== ''): ?>
+            <link rel="stylesheet" href="<?= htmlspecialchars($adminPageCssUrl, ENT_QUOTES, 'UTF-8') ?>">
+        <?php endif; ?>
+    <?php endforeach; ?>
 
     <?php if (!empty($pageStyles)): ?>
+        <!-- سازگاری موقت با صفحات قدیمی؛ مهاجرت به pageCss در حال انجام است. -->
         <!-- استایل‌های اختصاصی صفحه -->
         <?= $pageStyles ?>
     <?php endif; ?>

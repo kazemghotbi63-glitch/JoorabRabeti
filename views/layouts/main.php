@@ -265,6 +265,9 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     $assetVersion = '1021';
     ?>
 
+    <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/fonts.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/design-tokens.css'), ENT_QUOTES, 'UTF-8') ?>">
+
     <?php if ($isProductDetailPage): ?>
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/product-page.css'), ENT_QUOTES, 'UTF-8') ?>">
     <?php else: ?>
@@ -285,13 +288,18 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
         <?php endif; ?>
     <?php endif; ?>
 
+    <?php if (!$isProductDetailPage): ?>
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/header-refinements.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
+    <?php if (!$isProductDetailPage): ?>
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/announcement.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
+
     <?php foreach (($pageCss ?? []) as $pc): ?>
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl((string)$pc), ENT_QUOTES, 'UTF-8') ?>">
     <?php endforeach; ?>
 
-    <?php if (!$isProductDetailPage): ?>
-        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/header-refinements.css'), ENT_QUOTES, 'UTF-8') ?>">
-    <?php endif; ?>
+
 
     <?php
 
@@ -309,9 +317,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     }
     ?>
 
-    <?php if (!$isProductDetailPage): ?>
-        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/announcement.css'), ENT_QUOTES, 'UTF-8') ?>">
-    <?php endif; ?>
+
 </head>
 
 <body class="<?= $isProductDetailPage ? 'pd-page-body' : 'app-body ' . (basename($_SERVER['PHP_SELF'] ?? '') === 'products.php' ? 'is-products-page' : '') . (($showDesktopCart && $cartProductCount > 0) ? ' has-mobile-cart-total' : '') ?>">

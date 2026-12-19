@@ -1,0 +1,256 @@
+/*
+ * Rabeti Design Tokens
+ * Single source of truth for storefront, product and administration themes.
+ * Breakpoint reference: 360 / 390 / 768 / 1024 / 1280 / 1440 / 1920px.
+ */
+:root {
+  color-scheme: light;
+
+  /* Brand and semantic colors */
+  --color-brand: #6b4a2f;
+  --color-brand-strong: #4a2c1a;
+  --color-brand-soft: #f0e6d8;
+  --color-brand-subtle: #faf6ee;
+  --color-gold: #c9a961;
+  --color-gold-strong: #a88a45;
+  --color-gold-soft: #f5ead1;
+  --color-cta: #e58a24;
+  --color-cta-strong: #c96f12;
+  --color-cta-soft: #fff4e5;
+  --color-background: #f5efe4;
+  --color-background-soft: #faf6ee;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f8f2e8;
+  --color-text: #3a2418;
+  --color-text-secondary: #6b4a2f;
+  --color-text-muted: #7d6446;
+  --color-border: #e7e7e7;
+  --color-border-soft: rgba(107, 74, 47, 0.06);
+  --color-border-strong: rgba(107, 74, 47, 0.2);
+  --color-border-gold: rgba(201, 169, 97, 0.4);
+  --color-success: #2e8b57;
+  --color-warning: #c98a25;
+  --color-danger: #c53d3d;
+  --color-danger-soft: #fdeeee;
+  --color-on-dark: #ffffff;
+
+  /* Typography */
+  --font-family-base: "Vazirmatn", Tahoma, sans-serif;
+  --font-family-product: "IRANSansWeb", "Vazirmatn", sans-serif;
+  --font-family-admin: var(--font-family-base);
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --font-size-4xl: 2.25rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.35;
+  --line-height-normal: 1.65;
+  --line-height-relaxed: 1.9;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Shape, elevation and motion */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --shadow-sm: 0 4px 16px rgba(74, 44, 26, 0.08);
+  --shadow-md: 0 12px 32px rgba(74, 44, 26, 0.12);
+  --shadow-lg: 0 22px 55px rgba(74, 44, 26, 0.16);
+  --transition-fast: 140ms ease;
+  --transition-normal: 180ms ease;
+  --transition-slow: 260ms ease;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: var(--ease);
+  --layout-content-max: 1320px;
+
+  /* Administration palette: the final warm palette formerly at admin.css end. */
+  --admin-bg: #f7f3ed;
+  --admin-surface: #fffdfa;
+  --admin-surface-soft: #f5efe6;
+  --admin-primary: #60442f;
+  --admin-primary-dark: #38291f;
+  --admin-primary-soft: #f0e7dc;
+  --admin-accent: #bd8a45;
+  --admin-accent-soft: #f7eedf;
+  --admin-text: #33271f;
+  --admin-text-soft: #76675b;
+  --admin-text-muted: #9a8d80;
+  --admin-border: #e9dfd3;
+  --admin-border-strong: #d8c8b5;
+  --admin-success: #39765b;
+  --admin-success-soft: #eaf3ed;
+  --admin-warning: #a87527;
+  --admin-warning-soft: #fbf2df;
+  --admin-danger: #ad5148;
+  --admin-danger-soft: #f8ece9;
+  --admin-info: #54788a;
+  --admin-info-soft: #eaf1f3;
+  --admin-sidebar-width: 270px;
+  --admin-topbar-height: 76px;
+  --admin-radius-sm: 8px;
+  --admin-radius-md: 12px;
+  --admin-radius-lg: 16px;
+  --admin-shadow-sm: 0 2px 12px rgba(77, 52, 31, 0.045);
+  --admin-shadow-md: 0 10px 32px rgba(77, 52, 31, 0.085);
+  --admin-transition: 180ms ease;
+
+  /* Product-detail component tokens retained during migration. */
+  --pd-ink: #30251f;
+  --pd-muted: #897b70;
+  --pd-line: #e8e2db;
+  --pd-cream: #faf7f1;
+  --pd-brown: #4a2c1a;
+  --pd-brown-dark: #382013;
+  --pd-green: #2f8653;
+  --pd-red: #b94a42;
+  --pd-radius: 14px;
+
+  /* Cart component tokens retained during migration. */
+  --cart-ink: #3f3024;
+  --cart-muted: #817365;
+  --cart-line: #eee5d9;
+  --cart-soft: #fbf8f3;
+  --cart-gold: #8b6b3d;
+  --cart-danger: #b94b45;
+
+  /* Focus and accessibility tokens. */
+  --rabeti-focus: #8a5a18;
+  --rabeti-focus-ring: 0 0 0 3px rgba(201, 169, 97, 0.42);
+  --rabeti-card-border: rgba(74, 44, 26, 0.12);
+
+  /* Invoice and finance tokens. */
+  --invoice-bg: #faf6ee;
+  --invoice-card: #ffffff;
+  --invoice-border: #e6dcc9;
+  --invoice-text: #3a2418;
+  --invoice-muted: #7d6446;
+  --invoice-dark: #4a2c1a;
+  --invoice-primary: #6b4a2f;
+  --invoice-primary-dark: #4a2c1a;
+  --invoice-primary-soft: #f0e6d8;
+  --invoice-warning: #b45309;
+  --invoice-warning-soft: #fffbeb;
+  --invoice-success: #15803d;
+  --invoice-success-soft: #edf9f1;
+  --invoice-danger: #b91c1c;
+  --invoice-danger-soft: #fdeeee;
+  --invoice-creditor: #1d4ed8;
+  --invoice-creditor-soft: #eff6ff;
+  --invoice-radius: 16px;
+  --invoice-shadow: 0 10px 30px rgba(74, 44, 26, 0.08);
+
+  /* Compatibility aliases: migrate consumers before removing these names. */
+  --brand: var(--color-brand);
+  --brand-dark: var(--color-brand-strong);
+  --brand-light: var(--color-brand-soft);
+  --brand-xlight: var(--color-brand-subtle);
+  --gold: var(--color-gold);
+  --gold-dark: var(--color-gold-strong);
+  --gold-light: var(--color-gold-soft);
+  --gold-xlight: #faf3e0;
+  --cta: var(--color-cta);
+  --cta-dark: var(--color-cta-strong);
+  --cta-soft: var(--color-cta-soft);
+  --bg: var(--color-background);
+  --bg-alt: var(--color-background-soft);
+  --surface: var(--color-surface);
+  --surface-soft: var(--color-surface-soft);
+  --cream: #f7f7f3;
+  --text: var(--color-text);
+  --text-soft: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --line: var(--color-border);
+  --line-soft: var(--color-border-soft);
+  --line-strong: var(--color-border-strong);
+  --line-gold: var(--color-border-gold);
+  --ok: var(--color-success);
+  --warn: var(--color-warning);
+  --error: var(--color-danger);
+  --error-soft: var(--color-danger-soft);
+  --on-dark: var(--color-on-dark);
+  --footer-bg: var(--color-brand-strong);
+  --muted: var(--color-text-muted);
+  --soft: #f7f7f7;
+  --accent: var(--color-brand-strong);
+  --success: #147a45;
+  --warning: #a16207;
+  --on-orange: var(--color-on-dark);
+  --orange: var(--color-cta);
+  --orange-dark: var(--color-cta-strong);
+  --orange-light: var(--color-cta-soft);
+  --ink: var(--color-text);
+  --muted-text: var(--color-text-muted);
+  --card-border: var(--color-border);
+  --header-line: var(--color-border);
+  --danger: var(--color-danger);
+
+  --r5-brand: var(--color-brand);
+  --r5-dark: var(--color-brand-strong);
+  --r5-soft: var(--color-brand-subtle);
+  --r5-line: rgba(107, 74, 47, 0.12);
+  --r5-text: var(--color-text);
+  --r5-mut: var(--color-text-muted);
+  --r5-orange: var(--color-cta);
+  --r5-orange-d: var(--color-cta-strong);
+  --r6-deep: var(--color-brand-strong);
+  --r6-cream: var(--color-brand-subtle);
+  --r6-white: var(--color-surface);
+  --r6-footer: var(--color-brand-strong);
+  --r6-cta: var(--color-cta);
+  --r6-cta-d: var(--color-cta-strong);
+  --r6-ok: var(--color-success);
+  --r6-cream-soft: #f4ecdd;
+  --r6-gold-light: #c9a85a;
+  --r6-gold-soft: rgba(168, 132, 29, 0.08);
+  --r6-ink: #1c1814;
+  --r6-ink-soft: #8a7f6e;
+  --r6-drawer-w: 360px;
+  --r6-ease: var(--ease);
+
+  --teal-900: var(--color-brand-strong);
+  --teal-800: var(--color-brand-strong);
+  --teal-700: var(--color-brand);
+  --teal-600: var(--color-brand);
+  --teal-500: var(--color-gold-strong);
+  --teal-400: var(--color-gold);
+  --teal-100: var(--color-brand-soft);
+  --teal-50: var(--color-background-soft);
+  --action: var(--color-brand);
+  --action-dark: var(--color-brand-strong);
+  --action-light: var(--color-brand-soft);
+}
+
+.admin-body {
+  --card-border: var(--admin-border);
+  --card-border-strong: var(--admin-border-strong);
+  --teal-100: var(--admin-primary-soft);
+  --teal-700: var(--admin-primary);
+  --teal-800: var(--admin-primary-dark);
+  --muted: var(--admin-text-muted);
+}
+
+@media (max-width: 1180px) {
+  :root { --admin-sidebar-width: 250px; }
+}
+
+@media (max-width: 620px) {
+  :root { --admin-topbar-height: 68px; }
+}
