@@ -171,7 +171,7 @@ $pageTitle  = 'تنظیمات سفارش‌های اختصاصی';
 
 /* استایل اختصاصی این صفحه — همهٔ انتخابگرها زیر .co-settings نام‌گذاری شده‌اند
    تا با admin.css (که کلاس‌هایی مثل .btn دارد) تداخل نکنند. */
-$pageCss = ['/assets/css/admin-pages.css'];
+$pageCss = ['/assets/css/admin-operations-pages.css'];
 
 ob_start();
 ?>

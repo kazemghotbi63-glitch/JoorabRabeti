@@ -597,5 +597,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
-$pageCss = ['/assets/css/admin-pages.css'];
+$pageCss = ['/assets/css/admin-operations-pages.css'];
 require ROOT_PATH . '/views/layouts/admin.php';
