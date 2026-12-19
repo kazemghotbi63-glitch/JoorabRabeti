@@ -1,0 +1,323 @@
+/* Product catalog filters and toolbar styles. */
+.catalog-toolbar {
+        position: relative;
+        z-index: 20;
+        margin: 12px 0 10px;
+        padding: 12px 14px;
+        background: #fffdf9;
+        border: 1px solid rgba(168, 138, 69, .20);
+        border-radius: 14px;
+        box-sizing: border-box;
+    }
+
+    .catalog-toolbar-controls {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    .catalog-sort-label {
+        font-size: .82rem;
+        font-weight: 700;
+        color: #70513a;
+    }
+
+    #catalogSort {
+        box-sizing: border-box;
+        min-width: 170px;
+        max-width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #e6ddcf;
+        border-radius: 10px;
+        background: #fff;
+        color: #4a2c1a;
+        font: inherit;
+        font-size: .82rem;
+    }
+
+    .catalog-stock-filter {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 8px 11px;
+        border: 1px solid #eee4d6;
+        border-radius: 10px;
+        background: #fffaf2;
+        color: #70513a;
+        font-size: .78rem;
+        line-height: 1.6;
+        cursor: pointer;
+    }
+
+    .catalog-stock-filter input {
+        accent-color: #9b7048;
+        flex: 0 0 auto;
+        margin: 0;
+    }
+
+    .catalog-facet {
+        position: relative;
+        min-width: 135px;
+    }
+
+    .catalog-facet>summary {
+        box-sizing: border-box;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+        min-height: 40px;
+        padding: 8px 11px;
+        border: 1px solid #e6ddcf;
+        border-radius: 10px;
+        background: #fff;
+        color: #5a3d2b;
+        font-size: .82rem;
+        font-weight: 700;
+        line-height: 1.5;
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
+    }
+
+    .catalog-facet>summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .catalog-facet>summary:after {
+        content: '⌄';
+        flex: 0 0 auto;
+        font-size: 1rem;
+        color: #a27c4b;
+        line-height: 1;
+    }
+
+    .catalog-facet[open]>summary {
+        border-color: #c9a961;
+        background: #fffaf0;
+    }
+
+    .catalog-facet-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 5px;
+        border-radius: 99px;
+        background: #f4ead8;
+        color: #805b37;
+        font-size: .7rem;
+    }
+
+    .catalog-facet-panel {
+        position: absolute;
+        z-index: 60;
+        top: calc(100% + 7px);
+        right: 0;
+        box-sizing: border-box;
+        width: min(310px, calc(100vw - 36px));
+        max-height: min(52vh, 320px);
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: 8px;
+        background: #fff;
+        border: 1px solid #e8dfd2;
+        border-radius: 12px;
+        box-shadow: 0 12px 32px rgba(67, 45, 25, .16);
+    }
+
+    .catalog-facet-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        min-height: 38px;
+        padding: 7px 6px;
+        border-radius: 8px;
+        color: #5b4635;
+        font-size: .8rem;
+        line-height: 1.55;
+        cursor: pointer;
+    }
+
+    .catalog-facet-option:hover {
+        background: #fbf6ed;
+    }
+
+    .catalog-facet-option input {
+        width: 15px;
+        height: 15px;
+        accent-color: #9a7046;
+        flex: 0 0 15px;
+        margin: 0;
+    }
+
+    .catalog-facet-option.is-unavailable {
+        opacity: .42;
+    }
+
+    .catalog-facet-option-label {
+        flex: 1 1 auto;
+        min-width: 0;
+        line-height: 1.6;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+
+    .catalog-facet-option-count {
+        flex: 0 0 auto;
+        margin-inline-start: auto;
+        color: #9a8876;
+        font-size: .72rem;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .catalog-color-dot {
+        width: 17px;
+        height: 17px;
+        flex: 0 0 17px;
+        border: 1px solid rgba(80, 60, 40, .22);
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25);
+    }
+
+    .catalog-active-filters {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+        min-width: 0;
+        margin: 0 0 16px;
+        padding: 0 2px;
+        color: #81684f;
+        font-size: .75rem;
+    }
+
+    .catalog-active-filter {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+        padding: 5px 9px;
+        border: 1px solid #e7dac6;
+        border-radius: 999px;
+        background: #fffaf1;
+        color: #755338;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .catalog-active-filter span {
+        font-size: .95rem;
+        color: #a16c43;
+    }
+
+    .catalog-clear-facets {
+        margin-inline-start: 4px;
+        color: #9b6845;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        white-space: nowrap;
+    }
+
+    @media(max-width:680px) {
+        .catalog-toolbar {
+            padding: 10px;
+            border-radius: 12px;
+        }
+
+        .catalog-toolbar-controls {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+            gap: 8px;
+        }
+
+        .catalog-sort-label {
+            grid-column: 1/-1;
+            min-width: 0;
+        }
+
+        #catalogSort {
+            grid-column: 1/-1;
+            width: 100%;
+            min-width: 0;
+            min-height: 40px;
+        }
+
+        .catalog-stock-filter {
+            grid-column: 1/-1;
+            width: 100%;
+            min-height: 40px;
+        }
+
+        .catalog-facet {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .catalog-facet:only-of-type {
+            grid-column: 1/-1;
+        }
+
+        .catalog-facet>summary {
+            width: 100%;
+            min-height: 40px;
+            padding: 7px 9px;
+            font-size: .78rem;
+        }
+
+        /* پنل روی محتوا باز می‌شود و ارتفاع ردیف‌های گرید را تغییر نمی‌دهد. */
+        .catalog-facet-panel {
+            top: calc(100% + 6px);
+            width: min(350px, calc(100vw - 32px));
+            max-height: min(48vh, 300px);
+            margin: 0;
+            box-shadow: 0 12px 30px rgba(67, 45, 25, .18);
+        }
+
+        /* برند در ستون راست و رنگ در ستون چپ؛ هر دو پنل داخل عرض صفحه می‌مانند. */
+        .catalog-facet:first-of-type .catalog-facet-panel {
+            right: 0;
+            left: auto;
+        }
+
+        .catalog-facet:nth-of-type(2) .catalog-facet-panel {
+            right: auto;
+            left: 0;
+        }
+
+        .catalog-facet-option {
+            gap: 7px;
+            padding: 7px 5px;
+            font-size: .78rem;
+        }
+
+        .catalog-facet-option-label {
+            font-size: .78rem;
+        }
+
+        .catalog-facet-option-count {
+            font-size: .7rem;
+        }
+
+        .catalog-active-filters {
+            gap: 6px;
+            margin-bottom: 12px;
+            font-size: .72rem;
+        }
+    }
