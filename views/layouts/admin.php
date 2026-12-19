@@ -394,7 +394,7 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
 
 </head>
 
-<body class="admin-body">
+<body class="admin-body" data-admin-page="<?= htmlspecialchars(pathinfo($_SERVER['PHP_SELF'] ?? '', PATHINFO_FILENAME), ENT_QUOTES, 'UTF-8') ?>">
     <a class="admin-skip-link" href="#adminMain">رفتن به محتوای اصلی</a>
 
     <div class="admin-shell">
