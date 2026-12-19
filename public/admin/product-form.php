@@ -1845,5 +1845,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
-$pageCss = ["/assets/css/admin-pages.css","/assets/css/product-form-images.css"];
+$pageCss = ["/assets/css/admin-catalog-pages.css","/assets/css/product-form-images.css"];
 require ROOT_PATH . '/views/layouts/admin.php';

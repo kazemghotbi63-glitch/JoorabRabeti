@@ -30,7 +30,7 @@ try {
     ob_start();
     echo '<div class="admin-card">جداول برندها در دیتابیس پیدا نشدند. ابتدا Migration شماره 080 را اجرا کنید.</div>';
     $content = ob_get_clean();
-    $pageCss = ['/assets/css/admin-pages.css'];
+    $pageCss = ['/assets/css/admin-catalog-pages.css'];
 require ROOT_PATH . '/views/layouts/admin.php';
     exit;
 }
