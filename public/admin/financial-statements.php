@@ -75,18 +75,11 @@ $unposted = $db->query("SELECT 'invoice' source_type,CAST(i.id AS CHAR) source_i
  ORDER BY event_at DESC LIMIT 200")->fetchAll(PDO::FETCH_ASSOC);
 $pageTitle = 'گزارش‌های مالی و مالیاتی';
 $activeMenu = '';
-$pageStyles = <<<'CSS'
-<style>
-.r680{max-width:1250px;margin:auto;color:#182230}.r680 *{box-sizing:border-box}.r680 h1{font-size:1.4rem;margin:0 0 8px}.r680 h2{font-size:1.05rem;margin:22px 0 10px}.r680 .muted{color:#667085;font-size:.82rem;line-height:1.8}.r680 .note{padding:13px;border:1px solid #b2ddff;background:#eff8ff;border-radius:12px;line-height:1.9;margin:14px 0}.r680 .warn{padding:11px;border-radius:10px;background:#fffaeb;color:#93370d;margin:8px 0}.r680 .filters,.r680 .cards{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.r680 label{display:block;font-size:.8rem;margin-bottom:4px}.r680 input{padding:8px;border:1px solid #d0d5dd;border-radius:8px;min-height:38px}.r680 button{padding:9px 14px;border:0;border-radius:8px;background:#175cd3;color:white;font-weight:700}.r680 .metric{border:1px solid #e4e7ec;border-radius:12px;padding:13px;min-width:170px;background:#fff}.r680 .metric small{display:block;color:#667085}.r680 .metric b{display:block;margin-top:7px}.r680 .wrap{overflow:auto;border:1px solid #eaecf0;border-radius:12px;background:white}.r680 table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.8rem}.r680 th,.r680 td{text-align:right;padding:9px;border-bottom:1px solid #eaecf0}.r680 th{background:#f9fafb}.r680 .empty{padding:14px;border:1px dashed #d0d5dd;border-radius:10px;color:#667085}
-</style>
-CSS;
+$pageCss = ['/assets/css/admin-pages.css'];
 ob_start();
 ?>
 <main class="r680">
-<style>
-<style>
-.r680{max-width:1250px;margin:auto;color:#182230}.r680 *{box-sizing:border-box}.r680 h1{font-size:1.4rem;margin:0 0 8px}.r680 h2{font-size:1.05rem;margin:22px 0 10px}.r680 .muted{color:#667085;font-size:.82rem;line-height:1.8}.r680 .note{padding:13px;border:1px solid #b2ddff;background:#eff8ff;border-radius:12px;line-height:1.9;margin:14px 0}.r680 .warn{padding:11px;border-radius:10px;background:#fffaeb;color:#93370d;margin:8px 0}.r680 .filters,.r680 .cards{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.r680 label{display:block;font-size:.8rem;margin-bottom:4px}.r680 input{padding:8px;border:1px solid #d0d5dd;border-radius:8px;min-height:38px}.r680 button{padding:9px 14px;border:0;border-radius:8px;background:#175cd3;color:white;font-weight:700}.r680 .metric{border:1px solid #e4e7ec;border-radius:12px;padding:13px;min-width:170px;background:#fff}.r680 .metric small{display:block;color:#667085}.r680 .metric b{display:block;margin-top:7px}.r680 .wrap{overflow:auto;border:1px solid #eaecf0;border-radius:12px;background:white}.r680 table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.8rem}.r680 th,.r680 td{text-align:right;padding:9px;border-bottom:1px solid #eaecf0}.r680 th{background:#f9fafb}.r680 .empty{padding:14px;border:1px dashed #d0d5dd;border-radius:10px;color:#667085}
-</style>
+
 </style>
     <h1>گزارش‌های دفتر کل، عملکرد و کنترل مالیاتی</h1>
     <p class="muted">فازهای ۰۶۸ و ۰۶۹ — گزارش بر مبنای اسناد posted و فیلدهای مالیاتی موجود در فاکتورها.</p>
