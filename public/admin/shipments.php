@@ -133,99 +133,7 @@ $pageTitle = 'گزارش ارسال و مرجوعی';
 ob_start();
 ?>
 
-<style>
-    .report-filters {
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-bottom: 24px;
-        padding: 16px;
-        background: #f8fafc;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-    }
 
-    .report-filters label {
-        font-size: 0.75rem;
-        color: #64748b;
-        display: block;
-        margin-bottom: 4px;
-    }
-
-    .report-filters select,
-    .report-filters input {
-        padding: 8px 12px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font-size: 0.85rem;
-        font-family: inherit;
-    }
-
-    .report-filters button {
-        padding: 8px 20px;
-        background: #0f172a;
-        color: #fff;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-        font-family: inherit;
-    }
-
-    .report-table {
-        width: 100%;
-        border-collapse: collapse;
-        background: #fff;
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-    }
-
-    .report-table th {
-        background: #f8fafc;
-        padding: 14px 16px;
-        text-align: right;
-        font-size: 0.8rem;
-        color: #64748b;
-        border-bottom: 1px solid #e2e8f0;
-    }
-
-    .report-table td {
-        padding: 14px 16px;
-        border-bottom: 1px solid #f1f5f9;
-        font-size: 0.85rem;
-    }
-
-    .report-table tr:hover {
-        background: #f8fafc;
-    }
-
-    .badge-status {
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 0.7rem;
-        font-weight: 600;
-    }
-
-    .badge-shipped {
-        background: #dcfce7;
-        color: #16a34a;
-    }
-
-    .badge-delivered {
-        background: #dbeafe;
-        color: #2563eb;
-    }
-
-    .badge-pending {
-        background: #fef3c7;
-        color: #d97706;
-    }
-
-    .badge-rejected {
-        background: #fee2e2;
-        color: #ef4444;
-    }
-</style>
 
 <?php if (!empty($_SESSION['flash_error'])): ?>
     <div class="form-alert error" style="display:block; margin-bottom:16px;">⚠️ <?= $h($_SESSION['flash_error']) ?></div>
@@ -370,4 +278,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageCss = ["/assets/css/admin-pages.css"];
 require ROOT_PATH . '/views/layouts/admin.php';
