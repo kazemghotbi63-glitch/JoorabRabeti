@@ -1,0 +1,1036 @@
+/*
+ * Rabeti admin page styles — admin-operations-pages.css.
+ * Rules are scoped by body[data-admin-page] and loaded only by matching pages.
+ */
+/* page: custom-order-settings */
+
+body[data-admin-page="custom-order-settings"] .co-settings { font-family: inherit; direction: rtl; font-size: 13px; color: var(--admin-text); }
+body[data-admin-page="custom-order-settings"] .co-settings .container { max-width: 1100px; margin: 0 auto; }
+body[data-admin-page="custom-order-settings"] .co-settings .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px; }
+body[data-admin-page="custom-order-settings"] .co-settings .header h1 { color: var(--admin-primary); font-size: 22px; }
+body[data-admin-page="custom-order-settings"] .co-settings .header a { color: var(--admin-primary); text-decoration:none; font-size:13px; font-weight:600; padding:10px 16px; background:#fff; border:1px solid var(--admin-border); border-radius:8px; }
+body[data-admin-page="custom-order-settings"] .co-settings .header a:hover { background: var(--admin-primary-soft); }
+body[data-admin-page="custom-order-settings"] .co-settings .tabs { display:flex; gap:6px; margin-bottom:20px; flex-wrap:wrap; }
+body[data-admin-page="custom-order-settings"] .co-settings .tab { padding:10px 18px; background:#fff; border:1px solid var(--admin-border); border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; color: var(--admin-text-muted); transition: all .15s; }
+body[data-admin-page="custom-order-settings"] .co-settings .tab:hover { background: var(--admin-surface-soft); }
+body[data-admin-page="custom-order-settings"] .co-settings .tab.active { background: var(--admin-primary); color:#fff; border-color: var(--admin-primary); }
+body[data-admin-page="custom-order-settings"] .co-settings .panel { display:none; background: var(--admin-surface); padding:24px; border-radius: var(--admin-radius-md); box-shadow: var(--admin-shadow-sm); border:1px solid var(--admin-border); }
+body[data-admin-page="custom-order-settings"] .co-settings .panel.active { display:block; }
+body[data-admin-page="custom-order-settings"] .co-settings .form-group { margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid #f3f4f6; }
+body[data-admin-page="custom-order-settings"] .co-settings .form-group:last-child { border-bottom:none; padding-bottom:0; }
+body[data-admin-page="custom-order-settings"] .co-settings .form-group label { display:block; font-size:13px; font-weight:700; margin-bottom:8px; color: var(--admin-text); }
+body[data-admin-page="custom-order-settings"] .co-settings .form-group input[type="text"],
+
+body[data-admin-page="custom-order-settings"] .co-settings .form-group input[type="number"],
+
+body[data-admin-page="custom-order-settings"] .co-settings .form-group textarea { width:100%; padding:10px 12px; border:1px solid var(--admin-border-strong); border-radius:8px; font-family:inherit; font-size:13px; background:#fff; }
+body[data-admin-page="custom-order-settings"] .co-settings .form-group input:focus,
+
+body[data-admin-page="custom-order-settings"] .co-settings .form-group textarea:focus { outline:none; border-color: var(--admin-primary); box-shadow: 0 0 0 3px rgba(23,62,74,.1); }
+body[data-admin-page="custom-order-settings"] .co-settings .form-group textarea { min-height:100px; resize:vertical; }
+body[data-admin-page="custom-order-settings"] .co-settings .form-group .hint { font-size:11px; color: var(--admin-text-muted); margin-top:6px; }
+body[data-admin-page="custom-order-settings"] .co-settings .checkbox-wrap { display:flex; align-items:center; gap:10px; padding:12px; background: var(--admin-surface-soft); border-radius:8px; }
+body[data-admin-page="custom-order-settings"] .co-settings .checkbox-wrap input[type="checkbox"] { width:20px; height:20px; cursor:pointer; }
+body[data-admin-page="custom-order-settings"] .co-settings .checkbox-wrap span { font-size:13px; color: var(--admin-text); }
+body[data-admin-page="custom-order-settings"] .co-settings .co-btn { padding:12px 32px; background: var(--admin-primary); color:#fff; border:0; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; }
+body[data-admin-page="custom-order-settings"] .co-settings .co-btn:hover { background: var(--admin-primary-dark); }
+body[data-admin-page="custom-order-settings"] .co-settings .msg { padding:12px 16px; background: var(--admin-success-soft); color: var(--admin-success); border:1px solid #86efac; border-radius:8px; margin-bottom:18px; font-weight:600; }
+body[data-admin-page="custom-order-settings"] .co-settings .msg.err { background: var(--admin-danger-soft); color: var(--admin-danger); border-color: #fca5a5; }
+body[data-admin-page="custom-order-settings"] .co-settings .save-bar { position:sticky; bottom:0; background: var(--admin-surface); padding:16px 24px; border-top:2px solid var(--admin-border); margin-top:20px; text-align:left; box-shadow: 0 -4px 12px rgba(0,0,0,.05); border-radius: var(--admin-radius-md); }
+
+/* page: customers */
+
+body[data-admin-page="customers"] .customers-table-wrap{width:100%;overflow-x:auto}
+body[data-admin-page="customers"] .customers-admin-table{width:100%;min-width:0!important;table-layout:fixed}
+body[data-admin-page="customers"] .customers-admin-table th,
+body[data-admin-page="customers"] .customers-admin-table td{padding:8px 7px!important;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+body[data-admin-page="customers"] .customers-admin-table th:nth-child(1){width:16%}body[data-admin-page="customers"] .customers-admin-table th:nth-child(2){width:7%}body[data-admin-page="customers"] .customers-admin-table th:nth-child(3){width:10%}body[data-admin-page="customers"] .customers-admin-table th:nth-child(4){width:14%}body[data-admin-page="customers"] .customers-admin-table th:nth-child(5){width:10%}body[data-admin-page="customers"] .customers-admin-table th:nth-child(6){width:12%}body[data-admin-page="customers"] .customers-admin-table th:nth-child(7){width:15%}body[data-admin-page="customers"] .customers-admin-table th:nth-child(8){width:16%}
+body[data-admin-page="customers"] .customer-group-form{display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-width:0}
+body[data-admin-page="customers"] .customer-group-form select{min-width:0;max-width:100%;flex:1 1 90px}
+body[data-admin-page="customers"] .customer-group-form .btn{flex:0 0 auto}
+@media(max-width:720px){body[data-admin-page="customers"] .customers-admin-table{font-size:10px}body[data-admin-page="customers"] .customers-admin-table th,
+body[data-admin-page="customers"] .customers-admin-table td{padding:6px 4px!important}body[data-admin-page="customers"] .customer-group-form{flex-direction:column;align-items:stretch}body[data-admin-page="customers"] .customer-group-form select,
+body[data-admin-page="customers"] .customer-group-form .btn{width:100%}}
+
+/* page: orders */
+
+    body[data-admin-page="orders"] /* ─── چیپ‌های سریع ─── */
+    .quick-chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    body[data-admin-page="orders"] .chip {
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
+        background: #fff;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    body[data-admin-page="orders"] .chip:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+    }
+
+    body[data-admin-page="orders"] .chip.active {
+        background: #0f172a;
+        color: #fff;
+        border-color: #0f172a;
+    }
+
+    body[data-admin-page="orders"] .chip .cnt {
+        background: rgba(0, 0, 0, 0.1);
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 0.7rem;
+    }
+
+    body[data-admin-page="orders"] .chip.active .cnt {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    body[data-admin-page="orders"] /* ─── فیلتر پیشرفته ─── */
+    .filter-panel {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 20px;
+        width: 100%;
+        box-sizing: border-box;
+        display: block;
+    }
+
+    body[data-admin-page="orders"] .filter-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 12px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    body[data-admin-page="orders"] .filter-item {
+        flex: 1 1 180px;
+        min-width: 150px;
+        box-sizing: border-box;
+    }
+
+    body[data-admin-page="orders"] .filter-item label {
+        font-size: 0.72rem;
+        color: #64748b;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    body[data-admin-page="orders"] .filter-item input,
+
+    body[data-admin-page="orders"] .filter-item select {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-family: inherit;
+        box-sizing: border-box;
+    }
+
+    body[data-admin-page="orders"] .filter-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 10px;
+        flex-wrap: wrap;
+    }
+
+    body[data-admin-page="orders"] .btn-filter {
+        padding: 10px 20px;
+        background: #0f172a;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 0.85rem;
+    }
+
+    body[data-admin-page="orders"] .btn-clear {
+        padding: 10px 16px;
+        background: #f1f5f9;
+        color: #64748b;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 0.85rem;
+        display: inline-block;
+    }
+
+    body[data-admin-page="orders"] /* ─── کارت‌ها ─── */
+    .order-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        gap: 20px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    body[data-admin-page="orders"] .order-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        border: 1px solid #eef2f6;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        /* ⭐ این خط کلیدی است: جلوگیری از سرریز شدن */
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    body[data-admin-page="orders"] .order-card-header {
+        padding: 14px 18px;
+        background: #f8fafc;
+        border-bottom: 1px solid #eef2f6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-width: 0;
+    }
+
+    body[data-admin-page="orders"] .order-card-body {
+        padding: 18px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        /* ⭐ جلوگیری از سرریز شدن محتوا */
+        box-sizing: border-box;
+    }
+
+    body[data-admin-page="orders"] .order-meta {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 0.82rem;
+        color: #64748b;
+        min-width: 0;
+        gap: 8px;
+    }
+
+    body[data-admin-page="orders"] .order-meta strong {
+        color: #1e293b;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 60%;
+    }
+
+    body[data-admin-page="orders"] /* ─── لیست کالاها ─── */
+    .picking-list {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        padding: 12px;
+        margin: 10px 0;
+        min-width: 0;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    body[data-admin-page="orders"] .picking-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 8px 0;
+        border-bottom: 1px solid #e2e8f0;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    body[data-admin-page="orders"] .picking-item:last-child {
+        border-bottom: none;
+    }
+
+    body[data-admin-page="orders"] .picking-name {
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 0.82rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
+    body[data-admin-page="orders"] .picking-sku {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #64748b;
+        font-family: monospace;
+        background: #f1f5f9;
+        padding: 2px 6px;
+        border-radius: 4px;
+        display: inline-block;
+        margin-top: 2px;
+    }
+
+    body[data-admin-page="orders"] .picking-attr {
+        font-size: 0.65rem;
+        background: #e0f2fe;
+        color: #0284c7;
+        padding: 1px 6px;
+        border-radius: 4px;
+        display: inline-block;
+        margin-left: 4px;
+    }
+
+    body[data-admin-page="orders"] .picking-qty {
+        background: #e0f2fe;
+        color: #0284c7;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        flex-shrink: 0;
+    }
+
+    body[data-admin-page="orders"] .more-items {
+        font-size: 0.72rem;
+        color: #0f172a;
+        font-weight: 600;
+        padding: 6px 0;
+        text-align: center;
+        border-top: 1px dashed #e2e8f0;
+        margin-top: 4px;
+    }
+
+    body[data-admin-page="orders"] /* ─── دکمه‌ها ─── */
+    .btn-action {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        color: white;
+        margin-top: 8px;
+        font-family: inherit;
+    }
+
+    body[data-admin-page="orders"] .btn-finance {
+        background: #10b981;
+    }
+
+    body[data-admin-page="orders"] .btn-warehouse {
+        background: #3b82f6;
+    }
+
+    body[data-admin-page="orders"] .btn-cancel {
+        background: #f1f5f9;
+        color: #64748b;
+        width: auto;
+        padding: 8px 14px;
+        font-size: 0.72rem;
+    }
+
+    body[data-admin-page="orders"] /* ─── وضعیت‌ها و بج‌ها ─── */
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    body[data-admin-page="orders"] .status-pending_review {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    body[data-admin-page="orders"] .status-processing {
+        background: #e0f2fe;
+        color: #0284c7;
+    }
+
+    body[data-admin-page="orders"] .status-packed {
+        background: #fce7f3;
+        color: #db2777;
+    }
+
+    body[data-admin-page="orders"] .pay-badge {
+        font-size: 0.68rem;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+    body[data-admin-page="orders"] .pay-paid {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+
+    body[data-admin-page="orders"] .pay-debt {
+        background: #fee2e2;
+        color: #ef4444;
+    }
+
+    body[data-admin-page="orders"] /* ─── صفحه‌بندی ─── */
+    .pagination {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    body[data-admin-page="orders"] .pagination a,
+
+    body[data-admin-page="orders"] .pagination span {
+        padding: 8px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #64748b;
+        font-size: 0.82rem;
+    }
+
+    body[data-admin-page="orders"] .pagination .active {
+        background: #0f172a;
+        color: #fff;
+        border-color: #0f172a;
+    }
+
+    body[data-admin-page="orders"] .pagination .disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+        body[data-admin-page="orders"] .order-grid {
+            grid-template-columns: 1fr;
+        }
+
+        body[data-admin-page="orders"] .filter-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    body[data-admin-page="orders"] .show-more-btn {
+        width: 100%;
+        padding: 8px;
+        margin-top: 6px;
+        background: #f1f5f9;
+        border: 1px dashed #cbd5e1;
+        border-radius: 8px;
+        color: #3b82f6;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.2s;
+    }
+
+    body[data-admin-page="orders"] .show-more-btn:hover {
+        background: #e2e8f0;
+    }
+
+/* page: shipments */
+
+    body[data-admin-page="shipments"] .report-filters {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+        padding: 16px;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+    }
+
+    body[data-admin-page="shipments"] .report-filters label {
+        font-size: 0.75rem;
+        color: #64748b;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    body[data-admin-page="shipments"] .report-filters select,
+
+    body[data-admin-page="shipments"] .report-filters input {
+        padding: 8px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-family: inherit;
+    }
+
+    body[data-admin-page="shipments"] .report-filters button {
+        padding: 8px 20px;
+        background: #0f172a;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    body[data-admin-page="shipments"] .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    body[data-admin-page="shipments"] .report-table th {
+        background: #f8fafc;
+        padding: 14px 16px;
+        text-align: right;
+        font-size: 0.8rem;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    body[data-admin-page="shipments"] .report-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.85rem;
+    }
+
+    body[data-admin-page="shipments"] .report-table tr:hover {
+        background: #f8fafc;
+    }
+
+    body[data-admin-page="shipments"] .badge-status {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    body[data-admin-page="shipments"] .badge-shipped {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+
+    body[data-admin-page="shipments"] .badge-delivered {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    body[data-admin-page="shipments"] .badge-pending {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    body[data-admin-page="shipments"] .badge-rejected {
+        background: #fee2e2;
+        color: #ef4444;
+    }
+
+/* page: shipping-settings */
+
+    body[data-admin-page="shipping-settings"] .ship-set-group {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 18px;
+        margin-bottom: 16px;
+    }
+
+    body[data-admin-page="shipping-settings"] .ship-set-group h3 {
+        margin: 0 0 14px;
+        font-size: 15px;
+        font-weight: 800;
+        color: #173e4a;
+        border-bottom: 2px solid #f1f5f9;
+        padding-bottom: 8px;
+    }
+
+    body[data-admin-page="shipping-settings"] .ship-set-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    body[data-admin-page="shipping-settings"] .ship-set-field label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 5px;
+    }
+
+    body[data-admin-page="shipping-settings"] .ship-set-field input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px 11px;
+        border: 1px solid #dbe2ea;
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 13px;
+    }
+
+    body[data-admin-page="shipping-settings"] .ship-set-field small {
+        display: block;
+        margin-top: 4px;
+        color: #94a3b8;
+        font-size: 10px;
+    }
+
+    body[data-admin-page="shipping-settings"] .zone-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+
+    body[data-admin-page="shipping-settings"] .zone-table th,
+
+    body[data-admin-page="shipping-settings"] .zone-table td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: right;
+    }
+
+    body[data-admin-page="shipping-settings"] .zone-table th {
+        background: #f8fafc;
+        font-weight: 800;
+        color: #173e4a;
+        font-size: 11px;
+    }
+
+    body[data-admin-page="shipping-settings"] .zone-table select,
+
+    body[data-admin-page="shipping-settings"] .zone-table input[type=number],
+
+    body[data-admin-page="shipping-settings"] .zone-table input[type=text] {
+        padding: 5px 8px;
+        border: 1px solid #dbe2ea;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 12px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    @media(max-width:760px) {
+        body[data-admin-page="shipping-settings"] .ship-set-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+/* page: shipping */
+
+    body[data-admin-page="shipping"] /* ─── چیپ‌های سریع ─── */
+    .quick-chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    body[data-admin-page="shipping"] .chip {
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
+        background: #fff;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    body[data-admin-page="shipping"] .chip:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+    }
+
+    body[data-admin-page="shipping"] .chip.active {
+        background: #0f172a;
+        color: #fff;
+        border-color: #0f172a;
+    }
+
+    body[data-admin-page="shipping"] .chip .cnt {
+        background: rgba(0, 0, 0, 0.1);
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 0.7rem;
+    }
+
+    body[data-admin-page="shipping"] .chip.active .cnt {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    body[data-admin-page="shipping"] /* ─── فیلتر پیشرفته ─── */
+    .filter-panel {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 20px;
+        width: 100%;
+        box-sizing: border-box;
+        display: block;
+    }
+
+    body[data-admin-page="shipping"] .filter-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 12px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    body[data-admin-page="shipping"] .filter-item {
+        flex: 1 1 180px;
+        min-width: 150px;
+        box-sizing: border-box;
+    }
+
+    body[data-admin-page="shipping"] .filter-item label {
+        font-size: 0.72rem;
+        color: #64748b;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    body[data-admin-page="shipping"] .filter-item input,
+
+    body[data-admin-page="shipping"] .filter-item select {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-family: inherit;
+        box-sizing: border-box;
+    }
+
+    body[data-admin-page="shipping"] .filter-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 10px;
+        flex-wrap: wrap;
+    }
+
+    body[data-admin-page="shipping"] .btn-filter {
+        padding: 10px 20px;
+        background: #0f172a;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 0.85rem;
+    }
+
+    body[data-admin-page="shipping"] .btn-clear {
+        padding: 10px 16px;
+        background: #f1f5f9;
+        color: #64748b;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 0.85rem;
+        display: inline-block;
+    }
+
+    body[data-admin-page="shipping"] /* ─── کارت‌ها ─── */
+    .order-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        gap: 20px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    body[data-admin-page="shipping"] .order-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        border: 1px solid #eef2f6;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    body[data-admin-page="shipping"] .order-card-header {
+        padding: 14px 18px;
+        background: #f8fafc;
+        border-bottom: 1px solid #eef2f6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-width: 0;
+    }
+
+    body[data-admin-page="shipping"] .order-card-body {
+        padding: 18px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    body[data-admin-page="shipping"] .order-meta {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 0.82rem;
+        color: #64748b;
+        min-width: 0;
+        gap: 8px;
+    }
+
+    body[data-admin-page="shipping"] .order-meta strong {
+        color: #1e293b;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 60%;
+    }
+
+    body[data-admin-page="shipping"] /* ─── اطلاعات ارسال ─── */
+    .shipping-info {
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-radius: 10px;
+        padding: 12px;
+        margin: 10px 0;
+    }
+
+    body[data-admin-page="shipping"] .shipping-info .row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        padding: 4px 0;
+    }
+
+    body[data-admin-page="shipping"] .shipping-info .row .label {
+        color: #64748b;
+    }
+
+    body[data-admin-page="shipping"] .shipping-info .row .value {
+        color: #0f172a;
+        font-weight: 600;
+    }
+
+    body[data-admin-page="shipping"] /* ─── لیست کالاها ─── */
+    .picking-list {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        padding: 10px;
+        margin: 8px 0;
+        min-width: 0;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    body[data-admin-page="shipping"] .picking-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 6px 0;
+        border-bottom: 1px solid #e2e8f0;
+        gap: 8px;
+        min-width: 0;
+        font-size: 0.78rem;
+    }
+
+    body[data-admin-page="shipping"] .picking-item:last-child {
+        border-bottom: none;
+    }
+
+    body[data-admin-page="shipping"] .picking-name {
+        font-weight: 600;
+        color: #1e293b;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
+    body[data-admin-page="shipping"] .picking-sku {
+        font-size: 1rem;
+        font-weight: 900;
+        color: #64748b;
+        font-family: monospace;
+        background: #f1f5f9;
+        padding: 1px 5px;
+        border-radius: 4px;
+        display: inline-block;
+        margin-top: 2px;
+    }
+
+    body[data-admin-page="shipping"] .picking-qty {
+        background: #e0f2fe;
+        color: #0284c7;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.75rem;
+        flex-shrink: 0;
+    }
+
+    body[data-admin-page="shipping"] /* ─── دکمه‌ها ─── */
+    .btn-action {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        color: white;
+        margin-top: 8px;
+        font-family: inherit;
+    }
+
+    body[data-admin-page="shipping"] .btn-pik {
+        background: #8b5cf6;
+    }
+
+    body[data-admin-page="shipping"] .btn-post {
+        background: #ef4444;
+    }
+
+    body[data-admin-page="shipping"] .btn-tipax {
+        background: #0ea5e9;
+    }
+
+    body[data-admin-page="shipping"] .btn-barbari {
+        background: #f59e0b;
+    }
+
+    body[data-admin-page="shipping"] .btn-other {
+        background: #64748b;
+    }
+
+    body[data-admin-page="shipping"] /* ─── وضعیت‌ها ─── */
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    body[data-admin-page="shipping"] .status-packed {
+        background: #fce7f3;
+        color: #db2777;
+    }
+
+    body[data-admin-page="shipping"] /* ─── صفحه‌بندی ─── */
+    .pagination {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    body[data-admin-page="shipping"] .pagination a,
+
+    body[data-admin-page="shipping"] .pagination span {
+        padding: 8px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #64748b;
+        font-size: 0.82rem;
+    }
+
+    body[data-admin-page="shipping"] .pagination .active {
+        background: #0f172a;
+        color: #fff;
+        border-color: #0f172a;
+    }
+
+    body[data-admin-page="shipping"] .pagination .disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+        body[data-admin-page="shipping"] .order-grid {
+            grid-template-columns: 1fr;
+        }
+
+        body[data-admin-page="shipping"] .filter-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+/* page: stock-adjust */
+
+body[data-admin-page="stock-adjust"] .stock-product-form{background:#fff;border:1px solid var(--card-border,#e2e8f0);border-radius:14px;padding:20px;max-width:760px;display:grid;gap:16px}
+body[data-admin-page="stock-adjust"] .stock-picker-field{display:grid;gap:7px;min-width:0}
+body[data-admin-page="stock-adjust"] .stock-picker-field>label{font-size:.84rem;font-weight:800;color:#334155}
+body[data-admin-page="stock-adjust"] .stock-picker{position:relative}
+body[data-admin-page="stock-adjust"] .stock-picker input[type=search],
+body[data-admin-page="stock-adjust"] .stock-full-input,
+body[data-admin-page="stock-adjust"] .stock-number-input{width:100%;min-height:42px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:inherit;font-size:.86rem;box-sizing:border-box}
+body[data-admin-page="stock-adjust"] .stock-number-input{max-width:220px}
+body[data-admin-page="stock-adjust"] .stock-picker-results{position:absolute;z-index:30;top:calc(100% + 5px);right:0;left:0;max-height:300px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 12px 30px rgba(15,23,42,.14);padding:5px}
+body[data-admin-page="stock-adjust"] .stock-picker-results[hidden],
+body[data-admin-page="stock-adjust"] .stock-selected[hidden]{display:none}
+body[data-admin-page="stock-adjust"] .stock-picker-option{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:10px;border:0;border-radius:7px;background:#fff;color:#1f2937;text-align:right;font:inherit;cursor:pointer}
+body[data-admin-page="stock-adjust"] .stock-picker-option:hover,
+body[data-admin-page="stock-adjust"] .stock-picker-option:focus{background:#eff6ff;outline:none}
+body[data-admin-page="stock-adjust"] .stock-picker-option small{color:#64748b;white-space:nowrap}
+body[data-admin-page="stock-adjust"] .stock-picker-help{color:#64748b;font-size:.75rem}
+body[data-admin-page="stock-adjust"] .stock-selected{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:9px;font-size:.8rem}
+body[data-admin-page="stock-adjust"] .stock-selected b{color:#065f46}
+body[data-admin-page="stock-adjust"] .stock-selected button{margin-right:auto;border:0;background:transparent;color:#0f766e;font:inherit;font-weight:800;cursor:pointer}
+body[data-admin-page="stock-adjust"] .stock-current-info{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 0;color:#64748b;font-size:.78rem}
+body[data-admin-page="stock-adjust"] .stock-current-info b{color:#0f172a}
+body[data-admin-page="stock-adjust"] .stock-submit{justify-self:start;padding:10px 22px;background:var(--teal-700,#0f766e);color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:800}
+
+/* page: stock-in */
+
+body[data-admin-page="stock-in"] .stock-product-form{background:#fff;border:1px solid var(--card-border,#e2e8f0);border-radius:14px;padding:20px;max-width:720px;display:grid;gap:16px}
+body[data-admin-page="stock-in"] .stock-picker-field{display:grid;gap:7px;min-width:0}
+body[data-admin-page="stock-in"] .stock-picker-field>label{font-size:.84rem;font-weight:800;color:#334155}
+body[data-admin-page="stock-in"] .stock-picker{position:relative}
+body[data-admin-page="stock-in"] .stock-picker input[type=search],
+body[data-admin-page="stock-in"] .stock-full-input,
+body[data-admin-page="stock-in"] .stock-number-input{width:100%;min-height:42px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:inherit;font-size:.86rem;box-sizing:border-box}
+body[data-admin-page="stock-in"] .stock-number-input{max-width:220px}
+body[data-admin-page="stock-in"] .stock-picker-results{position:absolute;z-index:30;top:calc(100% + 5px);right:0;left:0;max-height:300px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 12px 30px rgba(15,23,42,.14);padding:5px}
+body[data-admin-page="stock-in"] .stock-picker-results[hidden],
+body[data-admin-page="stock-in"] .stock-selected[hidden]{display:none}
+body[data-admin-page="stock-in"] .stock-picker-option{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:10px;border:0;border-radius:7px;background:#fff;color:#1f2937;text-align:right;font:inherit;cursor:pointer}
+body[data-admin-page="stock-in"] .stock-picker-option:hover,
+body[data-admin-page="stock-in"] .stock-picker-option:focus{background:#eff6ff;outline:none}
+body[data-admin-page="stock-in"] .stock-picker-option small{color:#64748b;white-space:nowrap}
+body[data-admin-page="stock-in"] .stock-picker-help{color:#64748b;font-size:.75rem}
+body[data-admin-page="stock-in"] .stock-selected{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:9px;font-size:.8rem}
+body[data-admin-page="stock-in"] .stock-selected b{color:#065f46}
+body[data-admin-page="stock-in"] .stock-selected button{margin-right:auto;border:0;background:transparent;color:#0f766e;font:inherit;font-weight:800;cursor:pointer}
+body[data-admin-page="stock-in"] .stock-submit{justify-self:start;padding:10px 22px;background:var(--teal-700,#0f766e);color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:800}
