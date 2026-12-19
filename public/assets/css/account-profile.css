@@ -1,0 +1,32 @@
+/* Customer profile and address management styles. */
+.rbt-profile{max-width:980px;margin:28px auto 60px;color:#243238}
+.rbt-profile-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
+.rbt-profile-head h1{font-size:clamp(22px,3vw,30px);margin:0 0 7px}
+.rbt-profile-sub{margin:0;color:#718087;font-size:13px}
+.rbt-profile-card{background:#fff;border:1px solid #e8ecec;border-radius:18px;padding:22px;margin-bottom:16px;box-shadow:0 8px 26px rgba(20,50,55,.035)}
+.rbt-profile-card h2{font-size:17px;margin:0 0 7px;color:#174e50}
+.rbt-profile-help{font-size:12px;color:#78868b;margin:0 0 18px;line-height:1.9}
+.rbt-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rbt-profile-field{display:flex;flex-direction:column;gap:6px}
+.rbt-profile-field.full{grid-column:1/-1}
+.rbt-profile-field label{font-size:12px;font-weight:700;color:#42545a}
+.rbt-profile-field input,.rbt-profile-field select,.rbt-profile-field textarea{width:100%;border:1px solid #dce4e5;border-radius:10px;padding:11px 12px;font:inherit;font-size:13px;background:#fff;color:#243238;box-sizing:border-box}
+.rbt-profile-field textarea{min-height:84px;resize:vertical}
+.rbt-profile-field input:focus,.rbt-profile-field select:focus,.rbt-profile-field textarea:focus{outline:2px solid rgba(0,105,108,.14);border-color:#08777a}
+.rbt-profile-btn{border:0;border-radius:10px;background:#07595c;color:#fff;padding:11px 19px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.rbt-profile-btn.secondary{background:#eef4f3;color:#07595c}
+.rbt-profile-btn.danger{background:#fff0ef;color:#a33c36}
+.rbt-profile-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+.rbt-profile-alert{padding:12px 15px;border-radius:11px;margin-bottom:14px;font-size:13px}
+.rbt-profile-alert.success{background:#eaf7ef;color:#176b3a}
+.rbt-profile-alert.error{background:#fff0ef;color:#a33c36}
+.rbt-profile-progress{height:7px;background:#edf1f1;border-radius:10px;overflow:hidden;margin-top:10px}
+.rbt-profile-progress span{display:block;height:100%;background:#c59b55;border-radius:10px}
+.rbt-profile-address{border:1px solid #e7ecec;border-radius:13px;padding:15px;margin-top:12px}
+.rbt-profile-address-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.rbt-profile-address p{font-size:12px;color:#64747a;line-height:1.8;margin:8px 0}
+.rbt-profile-tag{font-size:10px;background:#edf5f2;color:#176b56;padding:4px 8px;border-radius:20px}
+.rbt-profile-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rbt-profile-inline input{max-width:270px}
+.rbt-profile-optional{font-size:10px;color:#879397;font-weight:400}
+@media(max-width:650px){.rbt-profile{margin:18px auto 40px}.rbt-profile-card{padding:17px;border-radius:14px}.rbt-profile-grid{grid-template-columns:1fr}.rbt-profile-head{align-items:flex-start;flex-direction:column}}
