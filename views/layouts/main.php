@@ -232,30 +232,64 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     <link rel="apple-touch-icon" href="<?= htmlspecialchars($siteFavicon, ENT_QUOTES, 'UTF-8') ?>">
     <link rel="mask-icon" href="<?= htmlspecialchars($siteFavicon, ENT_QUOTES, 'UTF-8') ?>" color="#004f53">
 
-    <?php $assetVersion = '1021'; ?>
+    <?php
+    // CSS cache-busting is derived from the deployed file, not manually maintained counters.
+    $cssAssetUrl = static function (string $href): string {
+        $parts = parse_url($href);
+        if (!is_array($parts)) {
+            return $href;
+        }
+
+        $path = (string)($parts['path'] ?? '');
+        if (!str_starts_with($path, '/assets/css/')) {
+            return $href;
+        }
+
+        $publicRoot = defined('PUBLIC_PATH') ? PUBLIC_PATH : ROOT_PATH . '/public';
+        $filePath = rtrim($publicRoot, '/\\') . DIRECTORY_SEPARATOR . ltrim($path, '/\\');
+        clearstatcache(true, $filePath);
+        if (!is_file($filePath)) {
+            return $href;
+        }
+
+        $query = [];
+        if (!empty($parts['query'])) {
+            parse_str((string)$parts['query'], $query);
+        }
+
+        $query['v'] = (string)filemtime($filePath) . '-' . (string)filesize($filePath);
+        return $path . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+    };
+
+    // نسخه JavaScript شناور سبد خرید؛ CSS با filemtime نسخه‌بندی می‌شود.
+    $assetVersion = '1021';
+    ?>
 
     <?php if ($isProductDetailPage): ?>
-        <link rel="stylesheet" href="/assets/css/product-page.css?v=<?= $assetVersion ?>">
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/product-page.css'), ENT_QUOTES, 'UTF-8') ?>">
     <?php else: ?>
 
-        <link rel="stylesheet" href="/assets/css/core.min.css?v=<?= $assetVersion ?>">
-        <link rel="stylesheet" href="/assets/css/header-search.css?v=<?= $assetVersion ?>">
-        <link rel="stylesheet" href="/assets/css/search-autocomplete.css?v=<?= $assetVersion ?>">
-        <link rel="stylesheet" href="/assets/css/storefront-elite.css?v=<?= $assetVersion ?>">
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/core.min.css'), ENT_QUOTES, 'UTF-8') ?>">
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/header-search.css'), ENT_QUOTES, 'UTF-8') ?>">
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/search-autocomplete.css'), ENT_QUOTES, 'UTF-8') ?>">
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/storefront-elite.css'), ENT_QUOTES, 'UTF-8') ?>">
         <?php if ($showDesktopCart): ?>
-            <link rel="stylesheet" href="/assets/css/desktop-cart-float.css?v=<?= $assetVersion ?>">
+            <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/desktop-cart-float.css'), ENT_QUOTES, 'UTF-8') ?>">
             <script src="/assets/js/desktop-cart-float.js?v=<?= $assetVersion ?>" defer></script>
         <?php endif; ?>
         <?php
         // لود CSS اختصاصی صفحه تماس و درباره ما (فقط در همین دو صفحه)
         $__currentPage = basename($_SERVER['PHP_SELF'] ?? '');
         if (in_array($__currentPage, ['contact.php', 'about.php'], true)): ?>
-            <link rel="stylesheet" href="/assets/css/contact-about.css?v=<?= $assetVersion ?>">
+            <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/contact-about.css'), ENT_QUOTES, 'UTF-8') ?>">
         <?php endif; ?>
-        <?php foreach (($pageCss ?? []) as $pc): ?>
-            <link rel="stylesheet" href="<?= htmlspecialchars($pc, ENT_QUOTES, 'UTF-8') ?>">
-        <?php endforeach; ?>
+    <?php endif; ?>
 
+    <?php foreach (($pageCss ?? []) as $pc): ?>
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl((string)$pc), ENT_QUOTES, 'UTF-8') ?>">
+    <?php endforeach; ?>
+
+    <?php if (!$isProductDetailPage): ?>
         <style
             id="r6-header-account-refinement">
             .r6-header-account {

@@ -373,7 +373,6 @@ $pageCss = [
     '/assets/css/story-highlights.css?v=' . $assetVersion,
     '/assets/css/brand-showcase.css?v=' . $assetVersion,
     '/assets/css/magazine.css?v=' . $assetVersion,
-    '/assets/css/product-page.css?v=' . $assetVersion,
 ];
 ?>
 
@@ -1146,9 +1145,7 @@ $renderHomeProducts = static function (array $homeProducts) use ($h, $numFa, $mo
         $igCount       = count($instagramPosts);
         $igUseCarousel = true;
         ?>
-        <?php $assetVersion = '1016'; ?>
-
-        <?php $pageCss[] = '/assets/css/instagram-gallery.css?v<?= $assetVersion ?> '; ?>
+        <?php $pageCss[] = '/assets/css/instagram-gallery.css'; ?>
 
         <section class="r6-ig">
             <div class="r6-ig-inner">

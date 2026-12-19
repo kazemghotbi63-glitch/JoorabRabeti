@@ -556,9 +556,9 @@ $renderRecommendation = static function (array $item, bool $showLabels) use ($h,
 <?php
 };
 
+$pageCss = ['/assets/css/product-cart.css'];
 ob_start();
 ?>
-<link rel="stylesheet" href="/assets/css/product-cart.css?v=1026">
 <nav class="pd-breadcrumb" aria-label="مسیر صفحه">
     <a href="/">خانه</a>
     <span aria-hidden="true">›</span>

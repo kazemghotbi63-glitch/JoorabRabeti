@@ -1293,7 +1293,7 @@ img {
   color: #7d6446;
 }
 .prod-name {
-  height: 28px;
+  height: 48px;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -1302,7 +1302,7 @@ img {
   line-height: 1.8;
   font-weight: 800;
   margin: 0;
-  min-height: px;
+  min-height: 24px;
 }
 .prod-name a {
   display: -webkit-box;
