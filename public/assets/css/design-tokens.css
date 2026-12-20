@@ -201,6 +201,7 @@
   --rbt-color-footer-factory: #2e7d32;
   --rbt-color-footer-factory-soft-start: #e8f5e9;
   --rbt-color-footer-factory-soft-end: #c8e6c9;
+  --rbt-color-footer-muted: #7a6244;
 
   --rbt-color-header-account-hover: #9a6a43;
   --rbt-color-header-logout-border: rgba(154, 106, 67, .22);
