@@ -32,7 +32,7 @@
   border: 1px solid #e6ddcf;
   border-radius: 10px;
   background: #fff;
-  color: #4a2c1a;
+  color: var(--rbt-color-brand-strong);
   font: inherit;
   font-size: .82rem;
 }
@@ -99,7 +99,7 @@
 }
 
 .catalog-facet[open]>summary {
-  border-color: #c9a961;
+  border-color: var(--rbt-color-gold);
   background: #fffaf0;
 }
 
