@@ -597,5 +597,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
-$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-customers.css?v=1">';
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-customers.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-customers.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
