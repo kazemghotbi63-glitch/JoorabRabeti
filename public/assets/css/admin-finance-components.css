@@ -1,0 +1,135 @@
+/* Shared semantic components for finance and inventory administration screens. */
+.admin-body .admin-finance-filter-panel {
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.admin-body .admin-finance-filter-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+ .admin-body .admin-finance-field-label {
+  display: block;
+  font-size: .72rem;
+  color: var(--rbt-admin-finance-label);
+  margin-bottom: 4px;
+}
+
+.admin-body .admin-finance-filter-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+ .admin-body .admin-finance-field-control {
+  padding: 6px 10px;
+  border: 1px solid var(--rbt-admin-neutral-border-muted);
+  border-radius: 6px;
+  font-size: .78rem;
+}
+
+.admin-body .admin-finance-filter-control {
+  padding: 8px 10px;
+  border: 1px solid var(--rbt-admin-neutral-border-subtle);
+  border-radius: 9px;
+  font-family: inherit;
+}
+
+.admin-body .admin-finance-filter-hint {
+  display: block;
+  margin-top: 3px;
+  color: var(--rbt-admin-neutral-muted-soft);
+  font-size: 10px;
+}
+
+.admin-body .admin-finance-filter-submit {
+  padding: 9px 20px;
+  font-size: .78rem;
+}
+
+.admin-body .admin-finance-filter-submit--brand {
+  padding: 6px 14px;
+  background: var(--rbt-color-brand);
+  color: var(--rbt-admin-neutral-white);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.admin-body .admin-finance-meta {
+  font-size: .7rem;
+  color: var(--rbt-admin-neutral-placeholder);
+}
+
+.admin-body .admin-finance-number {
+  text-align: right;
+}
+
+.admin-body .admin-inventory-movements__filter-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+  align-items: flex-end;
+}
+
+.admin-body .admin-inventory-movements__empty {
+  text-align: center;
+  padding: 32px;
+  color: var(--rbt-admin-neutral-placeholder);
+}
+
+.admin-body .admin-inventory-movements__amount {
+  text-align: right;
+  font-size: .72rem;
+}
+
+.admin-body .admin-inventory-movements__order-link {
+  color: var(--rbt-color-brand);
+}
+
+.admin-body .admin-inventory-movements__secondary-cell {
+  font-size: .72rem;
+}
+
+.admin-body .admin-inventory-movements__ip {
+  text-align: right;
+  font-size: .7rem;
+  color: var(--rbt-admin-neutral-placeholder);
+}
+
+.admin-body .admin-inventory-movements__pagination {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.admin-body .admin-receivables__filter-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 24px 0 18px;
+  align-items: flex-end;
+}
+
+.admin-body .admin-receivables__section-heading {
+  margin-top: 24px;
+}
+
+.admin-body .admin-receivables__table-wrap {
+  margin-bottom: 32px;
+}
+
+.admin-body .admin-receivables__empty {
+  text-align: center;
+  padding: 24px;
+  color: var(--rbt-admin-neutral-placeholder);
+}
+
+.admin-body .admin-receivables__undefined {
+  color: var(--rbt-admin-color-disabled);
+}
+

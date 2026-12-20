@@ -270,10 +270,10 @@ ob_start();
 <!-- ====================================================
      فیلتر
 ==================================================== -->
-<form class="rbt-u-ee28d2e6" method="get">
+<form class="admin-receivables__filter-form" method="get">
     <div>
-        <label class="rbt-u-4af42116">وضعیت تأخیر:</label>
-        <select class="rbt-u-f48a2a77" name="aging">
+        <label class="admin-finance-field-label">وضعیت تأخیر:</label>
+        <select class="admin-finance-field-control" name="aging">
             <option value="">همه</option>
             <option value="overdue"    <?= $filterAging === 'overdue' ? 'selected' : '' ?>>معوق (سررسید شده)</option>
             <option value="due_today"  <?= $filterAging === 'due_today' ? 'selected' : '' ?>>سررسید امروز</option>
@@ -286,8 +286,8 @@ ob_start();
     </div>
 
     <div>
-        <label class="rbt-u-4af42116">مشتری:</label>
-        <select class="rbt-u-f48a2a77" name="user_id">
+        <label class="admin-finance-field-label">مشتری:</label>
+        <select class="admin-finance-field-control" name="user_id">
             <option value="">همه</option>
             <?php foreach ($users as $u): ?>
                 <option value="<?= (int)$u['id'] ?>" <?= $filterUser === (int)$u['id'] ? 'selected' : '' ?>>
@@ -298,18 +298,18 @@ ob_start();
     </div>
 
     <div>
-        <label class="rbt-u-4af42116">از تاریخ صدور:</label>
+        <label class="admin-finance-field-label">از تاریخ صدور:</label>
         <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
             class="receivable-date-filter">
     </div>
 
     <div>
-        <label class="rbt-u-4af42116">تا:</label>
+        <label class="admin-finance-field-label">تا:</label>
         <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
             class="receivable-date-filter">
     </div>
 
-    <button class="rbt-u-f4c84e37" type="submit">
+    <button class="admin-finance-filter-submit--brand" type="submit">
         فیلتر
     </button>
 </form>
@@ -317,14 +317,14 @@ ob_start();
 <!-- ====================================================
      جدول خلاصه بر اساس مشتری
 ==================================================== -->
-<divclass="admin-section-head rbt-u-5073bd0">
+<div class="admin-section-head admin-receivables__section-heading">
     <div>
         <span class="admin-kicker">خلاصه</span>
         <h2>مطالبات بر اساس مشتری</h2>
     </div>
 </div>
 
-<divclass="admin-table-wrap rbt-u-e136cd5d">
+<div class="admin-table-wrap admin-receivables__table-wrap">
     <table class="admin-table">
         <thead>
             <tr>
@@ -338,13 +338,13 @@ ob_start();
         </thead>
         <tbody>
             <?php if (empty($byCustomer)): ?>
-                <tr><td class="rbt-u-f2827f64" colspan="6">مطالباتی یافت نشد.</td></tr>
+                <tr><td class="admin-receivables__empty" colspan="6">مطالباتی یافت نشد.</td></tr>
             <?php else: ?>
                 <?php foreach (array_slice($byCustomer, 0, 20, true) as $uid => $c): ?>
                     <tr class="receivable-customer-row <?= $c['overdue_count'] > 0 ? 'has-overdue' : '' ?>">
                         <td>
                             <?= htmlspecialchars($c['name']) ?><br>
-                            <span class="rbt-u-28739640" dir="ltr"><?= htmlspecialchars($c['mobile']) ?></span>
+                            <span class="admin-finance-meta" dir="ltr"><?= htmlspecialchars($c['mobile']) ?></span>
                         </td>
                         <td><?= htmlspecialchars($c['company'] ?? '—') ?></td>
                         <td><?= (int)$c['count'] ?></td>
@@ -389,7 +389,7 @@ ob_start();
         </thead>
         <tbody>
             <?php if (empty($rows)): ?>
-                <tr><td class="rbt-u-f2827f64" colspan="10">مطالباتی یافت نشد.</td></tr>
+                <tr><td class="admin-receivables__empty" colspan="10">مطالباتی یافت نشد.</td></tr>
             <?php else: ?>
                 <?php foreach ($rows as $r): ?>
                     <?php
@@ -399,7 +399,7 @@ ob_start();
                     $upcoming = $days !== null && $days < 0;
                     ?>
                     <tr class="receivable-invoice-row <?= $overdue ? 'is-overdue' : ($dueToday ? 'is-due-today' : '') ?>">
-                        <td class="rbt-u-12e6e5d3" dir="ltr">
+                        <td class="admin-finance-number" dir="ltr">
                             <a href="/admin/payments?invoice_id=<?= (int)$r['id'] ?>" class="receivable-invoice-link">
                                 <b><?= htmlspecialchars($r['invoice_number']) ?></b>
                             </a>
@@ -417,7 +417,7 @@ ob_start();
                         <td><b><?= number_format((int)$r['balance']) ?> ت</b></td>
                         <td class="td-muted td-nowrap"><?= jdate_fa($r['issued_at']) ?></td>
                         <td class="td-muted td-nowrap">
-                            <?= $r['due_date'] !== null ? jdate_fa($r['due_date']) : '<span class="rbt-u-6074663b">تعریف نشده</span>' ?>
+                            <?= $r['due_date'] !== null ? jdate_fa($r['due_date']) : '<span class="admin-receivables__undefined">تعریف نشده</span>' ?>
                         </td>
                         <td class="receivable-invoice-amount <?= $overdue ? 'is-overdue' : ($upcoming ? 'is-upcoming' : '') ?>">
                             <?php

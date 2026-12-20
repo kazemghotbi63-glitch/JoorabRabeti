@@ -1,0 +1,108 @@
+/* Semantic styles shared by the administration report pages. */
+.admin-report__period-caption {
+  text-align: left;
+  margin: 8px 0 14px;
+}
+
+.admin-report__stat-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-report__stat-grid--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.admin-report__value--emphasis {
+  font-weight: 800;
+}
+
+.admin-report__total-row {
+  background: var(--rbt-admin-neutral-page);
+  font-weight: 800;
+}
+
+.admin-report__total-label {
+  text-align: left;
+}
+
+.admin-report__export-action {
+  padding: 7px 16px;
+  font-size: .78rem;
+}
+
+.admin-report__filter-panel {
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.admin-report__filter-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.admin-report__filter-field {
+  flex: 1;
+  min-width: 200px;
+}
+
+.admin-report__field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.admin-report__field-control {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--rbt-admin-neutral-border-subtle);
+  border-radius: 9px;
+  font-family: inherit;
+}
+
+.admin-report__apply-action {
+  padding: 9px 20px;
+  font-size: .78rem;
+}
+
+.admin-report__opening-balance {
+  background: var(--rbt-admin-report-color-opening-balance);
+  font-weight: 700;
+}
+
+.admin-report__debit {
+  color: var(--admin-danger);
+}
+
+.admin-report__credit {
+  color: var(--admin-success);
+}
+
+.admin-report__table-wrap {
+  margin-bottom: 20px;
+}
+
+/* Preserve the admin shell's tablet/mobile KPI layout despite the page-specific grid. */
+@media (max-width: 1180px) {
+  .admin-report__stat-grid--three,
+  .admin-report__stat-grid--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .admin-report__stat-grid--three,
+  .admin-report__stat-grid--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .admin-report__stat-grid--three,
+  .admin-report__stat-grid--four {
+    grid-template-columns: 1fr;
+  }
+}

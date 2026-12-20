@@ -264,7 +264,7 @@ ob_start();
 
 <?php fin_rangeForm('/admin/report-ledger'); ?>
 
-<div class="rbt-u-85b5cc00">
+<div class="admin-report__period-caption">
     <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>"
         class="btn btn-orange"
         class="admin-report-submit">
@@ -272,7 +272,7 @@ ob_start();
     </a>
 </div>
 
-<divclass="stat-cards rbt-u-1093f919">
+<div class="stat-cards admin-report__stat-grid--four">
     <div class="stat-card stat-card-accent">
         <div class="stat-card-top">
             <span class="stat-card-label">مانده ابتدای دوره</span>
@@ -327,7 +327,7 @@ ob_start();
         </thead>
         <tbody>
             <?php if ($opening !== 0): ?>
-                <tr class="rbt-u-33ad9e">
+                <tr class="admin-report__opening-balance">
                     <td>—</td>
                     <td><?= $h(fin_jalali($from)) ?></td>
                     <td>مانده ابتدای دوره</td>
@@ -336,8 +336,8 @@ ob_start();
                     <td>—</td>
                     <td>—</td>
                     <td><?= $money(abs($opening)) ?></td>
-                    <td class="rbt-u-feba261a"><?= $opening > 0 ? $money($opening) : '—' ?></td>
-                    <td class="rbt-u-9261d80"><?= $opening < 0 ? $money(abs($opening)) : '—' ?></td>
+                    <td class="admin-report__debit"><?= $opening > 0 ? $money($opening) : '—' ?></td>
+                    <td class="admin-report__credit"><?= $opening < 0 ? $money(abs($opening)) : '—' ?></td>
                 </tr>
             <?php endif; ?>
 
@@ -371,22 +371,22 @@ ob_start();
                         <?= $h($statusLabel) ?>
                     </td>
                     <td><?= $money($r['amount']) ?></td>
-                    <td class="rbt-u-feba261a">
+                    <td class="admin-report__debit">
                         <?= $r['debit'] > 0 ? $money($r['debit']) : '—' ?>
                     </td>
-                    <td class="rbt-u-9261d80">
+                    <td class="admin-report__credit">
                         <?= $r['credit'] > 0 ? $money($r['credit']) : '—' ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
 
-            <tr class="rbt-u-2499ef8c">
-                <td class="rbt-u-a1cc6d86" colspan="8">
+            <tr class="admin-report__total-row">
+                <td class="admin-report__total-label" colspan="8">
                     جمع کل دوره
                     <?= $opening !== 0 ? '(+ مانده ابتدای دوره: ' . $money(abs($opening)) . ')' : '' ?>
                 </td>
-                <td class="rbt-u-feba261a"><?= $money($totalDebit) ?></td>
-                <td class="rbt-u-9261d80"><?= $money($totalCredit) ?></td>
+                <td class="admin-report__debit"><?= $money($totalDebit) ?></td>
+                <td class="admin-report__credit"><?= $money($totalCredit) ?></td>
             </tr>
         </tbody>
     </table>
@@ -394,4 +394,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-reports.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-reports.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';

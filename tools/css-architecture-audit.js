@@ -76,7 +76,7 @@ function inspectPhp(file, source) {
     counts.cssAssetsWithStaticVersions += 1;
     errors.push(rel + ':' + lineAt(source, match.index) + ': CSS asset uses a hard-coded version; use filemtime-based cache busting.');
   }
-  const utilityHashes = [...source.matchAll(/\brbt-u-[a-f0-9]{8}\b/g)].map(match => match[0]);
+  const utilityHashes = [...source.matchAll(/\brbt-u-[a-f0-9]{6,8}\b/g)].map(match => match[0]);
   if (utilityHashes.length) {
     counts.legacyUtilityHashReferences += utilityHashes.length;
     legacyUtilityUsage[rel] = [...new Set(utilityHashes)];
@@ -100,6 +100,11 @@ function inspectPhp(file, source) {
 function inspectJs(file, source) {
   counts.jsFiles += 1;
   const rel = relative(file);
+  const utilityHashes = [...source.matchAll(/\brbt-u-[a-f0-9]{6,8}\b/g)].map(match => match[0]);
+  if (utilityHashes.length) {
+    counts.legacyUtilityHashReferences += utilityHashes.length;
+    legacyUtilityUsage[rel] = [...new Set(utilityHashes)];
+  }
   const directAssignment = /\.style\.(?!setProperty\b)([A-Za-z_$][\w$]*)\s*=/g;
   for (const match of source.matchAll(directAssignment)) {
     errors.push(
@@ -135,8 +140,27 @@ for (const file of files) {
     counts.cssFiles += 1;
     if (rel === 'public/assets/css/admin-utilities.css') {
       const css = fs.readFileSync(file, 'utf8');
-      counts.legacyUtilityHashSelectors = [...css.matchAll(/\.rbt-u-[a-f0-9]{8}\s*\{/g)].length;
+      counts.legacyUtilityHashSelectors = [...css.matchAll(/\.rbt-u-[a-f0-9]{6,8}\s*\{/g)].length;
     }
+  }
+}
+
+const adminUtilityFile = path.join(ROOT, 'public/assets/css/admin-utilities.css');
+if (fs.existsSync(adminUtilityFile)) {
+  const utilityCss = fs.readFileSync(adminUtilityFile, 'utf8');
+  const cssClasses = new Set(
+    [...utilityCss.matchAll(/\.rbt-u-[a-f0-9]{6,8}\s*\{/g)].map(match => match[0].match(/\.rbt-u-[a-f0-9]{6,8}/)[0].slice(1))
+  );
+  const usedClasses = new Set(Object.values(legacyUtilityUsage).flat());
+  const unusedClasses = [...cssClasses].filter(name => !usedClasses.has(name));
+  const missingClasses = [...usedClasses].filter(name => !cssClasses.has(name));
+  counts.legacyUtilityHashUnused = unusedClasses.length;
+  counts.legacyUtilityHashMissing = missingClasses.length;
+  for (const name of unusedClasses) {
+    errors.push('admin-utilities.css: orphaned utility selector ' + name + '; remove it or restore its component usage.');
+  }
+  for (const name of missingClasses) {
+    errors.push('admin-utilities.css: referenced utility class has no stylesheet rule: ' + name + '.');
   }
 }
 

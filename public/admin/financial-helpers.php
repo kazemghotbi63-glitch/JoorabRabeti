@@ -175,40 +175,40 @@ function fin_rangeForm(string $action, array $hidden = []): void
         'year'    => 'از ابتدای سال',
     ];
 
-    echo '<divclass="admin-card rbt-u-2b0ae71e">
-        <form class="rbt-u-6f101a06" method="get">';
+    echo '<div class="admin-card admin-finance-filter-panel">
+        <form class="admin-finance-filter-form" method="get">';
 
     foreach ($hidden as $k => $v) {
         echo '<input type="hidden" name="' . htmlspecialchars($k) . '" value="' . htmlspecialchars((string)$v) . '">';
     }
 
     echo '<div>
-        <label class="rbt-u-d09581e0">
+        <label class="admin-finance-filter-label">
             از تاریخ (شمسی — مثال ۱۴۰۵/۰۷/۰۱)
         </label>
-        <input class="rbt-u-d2e210a0" type="text" name="from" dir="ltr" placeholder="1405/07/01"
+        <input class="admin-finance-filter-control" type="text" name="from" dir="ltr" placeholder="1405/07/01"
             value="' . htmlspecialchars($fromFa) . '"
            >
-        <small class="rbt-u-6c443176">
+        <small class="admin-finance-filter-hint">
             فعلی: ' . $fromFa . '
         </small>
     </div>';
 
     echo '<div>
-        <label class="rbt-u-d09581e0">
+        <label class="admin-finance-filter-label">
             تا تاریخ
         </label>
-        <input class="rbt-u-d2e210a0" type="text" name="to" dir="ltr" placeholder="1405/07/30"
+        <input class="admin-finance-filter-control" type="text" name="to" dir="ltr" placeholder="1405/07/30"
             value="' . htmlspecialchars($toFa) . '"
            >
-        <small class="rbt-u-6c443176">
+        <small class="admin-finance-filter-hint">
             فعلی: ' . $toFa . '
         </small>
     </div>';
 
     echo '<div>
-        <label class="rbt-u-d09581e0">دوره‌های آماده</label>
-        <select class="rbt-u-d2e210a0" name="preset" onchange="this.form.submit()"
+        <label class="admin-finance-filter-label">دوره‌های آماده</label>
+        <select class="admin-finance-filter-control" name="preset" onchange="this.form.submit()"
            >
         <option value="">انتخاب دوره</option>';
     foreach ($presets as $k => $lbl) {
@@ -216,7 +216,7 @@ function fin_rangeForm(string $action, array $hidden = []): void
     }
     echo '</select></div>';
 
-    echo '<button type="submit"class="btn btn-orange rbt-u-d89a738b">اعمال فیلتر</button>';
+    echo '<button type="submit" class="btn btn-orange admin-finance-filter-submit">اعمال فیلتر</button>';
 
     echo '</form></div>';
 }

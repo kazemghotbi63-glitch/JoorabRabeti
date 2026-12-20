@@ -125,21 +125,21 @@ ob_start();
 <?php fin_rangeForm('/admin/report-inventory', ['cat' => $catId, 'q' => $q]); ?>
 
 <!-- دکمه خروجی CSV -->
-<div class="rbt-u-85b5cc00">
-    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>&cat=<?= (int)$catId ?>&q=<?= $h($q) ?>"class="btn btn-orange rbt-u-9b0b50c4">
+<div class="admin-report__period-caption">
+    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>&cat=<?= (int)$catId ?>&q=<?= $h($q) ?>" class="btn btn-orange admin-report__export-action">
         ⬇ خروجی CSV
     </a>
 </div>
 
 <!-- ═══ فیلتر دسته + جستجو ═══ -->
-<divclass="admin-card rbt-u-2b0ae71e">
-    <form class="rbt-u-6f101a06" method="get">
+<div class="admin-card admin-report__filter-panel">
+    <form class="admin-report__filter-form" method="get">
         <input type="hidden" name="from" value="<?= $h($from) ?>">
         <input type="hidden" name="to" value="<?= $h($to) ?>">
 
-        <div class="rbt-u-bdf8c1da">
-            <label class="rbt-u-d09581e0">دسته‌بندی</label>
-            <select class="rbt-u-69a43b23" name="cat">
+        <div class="admin-report__filter-field">
+            <label class="admin-report__field-label">دسته‌بندی</label>
+            <select class="admin-report__field-control" name="cat">
                 <option value="0">همه دسته‌ها</option>
                 <?php foreach ($categories as $c): ?>
                     <option value="<?= (int)$c['id'] ?>" <?= $catId === (int)$c['id'] ? 'selected' : '' ?>>
@@ -149,18 +149,18 @@ ob_start();
             </select>
         </div>
 
-        <div class="rbt-u-bdf8c1da">
-            <label class="rbt-u-d09581e0">جستجوی نام یا کد</label>
-            <input class="rbt-u-69a43b23" type="text" name="q" value="<?= $h($q) ?>"
+        <div class="admin-report__filter-field">
+            <label class="admin-report__field-label">جستجوی نام یا کد</label>
+            <input class="admin-report__field-control" type="text" name="q" value="<?= $h($q) ?>"
                >
         </div>
 
-        <button type="submit"class="btn btn-orange rbt-u-d89a738b">اعمال</button>
+        <button type="submit" class="btn btn-orange admin-report__apply-action">اعمال</button>
     </form>
 </div>
 
 <!-- ═══ آمار کلی ═══ -->
-<divclass="stat-cards rbt-u-80d5a1c0">
+<div class="stat-cards admin-report__stat-grid--three">
     <div class="stat-card stat-card-accent">
         <div class="stat-card-top"><span class="stat-card-label">موجودی کل انبار</span><span class="stat-card-icon">📦</span></div>
         <div class="num"><?= number_format($totalStock) ?></div>
@@ -212,8 +212,8 @@ ob_start();
                     <td><?= $money((int)$r['sold_amount']) ?></td>
                 </tr>
             <?php endforeach; ?>
-            <tr class="rbt-u-2499ef8c">
-                <td class="rbt-u-a1cc6d86" colspan="4">جمع کل</td>
+            <tr class="admin-report__total-row">
+                <td class="admin-report__total-label" colspan="4">جمع کل</td>
                 <td><?= number_format($totalStock) ?> واحد</td>
                 <td><?= number_format($totalSold) ?> واحد</td>
                 <td><?= $money($totalAmount) ?></td>
@@ -224,4 +224,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-reports.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-reports.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
