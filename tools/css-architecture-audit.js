@@ -145,6 +145,25 @@ for (const file of files) {
   }
 }
 
+const adminUtilityFile = path.join(ROOT, 'public/assets/css/admin-utilities.css');
+if (fs.existsSync(adminUtilityFile)) {
+  const utilityCss = fs.readFileSync(adminUtilityFile, 'utf8');
+  const cssClasses = new Set(
+    [...utilityCss.matchAll(/\.rbt-u-[a-f0-9]{6,8}\s*\{/g)].map(match => match[0].match(/\.rbt-u-[a-f0-9]{6,8}/)[0].slice(1))
+  );
+  const usedClasses = new Set(Object.values(legacyUtilityUsage).flat());
+  const unusedClasses = [...cssClasses].filter(name => !usedClasses.has(name));
+  const missingClasses = [...usedClasses].filter(name => !cssClasses.has(name));
+  counts.legacyUtilityHashUnused = unusedClasses.length;
+  counts.legacyUtilityHashMissing = missingClasses.length;
+  for (const name of unusedClasses) {
+    errors.push('admin-utilities.css: orphaned utility selector ' + name + '; remove it or restore its component usage.');
+  }
+  for (const name of missingClasses) {
+    errors.push('admin-utilities.css: referenced utility class has no stylesheet rule: ' + name + '.');
+  }
+}
+
 // The design-token registry is the single source for shared design values.
 const tokenFile = path.join(ROOT, 'public/assets/css/design-tokens.css');
 if (!fs.existsSync(tokenFile)) {
