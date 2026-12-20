@@ -136,8 +136,8 @@ $checks = [
         str_contains($adminCss, '.admin-date-filter-input') &&
         str_contains($adminCss, '.admin-order-number-link') &&
         str_contains($ordersCss, '.order-detail-link') &&
-        substr_count($shippingPage, 'class="admin-date-filter-input"') === 2 &&
-        str_contains($shippingPage, 'class="admin-order-number-link"') &&
+        substr_count($shippingPage, 'class="admin-shipping__date-input"') === 2 &&
+        str_contains($shippingPage, 'class="admin-shipping__order-link"') &&
         !str_contains($shippingPage, 'rbt-u-e7488263') &&
         !str_contains($shippingPage, 'rbt-u-c330b682') &&
         !str_contains($ordersPage, 'rbt-u-e7488263') &&
