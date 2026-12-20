@@ -384,7 +384,6 @@ try {
         </tr>';
     }
 
-    $remainingColor = $remaining > 0 ? '#dc2626' : ($remaining < 0 ? '#1d4ed8' : '#059669');
     $remainingLabel = $remaining > 0 ? 'مانده بدهی:' : ($remaining < 0 ? 'بستانکاری:' : 'مانده:');
 
     $totalsHtml .= '
