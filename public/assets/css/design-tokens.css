@@ -394,6 +394,9 @@
   --rbt-search-color-inset-shadow-strong: rgba(0, 0, 0, 0.1);
   --rbt-search-color-shimmer: rgba(255, 255, 255, 0.22);
   --rbt-search-color-muted: #8b7355;
+  /* Live autocomplete palette. */
+  --rbt-search-autocomplete-color-accent: #9a8052;
+  --rbt-search-autocomplete-color-text: #3b2b20;
 
   /* Brand landing module semantic border color. */
   --rbt-brand-landing-color-border: rgba(168, 138, 69, .22);
