@@ -37,3 +37,13 @@ body.rbt-scroll-locked {
 .pd-cart-count[hidden] {
   display: none;
 }
+
+
+body.rbt-auth-modal-open { overflow:hidden; }
+#authTabsBox.is-hidden { display:none; }
+.form-error.is-visible { display:block; }
+.form-error:not(.is-visible) { display:none; }
+.auth-forgot-step:not(.is-active) { display:none; }
+.utype-legal-on .utype-legal { display:block; }
+.utype-legal-on .utype-real { display:none; }
+#utypeSlider.is-legal { transform:translateX(-100%); }
