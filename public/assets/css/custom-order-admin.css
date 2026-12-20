@@ -41,6 +41,12 @@
     overflow-wrap: anywhere;
 }
 
+.coa-admin-page .coa-msg--error {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+
 /* ==================== سربرگ صفحه ==================== */
 .coa-admin-page .admin-page-intro {
     display: flex;

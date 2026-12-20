@@ -19,6 +19,8 @@ $emailCss = $read('public/assets/css/email-templates.css');
 
 $registerPage = $read('public/register.php');
 $registerCss = $read('public/assets/css/register.css');
+$customOrdersPage = $read('public/admin/custom-orders.php');
+$customOrdersCss = $read('public/assets/css/custom-order-admin.css');
 
 $pdfLoader = $read('app/services/PdfStyle.php');
 $pdfService = $read('app/services/PdfService.php');
@@ -43,6 +45,10 @@ $checks = [
         !$hasInlineStyleAttribute($mailService) &&
         !$hasInlineStyleAttribute($notifyService),
     'email stylesheet exists and is not empty' => trim($emailCss) !== '',
+    'custom order error message uses valid semantic markup and page-scoped CSS' =>
+        str_contains($customOrdersPage, '<div class="coa-msg coa-msg--error">') &&
+        str_contains($customOrdersCss, '.coa-admin-page .coa-msg--error') &&
+        !str_contains($customOrdersPage, 'rbt-u-42c4dcd5'),
     'registration page uses its isolated stylesheet instead of the full storefront core' =>
         !str_contains($registerPage, '/assets/css/core.css') &&
         str_contains($registerPage, '/assets/css/register.css'),
