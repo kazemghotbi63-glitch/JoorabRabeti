@@ -246,12 +246,12 @@ ob_start();
                                 </button>
                             </form>
 
-                            <button class="rbt-u-801b8318" type="button" onclick="document.getElementById('reset-<?= (int)$a['id'] ?>').showModal()"
+                            <button class="admin-user-password-trigger" type="button" onclick="document.getElementById('reset-<?= (int)$a['id'] ?>').showModal()"
                                >
                                 تغییر رمز
                             </button>
 
-                            <dialog class="rbt-u-ca6e8d8b" id="reset-<?= (int)$a['id'] ?>">
+                            <dialog class="admin-user-reset-dialog" id="reset-<?= (int)$a['id'] ?>">
                                 <form method="post">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="do" value="reset_password">
@@ -261,7 +261,7 @@ ob_start();
                                         placeholder="رمز جدید مدیر (حداقل ۱۲ کاراکتر)"
                                         class="admin-user-input admin-user-password-input">
                                     <div class="admin-user-form-submit">
-                                        <button class="rbt-u-354c64ad" type="button" onclick="document.getElementById('reset-<?= (int)$a['id'] ?>').close()"
+                                        <button class="admin-user-reset-cancel" type="button" onclick="document.getElementById('reset-<?= (int)$a['id'] ?>').close()"
                                            >انصراف</button>
                                         <button type="submit" class="admin-user-primary-action admin-user-primary-action--compact">ذخیره</button>
                                     </div>
