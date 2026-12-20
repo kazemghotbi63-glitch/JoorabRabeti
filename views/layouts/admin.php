@@ -366,6 +366,7 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
         <!-- استایل‌های اختصاصی صفحه -->
         <?= $pageStyles ?>
     <?php endif; ?>
+    <link rel="stylesheet" href="/assets/css/admin-utilities.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-utilities.css') ?>">
 
 </head>
 
