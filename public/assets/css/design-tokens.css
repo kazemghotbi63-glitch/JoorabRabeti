@@ -380,6 +380,10 @@
   --cart-danger: var(--rbt-cart-color-danger);
 
 
+  /* Product catalog filter palette; values extracted without visual changes. */
+  --rbt-catalog-color-ink-muted: #70513a;
+  --rbt-catalog-color-control-border: #e6ddcf;
+
   /* Premium category module tokens and compatibility aliases */
 
   --rbt-category-color-primary: #a35c3c;
