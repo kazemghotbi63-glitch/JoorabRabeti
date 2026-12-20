@@ -185,7 +185,7 @@ ob_start();
             option.hidden = !match;
             if (match) shown++;
         });
-        Array.from(results.children).forEach(function (el) { if (el.hidden) el.style.display = 'none'; else el.style.display = ''; });
+        // Result visibility is controlled by the native hidden attribute.
         results.hidden = shown === 0;
         search.setAttribute('aria-expanded', shown > 0 ? 'true' : 'false');
         status.textContent = shown
