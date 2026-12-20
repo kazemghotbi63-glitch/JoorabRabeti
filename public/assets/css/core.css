@@ -3365,22 +3365,8 @@ body.drawer-open a.cart-fix {
   --r6-cream: var(--rbt-color-r6-cream);
   --r6-line: var(--rbt-color-r6-line);
   --r6-red: var(--rbt-color-r6-danger);
-  position: fixed;
-  top: 8px;
-  right: 8px;
-  bottom: 65px;
-  width: 320px;
-  max-width: calc(100vw - 32px);
-  background: linear-gradient(180deg, #fffaf4, #f9eee1);
-  border-radius: 20px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
   direction: rtl;
-  box-shadow: 0 12px 40px rgba(62, 35, 17, 0.25);
   border: 1px solid rgba(255, 255, 255, 0.8);
-  z-index: 1001;
-  height: auto;
 }
 .r6-drawer .r6-brand {
   display: flex;
@@ -3971,24 +3957,12 @@ body.drawer-open a.cart-fix {
     height: 36px;
     font-size: 11px;
   }
-  .r6-drawer {
-    top: 8px;
-    bottom: 65px;
-    right: 8px;
-    width: min(300px, calc(100vw - 32px));
-    max-width: 300px;
-  }
   .r6-drawer .drawer-head {
     height: 58px;
     min-height: 58px;
   }
-  .r6-drawer .drawer-user-box {
-    padding: 8px;
-  }
   .r6-drawer .r6-drawer-link {
     min-height: 39px;
-    padding-top: 6px;
-    padding-bottom: 6px;
   }
 }
 @media (max-width: 640px) {
