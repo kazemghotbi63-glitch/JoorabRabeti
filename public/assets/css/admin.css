@@ -3053,3 +3053,7 @@ body.admin-menu-fixed {
   background: #fff0f0;
   color: #c62828;
 }
+
+/* Shared admin date filters and order number links. */
+.admin-body .admin-date-filter-input{direction:ltr;text-align:right}
+.admin-body .admin-order-number-link{font-weight:700;color:var(--rbt-admin-neutral-ink);text-decoration:none;font-size:.95rem}
