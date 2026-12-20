@@ -25,7 +25,7 @@
 1. `typography.css`
 2. `design-tokens.css`
 3. `admin.css`
-3. فایل اختصاصی صفحه از طریق `$pageStyles`
+4. فایل اختصاصی صفحه از طریق `$pageStyles`
 4. `admin-utilities.css`
 
 فایل‌های اختصاصی صفحات مدیریت در `public/assets/css/admin-*.css` نگهداری می‌شوند؛ از جمله سفارش‌ها، جزئیات سفارش، محصولات، فرم محصول، دسته‌بندی، مشتریان، گزارش‌ها، انبار، ارسال و حسابداری. صفحه ورود مدیریت مستقل از layout پنل است و به‌ترتیب `typography.css`، `design-tokens.css`، `core.min.css` و `admin-login.css` را بارگذاری می‌کند؛ فونت آن از فایل محلی ارائه می‌شود.
@@ -36,7 +36,7 @@
 
 - سبد خرید: `cart.css`
 - صفحه محصول: `product-page.css`
-- گالری محصول: `product-gallery.css`
+- گالری محصول فعلی: `product-page.css` با قرارداد markup برابر `.pd-gallery` و رفتار تعاملی در `product-page.js`
 - سبد هوشمند: `smart-cart.css`
 - فاکتور چاپی و پیش‌نمایش: `invoice-print.css`، `preview-invoice.css` و `custom-invoice-print.css`
 - فاکتور PDF از مسیر عمومی: `invoice-pdf.css`
