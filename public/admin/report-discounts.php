@@ -146,7 +146,7 @@ ob_start();
 <?php fin_rangeForm('/admin/report-discounts'); ?>
 
 <div class="admin-report__period-caption">
-    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>" class="btn btn-orange" class="admin-report-submit">
+    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>" class="btn btn-orange">
         ⬇ خروجی CSV
     </a>
 </div>
