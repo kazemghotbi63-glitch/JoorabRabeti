@@ -209,6 +209,6 @@ JavaScript نباید رنگ، فونت، حاشیه، فاصله یا طراح�
 
 ### استخراج استایل صفحات ارسال، مرجوعی و تنظیمات ارسال — مرحله ۲۹
 
-۴۳ ارجاع کلاس هش‌دار (۴۷ selector یکتای CSS) در سه صفحه `shipping.php`، `shipments.php` و `shipping-settings.php` به کلاس‌های معنایی صفحه‌ای منتقل شدند. فایل مشترک `admin-shipping-components.css` ایجاد و از هر سه صفحه با `filemtime` بارگذاری می‌شود. هشت توکن رنگی مختص کامپوننت ارسال در `design-tokens.css` تعریف شدند. ۴۷ rule بلااستفاده از `admin-utilities.css` حذف شد.
+۴۳ ارجاع کلاس هش‌دار (۴۱ selector یکتای CSS) در سه صفحه `shipping.php`، `shipments.php` و `shipping-settings.php` به کلاس‌های معنایی صفحه‌ای منتقل شدند. فایل مشترک `admin-shipping-components.css` ایجاد و از هر سه صفحه با `filemtime` بارگذاری می‌شود. هشت توکن رنگی مختص کامپوننت ارسال در `design-tokens.css` تعریف شدند. ۴۷ rule بلااستفاده از `admin-utilities.css` حذف شد.
 
 سه خطای Syntax در ساخت رشته `$pageStyles` که در شاخه قدیمی وجود داشت نیز پیش از ادغام اصلاح شد؛ هر سه فایل اکنون رشته link را با quote صحیح می‌بندند. تست قرارداد نبود hash و بارگذاری CSS مشترک را برای هر سه صفحه بررسی می‌کند.
