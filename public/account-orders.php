@@ -1013,16 +1013,20 @@ ob_start();
                                                 const digits = ibanDigits(iban.value);
                                                 if (!digits.length) {
                                                     ibanStatus.textContent = '۲۴ رقم پس از IR وارد کنید.';
-                                                    ibanStatus.style.color = '#64748b';
+                                                    ibanStatus.classList.remove('is-muted', 'is-warning', 'is-success', 'is-error');
+                                                    ibanStatus.classList.add('is-muted');
                                                 } else if (digits.length < 24) {
                                                     ibanStatus.textContent = (24 - digits.length) + ' رقم دیگر باقی مانده است.';
-                                                    ibanStatus.style.color = '#a16207';
+                                                    ibanStatus.classList.remove('is-muted', 'is-warning', 'is-success', 'is-error');
+                                                    ibanStatus.classList.add('is-warning');
                                                 } else if (ibanMod97Valid(digits)) {
                                                     ibanStatus.textContent = 'ساختار و رقم کنترلی شبا معتبر است.';
-                                                    ibanStatus.style.color = '#15803d';
+                                                    ibanStatus.classList.remove('is-muted', 'is-warning', 'is-success', 'is-error');
+                                                    ibanStatus.classList.add('is-success');
                                                 } else {
                                                     ibanStatus.textContent = '۲۴ رقم وارد شده، اما رقم کنترلی شبا معتبر نیست؛ شبا را از همراه‌بانک کپی کنید.';
-                                                    ibanStatus.style.color = '#b91c1c';
+                                                    ibanStatus.classList.remove('is-muted', 'is-warning', 'is-success', 'is-error');
+                                                    ibanStatus.classList.add('is-error');
                                                 }
                                             };
                                             iban.addEventListener('input', () => {
@@ -1050,10 +1054,10 @@ ob_start();
                                                 const shebaBox = form.querySelector('[data-refund-fields="sheba"]');
                                                 const cardBox = form.querySelector('[data-refund-fields="card_to_card"]');
                                                 const cashBox = form.querySelector('[data-refund-fields="cash"]');
-                                                shebaBox.style.display = method === 'sheba' ? 'contents' : 'none';
-                                                cardBox.style.display = method === 'card_to_card' ? 'block' : 'none';
-                                                cashBox.style.display = method === 'cash' ? 'block' : 'none';
-                                                bankFields.style.display = method === 'cash' ? 'none' : 'contents';
+                                                shebaBox.classList.toggle('rbt-refund-fields--hidden', method !== 'sheba');
+                                                cardBox.classList.toggle('rbt-refund-fields--hidden', method !== 'card_to_card');
+                                                cashBox.classList.toggle('is-visible', method === 'cash');
+                                                bankFields.classList.toggle('rbt-refund-fields--hidden', method === 'cash');
                                                 bankFields.querySelectorAll('input').forEach(input => {
                                                     input.disabled = method === 'cash';
                                                 });
@@ -1070,14 +1074,16 @@ ob_start();
                                                 if (digits.length !== 24) {
                                                     event.preventDefault();
                                                     ibanStatus.textContent = 'شماره شبا ناقص است؛ باید دقیقاً ۲۴ رقم پس از IR وارد شود.';
-                                                    ibanStatus.style.color = '#b91c1c';
+                                                    ibanStatus.classList.remove('is-muted', 'is-warning', 'is-success', 'is-error');
+                                                    ibanStatus.classList.add('is-error');
                                                     iban.focus();
                                                     return;
                                                 }
                                                 if (!ibanMod97Valid(digits)) {
                                                     event.preventDefault();
                                                     ibanStatus.textContent = '۲۴ رقم وارد شده، اما شبا از نظر رقم کنترلی معتبر نیست. لطفاً شبا را از همراه‌بانک کپی کنید.';
-                                                    ibanStatus.style.color = '#b91c1c';
+                                                    ibanStatus.classList.remove('is-muted', 'is-warning', 'is-success', 'is-error');
+                                                    ibanStatus.classList.add('is-error');
                                                     iban.focus();
                                                     return;
                                                 }
