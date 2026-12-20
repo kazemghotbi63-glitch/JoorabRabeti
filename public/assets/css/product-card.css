@@ -166,3 +166,19 @@ body.is-products-page .prod-card-category {
 .prod-price[data-show-group-discount="1"] {
   gap: 4px !important;
 }
+
+
+/* Explicit variants for catalog and home-page price states. */
+.prod-price-base [data-price-base] { text-decoration: line-through; }
+.prod-price .prod-price-now--quote,
+.prod-card .prod-price .prod-price-now--quote {
+  color: #936b08 !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+}
+.prod-price-contact-note {
+  display: block;
+  margin-top: 4px;
+  color: var(--rbt-color-text-muted);
+  font-size: .7rem;
+}
