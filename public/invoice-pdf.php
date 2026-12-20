@@ -429,6 +429,12 @@ try {
         </div>';
     }
 
+    $invoicePdfCssPath = __DIR__ . '/assets/css/invoice-pdf.css';
+    $invoicePdfCss = is_file($invoicePdfCssPath) ? file_get_contents($invoicePdfCssPath) : false;
+    if ($invoicePdfCss === false) {
+        throw new RuntimeException('فایل استایل فاکتور PDF در دسترس نیست.');
+    }
+
     /* ═══════════════════════════════════════════════════════════
        HTML نهایی
     ═══════════════════════════════════════════════════════════ */
@@ -558,7 +564,7 @@ try {
 
     <head>
         <meta charset="utf-8">
-        <title>خطا در PDF</title>
+        <title>خطا در PDF</title><link rel="stylesheet" href="/assets/css/invoice-pdf.css">
     </head>
 
     <body class="pdf-u-f217d210">
