@@ -981,3 +981,12 @@ main,
     font-size: 0.7rem;
   }
 }
+
+
+/* Home page loading placeholder. */
+.r6-home-loading-state {
+  padding: 24px;
+  color: var(--rp-muted);
+  font-size: .85rem;
+  text-align: center;
+}
