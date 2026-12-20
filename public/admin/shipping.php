@@ -192,17 +192,17 @@ ob_start();
 
 
 <?php if (!empty($_SESSION['flash_error'])): ?>
-    <divclass="form-alert error rbt-u-9e3eae0f">⚠️ <?= $h($_SESSION['flash_error']) ?></div>
+    <div class="form-alert error admin-shipping__flash">⚠️ <?= $h($_SESSION['flash_error']) ?></div>
     <?php unset($_SESSION['flash_error']); ?>
 <?php endif; ?>
 <?php if (!empty($_SESSION['flash_success'])): ?>
-    <divclass="form-alert success rbt-u-9e3eae0f">✅ <?= $h($_SESSION['flash_success']) ?></div>
+    <div class="form-alert success admin-shipping__flash">✅ <?= $h($_SESSION['flash_success']) ?></div>
     <?php unset($_SESSION['flash_success']); ?>
 <?php endif; ?>
 
-<divclass="admin-page-intro rbt-u-50fbb219">
-    <h1 class="rbt-u-52298c51">پنل ارسال</h1>
-    <p class="rbt-u-c36273d">سفارش‌های بسته‌بندی‌شده، آماده تحویل به حامل.</p>
+<div class="admin-page-intro admin-shipping__page-intro">
+    <h1 class="admin-shipping__title">پنل ارسال</h1>
+    <p class="admin-shipping__description">سفارش‌های بسته‌بندی‌شده، آماده تحویل به حامل.</p>
 </div>
 
 <!-- ═══ چیپ‌های سریع ═══ -->
@@ -239,11 +239,11 @@ ob_start();
         </div>
         <div class="filter-item">
             <label>از تاریخ</label>
-            <input class="admin-date-filter-input" type="text" name="from" placeholder="1403/08/17" value="<?= $h($dateFrom) ?>" autocomplete="off">
+            <input class="admin-shipping__date-input" type="text" name="from" placeholder="1403/08/17" value="<?= $h($dateFrom) ?>" autocomplete="off">
         </div>
         <div class="filter-item">
             <label>تا تاریخ</label>
-            <input class="admin-date-filter-input" type="text" name="to" placeholder="1403/08/17" value="<?= $h($dateTo) ?>" autocomplete="off">
+            <input class="admin-shipping__date-input" type="text" name="to" placeholder="1403/08/17" value="<?= $h($dateTo) ?>" autocomplete="off">
         </div>
         <div class="filter-item">
             <label>تعداد در صفحه</label>
@@ -258,15 +258,15 @@ ob_start();
     <div class="filter-actions">
         <button type="submit" class="btn-filter">🔍 اعمال فیلتر</button>
         <a href="/admin/shipping" class="btn-clear">✖ پاک کردن</a>
-        <span class="rbt-u-66fc3517">نمایش <?= count($orders) ?> از <?= $totalOrders ?> سفارش</span>
+        <span class="admin-shipping__order-count">نمایش <?= count($orders) ?> از <?= $totalOrders ?> سفارش</span>
     </div>
 </form>
 
 <!-- ═══ کارت‌های سفارش ═══ -->
 <div class="order-grid">
     <?php if (empty($orders)): ?>
-        <div class="rbt-u-b7de25c2">
-            <h3 class="rbt-u-de098e01">هیچ سفارشی آماده ارسال نیست.</h3>
+        <div class="admin-shipping__empty-card">
+            <h3 class="admin-shipping__empty-title">هیچ سفارشی آماده ارسال نیست.</h3>
         </div>
     <?php else: ?>
         <?php foreach ($orders as $o):
@@ -278,10 +278,10 @@ ob_start();
             <div class="order-card">
                 <div class="order-card-header">
                     <div>
-                        <a class="admin-order-number-link" href="/admin/order-detail?id=<?= $o['id'] ?>">
+                        <a class="admin-shipping__order-link" href="/admin/order-detail?id=<?= $o['id'] ?>">
                             #<?= $h($o['order_number']) ?>
                         </a>
-                        <div class="rbt-u-c129adc6"><?= to_jalali($o['created_at']) ?></div>
+                        <div class="admin-shipping__date"><?= to_jalali($o['created_at']) ?></div>
                     </div>
                     <span class="status-badge status-packed">📦 آماده ارسال</span>
                 </div>
@@ -303,9 +303,9 @@ ob_start();
                             <span class="value"><?= $methodLabel ?></span>
                         </div>
                         <?php if (!empty($o['requested_delivery_slot_key'])): ?>
-                            <divclass="row rbt-u-26e57c54">
+                            <div class="row admin-shipping__order-row">
                                 <span class="label">📅 زمان انتخابی مشتری:</span>
-                                <spanclass="value rbt-u-3a13e96c">
+                                <span class="value admin-shipping__customer-name">
                                     <?= $h(explode(' ', to_jalali($o['requested_delivery_date'] ?? null), 2)[0]) ?>
                                     · <?= $h($o['requested_delivery_slot'] ?? '') ?>
                                 </span>
@@ -327,23 +327,23 @@ ob_start();
                         </div>
                         <div class="row">
                             <span class="label">آدرس:</span>
-                            <spanclass="value rbt-u-c3b58488"><?= $h(mb_substr($o['shipping_address'] ?? '—', 0, 60)) ?><?= mb_strlen($o['shipping_address'] ?? '') > 60 ? '...' : '' ?></span>
+                            <span class="value admin-shipping__address"><?= $h(mb_substr($o['shipping_address'] ?? '—', 0, 60)) ?><?= mb_strlen($o['shipping_address'] ?? '') > 60 ? '...' : '' ?></span>
                         </div>
                         <div class="row">
                             <span class="label">مبلغ:</span>
-                            <spanclass="value rbt-u-3376c0fd"><?= number_format((float)$o['total']) ?> تومان</span>
+                            <span class="value admin-shipping__total"><?= number_format((float)$o['total']) ?> تومان</span>
                         </div>
                     </div>
 
                     <!-- لیست اقلام (برای تایید نهایی) -->
                     <div class="picking-list">
-                        <div class="rbt-u-c792f88c">📋 اقلام:</div>
+                        <div class="admin-shipping__items-label">📋 اقلام:</div>
                         <?php if (empty($items)): ?>
-                            <div class="rbt-u-2b75adc5">جزئیات ثبت نشده.</div>
+                            <div class="admin-shipping__items-empty">جزئیات ثبت نشده.</div>
                         <?php else: ?>
                             <?php foreach (array_slice($items, 0, 3) as $item): ?>
                                 <div class="picking-item">
-                                    <div class="rbt-u-39f132d0">
+                                    <div class="admin-shipping__items">
                                         <div class="picking-name"><?= $h($item['product_name']) ?></div>
                                         <span class="picking-sku"><?= $h($item['product_code']) ?></span>
                                         <?php if ($item['color']): ?><span class="picking-sku"><?= $h($item['color']) ?></span><?php endif; ?>
@@ -353,20 +353,20 @@ ob_start();
                                 </div>
                             <?php endforeach; ?>
                             <?php if (count($items) > 3): ?>
-                                <div class="rbt-u-393563d5">+ <?= count($items) - 3 ?> کالای دیگر</div>
+                                <div class="admin-shipping__items-more">+ <?= count($items) - 3 ?> کالای دیگر</div>
                             <?php endif; ?>
                         <?php endif; ?>
                     </div>
 
                     <!-- فرم تحویل به حامل -->
-                    <div class="rbt-u-b45a3ae">
-                        <form class="rbt-u-2e78b2c2" method="post">
+                    <div class="admin-shipping__actions">
+                        <form class="admin-shipping__tracking-form" method="post">
                             <?= csrf_field() ?>
                             <input type="hidden" name="id" value="<?= $o['id'] ?>">
                             <input type="hidden" name="status" value="shipped-<?= $method === 'other' ? 'post' : $method ?>">
                             <input type="hidden" name="return_query" value="<?= $h($returnQuery) ?>">
 
-                            <input class="rbt-u-6cbee382" type="text" name="tracking_code" placeholder="کد رهگیری (اختیاری)" dir="ltr">
+                            <input class="admin-shipping__tracking-input" type="text" name="tracking_code" placeholder="کد رهگیری (اختیاری)" dir="ltr">
 
                             <button type="submit" class="btn-action btn-<?= $method === 'other' ? 'post' : $method ?>" onclick="return confirm('تحویل به <?= $methodLabel ?> تایید شود؟');">
                                 🚀 تایید تحویل به <?= $methodLabel ?>
@@ -417,5 +417,6 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
-$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-shipping.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-shipping.css') . '">';
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-shipping.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-shipping.css') . '">'
+    . '<link rel="stylesheet" href="/assets/css/admin-shipping-components.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-shipping-components.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
