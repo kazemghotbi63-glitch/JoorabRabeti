@@ -264,8 +264,8 @@ ob_start();
             <?php foreach ($posts as $post): ?>
                 <tr>
                     <td>
-                        <img src="<?= htmlspecialchars($post['image_path']) ?>" alt=""
-                            style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--admin-border);">
+                        <img class="rbt-u-4e08c835" src="<?= htmlspecialchars($post['image_path']) ?>" alt=""
+                           >
                     </td>
 
                     <td>
@@ -274,10 +274,10 @@ ob_start();
 
                     <td>
                         <?php if (!empty($post['link'])): ?>
-                            <a href="<?= htmlspecialchars($post['link']) ?>"
+                            <a class="rbt-u-da1894ca" href="<?= htmlspecialchars($post['link']) ?>"
                                 target="_blank" rel="noopener"
                                 dir="ltr"
-                                style="color:var(--admin-primary);font-size:.75rem;font-weight:600;">
+                               >
                                 مشاهده ↗
                             </a>
                         <?php else: ?>
@@ -298,14 +298,14 @@ ob_start();
                     <td>
                         <div class="rbt-u-3de0c329">
 
-                            <button type="button" class="btn btn-sm"
+                            <button type="button"class="btn btn-sm rbt-u-f3cacd38"
                                 onclick='openEditIg(
                                     <?= (int)$post["id"] ?>,
                                     <?= htmlspecialchars(json_encode($post["caption"] ?? "", JSON_UNESCAPED_UNICODE), ENT_QUOTES, "UTF-8") ?>,
                                     <?= htmlspecialchars(json_encode($post["link"] ?? "", JSON_UNESCAPED_UNICODE), ENT_QUOTES, "UTF-8") ?>,
                                     <?= (int)$post["sort_order"] ?>
                                 )'
-                                style="background:var(--admin-primary-soft);color:var(--admin-primary);border-color:transparent;">
+                               >
                                 ✏️ ویرایش
                             </button>
 
