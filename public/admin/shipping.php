@@ -239,11 +239,11 @@ ob_start();
         </div>
         <div class="filter-item">
             <label>از تاریخ</label>
-            <input type="text" name="from" placeholder="1403/08/17" value="<?= $h($dateFrom) ?>" autocomplete="off" style="direction:ltr; text-align:right;">
+            <input class="rbt-u-e7488263" type="text" name="from" placeholder="1403/08/17" value="<?= $h($dateFrom) ?>" autocomplete="off">
         </div>
         <div class="filter-item">
             <label>تا تاریخ</label>
-            <input type="text" name="to" placeholder="1403/08/17" value="<?= $h($dateTo) ?>" autocomplete="off" style="direction:ltr; text-align:right;">
+            <input class="rbt-u-e7488263" type="text" name="to" placeholder="1403/08/17" value="<?= $h($dateTo) ?>" autocomplete="off">
         </div>
         <div class="filter-item">
             <label>تعداد در صفحه</label>
@@ -278,7 +278,7 @@ ob_start();
             <div class="order-card">
                 <div class="order-card-header">
                     <div>
-                        <a href="/admin/order-detail?id=<?= $o['id'] ?>" style="font-weight:700; color:#0f172a; text-decoration:none; font-size:0.95rem;">
+                        <a class="rbt-u-c330b682" href="/admin/order-detail?id=<?= $o['id'] ?>">
                             #<?= $h($o['order_number']) ?>
                         </a>
                         <div class="rbt-u-c129adc6"><?= to_jalali($o['created_at']) ?></div>
