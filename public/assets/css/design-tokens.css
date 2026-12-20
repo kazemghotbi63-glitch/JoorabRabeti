@@ -468,6 +468,7 @@
   --pd-red: var(--rbt-product-color-danger);
   --pd-radius: var(--rbt-product-radius);
   --rbt-font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+  --rbt-font-family-product: "IRANSansWeb", sans-serif;
 
 
   /* Administration compatibility aliases */
