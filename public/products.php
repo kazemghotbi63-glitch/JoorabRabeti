@@ -280,7 +280,7 @@ try {
         SELECT bp.id, bp.name_fa, bp.name_en, bpa.alias_value
         FROM brand_profiles bp
         INNER JOIN brand_profile_aliases bpa ON bpa.brand_profile_id = bp.id
-        WHERE bp.is_active = 1 AND p.status = 'active'
+        WHERE bp.is_active = 1
         ORDER BY bp.sort_order ASC, bp.id ASC, bpa.id ASC
     ")->fetchAll(PDO::FETCH_ASSOC);
     foreach ($brandAliasRows as $aliasRow) {
