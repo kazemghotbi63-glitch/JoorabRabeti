@@ -228,6 +228,10 @@ JavaScript نباید رنگ، فونت، حاشیه، فاصله یا طراح�
 
 
 
+
+
+selector توضیح تماس قیمت به `.prod-card .prod-price-contact-note` محدود و تقویت شد تا از selector عمومی `core.css` یعنی `.prod-price small` specificity بیشتری داشته باشد؛ بدون بازگرداندن `!important`.
+
 در product-card.css تعداد ۷۰ دستور `!important` حذف شد. قواعد اختصاصی کارت با specificity بالاتر از selectorهای پایه core.css نوشته شده‌اند و این فایل پس از CSS پایه و استایل‌های صفحه بارگذاری می‌شود؛ بنابراین اولویت اجباری برای override این قواعد لازم نبود. کنترل قرارداد از بازگشت `!important` در این فایل جلوگیری می‌کند.
 
 صفحه فهرست محصولات نیز از view مشترک `views/product-cart-controls.php` و اسکریپت `product-cart.js` استفاده می‌کند؛ بنابراین `product-cart.css` به `$pageCss` آن اضافه شد و پیش از `product-card.css` بارگذاری می‌شود. helper مرکزی `cssAssetUrl` نسخه فایل را از `filemtime` محاسبه می‌کند. مقادیر نهایی cascade حفظ شدند؛ به‌ویژه white-space: nowrap، overflow: hidden و text-overflow: ellipsis. تست قرارداد تعداد ruleهای canonical را کنترل می‌کند.

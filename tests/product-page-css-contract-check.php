@@ -46,6 +46,9 @@ $checks = [
     'product page stylesheet includes responsive and reduced-motion rules' =>
         str_contains($productCss, '@media (max-width: 760px)') &&
         str_contains($productCss, '@media (prefers-reduced-motion: reduce)'),
+    'product contact note specificity overrides generic core small text' =>
+        str_contains($productCardCss, '.prod-card .prod-price-contact-note {') &&
+        preg_match('/^\\.prod-price-contact-note\\s*\\{/m', $productCardCss) === 0,
     'product card pricing uses page cascade without important overrides' =>
         !str_contains($productCardCss, '!important') &&
         str_contains($productCardCss, '.prod-card .prod-price') &&

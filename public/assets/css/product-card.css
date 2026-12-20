@@ -176,7 +176,7 @@ body.is-products-page .prod-card-category {
   font-size: 1.05rem;
   font-weight: 800;
 }
-.prod-price-contact-note {
+.prod-card .prod-price-contact-note {
   display: block;
   margin-top: 4px;
   color: var(--rbt-color-text-muted);
