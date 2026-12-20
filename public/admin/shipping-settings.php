@@ -374,19 +374,19 @@ ob_start();
         <!-- ═══ ۱) ارسال رایگان ═══ -->
         <div class="ship-set-group">
             <h3>🎁 ارسال رایگان (مقدم بر همه محاسبات)</h3>
-            <p class="rbt-u-fdb6430">
+            <p class="admin-shipping-settings__note">
                 اگر شرط برقرار باشد، هزینه ارسال صفر می‌شود و بقیه لایه‌ها نادیده گرفته می‌شوند.
                 برای «همه روش‌ها» فقط تیک «همه» را بزنید.
             </p>
             <table class="zone-table" id="freeRuleTable">
                 <thead>
                     <tr>
-                        <th class="rbt-u-6fd03798">نوع</th>
-                        <th class="rbt-u-83b00369">آستانه</th>
-                        <th class="rbt-u-6fd03798">واحد</th>
+                        <th class="admin-shipping-settings__column--type-unit">نوع</th>
+                        <th class="admin-shipping-settings__column--threshold">آستانه</th>
+                        <th class="admin-shipping-settings__column--type-unit">واحد</th>
                         <th>شامل روش‌ها</th>
-                        <th class="rbt-u-36648760">فعال</th>
-                        <th class="rbt-u-4a69240a"></th>
+                        <th class="admin-shipping-settings__column--active">فعال</th>
+                        <th class="admin-shipping-settings__column--actions"></th>
                     </tr>
                 </thead>
 
@@ -406,14 +406,14 @@ ob_start();
                     ?>
                         <tr>
                             <td>
-                                <select name="free[<?= $idx ?>][type]"class="free-type-select rbt-u-2618e2ed">
+                                <select name="free[<?= $idx ?>][type]" class="free-type-select admin-shipping-settings__field-control">
                                     <option value="amount" <?= $fr['rule_type'] === 'amount' ? 'selected' : '' ?>>مبلغ</option>
                                     <option value="unit" <?= $fr['rule_type'] === 'unit' ? 'selected' : '' ?>>واحد</option>
                                 </select>
                             </td>
-                            <td><input class="rbt-u-2618e2ed" type="number" name="free[<?= $idx ?>][threshold]" value="<?= (int)$fr['threshold'] ?>" min="0"></td>
+                            <td><input class="admin-shipping-settings__field-control" type="number" name="free[<?= $idx ?>][threshold]" value="<?= (int)$fr['threshold'] ?>" min="0"></td>
                             <td>
-                                <select name="free[<?= $idx ?>][unit]"class="free-unit-select rbt-u-2618e2ed">
+                                <select name="free[<?= $idx ?>][unit]" class="free-unit-select admin-shipping-settings__field-control">
                                     <?php foreach (['جین', 'بسته', 'جفتی'] as $u): ?>
                                         <option value="<?= $u ?>" <?= ($fr['unit_name'] ?? '') === $u ? 'selected' : '' ?>><?= $u ?></option>
                                     <?php endforeach; ?>
@@ -421,26 +421,26 @@ ob_start();
                             </td>
                             <td>
                                 <?php foreach (['all' => 'همه', 'post' => 'پست', 'tipax' => 'تیپاکس', 'barbari' => 'باربری', 'peyk' => 'پیک', 'in_person' => 'حضوری'] as $mk => $mv): ?>
-                                    <label class="rbt-u-6d09dc02">
+                                    <label class="admin-shipping-settings__method-label">
                                         <input type="checkbox" name="free[<?= $idx ?>][methods][]" value="<?= $mk ?>"
                                             <?= (in_array('all', $fm) || in_array($mk, $fm)) ? 'checked' : '' ?>>
                                         <?= $mv ?>
                                     </label>
                                 <?php endforeach; ?>
                             </td>
-                            <td class="rbt-u-eda68451">
+                            <td class="admin-shipping-settings__unit-cell">
                                 <input type="hidden" name="free[<?= $idx ?>][active]" value="0">
                                 <input type="checkbox" name="free[<?= $idx ?>][active]" value="1" <?= $fr['is_active'] ? 'checked' : '' ?>>
                             </td>
                             <td>
-                                <button class="rbt-u-22392363" type="button" onclick="this.closest('tr').remove()"
+                                <button class="admin-shipping-settings__remove-action" type="button" onclick="this.closest('tr').remove()"
                                    >✕</button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
-            <button class="rbt-u-10308ab5" type="button" onclick="addFreeRule()"
+            <button class="admin-shipping-settings__add-action" type="button" onclick="addFreeRule()"
                >
                 + افزودن قانون
             </button>
@@ -449,13 +449,13 @@ ob_start();
         <!-- ═══ ۲) حالت پلکانی ═══ -->
         <div class="ship-set-group">
             <h3>🪜 حالت پلکانی (بر اساس مبلغ فاکتور)</h3>
-            <label class="rbt-u-36415544">
+            <label class="admin-shipping-settings__section-label">
                 <input type="hidden" name="val[ship_mode_tier_enabled]" value="0">
                 <input type="checkbox" name="val[ship_mode_tier_enabled]" value="1"
                     <?= ($current['ship_mode_tier_enabled'] ?? '0') === '1' ? 'checked' : '' ?>>
                 فعال
             </label>
-            <p class="rbt-u-fdb6430">
+            <p class="admin-shipping-settings__note">
                 بازه‌ها بر اساس مبلغ کالا پس از تخفیف. اگر «تا مبلغ» خالی باشد = بی‌نهایت (پلکان آخر).
                 اولویت: پلکانی → ضریب → وزنی.
             </p>
@@ -465,7 +465,7 @@ ob_start();
                         <th>از مبلغ (تومان)</th>
                         <th>تا مبلغ (تومان)</th>
                         <th>هزینه پست (تومان)</th>
-                        <th class="rbt-u-4a69240a"></th>
+                        <th class="admin-shipping-settings__column--actions"></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -485,16 +485,16 @@ ob_start();
                         $tIdx = $tierIdx++;
                     ?>
                         <tr>
-                            <td><input class="rbt-u-2618e2ed" type="number" name="tier[<?= $tIdx ?>][min]" value="<?= (int)$t['min_amount'] ?>" min="0"></td>
-                            <td><input class="rbt-u-2618e2ed" type="number" name="tier[<?= $tIdx ?>][max]" value="<?= $t['max_amount'] !== null ? (int)$t['max_amount'] : '' ?>" min="0" placeholder="بی‌نهایت"></td>
-                            <td><input class="rbt-u-2618e2ed" type="number" name="tier[<?= $tIdx ?>][fee]" value="<?= (int)$t['fee'] ?>" min="0"></td>
-                            <td><button class="rbt-u-22392363" type="button" onclick="this.closest('tr').remove()"
+                            <td><input class="admin-shipping-settings__field-control" type="number" name="tier[<?= $tIdx ?>][min]" value="<?= (int)$t['min_amount'] ?>" min="0"></td>
+                            <td><input class="admin-shipping-settings__field-control" type="number" name="tier[<?= $tIdx ?>][max]" value="<?= $t['max_amount'] !== null ? (int)$t['max_amount'] : '' ?>" min="0" placeholder="بی‌نهایت"></td>
+                            <td><input class="admin-shipping-settings__field-control" type="number" name="tier[<?= $tIdx ?>][fee]" value="<?= (int)$t['fee'] ?>" min="0"></td>
+                            <td><button class="admin-shipping-settings__remove-action" type="button" onclick="this.closest('tr').remove()"
                                    >✕</button></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
-            <button class="rbt-u-10308ab5" type="button" onclick="addTierRow()"
+            <button class="admin-shipping-settings__add-action" type="button" onclick="addTierRow()"
                >
                 + افزودن پلکان
             </button>
@@ -503,13 +503,13 @@ ob_start();
         <!-- ═══ ۳) حالت ضریب ═══ -->
         <div class="ship-set-group">
             <h3>📐 حالت ضریب (پایه + پله‌ای بر مبلغ)</h3>
-            <label class="rbt-u-36415544">
+            <label class="admin-shipping-settings__section-label">
                 <input type="hidden" name="val[ship_mode_factor_enabled]" value="0">
                 <input type="checkbox" name="val[ship_mode_factor_enabled]" value="1"
                     <?= ($current['ship_mode_factor_enabled'] ?? '0') === '1' ? 'checked' : '' ?>>
                 فعال
             </label>
-            <p class="rbt-u-fdb6430">
+            <p class="admin-shipping-settings__note">
                 فرمول: <code>fee = base + floor((amount - threshold) / step) × increment</code>
             </p>
             <div class="ship-set-grid">
@@ -535,7 +535,7 @@ ob_start();
         <!-- ═══ ۴) حالت وزنی ═══ -->
         <div class="ship-set-group">
             <h3>⚖️ حالت وزنی (پیش‌فرض فعلی)</h3>
-            <label class="rbt-u-d4682860">
+            <label class="admin-shipping-settings__helper-label">
                 <input type="hidden" name="val[ship_mode_weight_enabled]" value="0">
                 <input type="checkbox" name="val[ship_mode_weight_enabled]" value="1"
                     <?= ($current['ship_mode_weight_enabled'] ?? '1') === '1' ? 'checked' : '' ?>>
@@ -546,7 +546,7 @@ ob_start();
         <!-- ═══ منطقه‌بندی استان‌ها ═══ -->
         <div class="ship-set-group">
             <h3>🗺 منطقه‌بندی استان‌ها (Zone)</h3>
-            <p class="rbt-u-fdb6430">
+            <p class="admin-shipping-settings__note">
                 نزدیک = مرزهای مجاور مبدأ / دور = همان منطقه / خیلی دور = سایر استان‌ها.
                 نرخ هر کیلوی پست/تیپاکس/باربری بر اساس این zone محاسبه می‌شود (فقط در حالت وزنی).
             </p>
@@ -577,15 +577,15 @@ ob_start();
         <!-- ═══ تعطیلات ═══ -->
         <div class="ship-set-group">
             <h3>🗓 تعطیلات رسمی</h3>
-            <p class="rbt-u-98b5431a">
+            <p class="admin-shipping-settings__footer-note">
                 هر خط یک تاریخ <b>شمسی</b> سپس عنوان — مثال: <code>1405/01/01 نوروز</code>
             </p>
-            <textarea class="rbt-u-530baf27" name="holidays" rows="5" dir="rtl"
+            <textarea class="admin-shipping-settings__holiday-textarea" name="holidays" rows="5" dir="rtl"
                
                 placeholder="1405/01/01 نوروز"><?= $h($holidaysText) ?></textarea>
         </div>
 
-        <button type="submit"class="btn btn-orange rbt-u-5e53ed06">💾 ذخیره همه تنظیمات</button>
+        <button type="submit" class="btn btn-orange admin-shipping-settings__save-action">💾 ذخیره همه تنظیمات</button>
     </form>
 </div>
 
@@ -598,19 +598,19 @@ ob_start();
         const tr = document.createElement('tr');
         const idx = freeCounter++;
         tr.innerHTML = `
-        <td><select name="free[${idx}][type]"class="free-type-select rbt-u-2618e2ed"><option value="amount">مبلغ</option><option value="unit">واحد</option></select></td>
-        <td><input class="rbt-u-2618e2ed" type="number" name="free[${idx}][threshold]" min="0"></td>
-        <td><select name="free[${idx}][unit]"class="free-unit-select rbt-u-2618e2ed" disabled><option value="جین">جین</option><option value="بسته">بسته</option><option value="جفتی">جفتی</option></select></td>
+        <td><select name="free[${idx}][type]" class="free-type-select admin-shipping-settings__field-control"><option value="amount">مبلغ</option><option value="unit">واحد</option></select></td>
+        <td><input class="admin-shipping-settings__field-control" type="number" name="free[${idx}][threshold]" min="0"></td>
+        <td><select name="free[${idx}][unit]" class="free-unit-select admin-shipping-settings__field-control" disabled><option value="جین">جین</option><option value="بسته">بسته</option><option value="جفتی">جفتی</option></select></td>
         <td>
             <?php foreach (['all' => 'همه', 'post' => 'پست', 'tipax' => 'تیپاکس', 'barbari' => 'باربری', 'peyk' => 'پیک', 'in_person' => 'حضوری'] as $mk => $mv): ?>
-            <label class="rbt-u-6d09dc02"><input type="checkbox" name="free[${idx}][methods][]" value="<?= $mk ?>"> <?= $mv ?></label>
+            <label class="admin-shipping-settings__method-label"><input type="checkbox" name="free[${idx}][methods][]" value="<?= $mk ?>"> <?= $mv ?></label>
             <?php endforeach; ?>
         </td>
-        <td class="rbt-u-eda68451">
+        <td class="admin-shipping-settings__unit-cell">
             <input type="hidden" name="free[${idx}][active]" value="0">
             <input type="checkbox" name="free[${idx}][active]" value="1" checked>
         </td>
-        <td><button class="rbt-u-22392363" type="button" onclick="this.closest('tr').remove()">✕</button></td>
+        <td><button class="admin-shipping-settings__remove-action" type="button" onclick="this.closest('tr').remove()">✕</button></td>
     `;
         tbody.appendChild(tr);
     }
@@ -620,10 +620,10 @@ ob_start();
         const tr = document.createElement('tr');
         const idx = tierCounter++;
         tr.innerHTML = `
-        <td><input class="rbt-u-2618e2ed" type="number" name="tier[${idx}][min]" min="0"></td>
-        <td><input class="rbt-u-2618e2ed" type="number" name="tier[${idx}][max]" min="0" placeholder="بی‌نهایت"></td>
-        <td><input class="rbt-u-2618e2ed" type="number" name="tier[${idx}][fee]" min="0"></td>
-        <td><button class="rbt-u-22392363" type="button" onclick="this.closest('tr').remove()">✕</button></td>
+        <td><input class="admin-shipping-settings__field-control" type="number" name="tier[${idx}][min]" min="0"></td>
+        <td><input class="admin-shipping-settings__field-control" type="number" name="tier[${idx}][max]" min="0" placeholder="بی‌نهایت"></td>
+        <td><input class="admin-shipping-settings__field-control" type="number" name="tier[${idx}][fee]" min="0"></td>
+        <td><button class="admin-shipping-settings__remove-action" type="button" onclick="this.closest('tr').remove()">✕</button></td>
     `;
         tbody.appendChild(tr);
     }
@@ -655,5 +655,6 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
-$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-shipping-settings.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-shipping-settings.css') . '">';
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-shipping-settings.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-shipping-settings.css') . '">'
+    . '<link rel="stylesheet" href="/assets/css/admin-shipping-components.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-shipping-components.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
