@@ -26,9 +26,11 @@ $rbtCount = static function (string $sql, int $fallback = 0): int {
 
 $rbtPageViews = $rbtCount("SELECT COALESCE(SUM(page_views), 0) FROM site_analytics_daily");
 $rbtProductCount = $rbtCount("SELECT COUNT(*) FROM products WHERE is_active = 1 AND status = 'active'");
-$rbtCustomerCount = 200 + $rbtCount("SELECT COUNT(*) FROM users WHERE role = 'customer' AND is_active = 1 AND is_guest = 0");
+$rbtCustomerCount = $rbtCount("SELECT COUNT(*) FROM users WHERE role = 'customer' AND is_active = 1 AND is_guest = 0");
 
-$pageTitle = 'درباره ما | جوراب رابطی';
+$pageTitle = 'تولیدی جوراب رابطی | معرفی تولیدکننده و فروش عمده';
+$pageDescription = 'با رابطی، تولیدکننده جوراب، آشنا شوید؛ معرفی فعالیت تولیدی، عرضه مستقیم محصولات و شرایط همکاری و خرید عمده برای فروشگاه‌ها و کسب‌وکارها.';
+$pageCanonical = site_url('/about');
 
 ob_start();
 ?>
@@ -39,8 +41,8 @@ ob_start();
     <header class="rbt-page-heading" data-scroll-reveal>
         <div class="rbt-page-heading-copy">
             <span class="rbt-page-heading-label">RABETI / ABOUT</span>
-            <h1>درباره ما</h1>
-            <p>از خط تولید، مستقیم به فروشگاه شما؛ خرید عمده با قیمت شفاف، موجودی واقعی و همراهی مطمئن.</p>
+            <h1>درباره تولیدی جوراب رابطی</h1>
+            <p>رابطی تولیدکننده جوراب است و محصولات تولیدی خود را به‌صورت مستقیم و عمده در اختیار فروشگاه‌ها و همکاران قرار می‌دهد.</p>
         </div>
         <span class="rbt-page-heading-mark" aria-hidden="true">R</span>
     </header>
@@ -52,9 +54,8 @@ ob_start();
             <span class="rbt-kicker">OUR STORY</span>
             <h2>خرید عمده، مثل خرید از یک دوست مطمئن.</h2>
             <p>
-                ما باور داریم خرید عمده باید ساده و مطمئن باشد:
-                قیمت شفاف، جنس درست، ارسال سریع و کسی که اگر مشکلی پیش آمد،
-                پشت تلفن هست.
+                رابطی در حوزه تولید جوراب فعالیت می‌کند و محصولات خود را برای عرضه عمده به فروشگاه‌ها و همکاران ارائه می‌دهد.
+                هدف ما ایجاد مسیر مستقیم میان تولید و بازار، ارائه اطلاعات روشن درباره محصولات و ساده‌کردن فرایند سفارش عمده است.
             </p>
         </div>
 
@@ -82,8 +83,8 @@ ob_start();
             <div class="rbt-stat-label">محصول فعال فروشگاه</div>
         </article>
         <article class="rbt-stat" data-scroll-reveal>
-            <div class="rbt-stat-num" data-rbt-counter="<?= (int) $rbtCustomerCount ?>" data-rbt-suffix="+">۰</div>
-            <div class="rbt-stat-label">مشتریان و همراهان رابطی</div>
+            <div class="rbt-stat-num" data-rbt-counter="<?= (int) $rbtCustomerCount ?>">۰</div>
+            <div class="rbt-stat-label">مشتریان ثبت‌نام‌شده</div>
         </article>
     </section>
 
