@@ -132,6 +132,14 @@
   --rbt-admin-color-danger: #ad5148;
   --rbt-admin-color-danger-soft: #f8ece9;
   --rbt-admin-color-disabled: #ccc;
+  --rbt-admin-shipping-order-row-bg: #fff8e8;
+  --rbt-admin-shipping-order-row-border: #f1dfb8;
+  --rbt-admin-shipping-customer-ink: #805b20;
+  --rbt-admin-shipping-total-ink: #10b981;
+  --rbt-admin-shipping-remove-bg: #fee2e2;
+  --rbt-admin-shipping-remove-ink: #b91c1c;
+  --rbt-admin-shipping-add-bg: #e0f2fe;
+  --rbt-admin-shipping-add-ink: #0369a1;
   --rbt-admin-finance-label: #666;
   --rbt-admin-color-info: #54788a;
   --rbt-admin-color-info-soft: #eaf1f3;
