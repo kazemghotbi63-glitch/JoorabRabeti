@@ -1,6 +1,6 @@
 /* Header account and logout refinements. */
 .r6-header-account {
-  display: inline-flex !important;
+  display: inline-flex;
   align-items: center;
   gap: 9px;
   white-space: nowrap;
