@@ -70,18 +70,7 @@ if (str_contains($productRouteSlug, '%')) {
     }
 }
 
-$makeProductRouteSlug = static function ($value): string {
-    $value = trim((string)$value);
-    if ($value === '') {
-        return '';
-    }
-    if (!preg_match('/^جوراب(?:\\s|$)/u', $value)) {
-        $value = 'جوراب ' . $value;
-    }
-    $value = preg_replace('/\\s+/u', '-', $value) ?? $value;
-    $value = preg_replace('/-+/u', '-', $value) ?? $value;
-    return mb_strtolower(trim($value, '-'), 'UTF-8');
-};
+$makeProductRouteSlug = static fn($value): string => rabeti_product_slug_from_name((string)$value);
 $smartCartReferrerPath = parse_url((string)($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_PATH);
 $fromSmartCart = (isset($_GET['from']) && is_scalar($_GET['from']) && (string)$_GET['from'] === 'smart-cart')
     || $smartCartReferrerPath === '/smart-cart';
@@ -117,6 +106,7 @@ if (preg_match('/(?:^|-)کد-([a-z0-9][a-z0-9_-]*)$/iu', $productRouteSlug, $rou
     $codeStmt = db()->prepare($productSelectSql . "
         WHERE UPPER(p.code) = UPPER(?)
           AND p.is_active = 1
+          AND p.status = 'active'
         LIMIT 1
     ");
     $codeStmt->execute([$routeCode]);
@@ -138,6 +128,7 @@ if (!$product && $productRouteSlug !== '') {
             )
         ) = LOWER(?)
           AND p.is_active = 1
+          AND p.status = 'active'
         LIMIT 1
     ";
 
@@ -152,6 +143,7 @@ if (!$product && $productRouteSlug !== '') {
     $legacyStmt = db()->prepare($productSelectSql . "
         WHERE p.slug = ?
           AND p.is_active = 1
+          AND p.status = 'active'
         LIMIT 1
     ");
     $legacyStmt->execute([$productRouteSlug]);
@@ -160,8 +152,12 @@ if (!$product && $productRouteSlug !== '') {
 }
 
 if ($product) {
-    $canonicalProductSlug = $makeProductRouteSlug($product['generated_name'] ?? '');
-    $canonicalProductPath = '/product/' . rawurlencode($canonicalProductSlug) . '/';
+    $productRouteSource = trim((string)($product['generated_name'] ?? ''));
+    if ($productRouteSource === '') {
+        $productRouteSource = trim((string)($product['name'] ?? ''));
+    }
+    $canonicalProductSlug = $makeProductRouteSlug($productRouteSource);
+    $canonicalProductPath = rabeti_product_path_from_name($productRouteSource);
     $requestedProductPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
     $hasCanonicalTrailingSlash = str_ends_with($requestedProductPath, '/');
 
@@ -324,14 +320,23 @@ if ($productDisplayName !== '' && !preg_match('/^جوراب(?:\s|$)/u', $product
     $productDisplayName = 'جوراب ' . $productDisplayName;
 }
 
-$pageTitle       = $productDisplayName . ' | رابطی';
-$productRouteName = $makeProductRouteSlug($product['generated_name'] ?? '');
-$canonicalPath   = '/product/' . rawurlencode($productRouteName) . '/';
-$pageDescription = mb_substr(trim((string)($product['description'] ?? '')), 0, 155);
+$pageTitle = trim((string)($product['meta_title'] ?? ''));
+if ($pageTitle === '') {
+    $pageTitle = $productDisplayName . ' | رابطی';
+}
+$productRouteName = $makeProductRouteSlug($productRouteSource);
+$canonicalPath = rabeti_product_path_from_name($productRouteSource);
+$pageDescription = trim((string)($product['meta_description'] ?? ''));
+if ($pageDescription === '') {
+    $descriptionSource = trim(preg_replace('/\\s+/u', ' ', strip_tags((string)($product['description'] ?? ''))) ?? '');
+    $pageDescription = $descriptionSource !== ''
+        ? mb_substr($descriptionSource, 0, 155, 'UTF-8')
+        : 'مشاهده مشخصات، قیمت و شرایط سفارش ' . $productDisplayName . ' از تولیدکننده جوراب رابطی.';
+}
 
 /* ═══════════════ JSON-LD ═══════════════ */
 
-$productUrl = SITE_URL . '/product/' . rawurlencode($productRouteName) . '/';
+$productUrl = site_url($canonicalPath);
 
 $pageCanonical = $productUrl;
 if (!empty($productImages[0]['image_path'])) {
@@ -367,16 +372,11 @@ $visibleSpecs = array_values(array_filter(
 ));
 
 
-$irrPrices = [];
-if ($basePrice > 0) {
-    $irrPrices[] = $basePrice * 10;
-}
-foreach ($pricingRows as $row) {
-    if ($row['unit_price'] > 0) {
-        $irrPrices[] = $row['unit_price'] * 10;
-    }
-}
-$irrPrices = array_values(array_unique(array_filter($irrPrices, static fn($price) => $price > 0)));
+// Keep structured data independent from a logged-in customer's private discount group.
+$publicSchemaPricing = $userGroup === 'regular'
+    ? $userPricing
+    : PricingService::calculate(db(), $productId, $moq, 'regular');
+$schemaUnitPrice = (int)($publicSchemaPricing['unit_price'] ?? $basePrice);
 
 $productLd = [
     '@context' => 'https://schema.org',
@@ -384,9 +384,13 @@ $productLd = [
     'name'     => $productDisplayName,
     'sku'      => (string)($product['code'] ?? ''),
     'url'      => $productUrl,
-    'brand'    => ['@type' => 'Brand', 'name' => 'رابطی'],
     'category' => $product['cat_name'],
 ];
+
+$productBrandName = trim((string)($product['brand'] ?? ''));
+if ($productBrandName !== '') {
+    $productLd['brand'] = ['@type' => 'Brand', 'name' => $productBrandName];
+}
 
 if ($pageDescription !== '') {
     $productLd['description'] = $pageDescription;
@@ -402,22 +406,16 @@ if ($ldImages) {
     $productLd['image'] = $ldImages;
 }
 
-if ($irrPrices) {
+if ($schemaUnitPrice > 0) {
     $productLd['offers'] = [
-        '@type'            => count($irrPrices) > 1 ? 'AggregateOffer' : 'Offer',
+        '@type'            => 'Offer',
+        'price'            => $schemaUnitPrice * 10,
         'priceCurrency'    => 'IRR',
         'availability'     => $inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         'url'              => $productUrl,
         'eligibleQuantity' => ['@type' => 'QuantitativeValue', 'minValue' => $moq],
         'seller'           => ['@type' => 'Organization', 'name' => 'رابطی'],
     ];
-    if (count($irrPrices) > 1) {
-        $productLd['offers']['lowPrice']   = min($irrPrices);
-        $productLd['offers']['highPrice']  = max($irrPrices);
-        $productLd['offers']['offerCount'] = count($irrPrices);
-    } else {
-        $productLd['offers']['price'] = $irrPrices[0];
-    }
 }
 
 $crumbs = [
@@ -525,7 +523,7 @@ try {
 $renderRecommendation = static function (array $item, bool $showLabels) use ($h, $moneyFa, $numFa, $makeProductRouteSlug, $userGroup, $recDb): void {
     $name = trim((string)$item['generated_name']);
     if (!preg_match('/^جوراب(?:\s|$)/u', $name)) $name = 'جوراب ' . $name;
-    $href = '/product/' . rawurlencode($makeProductRouteSlug($item['generated_name'])) . '/';
+    $href = rabeti_product_path_from_name($item['generated_name']);
     $price = 0;
     try {
         $quote = PricingService::calculate($recDb, (int)$item['id'], max(1, (int)$item['base_moq']), $userGroup);
