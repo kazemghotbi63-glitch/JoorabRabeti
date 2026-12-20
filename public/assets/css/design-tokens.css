@@ -3,7 +3,7 @@
  * so existing page modules can migrate incrementally without visual regressions.
  */
 :root {
-  /* Brand */
+/* Brand */
   --rbt-color-brand: #6b4a2f;
   --rbt-color-brand-strong: #4a2c1a;
   --rbt-color-brand-soft: #f0e6d8;
@@ -63,11 +63,10 @@
   --rbt-space-6: 24px;
   --rbt-space-8: 32px;
   --rbt-space-10: 40px;
-}
 
 /* Shared legacy aliases: migrate consumers without changing their selectors. */
-:root {
-  --brand: var(--rbt-color-brand);
+
+--brand: var(--rbt-color-brand);
   --brand-dark: var(--rbt-color-brand-strong);
   --brand-light: var(--rbt-color-brand-soft);
   --brand-xlight: var(--rbt-color-brand-subtle);
@@ -103,13 +102,12 @@
   --radius-md: var(--rbt-radius-md);
   --radius-lg: var(--rbt-radius-lg);
   --radius-xl: var(--rbt-radius-xl);
-}
 
 /* Canonical administration palette and component tokens.
  * Keep the existing --admin-* names as compatibility aliases in admin.css.
  */
-:root {
-  --rbt-admin-color-page: #f7f3ed;
+
+--rbt-admin-color-page: #f7f3ed;
   --rbt-admin-color-surface: #fffdfa;
   --rbt-admin-color-surface-soft: #f5efe6;
 
@@ -144,11 +142,10 @@
   --rbt-admin-shadow-sm: 0 2px 12px rgba(77, 52, 31, .045);
   --rbt-admin-shadow-md: 0 10px 32px rgba(77, 52, 31, .085);
   --rbt-admin-transition: 180ms ease;
-}
 
 /* Login page palette — separate from the signed-in admin shell. */
-:root {
-  --rbt-admin-login-color-page: #f6f2ea;
+
+--rbt-admin-login-color-page: #f6f2ea;
   --rbt-admin-login-color-surface: #ffffff;
   --rbt-admin-login-color-border: #e8e2d9;
   --rbt-admin-login-color-primary: #1e5262;
@@ -170,12 +167,10 @@
   --rbt-admin-login-shadow-mark: rgba(30, 82, 98, .20);
   --rbt-admin-login-focus-ring: rgba(109, 155, 168, .10);
   --rbt-admin-login-glow: rgba(53, 104, 118, .10);
-}
-
 
 /* Storefront component palettes and page-specific scale aliases. */
-:root {
-  --rbt-color-home-cream: #f7f7f3;
+
+--rbt-color-home-cream: #f7f7f3;
   --rbt-color-home-muted: #8b7355;
   --rbt-color-home-border: rgba(107, 74, 47, 0.1);
   --rbt-color-home-hero-surface: #f7f3eb;
@@ -210,5 +205,102 @@
   --rbt-color-product-discount-border: #e6d2a2;
   --rbt-color-product-discount-text: #8a6324;
   --rbt-color-product-quote: #936b08;
-}
 
+/* Legacy core palette values with distinct visual meaning. */
+  --rbt-color-r5-border: rgba(107, 74, 47, 0.12);
+  --rbt-color-neutral-soft: #f7f7f7;
+  --rbt-color-success-strong: #147a45;
+  --rbt-color-warning-strong: #a16207;
+  --rbt-color-invoice-border: #e6dcc9;
+  --rbt-color-invoice-warning: #b45309;
+  --rbt-color-invoice-warning-soft: #fffbeb;
+  --rbt-color-invoice-success: #15803d;
+  --rbt-color-invoice-success-soft: #edf9f1;
+  --rbt-color-invoice-danger: #b91c1c;
+  --rbt-color-invoice-creditor: #1d4ed8;
+  --rbt-color-invoice-creditor-soft: #eff6ff;
+  --rbt-radius-invoice: 16px;
+  --rbt-shadow-invoice: 0 10px 30px rgba(74, 44, 26, 0.08);
+  --rbt-color-r6-cream-soft: #f4ecdd;
+  --rbt-color-r6-gold-light: #c9a85a;
+  --rbt-color-r6-gold-soft: rgba(168, 132, 29, 0.08);
+  --rbt-color-r6-ink: #1c1814;
+  --rbt-color-r6-ink-soft: #8a7f6e;
+  --rbt-layout-r6-drawer-width: 360px;
+
+  /* Compatibility aliases retained for core.css and core.min.css consumers. */
+  --cream: var(--rbt-color-home-cream);
+  --footer-bg: var(--rbt-color-brand-strong);
+  --r5-brand: var(--rbt-color-brand);
+  --r5-dark: var(--rbt-color-brand-strong);
+  --r5-soft: var(--rbt-color-brand-subtle);
+  --r5-line: var(--rbt-color-r5-border);
+  --r5-text: var(--rbt-color-text);
+  --r5-mut: var(--rbt-color-text-muted);
+  --r5-orange: var(--rbt-color-action);
+  --r5-orange-d: var(--rbt-color-action-hover);
+  --r6-deep: var(--rbt-color-brand-strong);
+  --r6-cream: var(--rbt-color-brand-subtle);
+  --r6-white: var(--rbt-color-surface);
+  --r6-footer: var(--rbt-color-brand-strong);
+  --r6-cta: var(--rbt-color-action);
+  --r6-cta-d: var(--rbt-color-action-hover);
+  --r6-ok: var(--rbt-color-success);
+  --muted: var(--rbt-color-text-muted);
+  --soft: var(--rbt-color-neutral-soft);
+  --accent: var(--rbt-color-brand-strong);
+  --success: var(--rbt-color-success-strong);
+  --warning: var(--rbt-color-warning-strong);
+  --invoice-bg: var(--rbt-color-brand-subtle);
+  --invoice-card: var(--rbt-color-surface);
+  --invoice-border: var(--rbt-color-invoice-border);
+  --invoice-text: var(--rbt-color-text);
+  --invoice-muted: var(--rbt-color-text-muted);
+  --invoice-dark: var(--rbt-color-brand-strong);
+  --invoice-primary: var(--rbt-color-brand);
+  --invoice-primary-dark: var(--rbt-color-brand-strong);
+  --invoice-primary-soft: var(--rbt-color-brand-soft);
+  --invoice-warning: var(--rbt-color-invoice-warning);
+  --invoice-warning-soft: var(--rbt-color-invoice-warning-soft);
+  --invoice-success: var(--rbt-color-invoice-success);
+  --invoice-success-soft: var(--rbt-color-invoice-success-soft);
+  --invoice-danger: var(--rbt-color-invoice-danger);
+  --invoice-danger-soft: var(--rbt-color-danger-soft);
+  --invoice-creditor: var(--rbt-color-invoice-creditor);
+  --invoice-creditor-soft: var(--rbt-color-invoice-creditor-soft);
+  --invoice-radius: var(--rbt-radius-invoice);
+  --invoice-shadow: var(--rbt-shadow-invoice);
+  --r6-cream-soft: var(--rbt-color-r6-cream-soft);
+  --r6-gold-light: var(--rbt-color-r6-gold-light);
+  --r6-gold-soft: var(--rbt-color-r6-gold-soft);
+  --r6-ink: var(--rbt-color-r6-ink);
+  --r6-ink-soft: var(--rbt-color-r6-ink-soft);
+  --r6-drawer-w: var(--rbt-layout-r6-drawer-width);
+  --r6-ease: var(--rbt-ease-standard);
+  --teal-900: var(--rbt-color-brand-strong);
+  --teal-800: var(--rbt-color-brand-strong);
+  --teal-700: var(--rbt-color-brand);
+  --teal-600: var(--rbt-color-brand);
+  --teal-500: var(--rbt-color-gold-strong);
+  --teal-400: var(--rbt-color-gold);
+  --teal-100: var(--rbt-color-brand-soft);
+  --teal-50: var(--rbt-color-page-alt);
+  --action: var(--rbt-color-brand);
+  --action-dark: var(--rbt-color-brand-strong);
+  --action-light: var(--rbt-color-brand-soft);
+  --orange: var(--rbt-color-action);
+  --orange-dark: var(--rbt-color-action-hover);
+  --orange-light: var(--rbt-color-action-soft);
+  --on-orange: var(--rbt-color-on-dark);
+  --ink: var(--rbt-color-text);
+  --muted-text: var(--rbt-color-text-muted);
+  --card-border: var(--rbt-color-border);
+  --header-line: var(--rbt-color-border);
+  --danger: var(--rbt-color-danger);
+  --r6-brand: var(--rbt-color-brand);
+  --r6-dark: var(--rbt-color-brand-strong);
+  --r6-text: var(--rbt-color-text);
+  --r6-mut: var(--rbt-color-text-muted);
+  --r6-line: var(--rbt-color-border);
+  --r6-gold: var(--rbt-color-gold);
+}
