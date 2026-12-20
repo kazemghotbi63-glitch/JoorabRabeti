@@ -55,7 +55,7 @@
         el.classList.remove("is-empty");
         el.classList.add("has-count");
       } else {
-        el.classList.remove("is-visible");
+        el.classList.add("is-empty");
         el.classList.remove("has-count");
       }
     });
