@@ -299,9 +299,4 @@ textarea {
   }
 }
 /* Refine search input focus appearance */
-.r6-header-search input[type="search"]:focus-visible {
-  outline: none !important;
-  outline-offset: 0 !important;
-  box-shadow: none !important;
-  border-color: var(--rabeti-focus);
-}
+
