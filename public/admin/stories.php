@@ -472,7 +472,7 @@ ob_start();
                         <input type="number" name="sort_order" min="0" value="0">
                     </div>
                 </div>
-                <div class="form-field" style="max-width:220px">
+                <divclass="form-field rbt-u-3f536d76">
                     <label>نوع مدیا</label>
                     <select name="media_type">
                         <option value="image">تصویر</option>
