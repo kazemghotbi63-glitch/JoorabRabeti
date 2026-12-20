@@ -15,7 +15,7 @@ $checks = [
         !str_contains($css, 'bottom: 65px;') &&
         !str_contains($css, 'width: min(300px, calc(100vw - 32px));'),
     'redundant mobile drawer user-box padding is removed' =>
-        !str_contains($css, '.r6-drawer .drawer-user-box {\n    padding: 8px;'),
+        preg_match('/\\.r6-drawer \\.drawer-user-box\\s*\\{\\s*padding:\\s*8px;/', $css) === 0,
     'mobile drawer link retains its intentional minimum height' =>
         preg_match('/@media \\(max-width: 760px\\)\\s*\\{[\\s\\S]*?\\.r6-drawer \\.r6-drawer-link\\s*\\{\\s*min-height: 39px;\\s*\\}/', $css) === 1,
     'canonical drawer base still owns viewport placement and size' =>
