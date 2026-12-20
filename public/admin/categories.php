@@ -350,7 +350,7 @@ ob_start();
         <div class="cat-section-body">
 
             <?php if (empty($rootCategories)): ?>
-                <div style="text-align:center;padding:30px 20px;color:var(--admin-text-muted);font-size:.88rem;">
+                <div class="cat-empty-state">
                     هنوز هیچ دستهٔ اصلی ثبت نشده است.<br>
                     از فرم زیر اولین دستهٔ اصلی (مثلاً «مردانه»، «زنانه»، «بچگانه») را اضافه کنید.
                 </div>
@@ -414,36 +414,36 @@ ob_start();
                                         ✏️ ویرایش
                                     </button>
 
-                                    <form method="post" style="display:inline; margin:0;">
+                                    <form class="cat-inline-form" method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="move">
                                         <input type="hidden" name="id" value="<?= $rootId ?>">
                                         <input type="hidden" name="dir" value="up">
-                                        <button type="submit" title="بالا" class="btn" style="padding:0;width:28px;height:28px;font-size:.7rem;">▲</button>
+                                        <button type="submit" title="بالا" class="btn cat-sort-button">▲</button>
                                     </form>
 
-                                    <form method="post" style="display:inline; margin:0;">
+                                    <form class="cat-inline-form" method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="move">
                                         <input type="hidden" name="id" value="<?= $rootId ?>">
                                         <input type="hidden" name="dir" value="down">
-                                        <button type="submit" title="پایین" class="btn" style="padding:0;width:28px;height:28px;font-size:.7rem;">▼</button>
+                                        <button type="submit" title="پایین" class="btn cat-sort-button">▼</button>
                                     </form>
 
-                                    <form method="post" style="display:inline; margin:0;">
+                                    <form class="cat-inline-form" method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="toggle">
                                         <input type="hidden" name="id" value="<?= $rootId ?>">
-                                        <button class="btn" style="padding:0 8px;height:28px;font-size:.7rem;">
+                                        <button class="btn cat-toggle-button">
                                             <?= $isActive ? 'غیرفعال' : 'فعال' ?>
                                         </button>
                                     </form>
 
-                                    <form method="post" style="display:inline; margin:0;" onsubmit="return confirm('حذف «<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>»؟');">
+                                    <form class="cat-inline-form" method="post" onsubmit="return confirm('حذف «<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>»؟');">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="delete">
                                         <input type="hidden" name="id" value="<?= $rootId ?>">
-                                        <button class="btn" style="padding:0;width:28px;height:28px;font-size:.75rem;background:var(--admin-danger-soft);color:var(--admin-danger);">🗑</button>
+                                        <button class="btn cat-delete-button">🗑</button>
                                     </form>
                                 </div>
                             </div>
@@ -456,8 +456,8 @@ ob_start();
             <?php endif; ?>
 
             <!-- فرم افزودن دستهٔ اصلی (بدون فیلد والد) -->
-            <div style="margin-top:22px;padding:16px 18px;background:var(--admin-surface-soft);border:1px solid var(--admin-border);border-radius:var(--admin-radius-md);">
-                <h3 style="font-size:.85rem;color:var(--admin-primary-dark);margin:0 0 12px;font-weight:700;">
+            <div class="cat-import-panel">
+                <h3 class="cat-panel-title">
                     ➕ افزودن دستهٔ اصلی جدید
                 </h3>
 
@@ -474,20 +474,20 @@ ob_start();
 
                     <div>
                         <label class="pf-field-label">ایموجی</label>
-                        <input type="text" name="icon" placeholder="🧦" style="text-align:center;font-size:1.1rem;">
+                        <input class="cat-icon-input" type="text" name="icon" placeholder="🧦">
                     </div>
 
                     <div>
                         <label class="pf-field-label">عکس (اختیاری)</label>
-                        <input type="file" name="icon_img" accept="image/jpeg,image/png,image/webp" style="font-size:.72rem;">
+                        <input class="cat-file-input" type="file" name="icon_img" accept="image/jpeg,image/png,image/webp">
                     </div>
 
                     <div>
                         <label class="pf-field-label">ترتیب</label>
-                        <input type="number" name="sort_order" value="99" min="0" style="text-align:center;">
+                        <input class="cat-order-input" type="number" name="sort_order" value="99" min="0">
                     </div>
 
-                    <button type="submit" class="btn btn-orange cat-add-submit" style="padding:11px 22px;font-size:.82rem;height:40px;">
+                    <button type="submit" class="btn btn-orange cat-add-submit cat-submit-button">
                         + افزودن دسته
                     </button>
                 </form>
@@ -518,7 +518,7 @@ ob_start();
         <div class="cat-section-body">
 
             <?php if (empty($rootCategories)): ?>
-                <div style="text-align:center;padding:20px;color:var(--admin-text-muted);font-size:.85rem;">
+                <div class="cat-empty-state--compact">
                     ابتدا یک دستهٔ اصلی بسازید تا بتوانید زیرمجموعه اضافه کنید.
                 </div>
             <?php else: ?>
@@ -543,7 +543,7 @@ ob_start();
                         </div>
 
                         <?php if (empty($childRows)): ?>
-                            <div style="padding:10px 0 14px;font-size:.85rem;color:var(--admin-text-muted);">
+                            <div class="cat-help-text">
                                 هنوز زیرمجموعه‌ای برای این دسته ثبت نشده است.
                             </div>
                         <?php else: ?>
@@ -581,7 +581,7 @@ ob_start();
                                                 data-parent="<?= $rootId ?>"
                                                 title="ویرایش">✏️</button>
 
-                                            <form method="post" style="display:inline; margin:0;">
+                                            <form class="cat-inline-form" method="post">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="do" value="move">
                                                 <input type="hidden" name="id" value="<?= (int)$ch['id'] ?>">
@@ -589,7 +589,7 @@ ob_start();
                                                 <button type="submit" title="انتقال به بالا" class="btn">▲</button>
                                             </form>
 
-                                            <form method="post" style="display:inline; margin:0;">
+                                            <form class="cat-inline-form" method="post">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="do" value="move">
                                                 <input type="hidden" name="id" value="<?= (int)$ch['id'] ?>">
@@ -597,7 +597,7 @@ ob_start();
                                                 <button type="submit" title="انتقال به پایین" class="btn">▼</button>
                                             </form>
 
-                                            <form method="post" style="display:inline; margin:0;">
+                                            <form class="cat-inline-form" method="post">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="do" value="toggle">
                                                 <input type="hidden" name="id" value="<?= (int)$ch['id'] ?>">
@@ -606,7 +606,7 @@ ob_start();
                                                 </button>
                                             </form>
 
-                                            <form method="post" style="display:inline; margin:0;"
+                                            <form class="cat-inline-form" method="post"
                                                 onsubmit="return confirm('حذف «<?= htmlspecialchars($ch['name'], ENT_QUOTES, 'UTF-8') ?>»؟');">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="do" value="delete">
@@ -650,18 +650,18 @@ ob_start();
                 <input type="hidden" name="parent_id" id="addSubParentId" value="0">
 
                 <div class="cat-modal-field">
-                    <label>نام زیرمجموعه <span style="color:var(--admin-danger);">*</span></label>
+                    <label>نام زیرمجموعه <span class="cat-danger-text">*</span></label>
                     <input type="text" name="name" required placeholder="مثلاً: جوراب ساق‌بلند">
                 </div>
 
                 <div class="cat-modal-row">
                     <div class="cat-modal-field">
                         <label>ایموجی</label>
-                        <input type="text" name="icon" placeholder="🧦" style="text-align:center;font-size:1.1rem;">
+                        <input class="cat-icon-input" type="text" name="icon" placeholder="🧦">
                     </div>
                     <div class="cat-modal-field">
                         <label>ترتیب</label>
-                        <input type="number" name="sort_order" value="99" min="0" style="text-align:center;">
+                        <input class="cat-order-input" type="number" name="sort_order" value="99" min="0">
                     </div>
                 </div>
 
@@ -670,7 +670,7 @@ ob_start();
                     <div class="cat-modal-file">
                         <label class="cat-file-btn" for="addSubImg">انتخاب تصویر</label>
                         <input type="file" name="icon_img" id="addSubImg"
-                            accept="image/jpeg,image/png,image/webp" style="display:none;">
+                            accept="image/jpeg,image/png,image/webp" hidden>
                         <span class="cat-file-name" id="addSubImgName">تصویری انتخاب نشده</span>
                     </div>
                 </div>
@@ -712,7 +712,7 @@ ob_start();
                 <input type="hidden" name="id" id="edit_category_id">
 
                 <div class="cat-modal-field">
-                    <label>نام دسته‌بندی <span style="color:var(--admin-danger);">*</span></label>
+                    <label>نام دسته‌بندی <span class="cat-danger-text">*</span></label>
                     <input type="text" name="name" id="edit_category_name" required>
                 </div>
 
@@ -726,7 +726,7 @@ ob_start();
                             </option>
                         <?php endforeach; ?>
                     </select>
-                    <small style="display:block;font-size:.72rem;color:var(--admin-text-muted);margin-top:5px;">
+                    <small class="cat-field-hint">
                         اگر این دسته خودش «دستهٔ اصلی» است، این گزینه را روی «مستقل» بگذارید.
                     </small>
                 </div>
@@ -734,11 +734,11 @@ ob_start();
                 <div class="cat-modal-row">
                     <div class="cat-modal-field">
                         <label>ایموجی</label>
-                        <input type="text" name="icon" id="edit_category_icon" placeholder="🧦" style="text-align:center;font-size:1.1rem;">
+                        <input class="cat-icon-input" type="text" name="icon" id="edit_category_icon" placeholder="🧦">
                     </div>
                     <div class="cat-modal-field">
                         <label>ترتیب</label>
-                        <input type="number" name="sort_order" id="edit_category_sort" min="0" style="text-align:center;">
+                        <input class="cat-order-input" type="number" name="sort_order" id="edit_category_sort" min="0">
                     </div>
                 </div>
 
@@ -747,10 +747,10 @@ ob_start();
                     <div class="cat-modal-file">
                         <label class="cat-file-btn" for="edit_category_img">انتخاب تصویر</label>
                         <input type="file" name="icon_img" id="edit_category_img"
-                            accept="image/jpeg,image/png,image/webp" style="display:none;">
+                            accept="image/jpeg,image/png,image/webp" hidden>
                         <span class="cat-file-name" id="edit_category_img_name">تصویری انتخاب نشده</span>
                     </div>
-                    <small style="display:block;font-size:.72rem;color:var(--admin-text-muted);margin-top:5px;">
+                    <small class="cat-field-hint">
                         اگر تصویر جدید انتخاب کنید، جایگزین تصویر فعلی می‌شود.
                     </small>
                 </div>
@@ -823,12 +823,12 @@ ob_start();
                 } else {
                     list.innerHTML = kids.map(function(k) {
                         var thumb = k.image ?
-                            '<img src="' + k.image + '" alt="" style="width:24px;height:24px;object-fit:cover;border-radius:6px;border:1px solid var(--admin-border);">' :
+                            '<img class="cat-option-thumb" src="' + k.image + '" alt="">' :
                             '<span class="emoji">' + (k.icon || '🧦') + '</span>';
                         return '<div class="cat-modal-existing-item ' + (k.active ? '' : 'is-inactive') + '">' +
                             thumb +
-                            '<b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + k.name + '</b>' +
-                            '<span style="color:var(--admin-text-muted);font-size:.72rem;">' + k.count + ' محصول</span>' +
+                            '<b class="cat-option-name">' + k.name + '</b>' +
+                            '<span class="cat-muted-meta">' + k.count + ' محصول</span>' +
                             '</div>';
                     }).join('');
                 }
@@ -874,7 +874,7 @@ ob_start();
 
                 /* اگر والد = 0 یعنی این یک دستهٔ اصلی است → فیلد والد را مخفی کن */
                 var parentField = document.getElementById('edit_parent_field');
-                parentField.style.display = (parseInt(parent, 10) === 0) ? 'none' : 'block';
+                parentField.hidden = parseInt(parent, 10) === 0;
 
                 /* پاک کردن انتخاب فایل قبلی */
                 document.getElementById('edit_category_img_name').textContent = 'تصویری انتخاب نشده';
