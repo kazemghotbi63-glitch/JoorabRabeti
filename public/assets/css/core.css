@@ -3365,22 +3365,8 @@ body.drawer-open a.cart-fix {
   --r6-cream: var(--rbt-color-r6-cream);
   --r6-line: var(--rbt-color-r6-line);
   --r6-red: var(--rbt-color-r6-danger);
-  position: fixed;
-  top: 8px;
-  right: 8px;
-  bottom: 65px;
-  width: 320px;
-  max-width: calc(100vw - 32px);
-  background: linear-gradient(180deg, #fffaf4, #f9eee1);
-  border-radius: 20px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
   direction: rtl;
-  box-shadow: 0 12px 40px rgba(62, 35, 17, 0.25);
   border: 1px solid rgba(255, 255, 255, 0.8);
-  z-index: 1001;
-  height: auto;
 }
 .r6-drawer .r6-brand {
   display: flex;
