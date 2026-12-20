@@ -190,7 +190,7 @@ ob_start();
 
 <div class="co-settings">
     <div class="container">
-        <div class="header" style="display:none">
+        <divclass="header rbt-u-6f9051e3">
             <h1>⚙️ تنظیمات سفارشات اختصاصی</h1>
             <a href="custom-orders.php">← بازگشت به لیست سفارشات</a>
         </div>
@@ -251,7 +251,7 @@ ob_start();
                             </div>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <p style="color:#9ca3af;text-align:center;padding:30px;">تنظیماتی در این گروه وجود ندارد.</p>
+                        <p class="rbt-u-869adeb5">تنظیماتی در این گروه وجود ندارد.</p>
                     <?php endif; ?>
                 </div>
             <?php endforeach; ?>
