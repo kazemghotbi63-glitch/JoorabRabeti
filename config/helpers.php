@@ -476,3 +476,35 @@ if (!function_exists('site_url')) {
         return $path === '' ? $base : $base . '/' . ltrim($path, '/');
     }
 }
+
+
+if (!function_exists('rabeti_product_slug_from_name')) {
+    /** Canonical product URL slug derived from generated_name. */
+    function rabeti_product_slug_from_name(?string $generatedName): string
+    {
+        $value = trim((string)$generatedName);
+        if ($value === '') {
+            return '';
+        }
+
+        if (!preg_match('/^جوراب(?:\\s|$)/u', $value)) {
+            $value = 'جوراب ' . $value;
+        }
+
+        $value = preg_replace('/\\s+/u', '-', $value) ?? $value;
+        $value = preg_replace('/-+/u', '-', $value) ?? $value;
+
+        return function_exists('mb_strtolower')
+            ? mb_strtolower(trim($value, '-'), 'UTF-8')
+            : strtolower(trim($value, '-'));
+    }
+}
+
+if (!function_exists('rabeti_product_path_from_name')) {
+    /** Canonical relative product URL, including its trailing slash. */
+    function rabeti_product_path_from_name(?string $generatedName): string
+    {
+        $slug = rabeti_product_slug_from_name($generatedName);
+        return $slug !== '' ? '/product/' . rawurlencode($slug) . '/' : '';
+    }
+}
