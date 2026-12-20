@@ -92,7 +92,7 @@
 
     function updateProgress(fraction) {
       progressBars.forEach(function (bar, index) {
-        bar.style.width = index < currentIndex ? '100%' : (index === currentIndex ? (Math.max(0, Math.min(1, fraction)) * 100) + '%' : '0%');
+        bar.style.setProperty('--story-progress-width', index < currentIndex ? '100%' : (index === currentIndex ? (Math.max(0, Math.min(1, fraction)) * 100) + '%' : '0%'));
       });
     }
 
