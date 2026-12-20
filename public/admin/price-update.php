@@ -226,21 +226,21 @@ ob_start();
 </section>
 
 <?php if (isset($_GET['success'])): ?>
-    <div class="form-alert" style="display:block;margin-bottom:16px;background:#e8f7f3;color:var(--teal-800);">
+    <divclass="form-alert rbt-u-c33c314d">
         ✅ <?= $h($_GET['success']) ?>
     </div>
 <?php endif; ?>
 <?php if (isset($_GET['error'])): ?>
-    <div class="form-alert error" style="display:block;margin-bottom:16px;">⚠️ <?= $h($_GET['error']) ?></div>
+    <divclass="form-alert error rbt-u-91557329">⚠️ <?= $h($_GET['error']) ?></div>
 <?php endif; ?>
 
 <!-- ═══ فرم تنظیم تغییر ═══ -->
-<div class="admin-card" style="padding:18px;margin-bottom:20px;">
+<divclass="admin-card rbt-u-bb1dd619">
     <form method="post">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="preview">
 
-        <div style="display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin-bottom:14px;">
+        <div class="rbt-u-a7bdc12c">
 
             <div class="form-field">
                 <label>نوع تغییر</label>
@@ -274,18 +274,17 @@ ob_start();
             </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;">
+        <div class="rbt-u-c29ce6ba">
             <div class="form-field">
                 <label>دامنه تغییر</label>
-                <div style="display:flex;gap:14px;">
-                    <label style="display:flex;align-items:center;gap:6px;font-size:.82rem;">
+                <div class="rbt-u-bbce7079">
+                    <label class="rbt-u-dca65702">
                         <input type="radio" name="scope" value="all" checked> همه محصولات
                     </label>
-                    <label style="display:flex;align-items:center;gap:6px;font-size:.82rem;">
+                    <label class="rbt-u-dca65702">
                         <input type="radio" name="scope" value="category"> فقط دسته:
                     </label>
-                    <select name="category_id" style="min-width:180px;padding:8px 10px;
-                        border:1px solid #dbe2ea;border-radius:9px;font-family:inherit;">
+                    <select class="rbt-u-277bf5d" name="category_id">
                         <option value="0">— انتخاب دسته —</option>
                         <?php foreach ($categories as $c): ?>
                             <option value="<?= (int)$c['id'] ?>"><?= $h($c['name']) ?></option>
@@ -294,7 +293,7 @@ ob_start();
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-orange" style="padding:11px 24px;font-size:.82rem;">
+            <button type="submit"class="btn btn-orange rbt-u-11f06159">
                 👁 نمایش پیش‌نمایش
             </button>
         </div>
@@ -304,18 +303,18 @@ ob_start();
 <!-- ═══ پیش‌نمایش ═══ -->
 <?php if (is_array($preview)): ?>
     <?php if (isset($preview['error'])): ?>
-        <div class="form-alert error" style="display:block;">⚠️ <?= $h($preview['error']) ?></div>
+        <divclass="form-alert error rbt-u-a6f8cef3">⚠️ <?= $h($preview['error']) ?></div>
     <?php elseif (empty($preview['items'])): ?>
-        <div class="form-alert" style="display:block;background:#e8f7f3;color:var(--teal-800);">
+        <divclass="form-alert rbt-u-423a26cb">
             با این تنظیمات هیچ قیمتی تغییر نمی‌کند (همه گرد شده‌اند به همان مقدار قبلی).
         </div>
     <?php else: ?>
 
-        <div class="form-alert" style="display:block;background:#e8f7f3;color:var(--teal-800);margin-bottom:14px;">
+        <divclass="form-alert rbt-u-6efe29c7">
             ✅ <?= count($preview['items']) ?> محصول تغییر می‌کند — بررسی کنید و تأیید نهایی را بزنید
         </div>
 
-        <div class="admin-table-wrap" style="margin-bottom:16px;">
+        <divclass="admin-table-wrap rbt-u-3914ce83">
             <table class="admin-table">
                 <thead>
                     <tr>
@@ -352,7 +351,7 @@ ob_start();
             <?= csrf_field() ?>
             <input type="hidden" name="do" value="apply">
             <input type="hidden" name="preview_token" value="<?= $h($_SESSION['price_update_preview']['token'] ?? '') ?>">
-            <button type="submit" class="btn btn-orange" style="padding:12px 28px;font-size:.85rem;">
+            <button type="submit"class="btn btn-orange rbt-u-b3af5bef">
                 ✓ تأیید و اعمال تغییرات (<?= count($preview['items']) ?> محصول)
             </button>
         </form>
