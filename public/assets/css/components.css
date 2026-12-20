@@ -14,7 +14,7 @@
 }
 
 /* Footer contact cards — extracted from the shared PHP layout. */
-.r6-footer-contact {
+.r6-footer-box .r6-footer-contact {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 14px;
