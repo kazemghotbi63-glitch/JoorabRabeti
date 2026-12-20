@@ -1,0 +1,22 @@
+name: CSS architecture guard
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  css-architecture:
+    name: CSS and template separation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Enforce CSS architecture boundaries
+        run: node tools/css-architecture-audit.js
