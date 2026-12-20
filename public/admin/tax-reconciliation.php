@@ -107,7 +107,7 @@ ob_start();
  <div><label for="from">از تاریخ (شمسی یا میلادی)</label><input id="from" name="from" value="<?= $h($_GET['from']??'') ?>" placeholder="1405/09/01"></div>
  <div><label for="to">تا تاریخ (شمسی یا میلادی)</label><input id="to" name="to" value="<?= $h($_GET['to']??'') ?>" placeholder="1405/09/30"></div>
  <button type="submit">اعمال بازه</button>
- <a class="rbt-u-42b20b3e" href="/admin/tax-reconciliation">ماه جاری</a>
+ <a class="taxr-current-month-link" href="/admin/tax-reconciliation">ماه جاری</a>
 </form>
 <p class="muted">بازه میلادی محاسبه‌شده: <bdi dir="ltr"><?= $h($from) ?></bdi> تا <bdi dir="ltr"><?= $h($to) ?></bdi></p>
 <div class="grid">
