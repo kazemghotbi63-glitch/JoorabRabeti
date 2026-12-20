@@ -246,12 +246,12 @@ ob_start();
                                 </button>
                             </form>
 
-                            <button type="button" onclick="document.getElementById('reset-<?= (int)$a['id'] ?>').showModal()"
-                                style="padding:5px 12px;font-size:.72rem;background:#eef;color:#33475b;border:none;border-radius:4px;cursor:pointer;">
+                            <button class="rbt-u-801b8318" type="button" onclick="document.getElementById('reset-<?= (int)$a['id'] ?>').showModal()"
+                               >
                                 تغییر رمز
                             </button>
 
-                            <dialog id="reset-<?= (int)$a['id'] ?>" style="border-radius:10px;border:1px solid #ccc;padding:20px;">
+                            <dialog class="rbt-u-ca6e8d8b" id="reset-<?= (int)$a['id'] ?>">
                                 <form method="post">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="do" value="reset_password">
@@ -261,8 +261,8 @@ ob_start();
                                         placeholder="رمز جدید مدیر (حداقل ۱۲ کاراکتر)"
                                         class="admin-user-input admin-user-password-input">
                                     <div class="admin-user-form-submit">
-                                        <button type="button" onclick="document.getElementById('reset-<?= (int)$a['id'] ?>').close()"
-                                            style="padding:6px 12px;background:#f0f0f0;border:none;border-radius:4px;cursor:pointer;">انصراف</button>
+                                        <button class="rbt-u-354c64ad" type="button" onclick="document.getElementById('reset-<?= (int)$a['id'] ?>').close()"
+                                           >انصراف</button>
                                         <button type="submit" class="admin-user-primary-action admin-user-primary-action--compact">ذخیره</button>
                                     </div>
                                 </form>
