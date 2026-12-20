@@ -154,14 +154,14 @@ ob_start();
 
     <div>
         <label class="rbt-u-4af42116">از تاریخ:</label>
-        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <input class="rbt-u-f48a2a77" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
+           >
     </div>
 
     <div>
         <label class="rbt-u-4af42116">تا تاریخ:</label>
-        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <input class="rbt-u-f48a2a77" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
+           >
     </div>
 
     <button class="rbt-u-f4c84e37" type="submit">
@@ -213,7 +213,7 @@ ob_start();
                         </td>
                         <td class="rbt-u-12e6e5d3" dir="ltr">
                             <?php if ($m['order_id']): ?>
-                                <a href="/admin/order-detail?id=<?= (int)$m['order_id'] ?>" style="color:var(--teal-700);">
+                                <a class="rbt-u-7fa4b80d" href="/admin/order-detail?id=<?= (int)$m['order_id'] ?>">
                                     #<?= (int)$m['order_id'] ?>
                                 </a>
                             <?php else: ?>—<?php endif; ?>
