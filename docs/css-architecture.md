@@ -223,3 +223,5 @@ JavaScript نباید رنگ، فونت، حاشیه، فاصله یا طراح�
 - تست قرارداد، مالکیت یگانه استایل دکمه بازگشت، نبود selectorهای منسوخ و حفظ کلاس‌های واقعی پیشنهاد محصول را بررسی می‌کند.
 
 هیچ markup، JavaScript اجرایی، داده یا منطق سبد خرید تغییر نکرده است.
+
+در فایل product-cart.css دو declaration تکراری .rabeti-cart و .prod-card [data-price-box] .prod-price-badge ادغام شدند. مقادیر نهایی cascade حفظ شدند؛ به‌ویژه white-space: nowrap، overflow: hidden و text-overflow: ellipsis. تست قرارداد تعداد ruleهای canonical را کنترل می‌کند.
