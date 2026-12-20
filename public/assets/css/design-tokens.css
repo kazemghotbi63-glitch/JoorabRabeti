@@ -1,0 +1,93 @@
+/*
+ * Rabeti Design Tokens
+ * Source of truth for new and migrated UI components.
+ * Legacy tokens remain untouched during the compatibility migration.
+ * Breakpoints are documented here; CSS custom properties cannot be used
+ * as values in media-query conditions in broadly supported CSS.
+ */
+:root {
+  /* Brand */
+  --rabeti-color-brand: #6b4a2f;
+  --rabeti-color-brand-strong: #4a2c1a;
+  --rabeti-color-brand-soft: #f0e6d8;
+  --rabeti-color-brand-subtle: #faf6ee;
+  --rabeti-color-accent: #c9a961;
+  --rabeti-color-accent-strong: #a88a45;
+  --rabeti-color-accent-soft: #f5ead1;
+  --rabeti-color-action: #e58a24;
+  --rabeti-color-action-strong: #c96f12;
+  --rabeti-color-action-soft: #fff4e5;
+
+  /* Surfaces and content */
+  --rabeti-color-page: #f5efe4;
+  --rabeti-color-page-alt: #faf6ee;
+  --rabeti-color-surface: #ffffff;
+  --rabeti-color-surface-soft: #f8f2e8;
+  --rabeti-color-text: #3a2418;
+  --rabeti-color-text-muted: #7d6446;
+  --rabeti-color-text-inverse: #ffffff;
+  --rabeti-color-border: #e7e7e7;
+  --rabeti-color-border-soft: rgba(107, 74, 47, 0.06);
+  --rabeti-color-border-strong: rgba(107, 74, 47, 0.2);
+
+  /* Feedback */
+  --rabeti-color-success: #2e8b57;
+  --rabeti-color-warning: #c98a25;
+  --rabeti-color-danger: #c53d3d;
+  --rabeti-color-danger-soft: #fdeeee;
+  --rabeti-color-info: #175cd3;
+
+  /* Typography */
+  --rabeti-font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+  --rabeti-font-size-xs: 0.75rem;
+  --rabeti-font-size-sm: 0.875rem;
+  --rabeti-font-size-md: 1rem;
+  --rabeti-font-size-lg: 1.125rem;
+  --rabeti-font-size-xl: 1.25rem;
+  --rabeti-font-size-2xl: 1.5rem;
+  --rabeti-line-height-tight: 1.35;
+  --rabeti-line-height-normal: 1.7;
+  --rabeti-line-height-relaxed: 1.9;
+  --rabeti-font-weight-regular: 400;
+  --rabeti-font-weight-medium: 500;
+  --rabeti-font-weight-bold: 700;
+
+  /* Spacing: 4px scale */
+  --rabeti-space-1: 0.25rem;
+  --rabeti-space-2: 0.5rem;
+  --rabeti-space-3: 0.75rem;
+  --rabeti-space-4: 1rem;
+  --rabeti-space-5: 1.25rem;
+  --rabeti-space-6: 1.5rem;
+  --rabeti-space-8: 2rem;
+  --rabeti-space-10: 2.5rem;
+  --rabeti-space-12: 3rem;
+  --rabeti-space-16: 4rem;
+
+  /* Shape and elevation */
+  --rabeti-radius-sm: 8px;
+  --rabeti-radius-md: 12px;
+  --rabeti-radius-lg: 18px;
+  --rabeti-radius-xl: 24px;
+  --rabeti-radius-pill: 999px;
+  --rabeti-shadow-sm: 0 4px 16px rgba(74, 44, 26, 0.08);
+  --rabeti-shadow-md: 0 12px 32px rgba(74, 44, 26, 0.12);
+  --rabeti-shadow-lg: 0 22px 55px rgba(74, 44, 26, 0.16);
+  --rabeti-motion-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --rabeti-motion-fast: 150ms;
+  --rabeti-motion-normal: 240ms;
+
+  /* Shared component dimensions */
+  --rabeti-control-height-sm: 2.25rem;
+  --rabeti-control-height-md: 2.75rem;
+  --rabeti-control-height-lg: 3.25rem;
+  --rabeti-content-max-width: 1280px;
+}
+
+/*
+ * Responsive breakpoint contract:
+ * xs: 360px | sm: 390px | md: 768px | lg: 1024px
+ * xl: 1280px | 2xl: 1440px | wide: 1920px
+ * Use literal media-query values until the CSS build pipeline supports
+ * a breakpoint preprocessor. Do not duplicate ad-hoc breakpoint values.
+ */
