@@ -331,7 +331,7 @@ if ($pageDescription === '') {
     $descriptionSource = trim(preg_replace('/\\s+/u', ' ', strip_tags((string)($product['description'] ?? ''))) ?? '');
     $pageDescription = $descriptionSource !== ''
         ? mb_substr($descriptionSource, 0, 155, 'UTF-8')
-        : 'مشاهده مشخصات، قیمت و شرایط سفارش ' . $productDisplayName . ' از فروشگاه عمده جوراب رابطی.';
+        : 'مشاهده مشخصات، قیمت و شرایط سفارش ' . $productDisplayName . ' از تولیدکننده جوراب رابطی.';
 }
 
 /* ═══════════════ JSON-LD ═══════════════ */
