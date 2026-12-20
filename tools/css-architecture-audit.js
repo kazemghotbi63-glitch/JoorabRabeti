@@ -100,6 +100,11 @@ function inspectPhp(file, source) {
 function inspectJs(file, source) {
   counts.jsFiles += 1;
   const rel = relative(file);
+  const utilityHashes = [...source.matchAll(/\brbt-u-[a-f0-9]{6,8}\b/g)].map(match => match[0]);
+  if (utilityHashes.length) {
+    counts.legacyUtilityHashReferences += utilityHashes.length;
+    legacyUtilityUsage[rel] = [...new Set(utilityHashes)];
+  }
   const directAssignment = /\.style\.(?!setProperty\b)([A-Za-z_$][\w$]*)\s*=/g;
   for (const match of source.matchAll(directAssignment)) {
     errors.push(
