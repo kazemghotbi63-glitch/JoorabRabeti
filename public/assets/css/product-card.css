@@ -166,3 +166,15 @@ body.is-products-page .prod-card-category {
 .prod-price[data-show-group-discount="1"] {
   gap: 4px !important;
 }
+
+
+/* Shared product price presentation used by home and catalog cards. */
+.r6-price-base { text-decoration: line-through; }
+.r6-price-current { font-size: 1.15rem; font-weight: 900; color: #4a2c1a; }
+.r6-price-quote { font-size: 1.05rem; font-weight: 800; color: #936b08; }
+.r6-price-quote-hint {
+  display: block;
+  margin-top: 4px;
+  color: #7d6446;
+  font-size: .7rem;
+}
