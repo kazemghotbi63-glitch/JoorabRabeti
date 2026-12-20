@@ -50,6 +50,7 @@ jobs:
           php tests/product-page-cascade-contract-check.php
           php tests/product-semantic-color-token-contract-check.php
           php tests/product-css-class-usage-contract-check.php
+          php tests/catalog-search-color-token-contract-check.php
           php tests/smart-cart-css-class-contract-check.php
           php tests/smart-cart-semantic-color-token-contract-check.php
           php tests/css-extracted-asset-contract-check.php
