@@ -33,9 +33,9 @@ $productId = (int)($p['id'] ?? 0);
         </div>
     </div>
 <?php elseif ((int)$stock > 0 && empty($priceAvailable)): ?>
-    <div class="field-hint" style="margin-top:8px;color:#936b08;">برای این محصول با ما تماس بگیرید.</div>
+    <div class="field-hint rbt-product-cart-hint--warning">برای این محصول با ما تماس بگیرید.</div>
 <?php elseif ((int)$stock === 0): ?>
-    <div class="field-hint" style="margin-top:8px;color:#c53d3d;">این محصول فعلاً موجود نیست.</div>
+    <div class="field-hint rbt-product-cart-hint--error">این محصول فعلاً موجود نیست.</div>
 <?php else: ?>
-    <div class="field-hint" style="margin-top:6px;">موجودی کمتر از حداقل سفارش است.</div>
+    <div class="field-hint rbt-product-cart-hint--spaced">موجودی کمتر از حداقل سفارش است.</div>
 <?php endif; ?>
