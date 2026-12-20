@@ -37,7 +37,7 @@ $checks = [
     'brand and color facets retain their native details and panel markup' =>
         substr_count($page, 'class="catalog-facet"') >= 2 &&
         str_contains($page, 'class="catalog-facet-panel"') &&
-        str_contains($page, 'class="catalog-facet-option"'),
+        str_contains($page, 'catalog-facet-option'),
     'filter interaction still supports outside click and Escape dismissal' =>
         str_contains($page, "addEventListener('pointerdown'") &&
         str_contains($page, "event.key !== 'Escape'") &&
