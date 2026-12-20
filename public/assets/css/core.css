@@ -3652,12 +3652,6 @@ body.drawer-open a.cart-fix {
   }
 }
 @media (max-width: 980px) {
-  .header-inner {
-    height: 55px;
-  }
-  .container {
-    padding-inline: 2px;
-  }
   .r6-footer-top {
     grid-template-columns: 1fr;
   }
@@ -3685,7 +3679,6 @@ body.drawer-open a.cart-fix {
     padding: 36px 5% 24px;
   }
   .r6-footer-top {
-    grid-template-columns: 1fr;
     gap: 30px;
     padding-bottom: 24px;
   }
@@ -4066,7 +4059,6 @@ body.drawer-open a.cart-fix {
     font-size: 22px;
   }
   .r6-footer-cols {
-    grid-template-columns: repeat(2, 1fr);
     gap: 22px 12px;
   }
   .r6-footer-col {
