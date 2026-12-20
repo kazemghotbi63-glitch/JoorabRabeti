@@ -83,8 +83,8 @@ ob_start();
             <div class="rbt-stat-label">محصول فعال فروشگاه</div>
         </article>
         <article class="rbt-stat" data-scroll-reveal>
-            <div class="rbt-stat-num" data-rbt-counter="<?= (int) $rbtCustomerCount ?>" data-rbt-suffix="+">۰</div>
-            <div class="rbt-stat-label">مشتریان و همراهان رابطی</div>
+            <div class="rbt-stat-num" data-rbt-counter="<?= (int) $rbtCustomerCount ?>">۰</div>
+            <div class="rbt-stat-label">مشتریان ثبت‌نام‌شده</div>
         </article>
     </section>
 
