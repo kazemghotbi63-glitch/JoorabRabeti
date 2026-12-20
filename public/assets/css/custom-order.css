@@ -4,23 +4,6 @@
    محل نصب: /assets/css/custom-order.css
 ═══════════════════════════════════════════════════════════════ */
 
-:root {
-    --co-orange: #ea7a1f;
-    --co-orange-dark: #c95f0a;
-    --co-orange-soft: #fff7ed;
-    --co-ink: #1f2937;
-    --co-muted: #6b7280;
-    --co-line: #e5e7eb;
-    --co-bg: #f8fafc;
-    --co-ok: #16a34a;
-    --co-ok-bg: #f0fdf4;
-    --co-ok-line: #86efac;
-    --co-bad: #dc2626;
-    --co-bad-bg: #fef2f2;
-    --co-bad-line: #fca5a5;
-    --co-radius: 12px;
-}
-
 /* ───────── سربرگ صفحه ───────── */
 .co-form, .coi-summary, .coi-timeline, .coi-action-box,
 .coi-myorders, .coi-claim-box, .coi-hint-box, .coi-userbar,
