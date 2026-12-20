@@ -64,7 +64,7 @@
   min-height: 100vh;
   background: var(--admin-bg);
   color: var(--admin-text);
-  font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+  font-family: var(--rbt-font-family, Vazirmatn, Tahoma, Arial, sans-serif);
   font-size: 14px;
   line-height: 1.7;
 }
