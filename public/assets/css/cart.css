@@ -2046,3 +2046,86 @@
   opacity: .5;
   cursor: not-allowed;
 }
+
+
+/* Cart page states and components formerly styled inline. */
+.cart-page-notice {
+  display: block;
+  margin: 16px;
+  padding: 12px;
+  border-radius: 8px;
+}
+.cart-page-notice--success {
+  background: #ecfdf5;
+  color: #065f46;
+}
+.cart-page-notice--error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.cart-empty-state {
+  padding: 80px 20px;
+  text-align: center;
+}
+.cart-empty-icon { font-size: 56px; }
+.cart-empty-copy { color: #6b7280; }
+.cart-empty-action { margin-top: 16px; }
+.cart-discount-note {
+  display: block;
+  margin-top: 4px;
+  color: #27ae60;
+}
+.cart-price-base-line {
+  margin-top: 4px;
+  font-size: .78rem;
+  opacity: .75;
+}
+.cart-original-price { text-decoration: line-through; }
+.cart-tier-hint {
+  margin-top: 8px;
+  font-size: .78rem;
+}
+.cart-tier-hint--next { line-height: 1.8; }
+.cart-item-warning-visible { display: block; }
+.cart-address-form { margin-top: 12px; }
+.cart-address-number-fields {
+  display: flex;
+  gap: 6px;
+}
+.cart-address-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.cart-text-success { color: #166534; }
+.cart-text-muted { color: #64748b; }
+.cart-line-discount {
+  display: block;
+  min-height: 16px;
+  margin-top: 3px;
+  visibility: hidden;
+}
+.cart-line-discount.is-visible { visibility: visible; }
+.cart-summary-discount {
+  display: flex;
+  min-height: 24px;
+  color: #16a34a;
+  visibility: hidden;
+}
+.cart-summary-discount.is-visible { visibility: visible; }
+.free-shipping-progress {
+  display: block;
+  min-height: 32px;
+  visibility: hidden;
+}
+.free-shipping-progress.is-visible { visibility: visible; }
+.cart-address-checkout-warning { color: #991b1b; }
+.cart-address-checkout-warning.is-ready { display: none; }
+.cart-address-checkout-warning.is-blocked { display: block; }
+
+@media (max-width: 575px) {
+  .cart-empty-state { padding: 56px 16px; }
+  .cart-address-form-actions { gap: 10px; }
+}
