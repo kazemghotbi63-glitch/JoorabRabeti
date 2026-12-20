@@ -191,3 +191,12 @@ JavaScript نباید رنگ، فونت، حاشیه، فاصله یا طراح�
 #### تکمیل کلاس‌های مشترک سفارش در حمل‌ونقل
 
 در بازبینی CI مشخص شد دو hash مربوط به فیلتر تاریخ و شماره سفارش علاوه بر `orders.php` در `shipping.php` نیز استفاده می‌شدند. به‌جای نگه‌داشتن alias هش، هر دو صفحه اکنون از `admin-date-filter-input` و `admin-order-number-link` مشترک در `admin.css` استفاده می‌کنند. قواعد صفحه‌ای تکراری از `admin-orders.css` حذف و تست قرارداد هر دو صفحه را بررسی می‌کند.
+
+
+### مهاجرت دسته‌بندی، کاربران، حسابداری و مجله — مرحله ۲۸
+
+- چهار hash صفحه دسته‌بندی به modifierهای `cat-add-sub-btn--root`، `cat-add-sub-btn--compact` و `cat-edit-btn--small` و spacing مستقیم `.cat-sub-wrap` منتقل شدند؛ دو تگ خراب نیز اصلاح شدند.
+- سه hash پنجره تغییر رمز کاربران به `admin-user-password-trigger`، `admin-user-reset-dialog` و `admin-user-reset-cancel` منتقل شدند.
+- سه hash تسویه بستانکاران به `fc-bank-reference-input`، `fc-confirm-payment` و `fc-issue-amount-input` منتقل شدند.
+- چهار hash مجله به `mag-cover-preview`، `mag-form-actions`، `mag-btn--secondary` و `mag-table-scroll` منتقل شدند؛ تگ `<a>` خراب اصلاح شد.
+- چهارده rule هش‌دار از `admin-utilities.css` حذف و تست قرارداد هر چهار صفحه اضافه شد.
