@@ -481,6 +481,9 @@
   --rbt-product-color-text-strong: #55473e;
   --rbt-product-color-control-border: #e4d4bd;
   --rbt-product-color-action: #806044;
+  --rbt-catalog-color-text-strong: #70513a;
+  --rbt-catalog-color-border: #e6ddcf;
+  --rbt-search-color-muted: #8b7355;
   --rbt-product-radius: 14px;
   --pd-ink: var(--rbt-product-color-ink);
   --pd-muted: var(--rbt-product-color-muted);
