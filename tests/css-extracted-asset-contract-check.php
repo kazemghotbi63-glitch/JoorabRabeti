@@ -48,7 +48,7 @@ $checks = [
         str_contains($registerPage, '/assets/css/register.css'),
     'registration palette is centralized and contains no literal colors' =>
         str_contains($registerCss, 'var(--rbt-register-color-') &&
-        preg_match('/#[0-9a-fA-F]{3,8}\\b|rgba?\\s*\\(/', $registerCss) === 0,
+        preg_match('/#[0-9a-fA-F]{3,8}\b|rgba?\s*\(/', $registerCss) === 0,
     'PDF service loads CSS from its dedicated local stylesheet' =>
         str_contains($pdfLoader, '/public/assets/css/pdf-service-invoice.css') &&
         str_contains($pdfLoader, 'file_get_contents') &&
