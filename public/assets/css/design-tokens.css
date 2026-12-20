@@ -305,4 +305,36 @@
   --r6-gold: var(--rbt-color-gold);
   --text-2: var(--rbt-color-text-muted);
   --dark: var(--rbt-color-brand-strong);
+
+  /* Home page compatibility aliases; canonical values live above. */
+  --rb-teal: var(--rbt-color-brand);
+  --rb-teal-d: var(--rbt-color-brand-strong);
+  --rb-teal-l: var(--rbt-color-brand-soft);
+  --rb-teal-xl: var(--rbt-color-brand-subtle);
+  --rb-steel: var(--rb-teal);
+  --rb-steel-d: var(--rb-teal-d);
+  --rb-steel-l: var(--rb-teal-l);
+  --rb-orange: var(--rbt-color-action);
+  --rb-orange-d: var(--rbt-color-action-hover);
+  --rb-orange-l: var(--rbt-color-action-soft);
+  --rb-cream: var(--rbt-color-home-cream);
+  --rb-white: var(--rbt-color-surface);
+  --rb-ink: var(--rbt-color-text);
+  --rb-mut: var(--rbt-color-home-muted);
+  --rb-line: var(--rbt-color-home-border);
+  
+  --rb-shadow-sm: var(--rbt-shadow-home-sm);
+  --rb-shadow-md: var(--rbt-shadow-home-md);
+  --rb-shadow-lg: var(--rbt-shadow-home-lg);
+  
+  --rb-ease: var(--rbt-ease-standard);
+  --rb-radius-lg: var(--rbt-radius-home-lg);
+
+  /* Storefront focus and card tokens. */
+  --rbt-color-focus: #8a5a18;
+  --rbt-shadow-focus-ring: 0 0 0 3px rgba(201, 169, 97, 0.42);
+  --rbt-color-card-border-soft: rgba(74, 44, 26, 0.12);
+  --rabeti-focus: var(--rbt-color-focus);
+  --rabeti-focus-ring: var(--rbt-shadow-focus-ring);
+  --rabeti-card-border: var(--rbt-color-card-border-soft);
 }
