@@ -321,3 +321,21 @@
     font-size: .72rem;
   }
 }
+
+
+/* Horizontal child-category navigation. */
+.prod-subcats-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  margin: 0 0 18px;
+  padding: 4px 2px 16px;
+  scrollbar-width: thin;
+}
+.prod-subcat-count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(201, 169, 97, .16);
+  color: var(--rbt-color-brand);
+  font-size: .7rem;
+}
