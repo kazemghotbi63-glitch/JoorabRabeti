@@ -1,6 +1,21 @@
 .co-settings { font-family: inherit; direction: rtl; font-size: 13px; color: var(--admin-text); }
 .co-settings .container { max-width: 1100px; margin: 0 auto; }
 .co-settings .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px; }
+
+.co-settings .co-settings__legacy-header {
+    display: none;
+}
+
+.co-settings .co-settings__value-textarea {
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.co-settings .co-settings__empty-state {
+    color: #9ca3af;
+    text-align: center;
+    padding: 30px;
+}
 .co-settings .header h1 { color: var(--admin-primary); font-size: 22px; }
 .co-settings .header a { color: var(--admin-primary); text-decoration:none; font-size:13px; font-weight:600; padding:10px 16px; background:var(--rbt-admin-neutral-white); border:1px solid var(--admin-border); border-radius:8px; }
 .co-settings .header a:hover { background: var(--admin-primary-soft); }

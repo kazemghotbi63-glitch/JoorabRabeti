@@ -21,6 +21,8 @@ $registerPage = $read('public/register.php');
 $registerCss = $read('public/assets/css/register.css');
 $customOrdersPage = $read('public/admin/custom-orders.php');
 $customOrdersCss = $read('public/assets/css/custom-order-admin.css');
+$customOrderSettingsPage = $read('public/admin/custom-order-settings.php');
+$customOrderSettingsCss = $read('public/assets/css/admin-custom-order-settings.css');
 
 $pdfLoader = $read('app/services/PdfStyle.php');
 $pdfService = $read('app/services/PdfService.php');
@@ -45,6 +47,16 @@ $checks = [
         !$hasInlineStyleAttribute($mailService) &&
         !$hasInlineStyleAttribute($notifyService),
     'email stylesheet exists and is not empty' => trim($emailCss) !== '',
+    'custom order settings use valid markup and semantic page-scoped classes' =>
+        str_contains($customOrderSettingsPage, '<div class="header co-settings__legacy-header">') &&
+        str_contains($customOrderSettingsPage, 'class="co-settings__value-textarea"') &&
+        str_contains($customOrderSettingsPage, 'class="co-settings__empty-state"') &&
+        str_contains($customOrderSettingsCss, '.co-settings__legacy-header') &&
+        str_contains($customOrderSettingsCss, '.co-settings__value-textarea') &&
+        str_contains($customOrderSettingsCss, '.co-settings__empty-state') &&
+        !str_contains($customOrderSettingsPage, 'rbt-u-6f9051e3') &&
+        !str_contains($customOrderSettingsPage, 'rbt-u-4fb6ca2a') &&
+        !str_contains($customOrderSettingsPage, 'rbt-u-869adeb5'),
     'custom order error message uses valid semantic markup and page-scoped CSS' =>
         str_contains($customOrdersPage, '<div class="coa-msg coa-msg--error">') &&
         str_contains($customOrdersCss, '.coa-admin-page .coa-msg--error') &&
