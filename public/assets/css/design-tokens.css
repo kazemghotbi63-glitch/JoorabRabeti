@@ -563,7 +563,6 @@
 
 
   /* Success state surface for Instagram administration. */
-  --rbt-admin-instagram-color-success-surface: #e8f7f3;
 
 
   /* Semantic colors for payment administration controls and notices. */
@@ -572,4 +571,8 @@
   --rbt-admin-payments-color-muted: #475569;
   --rbt-admin-payments-color-accent: #1d4ed8;
   --rbt-admin-payments-color-action: #2563eb;
+
+
+  /* Shared success surface for administration feedback components. */
+  --rbt-admin-status-color-success-surface: #e8f7f3;
 }

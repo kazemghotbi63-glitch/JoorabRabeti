@@ -1,0 +1,30 @@
+/* Semantic styles for the administration price update page. */
+
+.admin-body .admin-price-update__alert--success { display:block;margin-bottom:16px;background:var(--rbt-admin-status-color-success-surface);color:var(--teal-800); }
+
+.admin-body .admin-price-update__alert--error { display:block;margin-bottom:16px; }
+
+.admin-body .admin-price-update__card { padding:18px;margin-bottom:20px; }
+
+.admin-body .admin-price-update__summary-grid { display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin-bottom:14px; }
+
+.admin-body .admin-price-update__filter-row { display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end; }
+
+.admin-body .admin-price-update__filter-group { display:flex;gap:14px; }
+
+.admin-body .admin-price-update__field-label { display:flex;align-items:center;gap:6px;font-size:.82rem; }
+
+.admin-body .admin-price-update__select { min-width:180px;padding:8px 10px;
+                        border:1px solid var(--rbt-admin-neutral-border-subtle);border-radius:9px;font-family:inherit; }
+
+.admin-body .admin-price-update__preview-button { padding:11px 24px;font-size:.82rem; }
+
+.admin-body .admin-price-update__preview-error { display:block; }
+
+.admin-body .admin-price-update__preview-success { display:block;background:var(--rbt-admin-status-color-success-surface);color:var(--teal-800); }
+
+.admin-body .admin-price-update__preview-note { display:block;background:var(--rbt-admin-status-color-success-surface);color:var(--teal-800);margin-bottom:14px; }
+
+.admin-body .admin-price-update__table-wrap { margin-bottom:16px; }
+
+.admin-body .admin-price-update__apply-button { padding:12px 28px;font-size:.85rem; }

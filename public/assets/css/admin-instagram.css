@@ -2,7 +2,7 @@
 
 .admin-body .instagram-admin__alert--error { display:block;margin-bottom:18px; }
 
-.admin-body .instagram-admin__alert--success { display:block;margin-bottom:18px;background:var(--rbt-admin-instagram-color-success-surface);color:var(--teal-800); }
+.admin-body .instagram-admin__alert--success { display:block;margin-bottom:18px;background:var(--rbt-admin-status-color-success-surface);color:var(--teal-800); }
 
 .admin-body .instagram-admin__card { padding:22px;margin-bottom:22px; }
 
