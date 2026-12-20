@@ -233,7 +233,7 @@ ob_start();
                                     <?php if ($s['setting_hint']): ?><p class="hint"><?= $h($s['setting_hint']) ?></p><?php endif; ?>
 
                                 <?php elseif ($s['setting_type'] === 'json'): ?>
-                                    <textarea name="settings[<?= $h($s['setting_key']) ?>]" dir="ltr" style="font-family:monospace;font-size:12px;"><?= $h($s['setting_value']) ?></textarea>
+                                    <textarea class="rbt-u-4fb6ca2a" name="settings[<?= $h($s['setting_key']) ?>]" dir="ltr"><?= $h($s['setting_value']) ?></textarea>
                                     <?php if ($s['setting_hint']): ?><p class="hint"><?= $h($s['setting_hint']) ?> — فرمت JSON</p><?php endif; ?>
 
                                 <?php elseif ($s['setting_type'] === 'int'): ?>
