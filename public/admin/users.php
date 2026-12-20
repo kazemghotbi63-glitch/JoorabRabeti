@@ -162,43 +162,43 @@ ob_start();
 </div>
 
 <?php if ($flash): ?>
-    <div class="alert alert-success" style="background:#e8f5ee;color:#1a7f4b;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <div class="alert alert-success admin-user-alert admin-user-alert--success">
         ✓ <?= htmlspecialchars($flash) ?>
     </div>
 <?php endif; ?>
 <?php if ($flashErr): ?>
-    <div class="alert alert-error" style="background:#fff0f0;color:#c62828;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <div class="alert alert-error admin-user-alert admin-user-alert--error">
         ✗ <?= htmlspecialchars($flashErr) ?>
     </div>
 <?php endif; ?>
 
 <!-- فرم افزودن ادمین جدید -->
-<div class="admin-card" style="background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px;margin-bottom:20px;max-width:600px;">
-    <h3 style="margin:0 0 12px;font-size:.92rem;">افزودن کاربر ادمین جدید</h3>
-    <form method="post" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+<div class="admin-card admin-user-create-card">
+    <h3 class="admin-user-section-title">افزودن کاربر ادمین جدید</h3>
+    <form method="post" class="admin-user-create-form">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="create">
 
-        <div style="grid-column:1/-1;">
-            <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">نام و نام خانوادگی:</label>
+        <div class="admin-user-form-full">
+            <label class="admin-user-field-label">نام و نام خانوادگی:</label>
             <input type="text" name="full_name" required
-                style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;">
+                class="admin-user-input">
         </div>
 
         <div>
-            <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">موبایل:</label>
+            <label class="admin-user-field-label">موبایل:</label>
             <input type="text" name="mobile" required pattern="^09\d{9}$" dir="ltr"
-                style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;">
+                class="admin-user-input">
         </div>
 
         <div>
-            <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">رمز عبور مدیر (حداقل ۱۲ کاراکتر):</label>
+            <label class="admin-user-field-label">رمز عبور مدیر (حداقل ۱۲ کاراکتر):</label>
             <input type="password" name="password" required minlength="12"
-                style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;">
+                class="admin-user-input">
         </div>
 
-        <div style="grid-column:1/-1;text-align:left;">
-            <button type="submit" style="padding:8px 18px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer;">
+        <div class="admin-user-form-submit">
+            <button type="submit" class="admin-user-primary-action">
                 افزودن ادمین
             </button>
         </div>
@@ -225,10 +225,10 @@ ob_start();
                     <td>
                         <?= htmlspecialchars($a['full_name']) ?>
                         <?php if ((int)$a['id'] === $adminId): ?>
-                            <span class="st-badge st-converted" style="margin-right:6px;font-size:.65rem;">شما</span>
+                            <span class="st-badge st-converted admin-user-converted-badge">شما</span>
                         <?php endif; ?>
                     </td>
-                    <td dir="ltr" style="text-align:right;"><?= htmlspecialchars($a['mobile']) ?></td>
+                    <td dir="ltr" class="admin-user-mobile-cell"><?= htmlspecialchars($a['mobile']) ?></td>
                     <td class="td-muted td-nowrap"><?= jdate_fa($a['last_login_at'] ?? null, true) ?></td>
                     <td>
                         <span class="st-badge <?= $a['is_active'] ? 'st-converted' : 'st-rejected' ?>">
@@ -237,12 +237,11 @@ ob_start();
                     </td>
                     <td>
                         <?php if ((int)$a['id'] !== $adminId): ?>
-                            <form method="post" style="display:inline;">
+                            <form method="post" class="admin-user-inline-form">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="do" value="toggle_active">
                                 <input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
-                                <button type="submit"
-                                    style="padding:5px 12px;font-size:.72rem;background:<?= $a['is_active'] ? '#fff0f0;color:#c62828' : '#e8f5ee;color:#1a7f4b' ?>;border:none;border-radius:4px;cursor:pointer;">
+                                <button type="submit" class="admin-user-toggle <?= $a['is_active'] ? 'is-active' : 'is-inactive' ?>">
                                     <?= $a['is_active'] ? 'غیرفعال' : 'فعال‌سازی' ?>
                                 </button>
                             </form>
@@ -257,19 +256,19 @@ ob_start();
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="do" value="reset_password">
                                     <input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
-                                    <h3 style="margin:0 0 12px;">تغییر رمز: <?= htmlspecialchars($a['full_name']) ?></h3>
+                                    <h3 class="admin-user-section-title">تغییر رمز: <?= htmlspecialchars($a['full_name']) ?></h3>
                                     <input type="password" name="new_password" required minlength="12"
                                         placeholder="رمز جدید مدیر (حداقل ۱۲ کاراکتر)"
-                                        style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;margin-bottom:12px;">
-                                    <div style="text-align:left;">
+                                        class="admin-user-input admin-user-password-input">
+                                    <div class="admin-user-form-submit">
                                         <button type="button" onclick="document.getElementById('reset-<?= (int)$a['id'] ?>').close()"
                                             style="padding:6px 12px;background:#f0f0f0;border:none;border-radius:4px;cursor:pointer;">انصراف</button>
-                                        <button type="submit" style="padding:6px 12px;background:var(--teal-700);color:#fff;border:none;border-radius:4px;cursor:pointer;">ذخیره</button>
+                                        <button type="submit" class="admin-user-primary-action admin-user-primary-action--compact">ذخیره</button>
                                     </div>
                                 </form>
                             </dialog>
                         <?php else: ?>
-                            <span style="color:#999;font-size:.72rem;">—</span>
+                            <span class="admin-user-muted-note">—</span>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -280,4 +279,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-users.css?v=1">';
 require ROOT_PATH . '/views/layouts/admin.php';
