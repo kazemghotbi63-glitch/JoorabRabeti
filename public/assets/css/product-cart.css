@@ -13,7 +13,7 @@
   padding: 0 14px;
   border: 1px solid rgba(201, 169, 97, 0.42);
   border-radius: 11px;
-  background: linear-gradient(125deg, #806044 0%, #6b4a2f 52%, #4a2c1a 100%);
+  background: linear-gradient(125deg, #806044 0%, var(--rbt-color-brand) 52%, var(--rbt-color-brand-strong) 100%);
   color: #fff;
   font-family: inherit;
   font-size: 0.88rem;
@@ -94,7 +94,7 @@
 }
 .rabeti-cart .rct-btn:hover {
   background: rgba(201, 169, 97, 0.16);
-  color: #4a2c1a;
+  color: var(--rbt-color-brand-strong);
 }
 .rabeti-cart .rct-btn:active {
   background: rgba(201, 169, 97, 0.25);
@@ -104,7 +104,7 @@
   cursor: wait;
 }
 .rabeti-cart .rct-trash {
-  color: #c53d3d;
+  color: var(--rbt-color-danger);
 }
 .rabeti-cart .rct-trash:hover {
   background: rgba(197, 61, 61, 0.1);
@@ -128,10 +128,10 @@
   font-family: inherit;
   font-size: 1rem;
   font-weight: 900;
-  color: #4a2c1a;
+  color: var(--rbt-color-brand-strong);
 }
 .rabeti-cart .rct-num:focus {
-  outline: 2px solid #c9a961;
+  outline: 2px solid var(--rbt-color-gold);
   outline-offset: -3px;
   border-radius: 5px;
 }
@@ -221,7 +221,7 @@
     padding: 0 14px;
     border: 1px solid rgba(201,169,97,.42);
     border-radius: 11px;
-    background: linear-gradient(125deg,#806044 0%,#6b4a2f 52%,#4a2c1a 100%);
+    background: linear-gradient(125deg,#806044 0%,var(--rbt-color-brand) 52%,var(--rbt-color-brand-strong) 100%);
     color: #fff;
     font-family: inherit;
     font-size: .88rem;
