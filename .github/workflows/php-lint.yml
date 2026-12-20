@@ -59,5 +59,8 @@ jobs:
       - name: Run admin shipping markup contract checks
         run: php tests/admin-shipping-markup-contract-check.php
 
+      - name: Run admin integrity audit CSS contract checks
+        run: php tests/admin-integrity-audit-markup-contract-check.php
+
       - name: Run SEO product URL contract checks
         run: php tests/seo-product-url-contract-check.php

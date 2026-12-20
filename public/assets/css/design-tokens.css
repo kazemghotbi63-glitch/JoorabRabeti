@@ -556,4 +556,8 @@
   --rbt-admin-shipping-color-neutral-surface: #f0f0f0;
   --rbt-admin-shipping-color-neutral-text: #333;
   --rbt-admin-shipping-color-placeholder: #ccc;
+
+
+  /* Dedicated ink tone for the integrity audit report. */
+  --rbt-admin-integrity-color-ink: #172033;
 }
