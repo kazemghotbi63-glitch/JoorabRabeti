@@ -578,7 +578,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                                 d="M6 7V6a6 6 0 1112 0v1h2.2l1.4 12.6A2 2 0 0119.6 22H4.4a2 2 0 01-2-2.4L3.8 7H6zm2 0h8V6a4 4 0 10-8 0v1z" />
                         </svg>
 
-                        <span class="badge" id="cartBadge" <?= $cartCount ? '' : 'style="display:none;"' ?>><?= $cartCount ?></span>
+                        <span class="badge" id="cartBadge" <?= $cartCount ? '' : 'hidden' ?>><?= $cartCount ?></span>
 
                     </a>
                     <div class="header-account">
@@ -1210,7 +1210,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                         <circle cx="18" cy="20" r="1.5" />
                         <path d="M3 3h2l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6" />
                     </svg>
-                    <span class="badge" id="cartBadgeBottom" <?= $cartCount ? '' : 'style="display:none;"' ?>><?= $cartCount ?></span>
+                    <span class="badge" id="cartBadgeBottom" <?= $cartCount ? '' : 'hidden' ?>><?= $cartCount ?></span>
                 </span>
                 <span class="mbn-label">سبد خرید</span>
             </a>
