@@ -2046,3 +2046,33 @@
   opacity: .5;
   cursor: not-allowed;
 }
+
+
+/* Cart page presentation extracted from PHP markup. */
+.cart-state-alert { display:block; margin:16px; padding:12px; border-radius:8px; }
+.cart-state-alert--success { background:#ecfdf5; color:#065f46; }
+.cart-state-alert--error { background:#fee2e2; color:#991b1b; }
+.cart-empty-state { padding:80px 20px; text-align:center; }
+.cart-empty-icon { font-size:56px; }
+.cart-empty-description { color:#6b7280; }
+.cart-empty-action { margin-top:16px; }
+.cart-discount-label { display:block; margin-top:4px; color:#27ae60; }
+.cart-base-price { margin-top:4px; font-size:.78rem; opacity:.75; }
+.cart-base-price__value { text-decoration:line-through; }
+.cart-tier-hint { margin-top:8px; font-size:.78rem; }
+.cart-tier-hint--detailed { line-height:1.8; }
+.cart-line-total [data-line-discount-display] { display:block; min-height:16px; margin-top:3px; }
+.co-form--spaced { margin-top:12px; }
+.cart-address-number-pair { display:flex; gap:6px; }
+.cart-address-form-actions { display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; }
+.cart-free-shipping-label { color:#166534; }
+.cart-no-shipping-label { color:#64748b; }
+.ship-days-box__dynamic { margin:12px 0 16px; }
+.cart-summary-discount { display:flex; min-height:24px; color:#16a34a; }
+.cart-free-shipping-progress { display:block; min-height:32px; }
+.cart-issue-alert { font-size:12px; margin-top:8px; }
+.cart-address-checkout-warning { color:#991b1b; }
+@media (max-width:600px) {
+  .cart-empty-state { padding:56px 16px; }
+  .cart-address-form-actions { gap:12px; }
+}
