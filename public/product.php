@@ -151,8 +151,12 @@ if (!$product && $productRouteSlug !== '') {
 }
 
 if ($product) {
-    $canonicalProductSlug = $makeProductRouteSlug($product['generated_name'] ?? '');
-    $canonicalProductPath = '/product/' . rawurlencode($canonicalProductSlug) . '/';
+    $canonicalRouteSource = trim((string)($product['generated_name'] ?? ''));
+    if ($canonicalRouteSource === '') {
+        $canonicalRouteSource = trim((string)($product['name'] ?? ''));
+    }
+    $canonicalProductSlug = $makeProductRouteSlug($canonicalRouteSource);
+    $canonicalProductPath = rabeti_product_path_from_name($canonicalRouteSource);
     $requestedProductPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
     $hasCanonicalTrailingSlash = str_ends_with($requestedProductPath, '/');
 
