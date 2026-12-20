@@ -228,7 +228,7 @@ ob_start();
                     <label for="featuredSearch">جستجوی محصول، کد یا برند</label>
                     <input id="featuredSearch" type="search" name="q" value="<?= $h($search) ?>" placeholder="نام محصول یا کد…">
                 </div>
-                <div class="featured-field" style="min-width:160px">
+                <divclass="featured-field rbt-u-440f269d">
                     <label for="featuredState">وضعیت انتخاب</label>
                     <select id="featuredState" name="state">
                         <option value="all" <?= $state === 'all' ? 'selected' : '' ?>>همه محصولات</option>
@@ -239,17 +239,17 @@ ob_start();
                 <button class="featured-btn" type="submit">اعمال فیلتر</button>
                 <a class="featured-btn is-off" href="/admin/product-featured">پاک‌کردن</a>
             </div>
-            <span style="color:#819096;font-size:.68rem"><?= $fa($totalRows) ?> محصول در این فهرست</span>
+            <span class="rbt-u-8550b1da"><?= $fa($totalRows) ?> محصول در این فهرست</span>
         </form>
 
         <div class="featured-table-wrap">
             <table class="featured-table">
                 <thead><tr>
-                    <th style="width:42%">محصول</th>
-                    <th style="width:20%">دسته‌بندی</th>
-                    <th style="width:12%">فروش واقعی</th>
-                    <th style="width:10%">موجودی</th>
-                    <th style="width:16%">وضعیت و اقدام</th>
+                    <th class="rbt-u-c8c5d2b4">محصول</th>
+                    <th class="rbt-u-71ef9da0">دسته‌بندی</th>
+                    <th class="rbt-u-6fbeee77">فروش واقعی</th>
+                    <th class="rbt-u-f3c43b71">موجودی</th>
+                    <th class="rbt-u-ffc8cb83">وضعیت و اقدام</th>
                 </tr></thead>
                 <tbody>
                 <?php if (!$products): ?>
@@ -266,19 +266,19 @@ ob_start();
                                     <span class="featured-image">
                                         <?php if (!empty($product['image_path'])): ?><img src="<?= $h($product['image_path']) ?>" alt="" loading="lazy"><?php else: ?><span>□</span><?php endif; ?>
                                     </span>
-                                    <span style="min-width:0">
+                                    <span class="rbt-u-1382e2e0">
                                         <strong><?= $h($product['name']) ?></strong>
                                         <small>کد <?= $h($product['code']) ?><?= !empty($product['brand']) ? ' · ' . $h($product['brand']) : '' ?></small>
                                     </span>
                                 </div>
                             </td>
                             <td><?= $h($product['category_path'] ?: 'بدون دسته') ?></td>
-                            <td><span class="featured-sales"><?= $fa($product['real_sales_qty']) ?></span> <small style="color:#98a3a7">واحد</small></td>
+                            <td><span class="featured-sales"><?= $fa($product['real_sales_qty']) ?></span> <small class="rbt-u-8dcaa522">واحد</small></td>
                             <td><?= $fa($product['qty_available']) ?></td>
                             <td>
                                 <?php if (!$isActive): ?><span class="featured-pill inactive">غیرفعال</span><?php endif; ?>
                                 <?php if ($isFeatured): ?><span class="featured-pill yes">منتخب مدیر</span><?php else: ?><span class="featured-pill no">عادی</span><?php endif; ?>
-                                <div class="featured-action" style="margin-top:7px">
+                                <divclass="featured-action rbt-u-507d6ba6">
                                     <form method="post" action="/admin/product-featured?q=<?= rawurlencode($search) ?>&state=<?= rawurlencode($state) ?>&page=<?= (int)$page ?>">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="toggle-featured">
