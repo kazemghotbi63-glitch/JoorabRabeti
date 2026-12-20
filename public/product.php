@@ -377,16 +377,10 @@ $visibleSpecs = array_values(array_filter(
 ));
 
 
-// Structured data always uses the public regular-customer price, not a logged-in tier discount.
-$schemaPrices = [];
-foreach ($priceQuantities as $schemaQty) {
-    $schemaQuote = PricingService::calculate(db(), $productId, (int)$schemaQty, 'regular');
-    $schemaUnitPrice = (int)($schemaQuote['unit_price'] ?? 0);
-    if ($schemaUnitPrice > 0) {
-        $schemaPrices[] = $schemaUnitPrice * 10; // displayed prices are Toman; schema currency is IRR.
-    }
-}
-$irrPrices = array_values(array_unique($schemaPrices));
+// Structured data uses the public regular-customer price at the minimum order quantity.
+$publicSchemaPricing = PricingService::calculate(db(), $productId, $moq, 'regular');
+$schemaUnitPrice = (int)($publicSchemaPricing['unit_price'] ?? 0);
+$schemaPriceIrr = $schemaUnitPrice > 0 ? $schemaUnitPrice * 10 : 0; // Toman to IRR.
 
 $productLd = [
     '@context' => 'https://schema.org',
@@ -421,22 +415,24 @@ if ($ldImages) {
     $productLd['image'] = $ldImages;
 }
 
-if ($irrPrices) {
+if ($schemaPriceIrr > 0) {
     $productLd['offers'] = [
-        '@type'            => count($irrPrices) > 1 ? 'AggregateOffer' : 'Offer',
-        'priceCurrency'    => 'IRR',
-        'availability'     => $inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-        'url'              => $productUrl,
-        'eligibleQuantity' => ['@type' => 'QuantitativeValue', 'minValue' => $moq],
-        'seller'           => ['@type' => 'Organization', 'name' => 'رابطی'],
+        '@type' => 'Offer',
+        'price' => $schemaPriceIrr,
+        'priceCurrency' => 'IRR',
+        'availability' => $inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        'url' => $productUrl,
+        'eligibleQuantity' => [
+            '@type' => 'QuantitativeValue',
+            'minValue' => $moq,
+            'unitText' => $unitLabel,
+        ],
+        'seller' => [
+            '@type' => 'Organization',
+            'name' => 'رابطی',
+            'url' => site_url('/'),
+        ],
     ];
-    if (count($irrPrices) > 1) {
-        $productLd['offers']['lowPrice']   = min($irrPrices);
-        $productLd['offers']['highPrice']  = max($irrPrices);
-        $productLd['offers']['offerCount'] = count($irrPrices);
-    } else {
-        $productLd['offers']['price'] = $irrPrices[0];
-    }
 }
 
 $crumbs = [
