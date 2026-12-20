@@ -143,16 +143,16 @@ ob_start();
     </a>
 </div>
 
-<form method="get" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;align-items:flex-end;">
+<form class="rbt-u-14a3b854" method="get">
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">عملیات:</label>
+        <label class="rbt-u-4af42116">عملیات:</label>
         <input type="text" name="action" value="<?= htmlspecialchars($filterAction) ?>"
             placeholder="مثلاً: order."
             style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
     </div>
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">موجودیت:</label>
-        <select name="entity" style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <label class="rbt-u-4af42116">موجودیت:</label>
+        <select class="rbt-u-f48a2a77" name="entity">
             <option value="">همه</option>
             <option value="order"   <?= $filterEntity === 'order' ? 'selected' : '' ?>>سفارش</option>
             <option value="company" <?= $filterEntity === 'company' ? 'selected' : '' ?>>شرکت</option>
@@ -162,8 +162,8 @@ ob_start();
         </select>
     </div>
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">کاربر:</label>
-        <select name="user_id" style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <label class="rbt-u-4af42116">کاربر:</label>
+        <select class="rbt-u-f48a2a77" name="user_id">
             <option value="">همه</option>
             <?php foreach ($users as $u): ?>
                 <option value="<?= (int)$u['id'] ?>" <?= $filterUser === (int)$u['id'] ? 'selected' : '' ?>>
@@ -173,18 +173,18 @@ ob_start();
         </select>
     </div>
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">دلیل:</label>
+        <label class="rbt-u-4af42116">دلیل:</label>
         <input type="text" name="reason" value="<?= htmlspecialchars($filterReason ?? '') ?>"
             placeholder="مثلاً: لغو، تغییر، تأیید"
             style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
     </div>
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">از:</label>
+        <label class="rbt-u-4af42116">از:</label>
         <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
             style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
     </div>
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">تا:</label>
+        <label class="rbt-u-4af42116">تا:</label>
         <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
             style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
     </div>
@@ -209,25 +209,25 @@ ob_start();
         </thead>
         <tbody>
             <?php if (empty($logs)): ?>
-                <tr><td colspan="8" style="text-align:center;padding:24px;color:#999;">رویدادی یافت نشد.</td></tr>
+                <tr><td class="rbt-u-f2827f64" colspan="8">رویدادی یافت نشد.</td></tr>
             <?php else: ?>
                 <?php foreach ($logs as $l): ?>
                     <tr>
                         <td class="td-muted td-nowrap"><?= jdate_fa($l['created_at'], true) ?></td>
                         <td><?= htmlspecialchars($l['user_name'] ?? 'سیستم') ?></td>
-                        <td dir="ltr" style="text-align:right;font-size:.75rem;">
+                        <td class="rbt-u-4300b449" dir="ltr">
                             <b><?= htmlspecialchars($l['action']) ?></b>
                         </td>
-                        <td style="font-size:.75rem;">
+                        <td class="rbt-u-df84ea67">
                             <?php if (!empty($l['reason'])): ?>
                                 <?= htmlspecialchars($l['reason']) ?>
                             <?php else: ?>
-                                <span style="color:#999;">—</span>
+                                <span class="rbt-u-37df40b9">—</span>
                             <?php endif; ?>
                         </td>
                         <td><?= htmlspecialchars($l['entity'] ?? '—') ?></td>
-                        <td dir="ltr" style="text-align:right;"><?= htmlspecialchars((string)($l['entity_id'] ?? '')) ?></td>
-                        <td style="font-size:.7rem;color:#666;">
+                        <td class="rbt-u-12e6e5d3" dir="ltr"><?= htmlspecialchars((string)($l['entity_id'] ?? '')) ?></td>
+                        <td class="rbt-u-cab2fa01">
                             <?php
                             if (!empty($l['context'])) {
                                 $decoded = json_decode($l['context'], true);
@@ -246,7 +246,7 @@ ob_start();
                             }
                             ?>
                         </td>
-                        <td dir="ltr" style="text-align:right;font-size:.7rem;color:#999;"><?= htmlspecialchars($l['ip'] ?? '') ?></td>
+                        <td class="rbt-u-a7d340c6" dir="ltr"><?= htmlspecialchars($l['ip'] ?? '') ?></td>
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>
@@ -255,7 +255,7 @@ ob_start();
 </div>
 
 <?php if (count($logs) === $perPage): ?>
-    <div style="text-align:center;margin-top:16px;">
+    <div class="rbt-u-6eeeb108">
         <a href="?<?= http_build_query(array_merge($_GET, ['page' => $page + 1])) ?>" class="btn">
             صفحهٔ بعد ←
         </a>
