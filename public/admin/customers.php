@@ -412,16 +412,7 @@ ob_start();
     </form>
 </section>
 
-<style>
-.customers-table-wrap{width:100%;overflow-x:auto}
-.customers-admin-table{width:100%;min-width:0!important;table-layout:fixed}
-.customers-admin-table th,.customers-admin-table td{padding:8px 7px!important;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
-.customers-admin-table th:nth-child(1){width:16%}.customers-admin-table th:nth-child(2){width:7%}.customers-admin-table th:nth-child(3){width:10%}.customers-admin-table th:nth-child(4){width:14%}.customers-admin-table th:nth-child(5){width:10%}.customers-admin-table th:nth-child(6){width:12%}.customers-admin-table th:nth-child(7){width:15%}.customers-admin-table th:nth-child(8){width:16%}
-.customer-group-form{display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-width:0}
-.customer-group-form select{min-width:0;max-width:100%;flex:1 1 90px}
-.customer-group-form .btn{flex:0 0 auto}
-@media(max-width:720px){.customers-admin-table{font-size:10px}.customers-admin-table th,.customers-admin-table td{padding:6px 4px!important}.customer-group-form{flex-direction:column;align-items:stretch}.customer-group-form select,.customer-group-form .btn{width:100%}}
-</style>
+
 <?php if (!empty($companies)): ?>
 <section class="admin-card" style="margin-bottom:20px;">
     <h2 style="font-size:1rem;margin:0 0 12px;">شرکت‌ها، اعتبار و شرایط پرداخت</h2>
@@ -606,4 +597,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-customers.css?v=1">';
 require ROOT_PATH . '/views/layouts/admin.php';
