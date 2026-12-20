@@ -69,7 +69,7 @@ $setAmt      = (float)($order['settlement_amount'] ?? 0);
 </div>
 
 <?php if (!empty($uid) && $order['user_id'] === null): ?>
-    <div class="coi-action-box" style="margin-top:14px;">
+    <div class="coi-action-box coi-action-box--spaced">
         <h2>اتصال سفارش مهمان به حساب شما</h2>
         <p class="field-hint">برای ثبت این سفارش در سوابق حساب کاربری‌تان، اتصال را تأیید کنید.</p>
         <form method="post" action="" novalidate>
@@ -135,7 +135,7 @@ $setAmt      = (float)($order['settlement_amount'] ?? 0);
         <?php if (!empty($order['admin_note'])): ?>
             <p><b>یادداشت ادمین:</b> <?= nl2br($h($order['admin_note'])) ?></p>
         <?php endif; ?>
-        <p style="margin-top:12px;">
+        <p class="coi-action-description">
             <a class="btn btn-ghost" target="_blank" rel="noopener"
                 href="/custom-invoice-print.php?id=<?= (int)$order['id'] ?>&type=quotation&code=<?= urlencode((string)$order['tracking_code']) ?><?= $mobile !== '' ? '&mobile=' . urlencode($mobile) : '' ?>">
                 🖨 مشاهده / چاپ پیش‌فاکتور
@@ -218,7 +218,7 @@ $setAmt      = (float)($order['settlement_amount'] ?? 0);
                 </button>
             </form>
 
-            <form method="post" action="" novalidate style="margin-top:16px;">
+            <form method="post" action="" novalidate class="coi-action-form">
                 <?= co_csrf_field() ?>
                 <input type="hidden" name="action" value="revise_sample">
                 <input type="hidden" name="code" value="<?= $h($order['tracking_code']) ?>">
@@ -233,7 +233,7 @@ $setAmt      = (float)($order['settlement_amount'] ?? 0);
             </form>
 
         <?php else: /* sample_approval — تایید شده، منتظر ادمین */ ?>
-            <div class="form-alert ok" style="background:#f0fdf4;border-color:#86efac;color:#166534;">
+            <div class="form-alert ok coi-action-success">
                 ✅ شما نمونه را تایید کردید (<?= $h(co_fa_date($order['sample_approved_at'] ?? null)) ?>).
                 منتظر صدور دستور تسویه توسط کارشناس هستید.
             </div>
@@ -309,7 +309,7 @@ $setAmt      = (float)($order['settlement_amount'] ?? 0);
         <p><b>مبلغ فاکتور:</b> <?= $order['final_invoice_amount'] !== null ? number_format((float)$order['final_invoice_amount']) . ' تومان' : '—' ?></p>
         <p><b>تاریخ فاکتور:</b> <?= $h(co_fa_date($order['final_invoice_at'] ?? null)) ?></p>
         <p class="field-hint">سفارش شما با موفقیت تکمیل شد. سپس از اعتماد شما 🙏</p>
-        <p style="margin-top:12px;">
+        <p class="coi-action-description">
             <a class="btn btn-orange" target="_blank" rel="noopener"
                 href="/custom-invoice-print.php?id=<?= (int)$order['id'] ?>&type=final&code=<?= urlencode((string)$order['tracking_code']) ?><?= $mobile !== '' ? '&mobile=' . urlencode($mobile) : '' ?>">
                 🖨 مشاهده / چاپ فاکتور نهایی
@@ -384,7 +384,7 @@ $setAmt      = (float)($order['settlement_amount'] ?? 0);
     <div class="coi-action-box">
         <h2>🪪 تصویر کد ملی (پشت و رو)</h2>
         <?php if ($documentsSubmitted): ?>
-            <div class="form-alert ok" style="background:#f0fdf4;border-color:#86efac;color:#166534;">
+            <div class="form-alert ok coi-action-success">
                 ✅ مدارک شما ارسال شده و در انتظار بررسی کارشناس است.
             </div>
             <?php if (!empty($order['id_card_front_path'])): ?>
