@@ -152,8 +152,12 @@ if (!$product && $productRouteSlug !== '') {
 }
 
 if ($product) {
-    $canonicalProductSlug = $makeProductRouteSlug($product['generated_name'] ?? '');
-    $canonicalProductPath = rabeti_product_path_from_name($product['generated_name'] ?? '');
+    $productRouteSource = trim((string)($product['generated_name'] ?? ''));
+    if ($productRouteSource === '') {
+        $productRouteSource = trim((string)($product['name'] ?? ''));
+    }
+    $canonicalProductSlug = $makeProductRouteSlug($productRouteSource);
+    $canonicalProductPath = rabeti_product_path_from_name($productRouteSource);
     $requestedProductPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
     $hasCanonicalTrailingSlash = str_ends_with($requestedProductPath, '/');
 
@@ -320,8 +324,8 @@ $pageTitle = trim((string)($product['meta_title'] ?? ''));
 if ($pageTitle === '') {
     $pageTitle = $productDisplayName . ' | رابطی';
 }
-$productRouteName = $makeProductRouteSlug($product['generated_name'] ?? '');
-$canonicalPath = rabeti_product_path_from_name($product['generated_name'] ?? '');
+$productRouteName = $makeProductRouteSlug($productRouteSource);
+$canonicalPath = rabeti_product_path_from_name($productRouteSource);
 $pageDescription = trim((string)($product['meta_description'] ?? ''));
 if ($pageDescription === '') {
     $descriptionSource = trim(preg_replace('/\\s+/u', ' ', strip_tags((string)($product['description'] ?? ''))) ?? '');
