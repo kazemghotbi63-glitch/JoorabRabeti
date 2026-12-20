@@ -509,7 +509,7 @@ ob_start();
                         <textarea name="meta_description" rows="2" maxlength="320" placeholder="خلاصه اختصاصی برای نتیجه گوگل"><?= htmlspecialchars($lastForm['meta_description'], ENT_QUOTES, 'UTF-8') ?></textarea>
                     </div>
 
-                    <div style="grid-column:1/-1">
+                    <div class="cat-field-full">
                         <label class="pf-field-label">معرفی دسته‌بندی برای مشتری و گوگل</label>
                         <textarea name="seo_intro" rows="4" maxlength="12000" placeholder="توضیح واقعی درباره محصولات، کاربردها، جنس‌ها و شرایط خرید عمده این دسته..."><?= htmlspecialchars($lastForm['seo_intro'], ENT_QUOTES, 'UTF-8') ?></textarea>
                     </div>
