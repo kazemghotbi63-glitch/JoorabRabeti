@@ -389,3 +389,9 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Carousel direction is a component state, not a JavaScript style mutation. */
+.r6-brand-showcase__viewport.is-carousel-ltr { direction:ltr; scroll-behavior:auto; }
+.r6-brand-showcase__track.is-carousel-ltr { direction:ltr; flex-direction:row; }
+.r6-brand-showcase__card.is-carousel-content { direction:rtl; }
