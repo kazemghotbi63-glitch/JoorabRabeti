@@ -42,6 +42,9 @@ $brandPagesCss = $read('public/assets/css/admin-brand-pages.css');
 $ordersPage = $read('public/admin/orders.php');
 $ordersCss = $read('public/assets/css/admin-orders.css');
 $shippingPage = $read('public/admin/shipping.php');
+$shipmentsPage = $read('public/admin/shipments.php');
+$shippingSettingsPage = $read('public/admin/shipping-settings.php');
+$shippingComponentsCss = $read('public/assets/css/admin-shipping-components.css');
 $categoriesPage = $read('public/admin/categories.php');
 $categoriesCss = $read('public/assets/css/admin-categories.css');
 $usersPage = $read('public/admin/users.php');
@@ -151,6 +154,20 @@ $checks = [
         str_contains($adminCss, '.admin-alert--error') &&
         !str_contains($backupPage, 'rbt-u-9def31d') &&
         !str_contains($backupPage, 'rbt-u-cf63362f'),
+    'shipping administration pages load semantic shared CSS without hash utilities' =>
+        str_contains($shippingPage, '/assets/css/admin-shipping-components.css') &&
+        str_contains($shipmentsPage, '/assets/css/admin-shipping-components.css') &&
+        str_contains($shippingSettingsPage, '/assets/css/admin-shipping-components.css') &&
+        str_contains($shippingPage, "filemtime(ROOT_PATH . '/public/assets/css/admin-shipping-components.css')") &&
+        str_contains($shipmentsPage, "filemtime(ROOT_PATH . '/public/assets/css/admin-shipping-components.css')") &&
+        str_contains($shippingSettingsPage, "filemtime(ROOT_PATH . '/public/assets/css/admin-shipping-components.css')") &&
+        str_contains($shippingPage, 'admin-shipping__tracking-input') &&
+        str_contains($shipmentsPage, 'admin-shipments__return-form') &&
+        str_contains($shippingSettingsPage, 'admin-shipping-settings__field-control') &&
+        str_contains($shippingComponentsCss, '.admin-shipping__tracking-input') &&
+        str_contains($shippingComponentsCss, '.admin-shipments__return-form') &&
+        str_contains($shippingComponentsCss, '.admin-shipping-settings__field-control') &&
+        !preg_match('/\\brbt-u-[a-f0-9]{6,8}\\b/', $shippingPage . $shipmentsPage . $shippingSettingsPage),
     'tax reconciliation current-month link uses page-scoped CSS' =>
         str_contains($taxPage, 'class="taxr-current-month-link"') &&
         str_contains($taxCss, '.taxr .taxr-current-month-link') &&
