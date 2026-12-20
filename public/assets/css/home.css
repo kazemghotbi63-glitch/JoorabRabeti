@@ -988,14 +988,14 @@ main,
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  z-index: 1;
+  z-index: 0;
   transition: opacity .5s ease;
 }
 .r6-hero-slide.is-active {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  z-index: 2;
+  z-index: 1;
 }
 @media (prefers-reduced-motion: reduce) {
   .r6-hero-slide { transition:none; }
