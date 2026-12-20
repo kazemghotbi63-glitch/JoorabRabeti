@@ -2549,7 +2549,7 @@ a {
   margin: 0;
   padding: 0;
   width: 100%;
-  background: var(--bg-alt);
+  background: var(--rbt-color-page-alt);
 }
 .r6-footer .container {
   max-width: 100%;
@@ -2562,8 +2562,8 @@ a {
   width: 100%;
   padding: 60px 5% 30px;
   margin: 0;
-  background: var(--bg-alt);
-  color: var(--text);
+  background: var(--rbt-color-page-alt);
+  color: var(--rbt-color-text);
   overflow: hidden;
   box-sizing: border-box;
   box-shadow: none;
@@ -2581,7 +2581,7 @@ a {
   gap: 50px;
   align-items: start;
   padding-bottom: 40px;
-  border-bottom: 1px solid var(--line-gold);
+  border-bottom: 1px solid var(--rbt-color-border-gold);
 }
 .r6-footer-brand {
   text-align: right;
@@ -2595,7 +2595,7 @@ a {
 .r6-footer-logo .r6-logo {
   font-size: 30px;
   font-weight: 800;
-  color: var(--brand);
+  color: var(--rbt-color-brand);
   letter-spacing: -0.5px;
   line-height: 1;
 }
@@ -2607,7 +2607,7 @@ a {
   text-transform: uppercase;
 }
 .r6-footer-brand p {
-  color: #7a6244;
+  color: var(--rbt-color-footer-muted);
   font-size: 14px;
   line-height: 2;
   margin: 0 0 20px;
@@ -2623,15 +2623,15 @@ a {
   align-items: center;
   padding: 8px 16px;
   background: transparent;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--rbt-color-gold);
   border-radius: 8px;
-  color: var(--brand);
+  color: var(--rbt-color-brand);
   font-size: 12px;
   font-weight: 600;
   transition: all 0.25s ease;
 }
 .r6-footer-trust span:hover {
-  background: var(--gold-light);
+  background: var(--rbt-color-gold-soft);
   transform: translateY(-2px);
 }
 .r6-footer-cols {
@@ -2656,8 +2656,8 @@ a {
   background: linear-gradient(
     180deg,
     transparent 0%,
-    var(--gold) 30%,
-    var(--gold) 70%,
+    var(--rbt-color-gold) 30%,
+    var(--rbt-color-gold) 70%,
     transparent 100%
   );
   opacity: 0.5;
@@ -2665,7 +2665,7 @@ a {
 }
 .r6-footer-col b {
   display: block;
-  color: var(--brand);
+  color: var(--rbt-color-brand);
   font-size: 15px;
   font-weight: 800;
   margin-bottom: 8px;
@@ -2679,11 +2679,11 @@ a {
   right: 0;
   width: 30px;
   height: 2px;
-  background: var(--gold);
+  background: var(--rbt-color-gold);
   border-radius: 2px;
 }
 .r6-footer-col a {
-  color: #7a6244;
+  color: var(--rbt-color-footer-muted);
   font-size: 14px;
   text-decoration: none;
   transition: all 0.2s ease;
@@ -2691,14 +2691,14 @@ a {
   position: relative;
 }
 .r6-footer-col a:hover {
-  color: var(--brand);
+  color: var(--rbt-color-brand);
   padding-right: 8px;
 }
 .r6-footer-col a::before {
   content: "◆";
   position: absolute;
   right: -12px;
-  color: var(--gold);
+  color: var(--rbt-color-gold);
   font-size: 8px;
   opacity: 0;
   transition: all 0.2s ease;
@@ -2709,7 +2709,7 @@ a {
 }
 .r6-footer-contact {
   padding: 30px 0;
-  border-bottom: 1px solid var(--line-gold);
+  border-bottom: 1px solid var(--rbt-color-border-gold);
 }
 .r6-footer-bottom {
   display: flex;
@@ -2718,12 +2718,12 @@ a {
   flex-wrap: wrap;
   gap: 12px;
   padding: 24px 0 0;
-  color: #7a6244;
+  color: var(--rbt-color-footer-muted);
   font-size: 13px;
 }
 .footer-line {
   height: 2px;
-  background: var(--gold);
+  background: var(--rbt-color-gold);
   box-shadow: 0 2px 8px rgba(201, 169, 97, 0.6);
   margin: 0;
 }

@@ -30,7 +30,7 @@ $checks = [
     'core retains only the legacy footer wrapper spacing and separator' =>
         isset($legacyWrapper[1]) &&
         str_contains($legacyWrapper[1], 'padding: 30px 0;') &&
-        str_contains($legacyWrapper[1], 'border-bottom: 1px solid var(--line-gold);') &&
+        str_contains($legacyWrapper[1], 'border-bottom: 1px solid var(--rbt-color-border-gold);') &&
         !str_contains($legacyWrapper[1], 'display:') &&
         !str_contains($legacyWrapper[1], 'grid-template-columns:') &&
         !str_contains($legacyWrapper[1], 'gap:'),
