@@ -267,7 +267,7 @@ ob_start();
 <div class="rbt-u-85b5cc00">
     <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>"
         class="btn btn-orange"
-        style="padding:7px 16px;font-size:.78rem;">
+        class="admin-report-submit">
         ⬇ خروجی CSV
     </a>
 </div>
