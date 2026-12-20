@@ -666,8 +666,16 @@ $clearFacetUrl = $catalogBasePath . ($clearFacetParams ? '?' . http_build_query(
 /* ============================================================
  * عنوان صفحه
  * ============================================================ */
-$pageTitle = ($activeCat ? $activeCat['name'] . ' — ' : '') . 'کاتالوگ محصولات | رابطی';
-$pageDescription = 'خرید عمده جوراب مردانه، زنانه، بچگانه و اسپرت رابطی با تضمین کیفیت و اصالت کالا.';
+$categoryName = trim((string)($activeCat['name'] ?? ''));
+$categoryMetaTitle = trim((string)($activeCat['meta_title'] ?? ''));
+$categoryMetaDescription = trim((string)($activeCat['meta_description'] ?? ''));
+
+$pageTitle = $activeCat
+    ? ($categoryMetaTitle !== '' ? $categoryMetaTitle : 'خرید عمده جوراب ' . $categoryName . ' از تولیدکننده رابطی')
+    : 'خرید عمده جوراب از تولیدکننده رابطی | کاتالوگ محصولات';
+$pageDescription = $activeCat
+    ? ($categoryMetaDescription !== '' ? $categoryMetaDescription : 'خرید عمده ' . $categoryName . ' از تولیدکننده جوراب رابطی؛ مشاهده مدل‌ها، مشخصات و شرایط سفارش مستقیم.')
+    : 'مشاهده و خرید عمده جوراب مردانه، زنانه و بچگانه از تولیدکننده جوراب رابطی؛ بررسی مدل‌ها، مشخصات و شرایط سفارش مستقیم.';
 $canonicalParams = [];
 if ($activeCat) {
     $canonicalParams['cat'] = $activeCat['slug'];
@@ -675,8 +683,8 @@ if ($activeCat) {
 if ($pageNumber > 1) {
     $canonicalParams['page'] = $pageNumber;
 }
-$pageCanonical = 'https://joorabrabeti.ir' . $catalogBasePath . ($canonicalParams ? '?' . http_build_query($canonicalParams) : '');
-$pageRobots = ($searchQuery !== '' || $inStockOnly || $sort !== 'newest' || $selectedBrandTokens || $selectedColors)
+$pageCanonical = site_url($catalogBasePath . ($canonicalParams ? '?' . http_build_query($canonicalParams) : ''));
+$pageRobots = ($searchQuery !== '' || $inStockOnly || $sort !== 'newest' || $selectedBrandTokens || $selectedColors || ($activeCat && $totalResults < 1))
     ? 'noindex,follow'
     : 'index,follow,max-image-preview:large';
 if ($brandProfile) {
@@ -686,6 +694,39 @@ if ($brandProfile) {
     if ($pageNumber > 1) $pageCanonical .= ($activeCat ? '&' : '?') . 'page=' . $pageNumber;
     $pageOgImage = $brandProfile['og_image'] ?: ($brandProfile['hero_image'] ?: null);
     $ogType = 'website';
+}
+
+$categoryCollectionSchema = null;
+if ($activeCat && !$brandProfile) {
+    $categoryCrumbs = [
+        ['خانه', site_url('/')],
+        ['محصولات', site_url('/products')],
+    ];
+    foreach ($activeCatPath as $categoryPathItem) {
+        $categoryCrumbs[] = [
+            (string)$categoryPathItem['name'],
+            site_url('/products?cat=' . rawurlencode((string)$categoryPathItem['slug'])),
+        ];
+    }
+    $categoryCollectionSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        'name' => $pageTitle,
+        'description' => $pageDescription,
+        'url' => $pageCanonical,
+        'isPartOf' => ['@type' => 'WebSite', 'name' => 'رابطی', 'url' => site_url('/')],
+        'breadcrumb' => [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => array_map(static function ($crumb, $index) {
+                return [
+                    '@type' => 'ListItem',
+                    'position' => $index + 1,
+                    'name' => $crumb[0],
+                    'item' => $crumb[1],
+                ];
+            }, $categoryCrumbs, array_keys($categoryCrumbs)),
+        ],
+    ];
 }
 
 $brandRootCategory = null;
@@ -709,6 +750,16 @@ ob_start();
     <h1 class="section-title"><?= $brandProfile ? $h($brandProfile['intro_heading']) : ($activeCat ? $h($activeCat['name']) : 'همه محصولات') ?></h1>
     <p class="section-sub"><?= $brandProfile ? $h($brandProfile['tagline']) : ($numFa($totalResults) . ' محصول بدون واسطه - مستقیم از درب کارخانه') ?></p>
 </section>
+
+<?php if (!$brandProfile && $activeCat && trim((string)($activeCat['seo_intro'] ?? '')) !== ''): ?>
+    <section class="page-head category-seo-intro" aria-label="معرفی دسته‌بندی">
+        <p class="section-sub"><?= nl2br($h(trim((string)$activeCat['seo_intro']))) ?></p>
+    </section>
+<?php endif; ?>
+
+<?php if ($categoryCollectionSchema): ?>
+    <script type="application/ld+json"><?= json_encode($categoryCollectionSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+<?php endif; ?>
 
 <?php if ($brandProfile): ?>
     <section class="brand-landing" aria-labelledby="brand-intro-title">
