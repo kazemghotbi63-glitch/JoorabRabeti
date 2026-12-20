@@ -40,9 +40,21 @@ $stmt = db()->prepare("SELECT a.id,a.title,a.slug,a.excerpt,a.cover_image,a.cove
 $stmt->execute($params);
 $articles = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$pageTitle = $activeCategory ? $activeCategory['name'] . ' | مجله رابطی' : ($search !== '' ? 'جست‌وجوی ' . $search . ' | مجله رابطی' : 'مجله رابطی | دانش و آموزش صنعت جوراب و نساجی');
+$pageTitle = $activeCategory
+    ? $activeCategory['name'] . ' | مجله رابطی'
+    : ($search !== '' ? 'جست‌وجوی ' . $search . ' | مجله رابطی' : 'مجله رابطی | دانش و آموزش صنعت جوراب و نساجی');
 $pageDescription = $activeCategory['description'] ?? 'مقالات آموزشی و تخصصی درباره جوراب، نخ و الیاف، ماشین‌آلات جوراب‌بافی، راه‌اندازی کارگاه و سلامت پا.';
-$pageCanonical = rtrim(SITE_URL, '/') . ($activeCategory ? '/magazine/category/' . $activeCategory['slug'] : '/magazine');
+$magazineCanonicalPath = $activeCategory
+    ? '/magazine/category/' . rawurlencode((string)$activeCategory['slug'])
+    : '/magazine';
+$pageCanonical = site_url($magazineCanonicalPath . ($page > 1 ? '?page=' . $page : ''));
+$pageRobots = (
+    $search !== ''
+    || ($categorySlug !== '' && !$activeCategory)
+    || (($activeCategory !== null || $search !== '') && $total < 1)
+)
+    ? 'noindex,follow'
+    : 'index,follow,max-image-preview:large';
 $pageOgImage = '/Image/logo3.jpg';
 $pageCss = ['/assets/css/magazine.css?v=1'];
 
