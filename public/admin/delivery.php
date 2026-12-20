@@ -323,23 +323,23 @@ ob_start();
 <!-- ═══ تب‌های کانال ═══ -->
 <div class="rbt-u-5f8fa5c7">
     <a href="/admin/delivery?tab=all"
-        class="st-badge <?= $filterTab === 'all' ? 'st-quoted' : '' ?>"
-        style="text-decoration:none;padding:8px 18px;">
+       class="st-badge <?= $filterTab === 'all' ? 'st-quoted' : '' ?> rbt-u-767d0697"
+       >
         همه (<?= fa_digits((string)$tabCounts['all']) ?>)
     </a>
     <a href="/admin/delivery?tab=peyk"
-        class="st-badge <?= $filterTab === 'peyk' ? 'st-quoted' : '' ?>"
-        style="text-decoration:none;padding:8px 18px;">
+       class="st-badge <?= $filterTab === 'peyk' ? 'st-quoted' : '' ?> rbt-u-767d0697"
+       >
         🛵 پیک (<?= fa_digits((string)$tabCounts['peyk']) ?>)
     </a>
     <a href="/admin/delivery?tab=post"
-        class="st-badge <?= $filterTab === 'post' ? 'st-quoted' : '' ?>"
-        style="text-decoration:none;padding:8px 18px;">
+       class="st-badge <?= $filterTab === 'post' ? 'st-quoted' : '' ?> rbt-u-767d0697"
+       >
         📦 پست (<?= fa_digits((string)$tabCounts['post']) ?>)
     </a>
     <a href="/admin/delivery?tab=in_person"
-        class="st-badge <?= $filterTab === 'in_person' ? 'st-quoted' : '' ?>"
-        style="text-decoration:none;padding:8px 18px;">
+       class="st-badge <?= $filterTab === 'in_person' ? 'st-quoted' : '' ?> rbt-u-767d0697"
+       >
         🏪 حضوری (<?= fa_digits((string)$tabCounts['in_person']) ?>)
     </a>
 </div>
