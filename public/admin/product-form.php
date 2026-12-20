@@ -771,163 +771,7 @@ ob_start();
 
     <link rel="stylesheet" href="/assets/css/product-form-images.css?v=10">
 
-    <style>
-        .pf-cat-picker {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            padding: 14px;
-            background: var(--admin-surface-soft, #f8fafb);
-            border: 1px solid var(--admin-border, #e4e9eb);
-            border-radius: var(--admin-radius-md, 12px);
-        }
-
-        .pf-cat-roots {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 10px;
-        }
-
-        .pf-cat-root {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            padding: 14px 10px;
-            background: #fff;
-            border: 1.5px solid var(--admin-border, #e4e9eb);
-            border-radius: var(--admin-radius-md, 12px);
-            cursor: pointer;
-            font-family: inherit;
-            transition: border-color 180ms ease, box-shadow 180ms ease, transform 120ms ease;
-            text-align: center;
-        }
-
-        .pf-cat-root:hover {
-            border-color: var(--admin-info, #3f7fa1);
-            box-shadow: 0 4px 14px rgba(63, 127, 161, .12);
-        }
-
-        .pf-cat-root:active {
-            transform: scale(.98);
-        }
-
-        .pf-cat-root.is-selected {
-            border-color: var(--admin-info, #3f7fa1);
-            background: var(--admin-info-soft, #eaf4f9);
-            box-shadow: 0 0 0 3px var(--admin-info-soft, #eaf4f9);
-        }
-
-        .pf-cat-root img,
-        .pf-cat-emoji {
-            width: 44px;
-            height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            background: var(--admin-surface-soft, #f8fafb);
-            border: 1px solid var(--admin-border, #e4e9eb);
-            font-size: 1.6rem;
-            line-height: 1;
-            object-fit: cover;
-        }
-
-        .pf-cat-label {
-            font-size: .82rem;
-            font-weight: 600;
-            color: var(--admin-text, #263840);
-            word-break: break-word;
-        }
-
-        .pf-cat-empty {
-            grid-column: 1 / -1;
-            text-align: center;
-            color: var(--admin-text-muted, #8a989e);
-            font-size: .85rem;
-            padding: 20px;
-        }
-
-        .pf-cat-sub {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            padding: 12px 14px;
-            background: #fff;
-            border: 1px dashed var(--admin-border-strong, #d7dfe2);
-            border-radius: var(--admin-radius-md, 12px);
-        }
-
-        .pf-cat-sub-label {
-            font-size: .78rem;
-            font-weight: 600;
-            color: var(--admin-text-soft, #61727a);
-        }
-
-        .pf-cat-sub select {
-            width: 100%;
-            padding: 10px 14px;
-            border: 1px solid var(--admin-border, #e4e9eb);
-            border-radius: var(--admin-radius-md, 12px);
-            font-family: inherit;
-            font-size: .9rem;
-            background: #fff;
-        }
-
-        .pf-cat-sub select:focus {
-            outline: none;
-            border-color: var(--admin-info, #3f7fa1);
-            box-shadow: 0 0 0 3px var(--admin-info-soft, #eaf4f9);
-        }
-
-        .pf-cat-chosen {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 14px;
-            background: var(--admin-success-soft, #e8f6ef);
-            border: 1px solid var(--admin-success, #2f8f68);
-            border-radius: var(--admin-radius-md, 12px);
-            font-size: .85rem;
-        }
-
-        .pf-cat-chosen-label {
-            color: var(--admin-text-soft, #61727a);
-        }
-
-        .pf-cat-chosen b {
-            color: var(--admin-success, #2f8f68);
-            font-weight: 700;
-            flex: 1;
-        }
-
-        .pf-cat-chosen-reset {
-            border: none;
-            background: transparent;
-            color: var(--admin-text-muted, #8a989e);
-            cursor: pointer;
-            width: 24px;
-            height: 24px;
-            border-radius: 6px;
-            font-size: .9rem;
-            line-height: 1;
-        }
-
-        .pf-cat-chosen-reset:hover {
-            background: var(--admin-border, #e4e9eb);
-            color: var(--admin-text, #263840);
-        }
-
-        @media (max-width: 540px) {
-            .pf-cat-roots {
-                grid-template-columns: 1fr 1fr;
-            }
-
-            .pf-cat-root {
-                padding: 10px 6px;
-            }
-        }
-    </style>
+    
 
     <!-- ═══════════════ Header ═══════════════ -->
     <div class="pf-header">
@@ -960,12 +804,12 @@ ob_start();
     <?php endif; ?>
 
     <!-- ═══════════════ فرم‌های کمکی ═══════════════ -->
-    <form id="form_set_main" method="post" style="display:none;">
+    <form id="form_set_main" method="post" class="pf-ui-hidden">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="set_main">
     </form>
 
-    <form id="form_delete_img" method="post" style="display:none;">
+    <form id="form_delete_img" method="post" class="pf-ui-hidden">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="delete_image">
     </form>
@@ -1040,7 +884,7 @@ ob_start();
                             <?php endif; ?>
                         </div>
 
-                        <div class="pf-cat-sub" id="pfCatSubWrap" style="<?= $currentCatParent > 0 ? '' : 'display:none;' ?>">
+                        <div class="pf-cat-sub <?= $currentCatParent > 0 ? '' : 'pf-ui-hidden' ?>" id="pfCatSubWrap">
                             <label class="pf-cat-sub-label">زیرمجموعهٔ این دسته</label>
                             <select name="category_id" id="pfCatSubSelect">
                                 <option value="">— انتخاب کنید —</option>
@@ -1051,7 +895,7 @@ ob_start();
                             </span>
                         </div>
 
-                        <div class="pf-cat-chosen" id="pfCatChosen" style="display:none;">
+                        <div class="pf-cat-chosen pf-ui-hidden" id="pfCatChosen">
                             <span class="pf-cat-chosen-label">دستهٔ انتخاب‌شده:</span>
                             <b id="pfCatChosenName"></b>
                             <button type="button" class="pf-cat-chosen-reset" id="pfCatReset" title="تغییر">✕</button>
@@ -1186,14 +1030,14 @@ ob_start();
                 </div>
             </div>
 
-            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f3f4;">
+            <div class="pf-discount-section">
                 <label class="pf-checkbox">
                     <input type="checkbox" name="discount_enabled" value="1"
                         id="discountEnabled" <?= $discountEnabled ? 'checked' : '' ?>>
                     <span>این محصول دارای تخفیف پلکانی است</span>
                 </label>
 
-                <div id="discountTiersBox" style="<?= $discountEnabled ? '' : 'display:none;' ?>">
+                <div id="discountTiersBox" class="<?= $discountEnabled ? '' : 'pf-ui-hidden' ?>">
                     <div id="discountTiers">
                         <?php if ($priceTiers): ?>
                             <?php foreach ($priceTiers as $tier): ?>
@@ -1216,7 +1060,7 @@ ob_start();
                     </button>
 
                     <?php if (isset($errors['discount'])): ?>
-                        <span class="pf-field-error" style="display:block;margin-top:10px;">
+                        <span class="pf-field-error pf-field-error--discount">
                             <?= htmlspecialchars($errors['discount']) ?>
                         </span>
                     <?php endif; ?>
@@ -1327,20 +1171,20 @@ ob_start();
 
         <!-- ─────────────── بخش ۴: تصاویر ─────────────── -->
         <?php if ($action === 'new'): ?>
-            <div class="pfi-block" style="opacity:.75;">
+            <div class="pfi-block pfi-block--disabled">
                 <div class="pfi-head">
                     <div>
                         <h3>تصاویر محصول</h3>
                         <p>پس از ذخیره محصول قابل آپلود است</p>
                     </div>
                 </div>
-                <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 20px;text-align:center;color:var(--admin-info,#3f7fa1);background:#f8fafb;border:1px dashed #cfd8dc;border-radius:12px;">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:32px;height:32px;">
+                <div class="pfi-save-first-placeholder">
+                    <svg class="pfi-save-first-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                     </svg>
-                    <b style="font-size:.9rem;">ابتدا محصول را ذخیره کنید</b>
-                    <small style="font-size:.75rem;color:#607d8b;">بعد از ذخیره، می‌توانید تا ۵ عکس آپلود کنید</small>
+                    <b class="pfi-save-first-title">ابتدا محصول را ذخیره کنید</b>
+                    <small class="pfi-save-first-hint">بعد از ذخیره، می‌توانید تا ۵ عکس آپلود کنید</small>
                 </div>
             </div>
         <?php else: ?>
@@ -1382,8 +1226,7 @@ ob_start();
                 <?php if (count($images) < 5): ?>
                     <div class="pfi-uploader">
                         <input type="file" id="pfiInput"
-                            accept="image/jpeg,image/png,image/webp" multiple
-                            style="display:none;">
+                            accept="image/jpeg,image/png,image/webp" multiple class="pf-ui-hidden">
 
                         <div class="pfi-drop" id="pfiDrop">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -1397,7 +1240,7 @@ ob_start();
 
                         <div class="pfi-preview" id="pfiPreview"></div>
 
-                        <div class="pfi-actions-row" id="pfiActionsRow" style="display:none;">
+                        <div class="pfi-actions-row pf-ui-hidden" id="pfiActionsRow">
                             <button type="button" class="pfi-btn-upload" id="pfiUploadBtn">⬆ آپلود عکس‌ها</button>
                             <button type="button" class="pfi-btn-clear" id="pfiClearBtn">✕ انصراف</button>
                         </div>
@@ -1578,7 +1421,7 @@ ob_start();
 
         if (discountEnabled && tiersBox) {
             discountEnabled.addEventListener('change', function() {
-                tiersBox.style.display = discountEnabled.checked ? '' : 'none';
+                tiersBox.classList.toggle('pf-ui-hidden', !discountEnabled.checked);
             });
         }
 
@@ -1658,7 +1501,7 @@ ob_start();
 
         function showChosen(catId) {
             if (!catId) {
-                catChosen.style.display = 'none';
+                catChosen.classList.add('pf-ui-hidden');
                 catChosenName.textContent = '';
                 return;
             }
@@ -1667,7 +1510,7 @@ ob_start();
             var subName = subSel ? subSel.textContent : '';
             var display = subName ? (rootName + ' › ' + subName) : rootName;
             catChosenName.textContent = display;
-            catChosen.style.display = 'flex';
+            catChosen.classList.remove('pf-ui-hidden');
 
             if (specForField) specForField.value = rootName;
             if (brandField) {
@@ -1684,8 +1527,8 @@ ob_start();
         function clearSelection() {
             catSubSelect.value = '';
             catSubSelect.innerHTML = '<option value="">— انتخاب کنید —</option>';
-            catSubWrap.style.display = 'none';
-            catChosen.style.display = 'none';
+            catSubWrap.classList.add('pf-ui-hidden');
+            catChosen.classList.add('pf-ui-hidden');
             catRootBtns.forEach(function(b) {
                 b.classList.remove('is-selected');
             });
@@ -1711,9 +1554,9 @@ ob_start();
                 });
 
                 catSubSelect.innerHTML = html;
-                catSubWrap.style.display = 'flex';
+                catSubWrap.classList.remove('pf-ui-hidden');
                 catSubSelect.value = '';
-                catChosen.style.display = 'none';
+                catChosen.classList.add('pf-ui-hidden');
                 catSubSelect.focus();
             });
         });
@@ -1831,7 +1674,7 @@ ob_start();
                 }
 
                 if (!valid.length) {
-                    pfiActions.style.display = 'none';
+                    pfiActions.classList.add('pf-ui-hidden');
                     return;
                 }
 
@@ -1852,7 +1695,7 @@ ob_start();
                     pfiPreview.appendChild(el);
                 });
 
-                pfiActions.style.display = 'flex';
+                pfiActions.classList.remove('pf-ui-hidden');
                 pfiUploadBtn.textContent = '⬆ آپلود ' + valid.length + ' عکس';
                 pfiUploadBtn.disabled = false;
             }
@@ -1907,7 +1750,7 @@ ob_start();
                 pfiInput.value = '';
                 pfiPreview.innerHTML = '';
                 pfiStatus.innerHTML = '';
-                pfiActions.style.display = 'none';
+                pfiActions.classList.add('pf-ui-hidden');
             });
         }
 
@@ -2006,4 +1849,7 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$adminProductFormCssPath = __DIR__ . '/../assets/css/admin-product-form.css';
+$adminProductFormCssVersion = is_file($adminProductFormCssPath) ? (string)filemtime($adminProductFormCssPath) : '1';
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-product-form.css?v=' . htmlspecialchars($adminProductFormCssVersion, ENT_QUOTES, 'UTF-8') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
