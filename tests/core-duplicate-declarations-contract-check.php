@@ -31,9 +31,7 @@ $checks = [
     'product name mobile font size is declared once at the wider breakpoint' =>
         $productNameMobileFontOwners === 1,
     'narrow product name rule preserves compact height without duplicate font size' =>
-        preg_match('/^[ \\t]*\\.prod-name\\s*\\{([^}]*)\\}/m', $css, $allProductNameRules) === 1 &&
-        str_contains($css, ".prod-name {\\n    min-height: 32px;\\n    height: 32px;\\n  }") &&
-        !str_contains($css, ".prod-name {\\n    min-height: 32px;\\n    height: 32px;\\n    font-size: 12px;"),
+        preg_match('/^[ \\t]*\\.prod-name\\s*\\{\\s*min-height:\\s*32px;\\s*height:\\s*32px;\\s*\\}/m', $css) === 1,
 ];
 
 $failed = [];
