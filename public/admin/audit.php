@@ -146,9 +146,9 @@ ob_start();
 <form class="rbt-u-14a3b854" method="get">
     <div>
         <label class="rbt-u-4af42116">عملیات:</label>
-        <input type="text" name="action" value="<?= htmlspecialchars($filterAction) ?>"
+        <input class="rbt-u-f48a2a77" type="text" name="action" value="<?= htmlspecialchars($filterAction) ?>"
             placeholder="مثلاً: order."
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+           >
     </div>
     <div>
         <label class="rbt-u-4af42116">موجودیت:</label>
@@ -174,19 +174,19 @@ ob_start();
     </div>
     <div>
         <label class="rbt-u-4af42116">دلیل:</label>
-        <input type="text" name="reason" value="<?= htmlspecialchars($filterReason ?? '') ?>"
+        <input class="rbt-u-f48a2a77" type="text" name="reason" value="<?= htmlspecialchars($filterReason ?? '') ?>"
             placeholder="مثلاً: لغو، تغییر، تأیید"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+           >
     </div>
     <div>
         <label class="rbt-u-4af42116">از:</label>
-        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <input class="rbt-u-f48a2a77" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
+           >
     </div>
     <div>
         <label class="rbt-u-4af42116">تا:</label>
-        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <input class="rbt-u-f48a2a77" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
+           >
     </div>
     <button type="submit" class="btn btn-orange btn-sm">
         فیلتر
