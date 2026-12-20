@@ -202,7 +202,7 @@ ob_start();
                     <td><?= $h($r['cat_name']) ?></td>
                     <td><?= $h($r['name']) ?></td>
                     <td>
-                        <b style="color:<?= (int)$r['stock'] > 0 ? 'var(--admin-success)' : 'var(--admin-danger)' ?>;">
+                        <b class="admin-inventory-stock <?= (int)$r['stock'] > 0 ? 'is-positive' : 'is-negative' ?>">
                             <?= number_format((int)$r['stock']) ?>
                         </b>
                         <?= htmlspecialchars(unit_label($r['unit_code'] ?? 'جفتی')) ?>
