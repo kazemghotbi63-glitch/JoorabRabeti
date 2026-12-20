@@ -910,7 +910,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 
                         </div>
                         <!-- ═══ نسخه فشرده و لاکچری فوتر ═══ -->
-                        <div class="r6-footer-contact" class="rbt-footer-contact-grid">
+                        <div class="r6-footer-contact rbt-footer-contact-grid">
 
 
                             <!-- دفتر فروش -->
