@@ -326,404 +326,14 @@ $pageTitle = 'مدیریت سفارش‌ها (انبار)';
 ob_start();
 ?>
 
-<style>
-    /* ─── چیپ‌های سریع ─── */
-    .quick-chips {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 16px;
-    }
 
-    .chip {
-        padding: 8px 16px;
-        border-radius: 20px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        text-decoration: none;
-        border: 1px solid #e2e8f0;
-        color: #64748b;
-        background: #fff;
-        transition: all 0.2s;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .chip:hover {
-        border-color: #cbd5e1;
-        background: #f8fafc;
-    }
-
-    .chip.active {
-        background: #0f172a;
-        color: #fff;
-        border-color: #0f172a;
-    }
-
-    .chip .cnt {
-        background: rgba(0, 0, 0, 0.1);
-        padding: 2px 8px;
-        border-radius: 10px;
-        font-size: 0.7rem;
-    }
-
-    .chip.active .cnt {
-        background: rgba(255, 255, 255, 0.2);
-    }
-
-    /* ─── فیلتر پیشرفته ─── */
-    .filter-panel {
-        background: #fff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 16px;
-        margin-bottom: 20px;
-        width: 100%;
-        box-sizing: border-box;
-        display: block;
-    }
-
-    .filter-grid {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 12px;
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .filter-item {
-        flex: 1 1 180px;
-        min-width: 150px;
-        box-sizing: border-box;
-    }
-
-    .filter-item label {
-        font-size: 0.72rem;
-        color: #64748b;
-        display: block;
-        margin-bottom: 4px;
-    }
-
-    .filter-item input,
-    .filter-item select {
-        width: 100%;
-        padding: 8px 12px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font-size: 0.85rem;
-        font-family: inherit;
-        box-sizing: border-box;
-    }
-
-    .filter-actions {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-        margin-top: 10px;
-        flex-wrap: wrap;
-    }
-
-    .btn-filter {
-        padding: 10px 20px;
-        background: #0f172a;
-        color: #fff;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-        font-family: inherit;
-        font-size: 0.85rem;
-    }
-
-    .btn-clear {
-        padding: 10px 16px;
-        background: #f1f5f9;
-        color: #64748b;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-        text-decoration: none;
-        font-size: 0.85rem;
-        display: inline-block;
-    }
-
-    /* ─── کارت‌ها ─── */
-    .order-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-        gap: 20px;
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .order-card {
-        background: #fff;
-        border-radius: 16px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-        border: 1px solid #eef2f6;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        /* ⭐ این خط کلیدی است: جلوگیری از سرریز شدن */
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .order-card-header {
-        padding: 14px 18px;
-        background: #f8fafc;
-        border-bottom: 1px solid #eef2f6;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        min-width: 0;
-    }
-
-    .order-card-body {
-        padding: 18px;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        /* ⭐ جلوگیری از سرریز شدن محتوا */
-        box-sizing: border-box;
-    }
-
-    .order-meta {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 8px;
-        font-size: 0.82rem;
-        color: #64748b;
-        min-width: 0;
-        gap: 8px;
-    }
-
-    .order-meta strong {
-        color: #1e293b;
-        text-align: left;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        max-width: 60%;
-    }
-
-    /* ─── لیست کالاها ─── */
-    .picking-list {
-        background: #f8fafc;
-        border: 1px dashed #cbd5e1;
-        border-radius: 10px;
-        padding: 12px;
-        margin: 10px 0;
-        min-width: 0;
-        box-sizing: border-box;
-        overflow: hidden;
-    }
-
-    .picking-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        padding: 8px 0;
-        border-bottom: 1px solid #e2e8f0;
-        gap: 8px;
-        min-width: 0;
-    }
-
-    .picking-item:last-child {
-        border-bottom: none;
-    }
-
-    .picking-name {
-        font-weight: 600;
-        color: #1e293b;
-        font-size: 0.82rem;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 100%;
-    }
-
-    .picking-sku {
-        font-size: 1.2rem;
-        font-weight: bold;
-        color: #64748b;
-        font-family: monospace;
-        background: #f1f5f9;
-        padding: 2px 6px;
-        border-radius: 4px;
-        display: inline-block;
-        margin-top: 2px;
-    }
-
-    .picking-attr {
-        font-size: 0.65rem;
-        background: #e0f2fe;
-        color: #0284c7;
-        padding: 1px 6px;
-        border-radius: 4px;
-        display: inline-block;
-        margin-left: 4px;
-    }
-
-    .picking-qty {
-        background: #e0f2fe;
-        color: #0284c7;
-        padding: 4px 10px;
-        border-radius: 8px;
-        font-weight: 700;
-        font-size: 0.8rem;
-        flex-shrink: 0;
-    }
-
-    .more-items {
-        font-size: 0.72rem;
-        color: #0f172a;
-        font-weight: 600;
-        padding: 6px 0;
-        text-align: center;
-        border-top: 1px dashed #e2e8f0;
-        margin-top: 4px;
-    }
-
-    /* ─── دکمه‌ها ─── */
-    .btn-action {
-        width: 100%;
-        padding: 12px;
-        border-radius: 10px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        border: none;
-        cursor: pointer;
-        color: white;
-        margin-top: 8px;
-        font-family: inherit;
-    }
-
-    .btn-finance {
-        background: #10b981;
-    }
-
-    .btn-warehouse {
-        background: #3b82f6;
-    }
-
-    .btn-cancel {
-        background: #f1f5f9;
-        color: #64748b;
-        width: auto;
-        padding: 8px 14px;
-        font-size: 0.72rem;
-    }
-
-    /* ─── وضعیت‌ها و بج‌ها ─── */
-    .status-badge {
-        padding: 5px 10px;
-        border-radius: 20px;
-        font-size: 0.7rem;
-        font-weight: 600;
-    }
-
-    .status-pending_review {
-        background: #fef3c7;
-        color: #d97706;
-    }
-
-    .status-processing {
-        background: #e0f2fe;
-        color: #0284c7;
-    }
-
-    .status-packed {
-        background: #fce7f3;
-        color: #db2777;
-    }
-
-    .pay-badge {
-        font-size: 0.68rem;
-        padding: 3px 8px;
-        border-radius: 6px;
-        font-weight: 600;
-    }
-
-    .pay-paid {
-        background: #dcfce7;
-        color: #16a34a;
-    }
-
-    .pay-debt {
-        background: #fee2e2;
-        color: #ef4444;
-    }
-
-    /* ─── صفحه‌بندی ─── */
-    .pagination {
-        display: flex;
-        gap: 6px;
-        justify-content: center;
-        margin-top: 30px;
-        flex-wrap: wrap;
-    }
-
-    .pagination a,
-    .pagination span {
-        padding: 8px 14px;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        text-decoration: none;
-        color: #64748b;
-        font-size: 0.82rem;
-    }
-
-    .pagination .active {
-        background: #0f172a;
-        color: #fff;
-        border-color: #0f172a;
-    }
-
-    .pagination .disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-    }
-
-    @media (max-width: 600px) {
-        .order-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .filter-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .show-more-btn {
-        width: 100%;
-        padding: 8px;
-        margin-top: 6px;
-        background: #f1f5f9;
-        border: 1px dashed #cbd5e1;
-        border-radius: 8px;
-        color: #3b82f6;
-        font-size: 0.78rem;
-        font-weight: 600;
-        cursor: pointer;
-        font-family: inherit;
-        transition: background 0.2s;
-    }
-
-    .show-more-btn:hover {
-        background: #e2e8f0;
-    }
-</style>
 
 <?php if (!empty($_SESSION['flash_error'])): ?>
-    <div class="form-alert error" style="display:block; margin-bottom:16px;">⚠️ <?= $h($_SESSION['flash_error']) ?></div>
+    <div class="form-alert error order-alert">⚠️ <?= $h($_SESSION['flash_error']) ?></div>
     <?php unset($_SESSION['flash_error']); ?>
 <?php endif; ?>
 <?php if (!empty($_SESSION['flash_success'])): ?>
-    <div class="form-alert success" style="display:block; margin-bottom:16px;">✅ <?= $h($_SESSION['flash_success']) ?></div>
+    <div class="form-alert success order-alert">✅ <?= $h($_SESSION['flash_success']) ?></div>
     <?php unset($_SESSION['flash_success']); ?>
 <?php endif; ?>
 
@@ -806,15 +416,15 @@ ob_start();
     <div class="filter-actions">
         <button type="submit" class="btn-filter">🔍 اعمال فیلتر</button>
         <a href="/admin/orders" class="btn-clear">✖ پاک کردن</a>
-        <span style="font-size: 0.78rem; color: #64748b; margin-right: auto;">نمایش <?= count($orders) ?> از <?= $totalOrders ?> سفارش</span>
+        <span class="order-toolbar-meta">نمایش <?= count($orders) ?> از <?= $totalOrders ?> سفارش</span>
     </div>
 </form>
 
 <!-- ═══ کارت‌های سفارش ═══ -->
 <div class="order-grid">
     <?php if (empty($orders)): ?>
-        <div style="grid-column: 1/-1; text-align:center; padding:60px; background:#f8fafc; border-radius:16px; border:2px dashed #e2e8f0;">
-            <h3 style="color:#64748b;">هیچ سفارشی با این فیلتر یافت نشد.</h3>
+        <div class="order-empty-state">
+            <h3>هیچ سفارشی با این فیلتر یافت نشد.</h3>
         </div>
     <?php else: ?>
         <?php foreach ($orders as $o):
@@ -833,10 +443,10 @@ ob_start();
                             #<?= $h($o['order_number']) ?>
                         </a>
                         <?php if (!empty($o['invoice_number'])): ?>
-                            <div style="font-size:0.68rem; color:#64748b; margin-top:2px;">فاکتور: <?= $h($o['invoice_number']) ?></div>
+                            <div class="order-meta-small">فاکتور: <?= $h($o['invoice_number']) ?></div>
                         <?php endif; ?>
                     </div>
-                    <div style="text-align:left;">
+                    <div class="order-align-left">
                         <span class="status-badge status-<?= $st ?>">
                             <?= $st === 'pending_review' ? 'در انتظار مالی' : ($st === 'processing' ? 'آماده‌سازی' : ($st === 'packed' ? 'بسته‌بندی‌شده' : $st)) ?>
                         </span>
@@ -867,10 +477,10 @@ ob_start();
 
                     <!-- ⭐ لیست کالاها (با قابلیت نمایش همه) ⭐ -->
                     <div class="picking-list">
-                        <div style="font-size:0.72rem; color:#64748b; margin-bottom:6px; font-weight:600;">📦 اقلام جهت آماده‌سازی:</div>
+                        <div class="order-label-small">📦 اقلام جهت آماده‌سازی:</div>
 
                         <?php if (empty($items)): ?>
-                            <div style="font-size:0.78rem; color:#94a3b8;">جزئیات اقلام ثبت نشده است.</div>
+                            <div class="order-muted-small">جزئیات اقلام ثبت نشده است.</div>
                         <?php else: ?>
                             <?php
                             // نمایش ۳ قلم اول به صورت پیش‌فرض
@@ -883,7 +493,7 @@ ob_start();
                             <div id="visible-items-<?= $o['id'] ?>">
                                 <?php foreach ($visibleItems as $item): ?>
                                     <div class="picking-item">
-                                        <div style="flex:1;">
+                                        <div class="order-flex-fill">
                                             <div class="picking-name"><?= $h($item['product_name']) ?></div>
                                             <div>
                                                 <span class="picking-sku"><?= $h($item['product_code']) ?></span>
@@ -903,7 +513,7 @@ ob_start();
                                 <div id="hidden-items-<?= $o['id'] ?>" style="display: none;">
                                     <?php foreach ($hiddenItems as $item): ?>
                                         <div class="picking-item">
-                                            <div style="flex:1;">
+                                            <div class="order-flex-fill">
                                                 <div class="picking-name"><?= $h($item['product_name']) ?></div>
                                                 <div>
                                                     <span class="picking-sku"><?= $h($item['product_code']) ?></span>
@@ -929,7 +539,7 @@ ob_start();
                             <?php endif; ?>
 
                             <!-- لینک مشاهده جزئیات کامل (همیشه نمایش داده شود) -->
-                            <div style="text-align:center; margin-top:6px;">
+                            <div class="order-center-note">
                                 <a href="/admin/order-detail?id=<?= $o['id'] ?>"
                                     style="font-size:0.72rem; color:#3b82f6; text-decoration:none; font-weight:600;">
                                     مشاهده جزئیات کامل ←
@@ -939,14 +549,14 @@ ob_start();
                     </div>
 
                     <!-- دکمه‌های عملیات -->
-                    <div style="margin-top:auto; padding-top:12px; border-top:1px dashed #e2e8f0;">
-                        <form method="post" style="display:flex; gap:8px; align-items:center;">
+                    <div class="order-card-footer">
+                        <form method="post" class="order-inline-form">
                             <?= csrf_field() ?>
                             <input type="hidden" name="id" value="<?= $o['id'] ?>">
                             <input type="hidden" name="return_query" value="<?= $h($returnQuery) ?>">
 
                             <?php if ($st === 'pending_review'): ?>
-                                <button type="submit" name="status" value="processing" class="btn-action btn-finance" <?= $canAdvance ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"' ?>>
+                                <button type="submit" name="status" value="processing" class="btn-action btn-finance" <?= $canAdvance ? '' : 'disabled' ?>>
                                     ✅ تایید مالی (ارسال به انبار)
                                 </button>
                             <?php elseif ($st === 'processing'): ?>
@@ -1011,11 +621,11 @@ ob_start();
         var hidden = document.getElementById('hidden-items-' + orderId);
         if (!hidden) return;
 
-        if (hidden.style.display === 'none') {
-            hidden.style.display = 'block';
+        if (!hidden.classList.contains('is-expanded')) {
+            hidden.classList.add('is-expanded');
             btn.textContent = btn.dataset.lessText;
         } else {
-            hidden.style.display = 'none';
+            hidden.classList.remove('is-expanded');
             btn.textContent = btn.dataset.moreText;
         }
     }
@@ -1033,7 +643,7 @@ ob_start();
 
         var form = document.createElement('form');
         form.method = 'post';
-        form.style.display = 'none';
+        form.hidden = true;
         form.innerHTML =
             <?= json_encode(csrf_field()) ?> +
             '<input type="hidden" name="id" value="' + orderId + '">' +
@@ -1047,4 +657,5 @@ ob_start();
 </script>
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-orders.css?v=1">';
 require ROOT_PATH . '/views/layouts/admin.php';
