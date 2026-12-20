@@ -264,7 +264,7 @@ ob_start();
 
 <?php fin_rangeForm('/admin/report-ledger'); ?>
 
-<div style="text-align:left;margin:8px 0 14px;">
+<div class="rbt-u-85b5cc00">
     <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>"
         class="btn btn-orange"
         style="padding:7px 16px;font-size:.78rem;">
@@ -272,7 +272,7 @@ ob_start();
     </a>
 </div>
 
-<div class="stat-cards" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+<divclass="stat-cards rbt-u-1093f919">
     <div class="stat-card stat-card-accent">
         <div class="stat-card-top">
             <span class="stat-card-label">مانده ابتدای دوره</span>
@@ -327,7 +327,7 @@ ob_start();
         </thead>
         <tbody>
             <?php if ($opening !== 0): ?>
-                <tr style="background:#fefce8;font-weight:700;">
+                <tr class="rbt-u-33ad9e">
                     <td>—</td>
                     <td><?= $h(fin_jalali($from)) ?></td>
                     <td>مانده ابتدای دوره</td>
@@ -336,8 +336,8 @@ ob_start();
                     <td>—</td>
                     <td>—</td>
                     <td><?= $money(abs($opening)) ?></td>
-                    <td style="color:var(--admin-danger);"><?= $opening > 0 ? $money($opening) : '—' ?></td>
-                    <td style="color:var(--admin-success);"><?= $opening < 0 ? $money(abs($opening)) : '—' ?></td>
+                    <td class="rbt-u-feba261a"><?= $opening > 0 ? $money($opening) : '—' ?></td>
+                    <td class="rbt-u-9261d80"><?= $opening < 0 ? $money(abs($opening)) : '—' ?></td>
                 </tr>
             <?php endif; ?>
 
@@ -371,22 +371,22 @@ ob_start();
                         <?= $h($statusLabel) ?>
                     </td>
                     <td><?= $money($r['amount']) ?></td>
-                    <td style="color:var(--admin-danger);">
+                    <td class="rbt-u-feba261a">
                         <?= $r['debit'] > 0 ? $money($r['debit']) : '—' ?>
                     </td>
-                    <td style="color:var(--admin-success);">
+                    <td class="rbt-u-9261d80">
                         <?= $r['credit'] > 0 ? $money($r['credit']) : '—' ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
 
-            <tr style="background:#f8fafc;font-weight:800;">
-                <td colspan="8" style="text-align:left;">
+            <tr class="rbt-u-2499ef8c">
+                <td class="rbt-u-a1cc6d86" colspan="8">
                     جمع کل دوره
                     <?= $opening !== 0 ? '(+ مانده ابتدای دوره: ' . $money(abs($opening)) . ')' : '' ?>
                 </td>
-                <td style="color:var(--admin-danger);"><?= $money($totalDebit) ?></td>
-                <td style="color:var(--admin-success);"><?= $money($totalCredit) ?></td>
+                <td class="rbt-u-feba261a"><?= $money($totalDebit) ?></td>
+                <td class="rbt-u-9261d80"><?= $money($totalCredit) ?></td>
             </tr>
         </tbody>
     </table>
