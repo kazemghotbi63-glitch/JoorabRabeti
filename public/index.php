@@ -991,20 +991,12 @@ $renderHomeProducts = static function (array $homeProducts) use ($h, $numFa, $mo
             if ($cardProductName !== '' && !preg_match('/^جوراب(?:\s|$)/u', $cardProductName)) {
                 $cardProductName = 'جوراب ' . $cardProductName;
             }
-            // SEO route is built from generated_name: prefix "جوراب", replace spaces with hyphens,
-            // and lowercase Latin characters while preserving Persian text and model-code hyphens.
-            $cardProductSlug = '';
-            if ($cardProductRouteName !== '') {
-                $cardRouteLabel = $cardProductRouteName;
-                if (!preg_match('/^جوراب(?:\\s|$)/u', $cardRouteLabel)) {
-                    $cardRouteLabel = 'جوراب ' . $cardRouteLabel;
-                }
-                $cardProductSlug = preg_replace('/\\s+/u', '-', trim($cardRouteLabel)) ?? trim($cardRouteLabel);
-                $cardProductSlug = mb_strtolower(trim($cardProductSlug, '-'), 'UTF-8');
+            $cardProductHref = rabeti_product_path_from_name(
+                $cardProductRouteName !== '' ? $cardProductRouteName : (string)($p['name'] ?? '')
+            );
+            if ($cardProductHref === '') {
+                $cardProductHref = '/products';
             }
-            $cardProductHref = $cardProductSlug !== ''
-                ? '/product/' . rawurlencode($cardProductSlug) . '/'
-                : '/products';
             ?>
             <article class="prod-card card <?= $canOrder ? '' : 'is-out' ?>" data-product-id="<?= (int)$p['id'] ?>">
 
