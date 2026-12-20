@@ -9,7 +9,7 @@
 ### ۱. پایه و توکن‌ها
 
 - `public/assets/css/typography.css`: فونت Vazirmatn و قواعد تایپوگرافی مشترک.
-- `public/assets/css/design-tokens.css`: رنگ‌های برند، رنگ متن و سطح‌ها، فاصله‌ها، شعاع گوشه‌ها، سایه‌ها و زمان‌بندی حرکت.
+- `public/assets/css/design-tokens.css`: توکن‌های فروشگاه با پیشوند `--rbt-*`، توکن‌های پنل مدیریت با پیشوند `--rbt-admin-*` و پالت مستقل ورود مدیریت با پیشوند `--rbt-admin-login-*`.
 - `public/assets/css/interaction-states.css`: وضعیت‌های مشترک مانند قفل اسکرول، خطاهای فرم، نمایش/مخفی‌سازی و حالت‌های تعاملی.
 
 ### ۲. پوسته فروشگاه
@@ -23,11 +23,12 @@
 در `views/layouts/admin.php` ترتیب بارگذاری به این شکل است:
 
 1. `typography.css`
-2. `admin.css`
+2. `design-tokens.css`
+3. `admin.css`
 3. فایل اختصاصی صفحه از طریق `$pageStyles`
 4. `admin-utilities.css`
 
-فایل‌های اختصاصی صفحات مدیریت در `public/assets/css/admin-*.css` نگهداری می‌شوند؛ از جمله سفارش‌ها، جزئیات سفارش، محصولات، فرم محصول، دسته‌بندی، مشتریان، گزارش‌ها، انبار، ارسال و حسابداری.
+فایل‌های اختصاصی صفحات مدیریت در `public/assets/css/admin-*.css` نگهداری می‌شوند؛ از جمله سفارش‌ها، جزئیات سفارش، محصولات، فرم محصول، دسته‌بندی، مشتریان، گزارش‌ها، انبار، ارسال و حسابداری. صفحه ورود مدیریت مستقل از layout پنل است و به‌ترتیب `typography.css`، `design-tokens.css`، `core.min.css` و `admin-login.css` را بارگذاری می‌کند؛ فونت آن از فایل محلی ارائه می‌شود.
 
 ### ۴. ماژول‌های صفحه‌ای و قابلیت‌ها
 
@@ -38,7 +39,8 @@
 - گالری محصول: `product-gallery.css`
 - سبد هوشمند: `smart-cart.css`
 - فاکتور چاپی و پیش‌نمایش: `invoice-print.css`، `preview-invoice.css` و `custom-invoice-print.css`
-- فاکتور PDF: `invoice-pdf.css`
+- فاکتور PDF از مسیر عمومی: `invoice-pdf.css`
+- فاکتور PDF تولیدشده توسط `PdfService`: `pdf-service-invoice.css`
 - کنترل‌های سبد محصول: `product-cart-controls.css`
 
 ## قرارداد نام‌گذاری
@@ -66,7 +68,15 @@ JavaScript نباید رنگ، فونت، حاشیه، فاصله یا طراح�
 
 ## فاکتور PDF
 
-فاکتور PDF با TCPDF تولید می‌شود. برای حفظ سازگاری رندر PDF، محتوای فایل `invoice-pdf.css` هنگام ساخت HTML از مسیر محلی خوانده و در سند PDF تزریق می‌شود. قواعد ظاهری در فایل CSS باقی می‌مانند؛ HTML فقط کلاس‌ها و داده را نگه می‌دارد.
+فاکتورهای PDF با TCPDF تولید می‌شوند. در مسیر `PdfService`، `PdfStyle::get()` فایل `public/assets/css/pdf-service-invoice.css` را از دیسک می‌خواند و CSS را در تگ `<style>` سند HTML ساخته‌شده تزریق می‌کند؛ این تگ برای رندر TCPDF لازم است، اما منبع استایل دیگر PHP نیست. مسیر PDF مستقل در `public/invoice-pdf.php` نیز CSS را از فایل `invoice-pdf.css` می‌خواند و برای رندر تزریق می‌کند.
+
+## استثناهای مجاز inline
+
+- قالب‌های ایمیل در `MailService` و `NotifyService` از style attribute استفاده می‌کنند؛ بسیاری از سرویس‌ها و کلاینت‌های ایمیل CSS خارجی یا بلوک style را حذف می‌کنند، بنابراین inline بودن استایل ایمیل یک الزام سازگاری است و جزو UI وب محسوب نمی‌شود.
+- مقدارهای custom property که مستقیماً از داده محاسبه می‌شوند (مانند درصد پیشرفت، رنگ وضعیت، رنگ swatch و ترتیب انیمیشن) می‌توانند از PHP به HTML منتقل شوند. خود ظاهر و ساختار این متغیرها باید در فایل CSS تعریف شود.
+- JavaScript فقط مجاز است متغیرهای runtime مانند مختصات pointer، عرض محاسبه‌شده track یا درصد progress را تنظیم کند؛ تعریف ظاهر ثابت در JavaScript مجاز نیست.
+
+این استثناها مجوز افزودن CSS ثابت یا inline style جدید به صفحات عادی نیستند.
 
 ## کش و نسخه‌بندی
 
