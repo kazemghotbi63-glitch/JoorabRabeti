@@ -45,7 +45,7 @@ final class CategorySeoService
             . ' در کاتالوگ تولیدی جوراب رابطی؛ بررسی کد، مشخصات و حداقل سفارش هر محصول و ثبت خرید عمده مستقیم از تولیدکننده.';
         $generatedDescription = self::truncate($generatedDescription, 160);
 
-        $manualIntro = self::normalize((string)($category['seo_intro'] ?? ''));
+        $manualIntro = trim((string)($category['seo_intro'] ?? ''));
         $generatedIntro = '';
         if ($activeProductCount > 0) {
             $count = self::toPersianDigits(number_format($activeProductCount));
