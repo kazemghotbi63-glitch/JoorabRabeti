@@ -217,9 +217,7 @@ ob_start();
                         <?= $d['company_name'] ? ' — ' . $h($d['company_name']) : '' ?>
                     </td>
                     <td>
-                        <span style="background:<?= $groupBadges[$bg] ?? '#e0e0e0' ?>30;
-                            border:1px solid <?= $groupBadges[$bg] ?? '#e0e0e0' ?>;
-                            padding:2px 8px;border-radius:4px;font-size:.72rem;font-weight:700;">
+                        <span class="admin-discount-group-badge" style="--group-badge-bg: <?= $groupBadges[$bg] ?? '#e0e0e0' ?>30; --group-badge-border: <?= $groupBadges[$bg] ?? '#e0e0e0' ?>">
                             <?= $groupLabels[$bg] ?? 'عادی' ?>
                         </span>
                     </td>
