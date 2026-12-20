@@ -417,7 +417,7 @@ ob_start();
                         <td><b><?= number_format((int)$r['balance']) ?> ت</b></td>
                         <td class="td-muted td-nowrap"><?= jdate_fa($r['issued_at']) ?></td>
                         <td class="td-muted td-nowrap">
-                            <?= $r['due_date'] !== null ? jdate_fa($r['due_date']) : '<span style="color:#ccc;">تعریف نشده</span>' ?>
+                            <?= $r['due_date'] !== null ? jdate_fa($r['due_date']) : '<span class="rbt-u-6074663b">تعریف نشده</span>' ?>
                         </td>
                         <td style="font-weight:700;<?= $overdue ? 'color:#c62828;' : ($upcoming ? 'color:#a06010;' : '') ?>">
                             <?php
