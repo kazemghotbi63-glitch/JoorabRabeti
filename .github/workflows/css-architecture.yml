@@ -20,3 +20,15 @@ jobs:
           node-version: '20'
       - name: Enforce CSS architecture boundaries
         run: node tools/css-architecture-audit.js
+
+      - name: Set up PHP for stylesheet contract checks
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Run CSS asset and component contract checks
+        run: |
+          php tests/css-design-token-contract-check.php
+          php tests/css-extracted-asset-contract-check.php
+          php tests/product-page-css-contract-check.php
