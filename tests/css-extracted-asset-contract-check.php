@@ -25,6 +25,12 @@ $customOrderSettingsPage = $read('public/admin/custom-order-settings.php');
 $customOrderSettingsCss = $read('public/assets/css/admin-custom-order-settings.css');
 $customersPage = $read('public/admin/customers.php');
 $customersCss = $read('public/assets/css/admin-customers.css');
+$taxPage = $read('public/admin/tax-reconciliation.php');
+$taxCss = $read('public/assets/css/admin-tax-reconciliation.css');
+$storiesPage = $read('public/admin/stories.php');
+$storiesCss = $read('public/assets/css/admin-stories-page.css');
+$productFormPage = $read('public/admin/product-form.php');
+$productFormCss = $read('public/assets/css/admin-product-form.css');
 
 $pdfLoader = $read('app/services/PdfStyle.php');
 $pdfService = $read('app/services/PdfService.php');
@@ -49,6 +55,18 @@ $checks = [
         !$hasInlineStyleAttribute($mailService) &&
         !$hasInlineStyleAttribute($notifyService),
     'email stylesheet exists and is not empty' => trim($emailCss) !== '',
+    'tax reconciliation current-month link uses page-scoped CSS' =>
+        str_contains($taxPage, 'class="taxr-current-month-link"') &&
+        str_contains($taxCss, '.taxr .taxr-current-month-link') &&
+        !str_contains($taxPage, 'rbt-u-42b20b3e'),
+    'stories media field markup and compact width use semantic CSS' =>
+        str_contains($storiesPage, '<div class="form-field form-field--compact">') &&
+        str_contains($storiesCss, '.story-admin-page .form-field--compact') &&
+        !str_contains($storiesPage, 'rbt-u-3f536d76'),
+    'readonly product specification inputs use semantic CSS' =>
+        substr_count($productFormPage, 'class="pf-input--readonly"') === 2 &&
+        str_contains($productFormCss, '.pf-field .pf-input--readonly') &&
+        !str_contains($productFormPage, 'rbt-u-3b2ff308'),
     'customer number fields use a semantic page-scoped class' =>
         substr_count($customersPage, 'class="cu-number-input"') === 6 &&
         str_contains($customersCss, '.cu-number-input') &&

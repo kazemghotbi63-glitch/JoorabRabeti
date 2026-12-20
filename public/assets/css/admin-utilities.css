@@ -284,10 +284,8 @@
 .admin-body .rbt-u-440f269d { min-width:160px; }
 
 /* Extracted declaration: max-width:220px */
-.admin-body .rbt-u-3f536d76 { max-width:220px; }
 
 /* Extracted declaration: align-self:center */
-.admin-body .rbt-u-42b20b3e { align-self:center; }
 
 
 .admin-body [hidden] { display:none !important; }
@@ -380,7 +378,6 @@
 .admin-body .rbt-u-e7488263 { direction:ltr; text-align:right; }
 
 /* Extracted declaration: background:#f5f7f8;cursor:not-allowed; */
-.admin-body .rbt-u-3b2ff308 { background:#f5f7f8;cursor:not-allowed; }
 
 /* Extracted declaration: padding:6px 14px;font-size:.72rem;background:var(--teal-100);color:var(--teal-800); */
 .admin-body .rbt-u-4f558afd { padding:6px 14px;font-size:.72rem;background:var(--teal-100);color:var(--teal-800); }
