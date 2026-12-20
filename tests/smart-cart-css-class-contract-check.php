@@ -31,7 +31,7 @@ $checks = [
     'unused legacy smart cart classes are absent from the stylesheet' =>
         !array_filter($legacyClasses, static fn (string $class): bool => str_contains($css, '.' . $class)),
     'current smart cart hero and configuration remain styled' =>
-        str_contains($css, '.sc-hero {') &&
+        preg_match('/\\.sc-hero\\s*\\{/', $css) === 1 &&
         str_contains($css, '.sc-config-form') &&
         str_contains($css, '.sc-allocation-list'),
     'current category and product components remain styled' =>
