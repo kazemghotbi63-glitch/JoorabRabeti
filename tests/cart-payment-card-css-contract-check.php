@@ -16,10 +16,11 @@ $checks = [
     'payment card active selector has one canonical rule' =>
         preg_match_all('/^\\.payment-card\\.active\\s*\\{/m', $css) === 1,
     'payment card uses the explicit canonical transition properties' =>
-        str_contains($css, 'transition: border-color 0.18s ease,') &&
-        str_contains($css, 'background 0.18s ease,') &&
-        str_contains($css, 'box-shadow 0.18s ease;') &&
-        !str_contains($css, 'transition: all 0.15s;'),
+        preg_match('/^\\.payment-card\\s*\\{([^}]*)\\}/m', $css, $paymentCardRule) === 1 &&
+        str_contains($paymentCardRule[1], 'transition: border-color 0.18s ease,') &&
+        str_contains($paymentCardRule[1], 'background 0.18s ease,') &&
+        str_contains($paymentCardRule[1], 'box-shadow 0.18s ease;') &&
+        !str_contains($paymentCardRule[1], 'transition: all 0.15s;'),
     'active payment card retains success border, surface and focus ring' =>
         str_contains($css, 'border-color: #16a34a;') &&
         str_contains($css, 'background: #f0fdf4;') &&
