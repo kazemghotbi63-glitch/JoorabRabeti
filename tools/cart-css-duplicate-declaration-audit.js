@@ -111,16 +111,16 @@ function parseDeclarations(source, start, end) {
       if (colon > 0) {
         const property = trimmed.slice(0, colon).trim().toLowerCase();
         const rawValue = trimmed.slice(colon + 1).trim();
-        const important = /\\s*!important\\s*$/i.test(rawValue);
-        const value = rawValue.replace(/\\s*!important\\s*$/i, '').trim();
+        const important = /\s*!important\s*$/i.test(rawValue);
+        const value = rawValue.replace(/\s*!important\s*$/i, '').trim();
 
         if (property && value) {
-          const leading = raw.search(/\\S/);
+          const leading = raw.search(/\S/);
           declarations.push({
             property,
             value,
             important,
-            line: source.slice(0, segmentStart + Math.max(leading, 0)).split('\\n').length,
+            line: source.slice(0, segmentStart + Math.max(leading, 0)).split('\n').length,
           });
         }
       }
@@ -139,7 +139,7 @@ function inspect(source) {
     let cursor = start;
 
     while (cursor < end) {
-      while (cursor < end && /\\s/.test(source[cursor])) cursor += 1;
+      while (cursor < end && /\s/.test(source[cursor])) cursor += 1;
       if (cursor >= end) break;
 
       if (source[cursor] === '/' && source[cursor + 1] === '*') {
@@ -154,18 +154,18 @@ function inspect(source) {
       const prelude = source.slice(cursor, open).trim();
       const close = matchingBrace(source, open);
       if (close < 0 || close > end) {
-        errors.push('Unbalanced CSS block near line ' + source.slice(0, open).split('\\n').length);
+        errors.push('Unbalanced CSS block near line ' + source.slice(0, open).split('\n').length);
         break;
       }
 
       if (prelude.startsWith('@')) {
-        if (/^@(media|supports|container|layer|document)\\b/i.test(prelude)) {
-          walk(open + 1, close, context.concat(prelude.replace(/\\s+/g, ' ')));
+        if (/^@(media|supports|container|layer|document)\b/i.test(prelude)) {
+          walk(open + 1, close, context.concat(prelude.replace(/\s+/g, ' ')));
         }
         // Keyframes and declaration-only at-rules are intentionally excluded.
       } else {
         blocks.push({
-          selector: prelude.replace(/\\s+/g, ' ').trim(),
+          selector: prelude.replace(/\s+/g, ' ').trim(),
           context: context.join(' > '),
           declarations: parseDeclarations(source, open + 1, close),
         });
@@ -186,7 +186,7 @@ function inspect(source) {
         declaration.property,
         declaration.value,
         declaration.important ? 'important' : 'normal',
-      ].join('\\u0001');
+      ].join('\u0001');
 
       const entries = occurrences.get(key) || [];
       entries.push(declaration.line);
@@ -197,7 +197,7 @@ function inspect(source) {
   const duplicates = [];
   for (const [key, lines] of occurrences) {
     if (lines.length > 1) {
-      const [selector, context, property, value, priority] = key.split('\\u0001');
+      const [selector, context, property, value, priority] = key.split('\u0001');
       duplicates.push({ selector, context: context || '(base)', property, value, priority, lines });
     }
   }
