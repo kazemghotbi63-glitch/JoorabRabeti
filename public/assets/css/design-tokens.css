@@ -591,6 +591,14 @@
   --rbt-admin-shipping-color-neutral-surface: #f0f0f0;
   --rbt-admin-shipping-color-neutral-text: #333;
   --rbt-admin-shipping-color-placeholder: #ccc;
+  --rbt-admin-shipping-order-row-bg: #fff8e8;
+  --rbt-admin-shipping-order-row-border: #f1dfb8;
+  --rbt-admin-shipping-customer-ink: #805b20;
+  --rbt-admin-shipping-total-ink: #10b981;
+  --rbt-admin-shipping-remove-bg: #fee2e2;
+  --rbt-admin-shipping-remove-ink: #b91c1c;
+  --rbt-admin-shipping-add-bg: #e0f2fe;
+  --rbt-admin-shipping-add-ink: #0369a1;
 
 
   /* Dedicated ink tone for the integrity audit report. */
