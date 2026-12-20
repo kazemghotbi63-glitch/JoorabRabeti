@@ -49,3 +49,6 @@ jobs:
 
       - name: Run product page CSS contract checks
         run: php tests/product-page-css-contract-check.php
+
+      - name: Run storefront design-token contract checks
+        run: php tests/css-design-token-contract-check.php

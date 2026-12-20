@@ -29,16 +29,16 @@
   border-radius: 10px;
 }
 .rbt-footer-contact-icon--sales {
-  color: #1565c0;
-  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+  color: var(--rbt-color-footer-sales);
+  background: linear-gradient(135deg, var(--rbt-color-footer-sales-soft-start), var(--rbt-color-footer-sales-soft-end));
 }
 .rbt-footer-contact-icon--showroom {
-  color: #b83a00;
-  background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+  color: var(--rbt-color-footer-showroom);
+  background: linear-gradient(135deg, var(--rbt-color-footer-showroom-soft-start), var(--rbt-color-footer-showroom-soft-end));
 }
 .rbt-footer-contact-icon--factory {
-  color: #2e7d32;
-  background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+  color: var(--rbt-color-footer-factory);
+  background: linear-gradient(135deg, var(--rbt-color-footer-factory-soft-start), var(--rbt-color-footer-factory-soft-end));
 }
 .rbt-footer-contact-title {
   margin: 0;
@@ -59,9 +59,9 @@
   font-weight: 600;
   text-decoration: none;
 }
-.rbt-footer-contact-phone--sales { color: #1565c0; }
-.rbt-footer-contact-phone--showroom { color: #9e3300; }
-.rbt-footer-contact-phone--factory { color: #2e7d32; }
+.rbt-footer-contact-phone--sales { color: var(--rbt-color-footer-sales); }
+.rbt-footer-contact-phone--showroom { color: var(--rbt-color-footer-showroom-text); }
+.rbt-footer-contact-phone--factory { color: var(--rbt-color-footer-factory); }
 
 @media (max-width: 575px) {
   .rbt-footer-contact-grid {

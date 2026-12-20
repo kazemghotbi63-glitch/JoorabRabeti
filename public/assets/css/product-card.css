@@ -19,7 +19,7 @@ Used by the home page and product catalog. */
 .prod-card-category {
   display: block;
   max-width: 100%;
-  color: #4a2c1a;
+  color: var(--rbt-color-brand-strong);
   font-size: .78rem;
   font-weight: 800;
   line-height: 1.55;
@@ -32,7 +32,7 @@ body.is-products-page .prod-card-category {
 
 .prod-card-brand {
   display: block;
-  color: #765536;
+  color: var(--rbt-color-product-brand);
   font-size: .9rem;
   font-weight: 700;
   line-height: 1.5;
@@ -41,7 +41,7 @@ body.is-products-page .prod-card-category {
 
 .prod-card-code {
   display: block;
-  color: #8a6a4c;
+  color: var(--rbt-color-product-muted);
   font-size: .9rem;
   font-weight: 700;
   line-height: 1.5;
@@ -82,7 +82,7 @@ body.is-products-page .prod-card-category {
   text-align: center !important;
   font-size: 1.15rem !important;
   font-weight: 900 !important;
-  color: #4a2c1a !important;
+  color: var(--rbt-color-brand-strong) !important;
   line-height: 1.5 !important;
   margin: 0 auto !important;
   padding: 0 !important;
@@ -93,7 +93,7 @@ body.is-products-page .prod-card-category {
   display: block !important;
   width: 100% !important;
   text-align: center !important;
-  color: #8a6a4c !important;
+  color: var(--rbt-color-product-muted) !important;
   font-size: .72rem !important;
   font-weight: 600 !important;
   line-height: 1.7 !important;
@@ -113,9 +113,9 @@ body.is-products-page .prod-card-category {
   margin: 3px auto 0 !important;
   padding: 3px 11px !important;
   border-radius: 999px !important;
-  background: #fdf6e3 !important;
-  border: 1px solid #e6d2a2 !important;
-  color: #8a6324 !important;
+  background: var(--rbt-color-product-discount-bg) !important;
+  border: 1px solid var(--rbt-color-product-discount-border) !important;
+  color: var(--rbt-color-product-discount-text) !important;
   font-size: .72rem !important;
   font-weight: 700 !important;
   line-height: 1.6 !important;
@@ -172,7 +172,7 @@ body.is-products-page .prod-card-category {
 .prod-price-base [data-price-base] { text-decoration: line-through; }
 .prod-price .prod-price-now--quote,
 .prod-card .prod-price .prod-price-now--quote {
-  color: #936b08 !important;
+  color: var(--rbt-color-product-quote) !important;
   font-size: 1.05rem !important;
   font-weight: 800 !important;
 }
