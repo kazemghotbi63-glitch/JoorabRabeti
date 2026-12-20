@@ -337,9 +337,13 @@
     /* ─── فرم افزودن (inline زیر کارت اصلی) ─── */
     .cat-add-form {
         display: grid;
-        grid-template-columns: 1.6fr 70px 1fr 80px auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
-        align-items: end;
+        align-items: start;
+    }
+
+    .cat-add-form .cat-field-full {
+        grid-column: 1 / -1;
     }
 
     .cat-add-form .pf-field-label {
@@ -352,7 +356,8 @@
 
     .cat-add-form input[type="text"],
     .cat-add-form input[type="number"],
-    .cat-add-form input[type="file"] {
+    .cat-add-form input[type="file"],
+    .cat-add-form textarea {
         width: 100%;
         padding: 9px 12px;
         border: 1px solid var(--admin-border);
@@ -368,7 +373,13 @@
         font-size: .72rem;
     }
 
-    .cat-add-form input:focus {
+    .cat-add-form textarea {
+        min-height: 84px;
+        resize: vertical;
+    }
+
+    .cat-add-form input:focus,
+    .cat-add-form textarea:focus {
         outline: none;
         border-color: var(--admin-info);
         box-shadow: 0 0 0 3px var(--admin-info-soft);
@@ -490,7 +501,8 @@
 
     .cat-modal-field input[type="text"],
     .cat-modal-field input[type="number"],
-    .cat-modal-field select {
+    .cat-modal-field select,
+    .cat-modal-field textarea {
         width: 100%;
         padding: 10px 14px;
         border: 1px solid var(--admin-border);
@@ -501,10 +513,16 @@
     }
 
     .cat-modal-field input:focus,
-    .cat-modal-field select:focus {
+    .cat-modal-field select:focus,
+    .cat-modal-field textarea:focus {
         outline: none;
         border-color: var(--admin-info);
         box-shadow: 0 0 0 3px var(--admin-info-soft);
+    }
+
+    .cat-modal-field textarea {
+        min-height: 84px;
+        resize: vertical;
     }
 
     .cat-modal-file {
