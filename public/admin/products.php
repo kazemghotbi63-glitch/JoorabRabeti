@@ -223,7 +223,7 @@ ob_start();
                                     </span>
                                 </td>
                                 <td>
-                                    <a href="/admin/product-form?action=edit&id=<?= (int)$p['id'] ?>" class="btn" style="padding:6px 14px;font-size:.72rem;background:var(--teal-100);color:var(--teal-800);">ویرایش</a>
+                                    <a href="/admin/product-form?action=edit&id=<?= (int)$p['id'] ?>"class="btn rbt-u-4f558afd">ویرایش</a>
                                     <?php if ($p['is_active']): ?>
                                         <form method="post" onsubmit="return confirm('این محصول از فروشگاه مخفی شود؟')">
                                             <?= csrf_field() ?>
