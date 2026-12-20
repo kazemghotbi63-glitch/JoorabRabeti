@@ -1,0 +1,145 @@
+* { font-family: dejavusans; }
+        body { direction: rtl; font-size: 8pt; color:#1f2937; line-height:1.5; }
+        table { border-collapse: collapse; width:100%; }
+        .title-brand { font-size:14pt; font-weight:bold; color:#2a5f78; }
+        .title-sub { font-size:8pt; color:#6b7280; }
+        .title-site { font-size:8pt; color:#2a5f78; }
+        .meta-label { font-size:7.5pt; color:#6b7280; background:#f9fafb; padding:1.8mm; border:0.2mm solid #e5e7eb; }
+        .meta-value { font-size:8pt; font-weight:bold; padding:1.8mm; border:0.2mm solid #e5e7eb; }
+        .party-title { font-size:9pt; font-weight:bold; color:#2a5f78; border-bottom:0.3mm dashed #d1d5db; padding-bottom:1mm; margin-bottom:1.5mm; }
+        .party-card { border:0.2mm solid #e5e7eb; background:#f9fafb; padding:2.5mm; vertical-align:top; }
+        .section-title { font-size:9pt; font-weight:bold; color:#2a5f78; border-bottom:0.3mm solid #e5e7eb; padding-bottom:1mm; margin-bottom:2mm; }
+        .items-head th { background:#f8fafc; padding:1.8mm 1.2mm; font-size:7.5pt; text-align:right; color:#374151; border-bottom:0.3mm solid #e5e7eb; }
+        .footer { border-top:0.2mm solid #e5e7eb; padding-top:2mm; margin-top:4mm; font-size:7pt; color:#6b7280; text-align:center; }
+        .party-line { font-size:8pt; margin-bottom:0.5mm; }
+        .party-half { padding:0; vertical-align:top; }
+
+/* unicode-bidi:embed; */
+body.pdf-document .pdf-u-a332b8b { unicode-bidi:embed; }
+/* width:16mm;height:16mm; */
+body.pdf-document .pdf-u-a043c78c { width:16mm;height:16mm; }
+/* width:14mm;height:14mm; */
+body.pdf-document .pdf-u-fef1438 { width:14mm;height:14mm; }
+/* width:14mm;height:14mm;border:0.2mm solid #ddd;text-align:center;line-height:14mm;color:#999; */
+body.pdf-document .pdf-u-4b973c84 { width:14mm;height:14mm;border:0.2mm solid #ddd;text-align:center;line-height:14mm;color:#999; }
+/* font-size:6.5pt;color:#888; */
+body.pdf-document .pdf-u-8ccf9dd5 { font-size:6.5pt;color:#888; }
+/* text-align:center;padding:1.5mm;border-bottom:0.2mm solid #e5e7eb; */
+body.pdf-document .pdf-u-276a0274 { text-align:center;padding:1.5mm;border-bottom:0.2mm solid #e5e7eb; }
+/* padding:1.5mm;border-bottom:0.2mm solid #e5e7eb; */
+body.pdf-document .pdf-u-49f2241f { padding:1.5mm;border-bottom:0.2mm solid #e5e7eb; }
+/* font-weight:bold;font-size:8pt; */
+body.pdf-document .pdf-u-72a04eb1 { font-weight:bold;font-size:8pt; }
+/* text-align:center;padding:1.5mm;border-bottom:0.2mm solid #e5e7eb;font-size:8pt; */
+body.pdf-document .pdf-u-cb87e6f8 { text-align:center;padding:1.5mm;border-bottom:0.2mm solid #e5e7eb;font-size:8pt; }
+/* text-align:left;padding:1.5mm;border-bottom:0.2mm solid #e5e7eb;font-size:8pt; */
+body.pdf-document .pdf-u-129c1d80 { text-align:left;padding:1.5mm;border-bottom:0.2mm solid #e5e7eb;font-size:8pt; }
+/* text-align:center;padding:4mm;color:#999; */
+body.pdf-document .pdf-u-24d3198e { text-align:center;padding:4mm;color:#999; }
+/* color:#92400e;font-size:6.5pt; */
+body.pdf-document .pdf-u-6fd3e2a1 { color:#92400e;font-size:6.5pt; }
+/* padding:1.5mm;font-size:7.5pt;border-bottom:0.2mm solid #e5e7eb; */
+body.pdf-document .pdf-u-ea06e6b7 { padding:1.5mm;font-size:7.5pt;border-bottom:0.2mm solid #e5e7eb; }
+/* font-weight:bold;font-size:9pt;color:#2a5f78;border-bottom:0.3mm solid #e5e7eb;padding-bottom:1mm;margin-bottom:2mm;margin-top:3mm; */
+body.pdf-document .pdf-u-38974917 { font-weight:bold;font-size:9pt;color:#2a5f78;border-bottom:0.3mm solid #e5e7eb;padding-bottom:1mm;margin-bottom:2mm;margin-top:3mm; }
+/* width:100%;border-collapse:collapse;margin-bottom:3mm; */
+body.pdf-document .pdf-u-cf7dad72 { width:100%;border-collapse:collapse;margin-bottom:3mm; }
+/* background:#f8fafc; */
+body.pdf-document .pdf-u-c54023f7 { background:#f8fafc; }
+/* padding:1.5mm;font-size:7.5pt;text-align:right;border-bottom:0.2mm solid #e5e7eb; */
+body.pdf-document .pdf-u-96c9ba0d { padding:1.5mm;font-size:7.5pt;text-align:right;border-bottom:0.2mm solid #e5e7eb; }
+/* width:100%;border-collapse:collapse; */
+body.pdf-document .pdf-u-35862ba2 { width:100%;border-collapse:collapse; }
+/* padding:1.8mm;font-size:8pt;color:#374151; */
+body.pdf-document .pdf-u-8db520ac { padding:1.8mm;font-size:8pt;color:#374151; }
+/* padding:1.8mm;font-size:8pt;text-align:left; */
+body.pdf-document .pdf-u-3451210b { padding:1.8mm;font-size:8pt;text-align:left; }
+/* border-top:0.5mm solid #2a5f78;border-bottom:0.5mm solid #2a5f78;background:#f8fafc; */
+body.pdf-document .pdf-u-ed9a609b { border-top:0.5mm solid #2a5f78;border-bottom:0.5mm solid #2a5f78;background:#f8fafc; }
+/* padding:2mm;font-size:10pt;font-weight:bold;color:#2a5f78; */
+body.pdf-document .pdf-u-65e521ce { padding:2mm;font-size:10pt;font-weight:bold;color:#2a5f78; }
+/* padding:2mm;font-size:10pt;font-weight:bold;color:#2a5f78;text-align:left; */
+body.pdf-document .pdf-u-cc790201 { padding:2mm;font-size:10pt;font-weight:bold;color:#2a5f78;text-align:left; }
+/* padding:2mm 1.8mm 1mm;font-size:9pt;font-weight:bold;color:#2a5f78;border-bottom:0.2mm dashed #d1d5db; */
+body.pdf-document .pdf-u-ca334a2f { padding:2mm 1.8mm 1mm;font-size:9pt;font-weight:bold;color:#2a5f78;border-bottom:0.2mm dashed #d1d5db; }
+/* padding:1.8mm;font-size:8pt;color:#059669; */
+body.pdf-document .pdf-u-8e19712 { padding:1.8mm;font-size:8pt;color:#059669; }
+/* padding:1.8mm;font-size:8pt;color:#059669;text-align:left; */
+body.pdf-document .pdf-u-37656ccd { padding:1.8mm;font-size:8pt;color:#059669;text-align:left; }
+/* padding:1.8mm;font-size:8pt;color:#d97706; */
+body.pdf-document .pdf-u-5a30f920 { padding:1.8mm;font-size:8pt;color:#d97706; }
+/* padding:1.8mm;font-size:8pt;color:#d97706;text-align:left; */
+body.pdf-document .pdf-u-54ac2227 { padding:1.8mm;font-size:8pt;color:#d97706;text-align:left; }
+/* padding:1.8mm;font-size:8pt;color:#dc2626; */
+body.pdf-document .pdf-u-d14a6d9a { padding:1.8mm;font-size:8pt;color:#dc2626; }
+/* padding:1.8mm;font-size:8pt;color:#dc2626;text-align:left; */
+body.pdf-document .pdf-u-1fe48d5 { padding:1.8mm;font-size:8pt;color:#dc2626;text-align:left; }
+/* border-top:0.5mm solid #2a5f78; */
+body.pdf-document .pdf-u-c2226e14 { border-top:0.5mm solid #2a5f78; }
+/* border:0.2mm solid #e5e7eb;padding:2mm;background:#f9fafb;margin-bottom:2mm; */
+body.pdf-document .pdf-u-7bb140ba { border:0.2mm solid #e5e7eb;padding:2mm;background:#f9fafb;margin-bottom:2mm; }
+/* font-weight:bold;font-size:8pt;color:#6b7280;margin-bottom:1mm; */
+body.pdf-document .pdf-u-434ef09 { font-weight:bold;font-size:8pt;color:#6b7280;margin-bottom:1mm; }
+/* font-size:8pt; */
+body.pdf-document .pdf-u-c4756cd1 { font-size:8pt; }
+/* background:#f0f9ff;border:0.2mm dashed #7dd3fc;padding:2mm 3mm;margin-bottom:3mm;font-size:8pt;color:#075985; */
+body.pdf-document .pdf-u-189462fa { background:#f0f9ff;border:0.2mm dashed #7dd3fc;padding:2mm 3mm;margin-bottom:3mm;font-size:8pt;color:#075985; }
+/* color:#0369a1; */
+body.pdf-document .pdf-u-1b83e76 { color:#0369a1; }
+/* border-bottom:0.6mm solid #2a5f78;padding-bottom:2mm;margin-bottom:3mm; */
+body.pdf-document .pdf-u-6fbece4f { border-bottom:0.6mm solid #2a5f78;padding-bottom:2mm;margin-bottom:3mm; }
+/* width:60%;vertical-align:middle; */
+body.pdf-document .pdf-u-97ff1127 { width:60%;vertical-align:middle; }
+/* width:20mm; */
+body.pdf-document .pdf-u-973991dc { width:20mm; }
+/* width:40%;vertical-align:middle;text-align:left; */
+body.pdf-document .pdf-u-418ab6e2 { width:40%;vertical-align:middle;text-align:left; }
+/* font-size:8pt;color:#6b7280; */
+body.pdf-document .pdf-u-68349ac7 { font-size:8pt;color:#6b7280; }
+/* font-size:11pt;font-weight:bold;color:#2a5f78; */
+body.pdf-document .pdf-u-243dfd69 { font-size:11pt;font-weight:bold;color:#2a5f78; }
+/* margin-bottom:3mm; */
+body.pdf-document .pdf-u-789c167d { margin-bottom:3mm; }
+/* margin-bottom:2mm; */
+body.pdf-document .pdf-u-6b6a6288 { margin-bottom:2mm; }
+/* width:49%; */
+body.pdf-document .pdf-u-be527b14 { width:49%; }
+/* font-size:6.5pt;color:#fff;background:#2a5f78;padding:0.5mm 1.5mm;border-radius:1mm; */
+body.pdf-document .pdf-u-47bb18f6 { font-size:6.5pt;color:#fff;background:#2a5f78;padding:0.5mm 1.5mm;border-radius:1mm; }
+/* width:100%; */
+body.pdf-document .pdf-u-cf2d16e2 { width:100%; }
+/* width:50%;padding:0;vertical-align:top;font-size:8pt; */
+body.pdf-document .pdf-u-c04c74b6 { width:50%;padding:0;vertical-align:top;font-size:8pt; }
+/* color:#6b7280; */
+body.pdf-document .pdf-u-ce4866c3 { color:#6b7280; }
+/* width:50%;padding:0;vertical-align:top;font-size:8pt;text-align:left; */
+body.pdf-document .pdf-u-1180b129 { width:50%;padding:0;vertical-align:top;font-size:8pt;text-align:left; }
+/* width:2%; */
+body.pdf-document .pdf-u-100ad9d7 { width:2%; }
+/* font-size:6.5pt;color:#fff;background:#6b7280;padding:0.5mm 1.5mm;border-radius:1mm; */
+body.pdf-document .pdf-u-c4c6eb5e { font-size:6.5pt;color:#fff;background:#6b7280;padding:0.5mm 1.5mm;border-radius:1mm; }
+/* width:18mm; */
+body.pdf-document .pdf-u-4f522f6d { width:18mm; }
+/* width:15mm; */
+body.pdf-document .pdf-u-1b5d8104 { width:15mm; }
+/* width:25mm; */
+body.pdf-document .pdf-u-153dc1dd { width:25mm; }
+/* width:28mm; */
+body.pdf-document .pdf-u-1c33e434 { width:28mm; }
+/* margin-top:3mm; */
+body.pdf-document .pdf-u-ac28dfc9 { margin-top:3mm; }
+/* width:58%;vertical-align:top;padding-left:3mm; */
+body.pdf-document .pdf-u-4ad6d1a3 { width:58%;vertical-align:top;padding-left:3mm; }
+/* width:42%;vertical-align:top; */
+body.pdf-document .pdf-u-1650de73 { width:42%;vertical-align:top; }
+/* font-family:Tahoma;padding:30px;line-height:2; */
+body.pdf-document .pdf-u-f217d210 { font-family:Tahoma;padding:30px;line-height:2; }
+
+.invoice-remaining-value { padding:2mm; font-size:9pt; font-weight:bold; }
+.invoice-remaining-value--left { text-align:left; }
+.invoice-remaining-value.is-debt { color:#dc2626; }
+.invoice-remaining-value.is-credit { color:#1d4ed8; }
+.invoice-remaining-value.is-settled { color:#059669; }
+.invoice-discount-value { padding:1.8mm; font-size:8pt; text-align:left; }
+.invoice-discount-value.has-discount { color:#059669; }
+.pdf-error-page { font-family:Tahoma; padding:30px; line-height:2; }
