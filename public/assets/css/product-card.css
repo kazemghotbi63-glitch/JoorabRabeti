@@ -51,75 +51,75 @@ body.is-products-page .prod-card-category {
 /* ─── مرکزی‌سازی کامل باکس قیمت و همه خطوط داخل آن ─── */
 .prod-card .prod-price,
 .prod-price {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  direction: rtl !important;
-  width: 100% !important;
-  gap: 4px !important;
-  min-height: 0 !important;
-  height: auto !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  direction: rtl;
+  width: 100%;
+  gap: 4px;
+  min-height: 0;
+  height: auto;
 }
 
 .prod-card .prod-price>*,
 .prod-price>* {
-  float: none !important;
-  align-self: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  margin-inline: auto !important;
-  max-width: 100% !important;
+  float: none;
+  align-self: center;
+  justify-content: center;
+  text-align: center;
+  margin-inline: auto;
+  max-width: 100%;
 }
 
 .prod-card .prod-price .prod-price-now,
 .prod-card .prod-price [data-price-final],
 .prod-price .prod-price-now,
 .prod-price [data-price-final] {
-  display: block !important;
-  width: 100% !important;
-  text-align: center !important;
-  font-size: 1.15rem !important;
-  font-weight: 900 !important;
-  color: var(--rbt-color-brand-strong) !important;
-  line-height: 1.5 !important;
-  margin: 0 auto !important;
-  padding: 0 !important;
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--rbt-color-brand-strong);
+  line-height: 1.5;
+  margin: 0 auto;
+  padding: 0;
 }
 
 .prod-card .prod-price .prod-price-base,
 .prod-price .prod-price-base {
-  display: block !important;
-  width: 100% !important;
-  text-align: center !important;
-  color: var(--rbt-color-product-muted) !important;
-  font-size: .72rem !important;
-  font-weight: 600 !important;
-  line-height: 1.7 !important;
-  margin: 0 auto !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
+  display: block;
+  width: 100%;
+  text-align: center;
+  color: var(--rbt-color-product-muted);
+  font-size: .72rem;
+  font-weight: 600;
+  line-height: 1.7;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .prod-card .prod-price .prod-price-badge,
 .prod-price .prod-price-badge {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  align-self: center !important;
-  width: auto !important;
-  margin: 3px auto 0 !important;
-  padding: 3px 11px !important;
-  border-radius: 999px !important;
-  background: var(--rbt-color-product-discount-bg) !important;
-  border: 1px solid var(--rbt-color-product-discount-border) !important;
-  color: var(--rbt-color-product-discount-text) !important;
-  font-size: .72rem !important;
-  font-weight: 700 !important;
-  line-height: 1.6 !important;
-  text-align: center !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: auto;
+  margin: 3px auto 0;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--rbt-color-product-discount-bg);
+  border: 1px solid var(--rbt-color-product-discount-border);
+  color: var(--rbt-color-product-discount-text);
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
 }
 
 /*
@@ -131,11 +131,11 @@ body.is-products-page .prod-card-category {
 .prod-price.no-discount,
 .prod-card .prod-price[data-show-group-discount="0"],
 .prod-price[data-show-group-discount="0"] {
-  min-height: 0 !important;
-  height: auto !important;
-  gap: 0 !important;
-  row-gap: 0 !important;
-  grid-template-rows: auto !important;
+  min-height: 0;
+  height: auto;
+  gap: 0;
+  row-gap: 0;
+  grid-template-rows: auto;
 }
 
 .prod-card .prod-price.no-discount .prod-price-base,
@@ -150,21 +150,21 @@ body.is-products-page .prod-card-category {
 .prod-card .prod-price .prod-price-badge:empty,
 .prod-price .prod-price-base:empty,
 .prod-price .prod-price-badge:empty {
-  display: none !important;
-  visibility: hidden !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  max-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  line-height: 0 !important;
-  border: 0 !important;
-  overflow: hidden !important;
+  display: none;
+  visibility: hidden;
+  height: 0;
+  min-height: 0;
+  max-height: 0;
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+  border: 0;
+  overflow: hidden;
 }
 
 .prod-card .prod-price[data-show-group-discount="1"],
 .prod-price[data-show-group-discount="1"] {
-  gap: 4px !important;
+  gap: 4px;
 }
 
 
@@ -172,9 +172,9 @@ body.is-products-page .prod-card-category {
 .prod-price-base [data-price-base] { text-decoration: line-through; }
 .prod-price .prod-price-now--quote,
 .prod-card .prod-price .prod-price-now--quote {
-  color: var(--rbt-color-product-quote) !important;
-  font-size: 1.05rem !important;
-  font-weight: 800 !important;
+  color: var(--rbt-color-product-quote);
+  font-size: 1.05rem;
+  font-weight: 800;
 }
 .prod-price-contact-note {
   display: block;
