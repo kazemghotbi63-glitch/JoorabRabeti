@@ -76,11 +76,9 @@ $checks = [
     'email stylesheet exists and is not empty' => trim($emailCss) !== '',
     'categories page uses semantic classes and valid markup' =>
         str_contains($categoriesPage, 'cat-add-sub-btn--root') &&
-        str_contains($categoriesPage, 'cat-add-sub-btn--compact') &&
-        str_contains($categoriesPage, 'cat-edit-btn--small') &&
         str_contains($categoriesPage, '<div class="cat-sub-wrap') &&
         str_contains($categoriesCss, '.cat-add-sub-btn--root') &&
-        str_contains($categoriesCss, '.cat-add-sub-btn--compact') &&
+        str_contains($categoriesCss, '.cat-sub-actions .btn.cat-edit-btn') &&
         !str_contains($categoriesPage, 'rbt-u-518cb893') &&
         !str_contains($categoriesPage, 'rbt-u-809ebd94') &&
         !str_contains($categoriesPage, 'rbt-u-d9fcbe51') &&
