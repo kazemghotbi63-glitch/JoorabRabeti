@@ -22,6 +22,7 @@ const counts = {
   styleTags: 0,
   dynamicCustomProperties: 0,
   jsCustomPropertyWrites: 0,
+  cssAssetsWithStaticVersions: 0,
 };
 
 function walk(dir) {
@@ -66,7 +67,7 @@ function inspectPhp(file, source) {
     }
   }
 
-  const attrPattern = /\sstyle\s*=\s*(["'])([\s\S]*?)\1/gi;
+  const staticCssVersion = /(?:href|src)\\s*=\\s*([\"'])[^\"']+\\.css\\?v=\\d+(?:&[^\"']*)?\\1/gi;\n  for (const match of source.matchAll(staticCssVersion)) {\n    counts.cssAssetsWithStaticVersions += 1;\n    errors.push(rel + ':' + lineAt(source, match.index) + ': CSS asset uses a hard-coded version; use filemtime-based cache busting.');\n  }\n  const attrPattern = /\sstyle\s*=\s*(["'])([\s\S]*?)\1/gi;
   for (const match of source.matchAll(attrPattern)) {
     const value = match[2];
     const line = lineAt(source, match.index);
