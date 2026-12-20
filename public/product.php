@@ -153,7 +153,7 @@ if (!$product && $productRouteSlug !== '') {
 
 if ($product) {
     $canonicalProductSlug = $makeProductRouteSlug($product['generated_name'] ?? '');
-    $canonicalProductPath = '/product/' . rawurlencode($canonicalProductSlug) . '/';
+    $canonicalProductPath = rabeti_product_path_from_name($product['generated_name'] ?? '');
     $requestedProductPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?? '');
     $hasCanonicalTrailingSlash = str_ends_with($requestedProductPath, '/');
 
@@ -332,7 +332,7 @@ if ($pageDescription === '') {
 
 /* ═══════════════ JSON-LD ═══════════════ */
 
-$productUrl = SITE_URL . '/product/' . rawurlencode($productRouteName) . '/';
+$productUrl = site_url($canonicalPath);
 
 $pageCanonical = $productUrl;
 if (!empty($productImages[0]['image_path'])) {
@@ -530,7 +530,7 @@ try {
 $renderRecommendation = static function (array $item, bool $showLabels) use ($h, $moneyFa, $numFa, $makeProductRouteSlug, $userGroup, $recDb): void {
     $name = trim((string)$item['generated_name']);
     if (!preg_match('/^جوراب(?:\s|$)/u', $name)) $name = 'جوراب ' . $name;
-    $href = '/product/' . rawurlencode($makeProductRouteSlug($item['generated_name'])) . '/';
+    $href = rabeti_product_path_from_name($item['generated_name']);
     $price = 0;
     try {
         $quote = PricingService::calculate($recDb, (int)$item['id'], max(1, (int)$item['base_moq']), $userGroup);
