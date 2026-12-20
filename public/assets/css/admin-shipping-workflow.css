@@ -1,0 +1,171 @@
+/* Semantic styles shared by delivery and fulfillment workflows.
+ * Declarations are migrated verbatim from the legacy admin utility layer.
+ */
+
+/* Migrated from rbt-u-9def31d. */
+.admin-body .shipping-workflow__alert--success { background:#e8f5ee;color:#1a7f4b;padding:12px 16px;border-radius:8px;margin-bottom:16px; }
+
+/* Migrated from rbt-u-cf63362f. */
+.admin-body .shipping-workflow__alert--error { background:#fff0f0;color:#c62828;padding:12px 16px;border-radius:8px;margin-bottom:16px; }
+
+/* Migrated from rbt-u-3ba41e50. */
+.admin-body .delivery-workflow__stats-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px; }
+
+/* Migrated from rbt-u-693289c7. */
+.admin-body .delivery-workflow__stat-card--ready { background:#fff7e6;border:1px solid #ffe0a3;border-radius:10px;padding:14px;text-align:center; }
+
+/* Migrated from rbt-u-286cda7b. */
+.admin-body .delivery-workflow__stat-label--ready { font-size:.7rem;color:#996; }
+
+/* Migrated from rbt-u-9cbc523a. */
+.admin-body .delivery-workflow__stat-value--ready { font-size:1.6rem;font-weight:800;color:#c47b00; }
+
+/* Migrated from rbt-u-e7ba8463. */
+.admin-body .delivery-workflow__stat-card--transit { background:#e8f0ff;border:1px solid #b3d1ff;border-radius:10px;padding:14px;text-align:center; }
+
+/* Migrated from rbt-u-e34b6ad. */
+.admin-body .delivery-workflow__stat-label--transit { font-size:.7rem;color:#446; }
+
+/* Migrated from rbt-u-5666a01b. */
+.admin-body .delivery-workflow__stat-value--transit { font-size:1.6rem;font-weight:800;color:#1a4fa0; }
+
+/* Migrated from rbt-u-5d4ee9a3. */
+.admin-body .delivery-workflow__stat-card--delivered { background:#e8f5ee;border:1px solid #b3e0c2;border-radius:10px;padding:14px;text-align:center; }
+
+/* Migrated from rbt-u-218b5a37. */
+.admin-body .delivery-workflow__stat-label--delivered { font-size:.7rem;color:#475; }
+
+/* Migrated from rbt-u-16a94a97. */
+.admin-body .delivery-workflow__stat-value--delivered { font-size:1.6rem;font-weight:800;color:#1a7f4b; }
+
+/* Migrated from rbt-u-decf63a8. */
+.admin-body .delivery-workflow__stat-card--failed { background:#fff0f0;border:1px solid #ffcaca;border-radius:10px;padding:14px;text-align:center; }
+
+/* Migrated from rbt-u-c2854ed1. */
+.admin-body .delivery-workflow__stat-label--failed { font-size:.7rem;color:#954; }
+
+/* Migrated from rbt-u-dd21162f. */
+.admin-body .delivery-workflow__stat-value--failed { font-size:1.6rem;font-weight:800;color:#c62828; }
+
+/* Migrated from rbt-u-c33a4337. */
+.admin-body .fulfillment-workflow__stats-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px; }
+
+/* Migrated from rbt-u-414ef23d. */
+.admin-body .fulfillment-workflow__stat-card { background:var(--rbt-admin-neutral-white);border:1px solid var(--card-border);border-radius:10px;padding:14px; }
+
+/* Migrated from rbt-u-f05e0d4b. */
+.admin-body .fulfillment-workflow__stat-label { font-size:.7rem;color:var(--muted); }
+
+/* Migrated from rbt-u-172e551. */
+.admin-body .fulfillment-workflow__stat-value--queue { font-size:1.8rem;font-weight:800;color:#c62828; }
+
+/* Migrated from rbt-u-149fea3d. */
+.admin-body .fulfillment-workflow__stat-value--packed { font-size:1.8rem;font-weight:800;color:#1a7f4b; }
+
+/* Migrated from rbt-u-5f8fa5c7. */
+.admin-body .shipping-workflow__tabs { display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap; }
+
+/* Migrated from rbt-u-767d0697. */
+.admin-body .shipping-workflow__tab { text-decoration:none;padding:8px 18px; }
+
+/* Migrated from rbt-u-14a3b854. */
+.admin-body .shipping-workflow__filters { display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;align-items:flex-end; }
+
+/* Migrated from rbt-u-4af42116. */
+.admin-body .shipping-workflow__filter-label { font-size:.72rem;color:#666;display:block;margin-bottom:4px; }
+
+/* Migrated from rbt-u-f48a2a77. */
+.admin-body .shipping-workflow__filter-select { padding:6px 10px;border:1px solid var(--rbt-admin-neutral-border-muted);border-radius:6px;font-size:.78rem; }
+
+/* Migrated from rbt-u-4841dfe0. */
+.admin-body .shipping-workflow__filter-input--wide { padding:6px 10px;border:1px solid var(--rbt-admin-neutral-border-muted);border-radius:6px;font-size:.78rem;width:220px; }
+
+/* Migrated from rbt-u-6ecec798. */
+.admin-body .shipping-workflow__filter-input--date { padding:6px 10px;border:1px solid var(--rbt-admin-neutral-border-muted);border-radius:6px;font-size:.78rem;width:130px; }
+
+/* Migrated from rbt-u-f4c84e37. */
+.admin-body .shipping-workflow__filter-submit { padding:6px 14px;background:var(--teal-700);color:var(--rbt-admin-neutral-white);border:none;border-radius:6px;cursor:pointer; }
+
+/* Migrated from rbt-u-c354ef0a. */
+.admin-body .shipping-workflow__filter-reset { padding:6px 14px;background:#f0f0f0;border-radius:6px;font-size:.78rem;text-decoration:none;color:#333; }
+
+/* Migrated from rbt-u-f2827f64. */
+.admin-body .shipping-workflow__empty-state { text-align:center;padding:24px;color:var(--rbt-admin-neutral-placeholder); }
+
+/* Migrated from rbt-u-575d1da5. */
+.admin-body .shipping-workflow__order-link { color:var(--teal-700);font-weight:700; }
+
+/* Migrated from rbt-u-28739640. */
+.admin-body .shipping-workflow__text-muted-small { font-size:.7rem;color:var(--rbt-admin-neutral-placeholder); }
+
+/* Migrated from rbt-u-741e50d1. */
+.admin-body .delivery-workflow__city { font-size:.65rem;color:var(--rbt-admin-neutral-placeholder);margin-top:2px; }
+
+/* Migrated from rbt-u-2ed0475. */
+.admin-body .delivery-workflow__table-cell--narrow { font-size:.72rem;max-width:180px; }
+
+/* Migrated from rbt-u-cfab71a2. */
+.admin-body .shipping-workflow__text-small { font-size:.72rem; }
+
+/* Migrated from rbt-u-37df40b9. */
+.admin-body .delivery-workflow__text-muted { color:var(--rbt-admin-neutral-placeholder); }
+
+/* Migrated from rbt-u-f901c2dc. */
+.admin-body .delivery-workflow__meta { font-size:.65rem;color:var(--rbt-admin-neutral-placeholder); }
+
+/* Migrated from rbt-u-e0f18e0d. */
+.admin-body .delivery-workflow__text-strong { font-weight:700; }
+
+/* Migrated from rbt-u-6074663b. */
+.admin-body .delivery-workflow__placeholder { color:#ccc; }
+
+/* Migrated from rbt-u-743433e3. */
+.admin-body .delivery-workflow__action--success { padding:5px 10px;font-size:.72rem;background:#e8f5ee;color:#1a7f4b;border:none;border-radius:4px;cursor:pointer; }
+
+/* Migrated from rbt-u-e4bc4101. */
+.admin-body .delivery-workflow__dialog { max-width:480px;border-radius:10px;border:1px solid #ccc;padding:20px; }
+
+/* Migrated from rbt-u-452018ad. */
+.admin-body .delivery-workflow__dialog-title { margin:0 0 12px; }
+
+/* Migrated from rbt-u-d828a823. */
+.admin-body .delivery-workflow__dialog-label { font-size:.78rem;display:block;margin-bottom:4px; }
+
+/* Migrated from rbt-u-13b3adb4. */
+.admin-body .delivery-workflow__dialog-input { width:100%;padding:8px;border:1px solid var(--rbt-admin-neutral-border-muted);border-radius:6px;margin-bottom:10px; }
+
+/* Migrated from rbt-u-b1f4db80. */
+.admin-body .delivery-workflow__dialog-input--spaced { width:100%;padding:8px;border:1px solid var(--rbt-admin-neutral-border-muted);border-radius:6px;margin-bottom:14px; }
+
+/* Migrated from rbt-u-a1cc6d86. */
+.admin-body .delivery-workflow__dialog-actions { text-align:left; }
+
+/* Migrated from rbt-u-354c64ad. */
+.admin-body .delivery-workflow__dialog-cancel { padding:6px 12px;background:#f0f0f0;border:none;border-radius:4px;cursor:pointer; }
+
+/* Migrated from rbt-u-beff0a15. */
+.admin-body .delivery-workflow__dialog-submit { padding:6px 14px;background:var(--teal-700);color:var(--rbt-admin-neutral-white);border:none;border-radius:4px;cursor:pointer; }
+
+/* Migrated from rbt-u-e09a7546. */
+.admin-body .delivery-workflow__action--info { padding:5px 10px;font-size:.72rem;background:#e8f0ff;color:#1a4fa0;border:none;border-radius:4px;cursor:pointer; }
+
+/* Migrated from rbt-u-cc3b842f. */
+.admin-body .delivery-workflow__dialog-submit--info { padding:6px 14px;background:#1a4fa0;color:var(--rbt-admin-neutral-white);border:none;border-radius:4px;cursor:pointer; }
+
+/* Migrated from rbt-u-24584419. */
+.admin-body .delivery-workflow__action--danger { padding:5px 10px;font-size:.72rem;background:#fff0f0;color:#c62828;border:none;border-radius:4px;cursor:pointer; }
+
+/* Migrated from rbt-u-8a6544e3. */
+.admin-body .delivery-workflow__dialog-submit--danger { padding:6px 14px;background:#c62828;color:var(--rbt-admin-neutral-white);border:none;border-radius:4px;cursor:pointer; }
+
+/* Migrated from rbt-u-bd2a3425. */
+.admin-body .shipping-workflow__inline-form { display:inline; }
+
+/* Migrated from rbt-u-d236d40a. */
+.admin-body .shipping-workflow__details-link { color:var(--teal-700);font-size:.72rem; }
+
+/* Migrated from rbt-u-d2be9362. */
+.admin-body .fulfillment-workflow__table-cell--address { font-size:.72rem;max-width:200px; }
+
+/* Migrated from rbt-u-74c99ae9. */
+.admin-body .fulfillment-workflow__action--success { padding:5px 12px;font-size:.72rem;background:#e8f5ee;color:#1a7f4b;border:none;border-radius:4px;cursor:pointer; }
