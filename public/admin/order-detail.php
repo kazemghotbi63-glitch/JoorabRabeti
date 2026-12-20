@@ -405,14 +405,14 @@ ob_start();
                 </span>
             </div>
             <div>
-                <a href="/admin/payments?invoice_id=<?= (int)$invoice['id'] ?>"
-                    style="color:var(--teal-700);font-size:.82rem;">
+                <a class="rbt-u-8fb2285" href="/admin/payments?invoice_id=<?= (int)$invoice['id'] ?>"
+                   >
                     → مدیریت پرداخت‌ها
                 </a>
             </div>
             <div>
-                <a href="/invoice-pdf.php?order=<?= (int)$order['id'] ?>" target="_blank"
-                    style="color:var(--teal-700);font-size:.82rem;">
+                <a class="rbt-u-8fb2285" href="/invoice-pdf.php?order=<?= (int)$order['id'] ?>" target="_blank"
+                   >
                     📄 دانلود فاکتور PDF
                 </a>
             </div>
