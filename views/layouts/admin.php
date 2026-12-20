@@ -360,7 +360,7 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
 
     <link rel="stylesheet" href="/assets/css/typography.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/typography.css') ?>">
 
-    <link rel="stylesheet" href="/assets/css/admin.css?v=1018">
+    <link rel="stylesheet" href="/assets/css/admin.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/admin.css') ?>">
 
     <?php if (!empty($pageStyles)): ?>
         <!-- استایل‌های اختصاصی صفحه -->
