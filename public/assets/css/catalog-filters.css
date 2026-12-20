@@ -339,3 +339,5 @@
   color: var(--rbt-color-brand);
   font-size: .7rem;
 }
+
+.catalog-color-dot { background-color: var(--catalog-swatch-color, transparent); }
