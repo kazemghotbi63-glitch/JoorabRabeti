@@ -420,7 +420,7 @@ ob_start();
                             <div class="cat-root-actions">
 
                                 <button type="button"
-                                   class="btn btn-add-sub cat-add-sub-btn rbt-u-518cb893"
+                                   class="btn btn-add-sub cat-add-sub-btn cat-add-sub-btn--root"
                                     data-parent-id="<?= $rootId ?>"
                                     data-parent-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
                                    >
@@ -428,7 +428,7 @@ ob_start();
                                 </button>
 
                                 <div class="cat-root-btnrow">
-                                    <button type="button"class="btn cat-edit-btn rbt-u-809ebd94"
+                                    <button type="button" class="btn cat-edit-btn cat-edit-btn--small"
                                         data-id="<?= $rootId ?>"
                                         data-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
                                         data-meta-title="<?= htmlspecialchars($root['meta_title'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
@@ -569,7 +569,7 @@ ob_start();
                     $rootId = (int)$root['id'];
                     $childRows = $childrenByParent[$rootId] ?? [];
                 ?>
-                    <divclass="cat-sub-wrap <?= empty($childRows) ? 'is-empty' : '' ?> rbt-u-d9fcbe51"
+                    <div class="cat-sub-wrap <?= empty($childRows) ? 'is-empty' : '' ?> "
                        >
 
                         <div class="cat-sub-head">
@@ -577,7 +577,7 @@ ob_start();
                                 <?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>
                                 <span>(<?= count($childRows) ?> زیرمجموعه)</span>
                             </h4>
-                            <button type="button"class="btn btn-add-sub cat-add-sub-btn rbt-u-18e3ff2c"
+                            <button type="button" class="btn btn-add-sub cat-add-sub-btn cat-add-sub-btn--compact"
                                 data-parent-id="<?= $rootId ?>"
                                 data-parent-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
                                >
