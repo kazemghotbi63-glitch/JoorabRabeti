@@ -169,6 +169,8 @@ if (!$invoice) {
     <head>
         <meta charset="utf-8">
         <title>فاکتور پیدا نشد | رابطی</title>
+        <link rel="stylesheet" href="/assets/css/typography.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/typography.css') ?>">
+        <link rel="stylesheet" href="/assets/css/design-tokens.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/design-tokens.css') ?>">
         <link rel="stylesheet" href="/assets/css/invoice-print.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/invoice-print.css') ?>">
 </head>
 
@@ -308,6 +310,9 @@ header('X-Robots-Tag: noindex, nofollow, noarchive');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <title>فاکتور <?= $h($invoiceNo) ?> | رابطی</title>
+    <link rel="stylesheet" href="/assets/css/typography.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/typography.css') ?>">
+<link rel="stylesheet" href="/assets/css/design-tokens.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/design-tokens.css') ?>">
+<link rel="stylesheet" href="/assets/css/invoice-print.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/invoice-print.css') ?>">
 
     
 </head>
