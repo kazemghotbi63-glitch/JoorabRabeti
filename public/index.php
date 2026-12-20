@@ -86,7 +86,7 @@ $allChildren = db()->query("
             SELECT COUNT(*)
             FROM products p
             WHERE p.category_id = c.id
-              AND p.is_active = 1
+              AND p.is_active = 1 AND p.status = 'active'
         ) AS product_count
     FROM categories c
     WHERE c.is_active = 1
