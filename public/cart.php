@@ -2138,7 +2138,7 @@ ob_start();
                         <div class="cart-line-total">
                             <small>جمع</small>
                             <b data-line-total-display><?= $moneyFa($lineTotal) ?></b>
-                            <small data-line-discount-display style="display:block;visibility:<?= $lineDiscount > 0 ? 'visible' : 'hidden' ?>;min-height:16px;margin-top:3px;">
+                            <small data-line-discount-display class="cart-line-discount <?= $lineDiscount > 0 ? 'is-visible' : '' ?>">
                                 <?= $lineDiscount > 0 ? $moneyFa($lineDiscount) . ' صرفه‌جویی' : '۰' ?>
                             </small>
                         </div>
@@ -2347,8 +2347,7 @@ ob_start();
                     <span id="summary-total-items"><?= $moneyFa($totalFinal) ?></span>
                 </div>
 
-                <div class="summary-row" id="summary-discount-row"
-                    style="color:#16a34a;display:flex;visibility:<?= $totalDiscount > 0 ? 'visible' : 'hidden' ?>;min-height:24px;">
+                <div class="summary-row cart-summary-discount <?= $totalDiscount > 0 ? 'is-visible' : '' ?>" id="summary-discount-row">
                     <span>تخفیف شما</span>
                     <span id="summary-total-discount"><?= $moneyFa($totalDiscount) ?></span>
                 </div>
@@ -2374,7 +2373,7 @@ ob_start();
                     </span>
                 </div>
 
-                <div class="free-shipping-progress" id="free-shipping-progress" style="display:block;visibility:<?= $freeShippingProgress ? 'visible' : 'hidden' ?>;min-height:32px;">
+                <div class="free-shipping-progress <?= $freeShippingProgress ? 'is-visible' : '' ?>" id="free-shipping-progress">
                     <div class="free-shipping-progress__text" id="free-shipping-progress-text"><?php if ($freeShippingProgress): ?>فقط <strong><?= $moneyFa($freeShippingProgress['remaining']) ?></strong> تا فعال‌شدن ارسال رایگان<?php endif; ?></div>
                     <div class="free-shipping-progress__track"><span id="free-shipping-progress-bar" style="width:<?= (int)($freeShippingProgress['percent'] ?? 0) ?>%"></span></div>
                 </div>
@@ -2416,7 +2415,7 @@ ob_start();
                     ⚠️ <?= $h($alertMessage) ?>
                 </div>
 
-                <p id="address-checkout-warning" role="status" style="color:#991b1b;display:<?= $addressReady ? 'none' : 'block' ?>;">ابتدا اطلاعات ارسال را کامل، اصلاح و ذخیره کنید.</p>
+                <p class="cart-address-checkout-warning <?= $addressReady ? 'is-ready' : 'is-blocked' ?>" id="address-checkout-warning" role="status">ابتدا اطلاعات ارسال را کامل، اصلاح و ذخیره کنید.</p>
                 <form method="post" id="placeOrderForm" data-address-ready="<?= $addressReady ? '1' : '0' ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="do" value="<?= $editOrderId > 0 ? 'save_edit_order' : 'place_order' ?>">
