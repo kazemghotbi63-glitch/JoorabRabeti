@@ -572,10 +572,7 @@
     width: 13px;
     height: 13px;
   }
-  .rp-all-inner {
-    padding: 6px 4px;
-    gap: 3px;
-  }
+  
   .rp-parent-all .rp-parent-title2 {
     font-size: 0.62rem;
     line-height: 1.4;
