@@ -134,7 +134,7 @@ for (const file of files) {
     counts.cssFiles += 1;
     if (rel === 'public/assets/css/admin-utilities.css') {
       const css = fs.readFileSync(file, 'utf8');
-      counts.legacyUtilityHashSelectors = [...css.matchAll(/\\.rbt-u-[a-f0-9]{8}\\s*\\{/g)].length;
+      counts.legacyUtilityHashSelectors = [...css.matchAll(/\.rbt-u-[a-f0-9]{8}\s*\{/g)].length;
     }
   }
 }
