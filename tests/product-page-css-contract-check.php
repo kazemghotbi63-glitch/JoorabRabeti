@@ -21,6 +21,7 @@ $productCss = $read('public/assets/css/product-page.css');
 $componentCss = $read('public/assets/css/product-detail-components.css');
 $productJs = $read('public/assets/js/product-page.js');
 $productCartCss = $read('public/assets/css/product-cart.css');
+$productsListingPage = $read('public/products.php');
 
 $checks = [
     'product route renders the current gallery markup' =>
@@ -43,6 +44,13 @@ $checks = [
     'product page stylesheet includes responsive and reduced-motion rules' =>
         str_contains($productCss, '@media (max-width: 760px)') &&
         str_contains($productCss, '@media (prefers-reduced-motion: reduce)'),
+    'product listing loads shared cart control styles before product card overrides' =>
+        str_contains($productsListingPage, "'/assets/css/product-cart.css'") &&
+        strpos($productsListingPage, "'/assets/css/product-cart.css'") < strpos($productsListingPage, "'/assets/css/product-card.css'") &&
+        str_contains($productsListingPage, "require ROOT_PATH . '/views/product-cart-controls.php';") &&
+        str_contains($productsListingPage, '/assets/js/product-cart.js') &&
+        str_contains($productCartCss, '.rabeti-cart .rct-add') &&
+        str_contains($productCartCss, '.rabeti-cart .rct-counter'),
     'product cart stylesheet consolidates repeated cart and price-badge rules' =>
         preg_match_all('/^\.rabeti-cart\s*\{/m', $productCartCss) === 1 &&
         preg_match_all('/^\.prod-card \[data-price-box\] \.prod-price-badge\s*\{/m', $productCartCss) === 1 &&
