@@ -28,3 +28,8 @@
 .ann-status.off{background:#f1f2f4;color:#737e86}
 .ann-empty{padding:24px;text-align:center;color:#83909a;border:1px dashed #d8dfe3;border-radius:13px;font-size:12px}
 @media(max-width:680px){.ann-page{padding:4px 0 28px}.ann-head{align-items:flex-start;flex-direction:column}.ann-card{padding:13px;border-radius:14px}.ann-grid{grid-template-columns:1fr}.ann-field.full{grid-column:auto}}
+
+.ann-preview--spaced { margin-bottom:15px; }
+.ann-inline--spaced { margin-top:14px; }
+.ann-delete-form { margin-top:8px; }
+.ann-card--spaced { margin-top:18px; }
