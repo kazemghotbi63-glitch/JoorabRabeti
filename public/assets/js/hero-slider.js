@@ -11,10 +11,8 @@
 
   if (slides.length <= 1) {
     // اگر فقط یک بنر هست، همان را نشان بده و بقیه را مخفی کن
-    slides.forEach(function (s, i) {
-      s.style.opacity = i === 0 ? "1" : "0";
-      s.style.visibility = i === 0 ? "visible" : "hidden";
-      s.style.position = i === 0 ? "relative" : "absolute";
+    slides.forEach(function (slide, i) {
+      slide.classList.toggle("is-active", i === 0);
     });
     return;
   }
@@ -28,15 +26,6 @@
     slides.forEach(function (slide, i) {
       var active = i === current;
       slide.classList.toggle("is-active", active);
-      slide.style.opacity = active ? "1" : "0";
-      slide.style.visibility = active ? "visible" : "hidden";
-      slide.style.pointerEvents = active ? "auto" : "none";
-      slide.style.zIndex = active ? "2" : "1";
-      slide.style.position = "absolute";
-      slide.style.top = "0";
-      slide.style.left = "0";
-      slide.style.width = "100%";
-      slide.style.transition = "opacity 0.5s ease";
     });
 
     dots.forEach(function (dot, i) {
