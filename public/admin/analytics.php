@@ -384,5 +384,5 @@ ob_start();
 </main>
 <?php
 $content = ob_get_clean();
-$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-analytics.css?v=1">';
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-analytics.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-analytics.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
