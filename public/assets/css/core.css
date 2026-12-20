@@ -4065,12 +4065,12 @@ body.drawer-open a.cart-fix {
    RABETI DRAWER - RESPONSIVE FIX
    ========================================= */
 .r6-drawer {
-  --r6-brown: #684027;
-  --r6-dark: #452817;
-  --r6-gold: #d5a34e;
-  --r6-cream: #fff8ef;
-  --r6-line: #ead9c6;
-  --r6-red: #c43b2e;
+  --r6-brown: var(--rbt-color-r6-brown);
+  --r6-dark: var(--rbt-color-r6-dark);
+  --r6-gold: var(--rbt-color-r6-gold);
+  --r6-cream: var(--rbt-color-r6-cream);
+  --r6-line: var(--rbt-color-r6-line);
+  --r6-red: var(--rbt-color-r6-danger);
   position: fixed;
   top: 8px;
   right: 8px;

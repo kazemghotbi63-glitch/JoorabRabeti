@@ -228,6 +228,13 @@
   --rbt-color-r6-gold-soft: rgba(168, 132, 29, 0.08);
   --rbt-color-r6-ink: #1c1814;
   --rbt-color-r6-ink-soft: #8a7f6e;
+  /* Legacy drawer palette retained as semantic tokens to preserve the existing appearance. */
+  --rbt-color-r6-brown: #684027;
+  --rbt-color-r6-dark: #452817;
+  --rbt-color-r6-gold: #d5a34e;
+  --rbt-color-r6-cream: #fff8ef;
+  --rbt-color-r6-line: #ead9c6;
+  --rbt-color-r6-danger: #c43b2e;
   --rbt-layout-r6-drawer-width: 360px;
 
   /* Compatibility aliases retained for core.css and core.min.css consumers. */
