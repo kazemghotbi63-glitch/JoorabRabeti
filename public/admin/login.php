@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="/assets/css/typography.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/typography.css') ?>">
     <link rel="stylesheet" href="/assets/css/design-tokens.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/design-tokens.css') ?>">
 
-    <link rel="stylesheet" href="/assets/css/core.min.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/core.min.css') ?>">
+    <link rel="stylesheet" href="/assets/css/core.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/core.css') ?>">
 
     
 
