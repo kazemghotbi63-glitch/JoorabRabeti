@@ -415,11 +415,11 @@ ob_start();
         document.getElementById('edit_ig_caption').value = caption || '';
         document.getElementById('edit_ig_link').value = link || '';
         document.getElementById('edit_ig_sort').value = sortOrder ?? 99;
-        document.getElementById('editIgModal').style.display = 'flex';
+        document.getElementById('editIgModal').classList.add('is-open');
     }
 
     function closeEditIg() {
-        document.getElementById('editIgModal').style.display = 'none';
+        document.getElementById('editIgModal').classList.remove('is-open');
     }
 
     document.getElementById('editIgModal').addEventListener('click', function(e) {
