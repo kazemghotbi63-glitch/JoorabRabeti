@@ -671,4 +671,4 @@
 .cat-option-thumb { width:24px; height:24px; object-fit:cover; border-radius:6px; border:1px solid var(--admin-border); }
 .cat-option-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cat-muted-meta { color:var(--admin-text-muted); font-size:.72rem; }
-#parentField[hidden], .cat-file-input[hidden] { display:none; }
+#edit_parent_field[hidden], .cat-file-input[hidden] { display:none; }
