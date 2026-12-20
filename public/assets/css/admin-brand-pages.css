@@ -170,3 +170,6 @@
       padding: 14px
     }
   }
+
+.bp-field .bp-story-textarea{min-height:180px}
+.bp-public-url{font-size:12px;word-break:break-all;color:#17666b}

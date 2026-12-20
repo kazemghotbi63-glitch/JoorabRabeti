@@ -199,7 +199,7 @@ ob_start();
           <div class="bp-field"><label>تیتر معرفی (H1)</label><input name="intro_heading" maxlength="255" required value="<?= $h($profile['intro_heading']) ?>"></div>
           <div class="bp-field"><label>متن معرفی ابتدای صفحه</label><textarea name="intro_text"><?= $h($profile['intro_text']) ?></textarea><span class="hint">متن قابل مشاهده برای مشتری؛ از ادعاهای تأییدنشده درباره تاریخچه یا کیفیت برند خودداری کنید.</span></div>
           <div class="bp-field"><label>تیتر داستان برند</label><input name="story_heading" maxlength="255" value="<?= $h($profile['story_heading']) ?>"></div>
-          <div class="bp-field"><label>داستان و توضیحات تکمیلی</label><textarea class="rbt-u-f7f6acd4" name="story_text"><?= $h($profile['story_text']) ?></textarea><span class="hint">می‌توانید چند پاراگراف بنویسید؛ خط‌های جدید در صفحه حفظ می‌شوند.</span></div>
+          <div class="bp-field"><label>داستان و توضیحات تکمیلی</label><textarea class="bp-story-textarea" name="story_text"><?= $h($profile['story_text']) ?></textarea><span class="hint">می‌توانید چند پاراگراف بنویسید؛ خط‌های جدید در صفحه حفظ می‌شوند.</span></div>
         </section>
         <section class="bp-card">
           <h2>تنظیمات سئو</h2>
@@ -227,7 +227,7 @@ ob_start();
         </section>
         <section class="bp-card">
           <h2>آدرس صفحه</h2>
-          <div class="rbt-u-4fbeea2" dir="ltr">https://joorabrabeti.ir/brands/<?= $h($profile['slug']) ?></div>
+          <div class="bp-public-url" dir="ltr">https://joorabrabeti.ir/brands/<?= $h($profile['slug']) ?></div>
           <a class="bp-link" href="/brands/<?= $h($profile['slug']) ?>" target="_blank" rel="noopener">مشاهده صفحه در سایت ↗</a>
         </section>
       </aside>

@@ -35,6 +35,13 @@ $backupPage = $read('public/admin/backup.php');
 $stockAdjustPage = $read('public/admin/stock-adjust.php');
 $stockInPage = $read('public/admin/stock-in.php');
 $adminCss = $read('public/assets/css/admin.css');
+$productsPage = $read('public/admin/products.php');
+$productsCss = $read('public/assets/css/admin-products.css');
+$brandPages = $read('public/admin/brand-pages.php');
+$brandPagesCss = $read('public/assets/css/admin-brand-pages.css');
+$ordersPage = $read('public/admin/orders.php');
+$ordersCss = $read('public/assets/css/admin-orders.css');
+$shippingPage = $read('public/admin/shipping.php');
 
 $pdfLoader = $read('app/services/PdfStyle.php');
 $pdfService = $read('app/services/PdfService.php');
@@ -59,6 +66,31 @@ $checks = [
         !$hasInlineStyleAttribute($mailService) &&
         !$hasInlineStyleAttribute($notifyService),
     'email stylesheet exists and is not empty' => trim($emailCss) !== '',
+    'product edit action uses valid semantic page-scoped CSS' =>
+        str_contains($productsPage, 'class="btn admin-product-edit-button"') &&
+        str_contains($productsCss, '.admin-product-edit-button') &&
+        !str_contains($productsPage, 'rbt-u-4f558afd'),
+    'brand page story and public URL fields use semantic classes' =>
+        str_contains($brandPages, 'class="bp-story-textarea"') &&
+        str_contains($brandPages, 'class="bp-public-url"') &&
+        str_contains($brandPagesCss, '.bp-story-textarea') &&
+        str_contains($brandPagesCss, '.bp-public-url') &&
+        !str_contains($brandPages, 'rbt-u-f7f6acd4') &&
+        !str_contains($brandPages, 'rbt-u-4fbeea2'),
+    'orders date and action links use semantic classes' =>
+        substr_count($ordersPage, 'class="admin-date-filter-input"') === 2 &&
+        str_contains($ordersPage, 'class="admin-order-number-link"') &&
+        str_contains($ordersPage, 'class="order-detail-link"') &&
+        str_contains($adminCss, '.admin-date-filter-input') &&
+        str_contains($adminCss, '.admin-order-number-link') &&
+        str_contains($ordersCss, '.order-detail-link') &&
+        substr_count($shippingPage, 'class="admin-date-filter-input"') === 2 &&
+        str_contains($shippingPage, 'class="admin-order-number-link"') &&
+        !str_contains($shippingPage, 'rbt-u-e7488263') &&
+        !str_contains($shippingPage, 'rbt-u-c330b682') &&
+        !str_contains($ordersPage, 'rbt-u-e7488263') &&
+        !str_contains($ordersPage, 'rbt-u-c330b682') &&
+        !str_contains($ordersPage, 'rbt-u-891ebe64'),
     'backup and stock pages use valid semantic shared alert classes' =>
         substr_count($backupPage, 'class="alert alert-success admin-alert--success"') === 1 &&
         substr_count($backupPage, 'class="alert alert-error admin-alert--error"') === 1 &&

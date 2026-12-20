@@ -67,3 +67,5 @@
 .admin-product-row--inactive { opacity: .55; }
 .admin-product-delete-button { padding:6px 14px; font-size:.72rem; background:#fff0f0; color:#c62828; }
 .admin-product-alert { margin-bottom:14px; }
+
+.admin-body .admin-product-edit-button{padding:6px 14px;font-size:.72rem;background:var(--teal-100);color:var(--teal-800)}

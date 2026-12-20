@@ -404,3 +404,5 @@
 .order-items-extra.is-expanded { display:block; }
 .order-alert { display:block; margin-bottom:16px; }
 .order-toolbar-meta { font-size:.78rem; color:var(--rbt-admin-neutral-muted); margin-inline-start:auto; }
+
+.order-detail-link{font-size:.72rem;color:#3b82f6;text-decoration:none;font-weight:600}

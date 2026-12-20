@@ -387,11 +387,11 @@ ob_start();
         </div>
         <div class="filter-item">
             <label>از تاریخ (شمسی)</label>
-            <input class="rbt-u-e7488263" type="text" name="from" id="filter-from" placeholder="1403/08/17" value="<?= $h($dateFrom) ?>" autocomplete="off">
+            <input class="admin-date-filter-input" type="text" name="from" id="filter-from" placeholder="1403/08/17" value="<?= $h($dateFrom) ?>" autocomplete="off">
         </div>
         <div class="filter-item">
             <label>تا تاریخ (شمسی)</label>
-            <input class="rbt-u-e7488263" type="text" name="to" id="filter-to" placeholder="1403/08/17" value="<?= $h($dateTo) ?>" autocomplete="off">
+            <input class="admin-date-filter-input" type="text" name="to" id="filter-to" placeholder="1403/08/17" value="<?= $h($dateTo) ?>" autocomplete="off">
         </div>
         <div class="filter-item">
             <label>مرتب‌سازی</label>
@@ -439,7 +439,7 @@ ob_start();
             <div class="order-card">
                 <div class="order-card-header">
                     <div>
-                        <a class="rbt-u-c330b682" href="/admin/order-detail?id=<?= $o['id'] ?>">
+                        <a class="admin-order-number-link" href="/admin/order-detail?id=<?= $o['id'] ?>">
                             #<?= $h($o['order_number']) ?>
                         </a>
                         <?php if (!empty($o['invoice_number'])): ?>
@@ -540,7 +540,7 @@ ob_start();
 
                             <!-- لینک مشاهده جزئیات کامل (همیشه نمایش داده شود) -->
                             <div class="order-center-note">
-                                <a class="rbt-u-891ebe64" href="/admin/order-detail?id=<?= $o['id'] ?>"
+                                <a class="order-detail-link" href="/admin/order-detail?id=<?= $o['id'] ?>"
                                    >
                                     مشاهده جزئیات کامل ←
                                 </a>
