@@ -70,18 +70,7 @@ if (str_contains($productRouteSlug, '%')) {
     }
 }
 
-$makeProductRouteSlug = static function ($value): string {
-    $value = trim((string)$value);
-    if ($value === '') {
-        return '';
-    }
-    if (!preg_match('/^جوراب(?:\\s|$)/u', $value)) {
-        $value = 'جوراب ' . $value;
-    }
-    $value = preg_replace('/\\s+/u', '-', $value) ?? $value;
-    $value = preg_replace('/-+/u', '-', $value) ?? $value;
-    return mb_strtolower(trim($value, '-'), 'UTF-8');
-};
+$makeProductRouteSlug = static fn($value): string => rabeti_product_slug_from_name((string)$value);
 $smartCartReferrerPath = parse_url((string)($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_PATH);
 $fromSmartCart = (isset($_GET['from']) && is_scalar($_GET['from']) && (string)$_GET['from'] === 'smart-cart')
     || $smartCartReferrerPath === '/smart-cart';
@@ -117,6 +106,7 @@ if (preg_match('/(?:^|-)کد-([a-z0-9][a-z0-9_-]*)$/iu', $productRouteSlug, $rou
     $codeStmt = db()->prepare($productSelectSql . "
         WHERE UPPER(p.code) = UPPER(?)
           AND p.is_active = 1
+          AND p.status = 'active'
         LIMIT 1
     ");
     $codeStmt->execute([$routeCode]);
@@ -324,10 +314,19 @@ if ($productDisplayName !== '' && !preg_match('/^جوراب(?:\s|$)/u', $product
     $productDisplayName = 'جوراب ' . $productDisplayName;
 }
 
-$pageTitle       = $productDisplayName . ' | رابطی';
+$pageTitle = trim((string)($product['meta_title'] ?? ''));
+if ($pageTitle === '') {
+    $pageTitle = $productDisplayName . ' | رابطی';
+}
 $productRouteName = $makeProductRouteSlug($product['generated_name'] ?? '');
-$canonicalPath   = '/product/' . rawurlencode($productRouteName) . '/';
-$pageDescription = mb_substr(trim((string)($product['description'] ?? '')), 0, 155);
+$canonicalPath = rabeti_product_path_from_name($product['generated_name'] ?? '');
+$pageDescription = trim((string)($product['meta_description'] ?? ''));
+if ($pageDescription === '') {
+    $descriptionSource = trim(preg_replace('/\\s+/u', ' ', strip_tags((string)($product['description'] ?? ''))) ?? '');
+    $pageDescription = $descriptionSource !== ''
+        ? mb_substr($descriptionSource, 0, 155, 'UTF-8')
+        : 'مشاهده مشخصات، قیمت و شرایط سفارش ' . $productDisplayName . ' از فروشگاه عمده جوراب رابطی.';
+}
 
 /* ═══════════════ JSON-LD ═══════════════ */
 
@@ -384,9 +383,13 @@ $productLd = [
     'name'     => $productDisplayName,
     'sku'      => (string)($product['code'] ?? ''),
     'url'      => $productUrl,
-    'brand'    => ['@type' => 'Brand', 'name' => 'رابطی'],
     'category' => $product['cat_name'],
 ];
+
+$productBrandName = trim((string)($product['brand'] ?? ''));
+if ($productBrandName !== '') {
+    $productLd['brand'] = ['@type' => 'Brand', 'name' => $productBrandName];
+}
 
 if ($pageDescription !== '') {
     $productLd['description'] = $pageDescription;
