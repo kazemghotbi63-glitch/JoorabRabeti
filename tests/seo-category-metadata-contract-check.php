@@ -75,6 +75,16 @@ if (
     exit(1);
 }
 
+$multilineIntro = "پاراگراف اول\nپاراگراف دوم";
+$multiline = CategorySeoService::build([
+    'name' => 'زنانه',
+    'seo_intro' => $multilineIntro,
+], '', 4);
+if ($multiline['intro'] !== $multilineIntro) {
+    fwrite(STDERR, 'Manual category intro line breaks must be preserved.' . PHP_EOL);
+    exit(1);
+}
+
 $empty = CategorySeoService::build(['name' => 'پشمی'], '', 0);
 if ($empty['intro'] !== '') {
     fwrite(STDERR, 'An empty category must not receive generated product copy.' . PHP_EOL);
