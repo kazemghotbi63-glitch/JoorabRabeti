@@ -42,3 +42,6 @@ jobs:
           for file in "${PHP_FILES[@]}"; do
             php -l "$file"
           done
+
+      - name: Run product page CSS contract checks
+        run: php tests/product-page-css-contract-check.php
