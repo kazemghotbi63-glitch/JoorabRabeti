@@ -76,3 +76,6 @@ jobs:
 
       - name: Run SEO product URL contract checks
         run: php tests/seo-product-url-contract-check.php
+
+      - name: Run category SEO metadata contract checks
+        run: php tests/seo-category-metadata-contract-check.php
