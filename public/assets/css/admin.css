@@ -3116,3 +3116,16 @@ body.admin-menu-fixed {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Dashboard page component variants. */
+.admin-section-head--spaced { margin-top: 24px; }
+.admin-stat-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+.admin-dashboard-link {
+  font-size: .82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
