@@ -183,32 +183,32 @@ function fin_rangeForm(string $action, array $hidden = []): void
     }
 
     echo '<div>
-        <label class="admin-finance-field-label">
+        <label class="admin-finance-filter-label">
             از تاریخ (شمسی — مثال ۱۴۰۵/۰۷/۰۱)
         </label>
-        <input class="admin-finance-field-control" type="text" name="from" dir="ltr" placeholder="1405/07/01"
+        <input class="admin-finance-filter-control" type="text" name="from" dir="ltr" placeholder="1405/07/01"
             value="' . htmlspecialchars($fromFa) . '"
            >
-        <small class="admin-finance-field-hint">
+        <small class="admin-finance-filter-hint">
             فعلی: ' . $fromFa . '
         </small>
     </div>';
 
     echo '<div>
-        <label class="admin-finance-field-label">
+        <label class="admin-finance-filter-label">
             تا تاریخ
         </label>
-        <input class="admin-finance-field-control" type="text" name="to" dir="ltr" placeholder="1405/07/30"
+        <input class="admin-finance-filter-control" type="text" name="to" dir="ltr" placeholder="1405/07/30"
             value="' . htmlspecialchars($toFa) . '"
            >
-        <small class="admin-finance-field-hint">
+        <small class="admin-finance-filter-hint">
             فعلی: ' . $toFa . '
         </small>
     </div>';
 
     echo '<div>
-        <label class="admin-finance-field-label">دوره‌های آماده</label>
-        <select class="admin-finance-field-control" name="preset" onchange="this.form.submit()"
+        <label class="admin-finance-filter-label">دوره‌های آماده</label>
+        <select class="admin-finance-filter-control" name="preset" onchange="this.form.submit()"
            >
         <option value="">انتخاب دوره</option>';
     foreach ($presets as $k => $lbl) {
