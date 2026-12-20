@@ -144,26 +144,7 @@ ob_start();
     </button>
 </form>
 
-<style>
-.stock-product-form{background:#fff;border:1px solid var(--card-border,#e2e8f0);border-radius:14px;padding:20px;max-width:760px;display:grid;gap:16px}
-.stock-picker-field{display:grid;gap:7px;min-width:0}
-.stock-picker-field>label{font-size:.84rem;font-weight:800;color:#334155}
-.stock-picker{position:relative}
-.stock-picker input[type=search],.stock-full-input,.stock-number-input{width:100%;min-height:42px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:inherit;font-size:.86rem;box-sizing:border-box}
-.stock-number-input{max-width:220px}
-.stock-picker-results{position:absolute;z-index:30;top:calc(100% + 5px);right:0;left:0;max-height:300px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 12px 30px rgba(15,23,42,.14);padding:5px}
-.stock-picker-results[hidden],.stock-selected[hidden]{display:none}
-.stock-picker-option{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:10px;border:0;border-radius:7px;background:#fff;color:#1f2937;text-align:right;font:inherit;cursor:pointer}
-.stock-picker-option:hover,.stock-picker-option:focus{background:#eff6ff;outline:none}
-.stock-picker-option small{color:#64748b;white-space:nowrap}
-.stock-picker-help{color:#64748b;font-size:.75rem}
-.stock-selected{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:9px;font-size:.8rem}
-.stock-selected b{color:#065f46}
-.stock-selected button{margin-right:auto;border:0;background:transparent;color:#0f766e;font:inherit;font-weight:800;cursor:pointer}
-.stock-current-info{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 0;color:#64748b;font-size:.78rem}
-.stock-current-info b{color:#0f172a}
-.stock-submit{justify-self:start;padding:10px 22px;background:var(--teal-700,#0f766e);color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:800}
-</style>
+
 
 <script>
 (function () {
@@ -270,4 +251,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-stock-adjust.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-stock-adjust.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
