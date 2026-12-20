@@ -1486,11 +1486,6 @@ a {
     padding: 5px 5px;
   }
 }
-@media print {
-  body {
-    background: #fff !important;
-  }
-}
 .payment-page {
   max-width: 920px;
   margin: 0 auto;
@@ -3823,11 +3818,14 @@ body.drawer-open a.cart-fix {
     font-size: 1.05rem;
   }
   .auth-modal {
+    width: 100% !important;
     max-width: 100%;
     min-height: 100dvh;
-    max-height: 100dvh;
-    border-radius: 0;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
     padding: 24px 20px 40px;
+    padding-bottom: env(safe-area-inset-bottom) !important;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -3915,13 +3913,6 @@ body.drawer-open a.cart-fix {
   .auth-modal-overlay {
     padding: 0 !important;
     align-items: stretch !important;
-  }
-  .auth-modal {
-    width: 100% !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    border-radius: 0 !important;
-    padding-bottom: env(safe-area-inset-bottom) !important;
   }
   .auth-view .auth-pane {
     padding: 14px 16px 18px !important;
