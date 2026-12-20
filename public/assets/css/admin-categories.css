@@ -161,7 +161,7 @@
     }
 
     /* ─── زیرمجموعه‌های هر والد ─── */
-    .cat-sub-wrap {
+    .cat-sub-wrap { margin-bottom:18px;
         margin-top: 18px;
         padding: 16px;
         background: var(--admin-surface-soft);
@@ -690,3 +690,5 @@
 .cat-option-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cat-muted-meta { color:var(--admin-text-muted); font-size:.72rem; }
 #edit_parent_field[hidden], .cat-file-input[hidden] { display:none; }
+
+.cat-add-sub-btn--root{padding:8px 12px;font-size:.78rem}

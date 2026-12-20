@@ -42,6 +42,14 @@ $brandPagesCss = $read('public/assets/css/admin-brand-pages.css');
 $ordersPage = $read('public/admin/orders.php');
 $ordersCss = $read('public/assets/css/admin-orders.css');
 $shippingPage = $read('public/admin/shipping.php');
+$categoriesPage = $read('public/admin/categories.php');
+$categoriesCss = $read('public/assets/css/admin-categories.css');
+$usersPage = $read('public/admin/users.php');
+$usersCss = $read('public/assets/css/admin-users.css');
+$creditorsPage = $read('public/admin/accounting-creditors.php');
+$creditorsCss = $read('public/assets/css/admin-accounting-creditors.css');
+$magazinePage = $read('public/admin/magazine.php');
+$magazineCss = $read('public/assets/css/admin-magazine.css');
 
 $pdfLoader = $read('app/services/PdfStyle.php');
 $pdfService = $read('app/services/PdfService.php');
@@ -66,6 +74,38 @@ $checks = [
         !$hasInlineStyleAttribute($mailService) &&
         !$hasInlineStyleAttribute($notifyService),
     'email stylesheet exists and is not empty' => trim($emailCss) !== '',
+    'categories page uses semantic classes and valid markup' =>
+        str_contains($categoriesPage, 'cat-add-sub-btn--root') &&
+        str_contains($categoriesPage, '<div class="cat-sub-wrap') &&
+        str_contains($categoriesCss, '.cat-add-sub-btn--root') &&
+        str_contains($categoriesCss, '.cat-sub-actions .btn.cat-edit-btn') &&
+        !str_contains($categoriesPage, 'rbt-u-518cb893') &&
+        !str_contains($categoriesPage, 'rbt-u-809ebd94') &&
+        !str_contains($categoriesPage, 'rbt-u-d9fcbe51') &&
+        !str_contains($categoriesPage, 'rbt-u-18e3ff2c'),
+    'users password reset dialog uses semantic page-scoped classes' =>
+        str_contains($usersPage, 'class="admin-user-password-trigger"') &&
+        str_contains($usersPage, 'class="admin-user-reset-dialog"') &&
+        str_contains($usersPage, 'class="admin-user-reset-cancel"') &&
+        str_contains($usersCss, '.admin-user-password-trigger') &&
+        str_contains($usersCss, '.admin-user-reset-dialog') &&
+        str_contains($usersCss, '.admin-user-reset-cancel'),
+    'creditor settlement fields and action use semantic classes' =>
+        substr_count($creditorsPage, 'class="fc-bank-reference-input"') === 2 &&
+        str_contains($creditorsPage, 'class="fc-confirm-payment"') &&
+        str_contains($creditorsPage, 'class="fc-issue-amount-input"') &&
+        str_contains($creditorsCss, '.fc-bank-reference-input') &&
+        str_contains($creditorsCss, '.fc-confirm-payment') &&
+        str_contains($creditorsCss, '.fc-issue-amount-input'),
+    'magazine admin uses semantic media and action classes' =>
+        str_contains($magazinePage, 'class="mag-cover-preview"') &&
+        str_contains($magazinePage, 'class="mag-form-actions"') &&
+        str_contains($magazinePage, '<a class="mag-btn mag-btn--secondary"') &&
+        str_contains($magazinePage, 'class="mag-table-scroll"') &&
+        str_contains($magazineCss, '.mag-cover-preview') &&
+        str_contains($magazineCss, '.mag-form-actions') &&
+        str_contains($magazineCss, '.mag-btn--secondary') &&
+        str_contains($magazineCss, '.mag-table-scroll'),
     'product edit action uses valid semantic page-scoped CSS' =>
         str_contains($productsPage, 'class="btn admin-product-edit-button"') &&
         str_contains($productsCss, '.admin-product-edit-button') &&
