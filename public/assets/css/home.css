@@ -4,28 +4,28 @@
    ════════════════════════════════════════════════════════════════ */
 
 :root {
-  --rb-teal: #6b4a2f;
-  --rb-teal-d: #4a2c1a;
-  --rb-teal-l: #f0e6d8;
-  --rb-teal-xl: #faf6ee;
-  --rb-steel: #6b4a2f;
-  --rb-steel-d: #4a2c1a;
-  --rb-steel-l: #f0e6d8;
-  --rb-orange: #e58a24;
-  --rb-orange-d: #c96f12;
-  --rb-orange-l: #fff4e5;
-  --rb-cream: #f7f7f3;
-  --rb-white: #ffffff;
-  --rb-ink: #3a2418;
-  --rb-mut: #8b7355;
-  --rb-line: rgba(107, 74, 47, 0.1);
+  --rb-teal: var(--rbt-color-brand);
+  --rb-teal-d: var(--rbt-color-brand-strong);
+  --rb-teal-l: var(--rbt-color-brand-soft);
+  --rb-teal-xl: var(--rbt-color-brand-subtle);
+  --rb-steel: var(--rb-teal);
+  --rb-steel-d: var(--rb-teal-d);
+  --rb-steel-l: var(--rb-teal-l);
+  --rb-orange: var(--rbt-color-action);
+  --rb-orange-d: var(--rbt-color-action-hover);
+  --rb-orange-l: var(--rbt-color-action-soft);
+  --rb-cream: var(--rbt-color-home-cream);
+  --rb-white: var(--rbt-color-surface);
+  --rb-ink: var(--rbt-color-text);
+  --rb-mut: var(--rbt-color-home-muted);
+  --rb-line: var(--rbt-color-home-border);
 
-  --rb-shadow-sm: 0 4px 16px rgba(107, 74, 47, 0.07);
-  --rb-shadow-md: 0 12px 32px rgba(107, 74, 47, 0.11);
-  --rb-shadow-lg: 0 22px 55px rgba(107, 74, 47, 0.15);
+  --rb-shadow-sm: var(--rbt-shadow-home-sm);
+  --rb-shadow-md: var(--rbt-shadow-home-md);
+  --rb-shadow-lg: var(--rbt-shadow-home-lg);
 
-  --rb-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --rb-radius-lg: 28px;
+  --rb-ease: var(--rbt-ease-standard);
+  --rb-radius-lg: var(--rbt-radius-home-lg);
 }
 
 /* ═══════════════════════════════════════════════  
@@ -136,7 +136,7 @@ main,
   border-radius: 0;
   overflow: hidden;
   box-shadow: none;
-  background: #f7f3eb;
+  background: var(--rbt-color-home-hero-surface);
 }
 
 .r6-hero-slide {
@@ -184,7 +184,7 @@ main,
   font-weight: 900;
   line-height: 1.45;
   letter-spacing: -0.5px;
-  color: #2b1a0f;
+  color: var(--rbt-color-home-cta-strong);
   margin: 0 0 14px;
   max-width: 900px;
   text-shadow:
