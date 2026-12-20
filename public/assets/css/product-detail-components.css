@@ -30,7 +30,7 @@ Loaded after product-page.css and product-cart.css. */
 
 .rabeti-rec-heading a {
   font-size: .76rem;
-  color: #765536;
+  color: var(--rbt-color-product-brand);
   text-decoration: none;
   white-space: nowrap
 }
@@ -81,7 +81,7 @@ Loaded after product-page.css and product-cart.css. */
   text-align: center;
   flex: 1;
   font-size: .76rem;
-  color: #765536;
+  color: var(--rbt-color-product-brand);
   overflow-wrap: anywhere
 }
 
