@@ -236,9 +236,7 @@
    NAV SECTION (آکاردئون)
    ========================================================= */
 
-.admin-nav-section {
-  margin-bottom: 6px;
-}
+
 
 .admin-nav-section:last-child {
   margin-bottom: 0;
@@ -278,10 +276,7 @@
   background: rgba(255, 255, 255, 0.05);
 }
 
-.admin-nav-section.is-open > .admin-nav-section-head {
-  color: var(--rbt-admin-neutral-white);
-  background: rgba(255, 255, 255, 0.04);
-}
+
 
 .admin-nav-section-title {
   flex: 1;
@@ -417,15 +412,7 @@
   border-color: rgba(255, 255, 255, 0.06);
 }
 
-.admin-nav-link.is-active {
-  color: var(--rbt-admin-neutral-white);
 
-  background: var(--admin-accent);
-
-  border-color: rgba(255, 255, 255, 0.08);
-
-  box-shadow: 0 5px 16px rgba(226, 138, 67, 0.2);
-}
 
 .admin-nav-icon {
   width: 21px;
@@ -1362,14 +1349,9 @@
     width: 100%;
   }
 
-  .stat-cards {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
+  
 
-  .stat-card {
-    min-height: 130px;
-  }
+  
 
   .admin-section-head {
     align-items: flex-start;
@@ -2787,10 +2769,7 @@ body.admin-menu-fixed {
   font-size: 21px;
   font-weight: 800;
 }
-.admin-control-link:nth-child(2) .admin-control-link-icon {
-  background: var(--admin-accent-soft);
-  color: var(--admin-accent);
-}
+
 .admin-control-link > span:nth-child(2) {
   min-width: 0;
   display: flex;

@@ -270,7 +270,7 @@
     padding: 16px 18px;
     margin-bottom: 16px;
 }
-.coi-myorders-title { display: block; margin-bottom: 12px; font-size: 13.5px; }
+
 .coi-order-card {
     display: flex;
     align-items: center;
@@ -474,38 +474,19 @@
    ═══════════════════════════════════════════════════════ */
 
 /* کانتینر اصلی — بدون پس‌زمینه، فقط فاصله */
-.coi-myorders {
-    margin: 20px 0;
-}
 
-.coi-myorders-title {
-    display: block;
-    margin-bottom: 14px;
-    font-size: 15px;
-    color: #374151;
-}
+
+
 
 /* ═══ هر سفارش = یک کارت مستقل ═══ */
-.coi-order-accordion {
-    display: block;
-    background: #ffffff;
-    border: 1.5px solid #e5e7eb;
-    border-radius: 12px;
-    margin-bottom: 12px;
-    overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    transition: box-shadow 0.2s ease, border-color 0.2s ease;
-}
+
 
 .coi-order-accordion:hover {
     border-color: #fdba74;
     box-shadow: 0 2px 8px rgba(249, 115, 22, 0.08);
 }
 
-.coi-order-accordion[open] {
-    border-color: #f97316;
-    box-shadow: 0 4px 16px rgba(249, 115, 22, 0.12);
-}
+
 
 /* ═══ هدر کارت (summary) ═══ */
 .coi-order-accordion > summary {
@@ -521,49 +502,19 @@
     transition: background 0.15s ease;
 }
 
-.coi-order-accordion > summary::-webkit-details-marker {
-    display: none;
-}
-.coi-order-accordion > summary::marker {
-    display: none;
-    content: '';
-}
 
-.coi-order-accordion > summary:hover {
-    background: #fff7ed;
-}
 
-.coi-order-accordion[open] > summary {
-    background: #fff7ed;
-    border-bottom: 1px solid #fed7aa;
-}
+
+
+
+
 
 /* ═══ اجزای داخل summary ═══ */
-.coi-order-accordion .coi-order-code {
-    font-family: 'Courier New', monospace;
-    font-weight: 700;
-    font-size: 14px;
-    color: #1f2937;
-    letter-spacing: 0.5px;
-    padding: 4px 10px;
-    background: #f3f4f6;
-    border-radius: 6px;
-}
 
-.coi-order-accordion .coi-order-status {
-    font-size: 13px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 20px;
-    background: #dbeafe;
-    color: #1e40af;
-    white-space: nowrap;
-}
 
-.coi-order-accordion .coi-order-status.bad {
-    background: #fee2e2;
-    color: #b91c1c;
-}
+
+
+
 
 .coi-order-accordion .coi-order-status.todo {
     background: #fef3c7;
@@ -576,26 +527,12 @@
     50%      { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
 }
 
-.coi-order-accordion .coi-order-date {
-    font-size: 12px;
-    color: #6b7280;
-    margin-right: auto;
-}
 
-.coi-order-accordion .coi-order-go {
-    font-size: 12px;
-    color: #f97316;
-    font-weight: 600;
-    white-space: nowrap;
-}
+
+
 
 /* ═══ محتوای باز شده ═══ */
-.coi-order-accordion > .coi-order-body {
-    padding: 18px;
-    background: #ffffff;
-    animation: coiSlideDown 0.2s ease-out;
-    border-top: 1px solid #f3f4f6;
-}
+
 
 @keyframes coiSlideDown {
     from { opacity: 0; transform: translateY(-6px); }
@@ -603,24 +540,13 @@
 }
 
 /* وقتی بسته است، body نمایش داده نمی‌شود (پیش‌فرض مرورگر) */
-.coi-order-accordion:not([open]) > .coi-order-body {
-    display: none;
-}
+
 
 /* ═══ موبایل ═══ */
 @media (max-width: 640px) {
-    .coi-order-accordion > summary {
-        padding: 12px 14px;
-        gap: 8px;
-    }
-    .coi-order-accordion .coi-order-code {
-        font-size: 12px;
-        padding: 3px 8px;
-    }
-    .coi-order-accordion .coi-order-status {
-        font-size: 11px;
-        padding: 3px 8px;
-    }
+    
+    
+    
     .coi-order-accordion .coi-order-date {
         width: 100%;
         margin-right: 0;
@@ -630,9 +556,7 @@
     .coi-order-accordion .coi-order-go {
         order: 5;
     }
-    .coi-order-accordion > .coi-order-body {
-        padding: 14px;
-    }
+    
 }
 /* ═══════════════════════════════════════════════════════════════
    ⭐ OVERRIDE نهایی — آکاردئون آکاردئون آکاردئون

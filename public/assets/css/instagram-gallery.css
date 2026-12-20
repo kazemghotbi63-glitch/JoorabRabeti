@@ -457,16 +457,9 @@
 }
 
 /* ═══ OVERRIDE: هماهنگی با سایر سکشن‌ها ═══ */
-.r6-ig {
-  background: var(--brand-xlight) !important;
-  box-shadow: none !important;
-  border: none !important;
-}
 
-.r6-ig::before,
-.r6-ig::after {
-  display: none !important;
-}
+
+
 
 /* ═══ OVERRIDE: هماهنگی با سایر سکشن‌ها ═══ */
 .r6-ig {
