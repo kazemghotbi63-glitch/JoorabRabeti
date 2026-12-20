@@ -25,7 +25,7 @@ $checks = [
         str_contains($layout, 'class="header-user-vip r6-header-account"') &&
         str_contains($layout, 'class="header-account-name"'),
     'mobile core hide rule is intentionally overridden by the later scoped account rule' =>
-        str_contains($core, '.header-account-name, .header-account-logout, .header-account-btn') &&
+        preg_match('/\\.header-account-name,\\s*\\.header-account-logout,\\s*\\.header-account-btn\\s*\\{[^}]*display:\\s*none;/', $core) === 1 &&
         strpos($layout, "'/assets/css/header-refinements.css'") !== false &&
         strpos($layout, '$pageCss ?? []') !== false &&
         strpos($layout, '$pageCss ?? []') < strpos($layout, "'/assets/css/header-refinements.css'"),
