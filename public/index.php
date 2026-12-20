@@ -1302,10 +1302,7 @@ $renderHomeProducts = static function (array $homeProducts) use ($h, $numFa, $mo
                 slides.forEach(function(slide, i) {
                     var active = (i === current);
                     slide.classList.toggle('is-active', active);
-                    slide.style.opacity = active ? '1' : '0';
-                    slide.style.visibility = active ? 'visible' : 'hidden';
-                    slide.style.pointerEvents = active ? 'auto' : 'none';
-                    slide.style.zIndex = active ? '1' : '0';
+
                 });
 
                 dots.forEach(function(dot, i) {
