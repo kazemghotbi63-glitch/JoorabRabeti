@@ -8,7 +8,7 @@
 
 ### ۱. پایه و توکن‌ها
 
-- `public/assets/css/typography.css`: فونت Vazirmatn و قواعد تایپوگرافی مشترک.
+- `public/assets/css/typography.css`: تنها محل تعریف `@font-face` برای Vazirmatn و IRANSansWeb؛ صفحات فقط توکن‌های خانواده فونت را انتخاب می‌کنند.
 - `public/assets/css/design-tokens.css`: توکن‌های فروشگاه با پیشوند `--rbt-*`، توکن‌های پنل مدیریت با پیشوند `--rbt-admin-*` و پالت مستقل ورود مدیریت با پیشوند `--rbt-admin-login-*`.
 - `public/assets/css/interaction-states.css`: وضعیت‌های مشترک مانند قفل اسکرول، خطاهای فرم، نمایش/مخفی‌سازی و حالت‌های تعاملی.
 
