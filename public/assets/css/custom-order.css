@@ -802,3 +802,10 @@
         padding: 16px !important;
     }
 }
+
+
+/* Success state and contact section spacing. */
+.coi-success-track { margin-bottom: 8px; }
+.coi-success-description { margin-bottom: 24px; }
+.coi-home-link { margin-inline-start: 8px; }
+.coi-contact-row { margin-top: 20px; }
