@@ -1,0 +1,29 @@
+/* Semantic styles for the administration payments page. */
+
+.admin-body .admin-payments__creditor-settlement { margin-bottom:12px; }
+
+.admin-body .admin-payments__settlement-panel { margin:0 0 16px;padding:14px;border:1px solid var(--rbt-admin-payments-color-info-border);border-radius:12px;background:var(--rbt-admin-payments-color-info-surface); }
+
+.admin-body .admin-payments__settlement-header { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px; }
+
+.admin-body .admin-payments__settlement-title { display:block;font-size:14px; }
+
+.admin-body .admin-payments__settlement-description { display:block;margin-top:4px;font-size:12px;color:var(--rbt-admin-payments-color-muted); }
+
+.admin-body .admin-payments__settlement-amount { font-size:16px;font-weight:800;color:var(--rbt-admin-payments-color-accent); }
+
+.admin-body .admin-payments__verification-form { display:grid;grid-template-columns:minmax(150px,1fr) minmax(150px,1fr) minmax(150px,1fr) minmax(180px,1.2fr) auto;gap:8px;align-items:end; }
+
+.admin-body .admin-payments__field-label { font-size:11px;font-weight:700;display:block;margin-bottom:5px; }
+
+.admin-body .admin-payments__field-control { width:100%;min-height:38px; }
+
+.admin-body .admin-payments__action--primary { background:var(--rbt-admin-payments-color-action);min-height:38px;white-space:nowrap; }
+
+.admin-body .admin-payments__meta { margin:0; }
+
+.admin-body .admin-payments__status-note { font-size:11px;line-height:1.8;color:var(--rbt-admin-neutral-text-muted);padding:8px 10px;background:var(--rbt-admin-neutral-page);border-radius:8px; }
+
+.admin-body .admin-payments__field-label--compact { font-size:11px;font-weight:700; }
+
+.admin-body .admin-payments__action--primary-compact { background:var(--rbt-admin-payments-color-action); }

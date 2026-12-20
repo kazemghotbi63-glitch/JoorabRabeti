@@ -1467,7 +1467,7 @@ ob_start();
 
             </div>
 
-            <div class="rbt-u-69d147ff">
+            <div class="admin-payments__creditor-settlement">
 
                 <span
                     class="finc-badge <?= $recClasses[$recKey] ?? 'muted' ?>">
@@ -1500,27 +1500,27 @@ ob_start();
                 <!-- ═══ تسویه بستانکاری — مسیر مستقل از اصلاح پرداخت ═══ -->
 
                 <div
-                   class="finc-creditor-settlement rbt-u-269732b3"
+                   class="finc-creditor-settlement admin-payments__settlement-panel"
                    >
 
-                    <div class="rbt-u-9491b8d8"
+                    <div class="admin-payments__settlement-header"
                        >
 
                         <div>
 
-                            <strong class="rbt-u-522cec64"
+                            <strong class="admin-payments__settlement-title"
                                >
                                 تسویه بستانکاری مشتری
                             </strong>
 
-                            <span class="rbt-u-22b8f87e"
+                            <span class="admin-payments__settlement-description"
                                >
                                 این مبلغ اضافه‌پرداخت مشتری است و باید به حساب او برگشت داده شود.
                             </span>
 
                         </div>
 
-                        <div class="rbt-u-6dfafff8"
+                        <div class="admin-payments__settlement-amount"
                            >
                             مبلغ قابل تسویه:
                             <?= $money($creditorAmount) ?>
@@ -1530,7 +1530,7 @@ ob_start();
 
                     <form
                         method="post"
-                       class="finc-verify rbt-u-2438bc3"
+                       class="finc-verify admin-payments__verification-form"
                        >
 
                         <input
@@ -1550,7 +1550,7 @@ ob_start();
 
                         <div>
 
-                            <label class="rbt-u-d36c98a5"
+                            <label class="admin-payments__field-label"
                                >
                                 مبلغ بازگشت
                             </label>
@@ -1568,12 +1568,12 @@ ob_start();
 
                         <div>
 
-                            <label class="rbt-u-d36c98a5"
+                            <label class="admin-payments__field-label"
                                >
                                 روش تسویه
                             </label>
 
-                            <select class="rbt-u-e5cc2184"
+                            <select class="admin-payments__field-control"
                                 name="method"
                                 required
                                >
@@ -1600,7 +1600,7 @@ ob_start();
 
                         <div>
 
-                            <label class="rbt-u-d36c98a5"
+                            <label class="admin-payments__field-label"
                                >
                                 شماره سند
                             </label>
@@ -1614,7 +1614,7 @@ ob_start();
 
                         <div>
 
-                            <label class="rbt-u-d36c98a5"
+                            <label class="admin-payments__field-label"
                                >
                                 شماره پیگیری / تراکنش
                             </label>
@@ -1628,7 +1628,7 @@ ob_start();
 
                         <button
                             type="submit"
-                           class="go rbt-u-2aa5cbda"
+                           class="go admin-payments__action--primary"
                            
                             onclick="return confirm('آیا مبلغ <?= $h($money($creditorAmount)) ?> به مشتری تسویه شده است؟');">
                             ثبت تسویه بستانکاری
@@ -1651,7 +1651,7 @@ ob_start();
                     <div class="finc-sub-head">
 
                         <div
-                           class="finc-meta rbt-u-94dbcec6"
+                           class="finc-meta admin-payments__meta"
                            >
 
                             <b>
@@ -1758,7 +1758,7 @@ ob_start();
                         $s['status'] === 'pending'
                     ): ?>
                         <?php if (($s['method'] ?? '') === 'online'): ?>
-                            <div class="rbt-u-96d98b5d" role="status">پرداخت آنلاین در انتظار تأیید خودکار سداد است؛ بررسی دستی مجاز نیست.</div>
+                            <div class="admin-payments__status-note" role="status">پرداخت آنلاین در انتظار تأیید خودکار سداد است؛ بررسی دستی مجاز نیست.</div>
                         <?php else: ?>
 
                         <form
@@ -1780,7 +1780,7 @@ ob_start();
                                 name="submission_id"
                                 value="<?= (int)$s['id'] ?>">
 
-                            <label class="rbt-u-754c3f93"
+                            <label class="admin-payments__field-label--compact"
                                >
                                 مبلغ واقعی بانک:
                             </label>
@@ -1881,7 +1881,7 @@ ob_start();
                                 name="submission_id"
                                 value="<?= (int)$s['id'] ?>">
 
-                            <label class="rbt-u-754c3f93"
+                            <label class="admin-payments__field-label--compact"
                                >
                                 اصلاح مبلغ تأییدشده:
                             </label>
@@ -1901,7 +1901,7 @@ ob_start();
 
                             <button
                                 type="submit"
-                               class="go rbt-u-113cac"
+                               class="go admin-payments__action--primary-compact"
                                >
                                 ثبت اصلاح
                             </button>
@@ -2001,5 +2001,5 @@ ob_start();
 <?php
 
 $content = ob_get_clean();
-
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-payments.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-payments.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
