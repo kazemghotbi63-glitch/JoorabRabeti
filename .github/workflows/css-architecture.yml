@@ -41,5 +41,6 @@ jobs:
           php tests/core-drawer-cascade-contract-check.php
           php tests/core-responsive-cascade-contract-check.php
           php tests/core-duplicate-declarations-contract-check.php
+          php tests/smart-cart-desktop-cascade-contract-check.php
           php tests/css-extracted-asset-contract-check.php
           php tests/product-page-css-contract-check.php
