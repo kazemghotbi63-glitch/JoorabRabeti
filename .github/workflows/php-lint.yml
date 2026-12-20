@@ -65,5 +65,8 @@ jobs:
       - name: Run Instagram admin CSS contract checks
         run: php tests/admin-instagram-markup-contract-check.php
 
+      - name: Run admin profile CSS contract checks
+        run: php tests/admin-profile-markup-contract-check.php
+
       - name: Run SEO product URL contract checks
         run: php tests/seo-product-url-contract-check.php

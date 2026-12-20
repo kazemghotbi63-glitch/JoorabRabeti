@@ -1,0 +1,38 @@
+/* Semantic styles for the administration profile page. */
+
+.admin-body .admin-profile__columns { display:grid;grid-template-columns:1fr 1fr;gap:16px; }
+
+.admin-body .admin-profile__card { background:var(--rbt-admin-neutral-white);border:1px solid var(--card-border);border-radius:14px;padding:18px; }
+
+.admin-body .admin-profile__card-title { font-size:.95rem;margin:0 0 12px; }
+
+.admin-body .admin-profile__field { margin-bottom:14px; }
+
+.admin-body .admin-profile__field-label { font-size:.82rem;font-weight:700;display:block;margin-bottom:6px; }
+
+.admin-body .admin-profile__input { width:100%;padding:8px 10px;border:1px solid var(--rbt-admin-neutral-border-muted);border-radius:6px; }
+
+.admin-body .admin-profile__input--readonly { width:100%;padding:8px 10px;border:1px solid var(--rbt-admin-neutral-border-muted);border-radius:6px;background:var(--rbt-admin-neutral-page); }
+
+.admin-body .admin-profile__hint { color:var(--rbt-admin-neutral-text-muted); }
+
+.admin-body .admin-profile__meta { margin-bottom:14px;font-size:.72rem;color:var(--rbt-admin-neutral-placeholder); }
+
+.admin-body .admin-profile__submit { padding:8px 18px;background:var(--teal-700);color:var(--rbt-admin-neutral-white);border:none;border-radius:6px;cursor:pointer; }
+
+.admin-body .admin-profile__mobile-card { background:var(--rbt-admin-neutral-white);border:1px solid var(--card-border);border-radius:14px;padding:18px;margin-top:16px; }
+
+.admin-body .admin-profile__mobile-title { font-size:.95rem;margin:0 0 8px; }
+
+.admin-body .admin-profile__mobile-description { font-size:.78rem;color:var(--rbt-admin-neutral-text-muted);line-height:1.9;margin:0 0 14px; }
+
+.admin-body .admin-profile__mobile-form { display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end; }
+
+.admin-body .admin-profile__mobile-form--verify { display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end;margin-top:14px; }
+
+.admin-body .admin-profile__footer-actions { margin-top:20px;text-align:left; }
+
+.admin-body .admin-profile__logout { background:var(--rbt-admin-shipping-color-danger-surface);color:var(--rbt-admin-shipping-color-danger-text);text-decoration:none;padding:8px 18px;border-radius:6px;display:inline-block; }
+
+.admin-body .admin-profile__alert--success { background:var(--rbt-admin-shipping-color-success-surface);color:var(--rbt-admin-shipping-color-success-text);padding:12px 16px;border-radius:8px;margin-bottom:16px; }
+.admin-body .admin-profile__alert--error { background:var(--rbt-admin-shipping-color-danger-surface);color:var(--rbt-admin-shipping-color-danger-text);padding:12px 16px;border-radius:8px;margin-bottom:16px; }
