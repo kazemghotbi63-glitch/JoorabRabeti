@@ -10,15 +10,15 @@
   direction: rtl;
 }
 .r6-header-search-sr {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 .r6-header-search-field {
   display: flex;
@@ -59,10 +59,10 @@
   min-width: 0;
   height: 100%;
   padding: 0 4px;
-  border: 0 !important;
-  outline: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
   color: var(--rbt-color-text);
   font-family: inherit;
   font-size: 12.5px;
@@ -111,7 +111,7 @@
 }
 .r6-header-search-submit:focus-visible,
 .r6-header-search input[type="search"]:focus-visible {
-  outline: 2px solid var(--rbt-color-gold) !important;
+  outline: 2px solid var(--rbt-color-gold);
   outline-offset: 3px;
 }
 @media (max-width: 980px) and (min-width: 761px) {
