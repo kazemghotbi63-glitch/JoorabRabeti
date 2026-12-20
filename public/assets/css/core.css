@@ -701,7 +701,7 @@ img {
   background: rgba(58, 36, 24, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  color: #faf6ee;
+  color: var(--rbt-color-brand-subtle);
   border-radius: 16px;
   border: 1px solid rgba(250, 246, 238, 0.12);
   box-shadow:
@@ -838,14 +838,14 @@ img {
   align-items: center;
   border: 1px solid #ebe3d5;
   border-radius: 8px;
-  background: #faf6ee;
+  background: var(--rbt-color-brand-subtle);
   padding: 3px;
   height: 40px;
 }
 
 .r6-step:hover {
   border-color: var(--brand);
-  background: #4a2c1a;
+  background: var(--rbt-color-brand-strong);
   color: #fff;
 }
 
@@ -856,7 +856,7 @@ img {
   border: none;
   background: transparent;
   font-weight: 800;
-  color: #3a2418;
+  color: var(--rbt-color-text);
   font-size: 0.9rem;
 }
 
@@ -1371,7 +1371,7 @@ img {
 
 .prod-cat {
   font-size: 0.64rem;
-  color: #7d6446;
+  color: var(--rbt-color-text-muted);
 }
 
 /* نام محصول — محدود به ۲ خط با line-clamp */
@@ -1400,7 +1400,7 @@ img {
 }
 
 .prod-name a:hover {
-  color: var(--brand, #6b4a2f);
+  color: var(--brand, var(--rbt-color-brand));
 }
 
 .prod-price {
@@ -1414,7 +1414,7 @@ img {
   display: block;
   font-size: 0.6rem;
   font-weight: 400;
-  color: #7d6446;
+  color: var(--rbt-color-text-muted);
 }
 
 /* Stock */
@@ -1448,7 +1448,7 @@ img {
   background: #fff;
   font-size: 1rem;
   line-height: 1;
-  color: var(--brand, #6b4a2f);
+  color: var(--brand, var(--rbt-color-brand));
   cursor: pointer;
 }
 
@@ -1456,7 +1456,7 @@ img {
 .prod-card .r6-num {
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--text, #3a2418);
+  color: var(--text, var(--rbt-color-text));
 }
 
 /* ─── دکمه افزودن سریع ─── */
@@ -1467,7 +1467,7 @@ img {
   margin-top: 10px;
   border: none;
   border-radius: 10px;
-  background: var(--brand, #6b4a2f);
+  background: var(--brand, var(--rbt-color-brand));
   color: #fff;
   font-family: inherit;
   font-size: 0.82rem;
@@ -1480,7 +1480,7 @@ img {
 
 .prod-card .quick-add:hover,
 .prod-card .r6-add:hover {
-  background: var(--dark, #4a2c1a);
+  background: var(--dark, var(--rbt-color-brand-strong));
 }
 
 .prod-card .quick-add:active,
@@ -1498,7 +1498,7 @@ img {
   font-family: inherit !important;
   font-size: 0.92rem !important;
   font-weight: 700 !important;
-  color: var(--text, #3a2418) !important;
+  color: var(--text, var(--rbt-color-text)) !important;
   padding: 0 !important;
   outline: none !important;
   box-shadow: none !important;
@@ -1512,7 +1512,7 @@ img {
 }
 
 .step-input:focus {
-  background: var(--cream, #f5efe4) !important;
+  background: var(--cream, var(--rbt-color-page)) !important;
   border-radius: 6px;
 }
 
@@ -1570,16 +1570,16 @@ img {
 .pay-method-body b {
   display: block;
   font-size: 0.88rem;
-  color: var(--text, #3a2418);
+  color: var(--text, var(--rbt-color-text));
 }
 
 .pay-method-body small {
-  color: var(--text-muted, #7d6446);
+  color: var(--text-muted, var(--rbt-color-text-muted));
   font-size: 0.7rem;
 }
 
 .pay-method input:checked + .pay-method-body {
-  border-color: var(--brand, #6b4a2f);
+  border-color: var(--brand, var(--rbt-color-brand));
   background: rgba(107, 74, 47, 0.05);
   box-shadow: 0 0 0 3px rgba(107, 74, 47, 0.08);
 }
@@ -1618,13 +1618,13 @@ img {
 
 .mo-head b {
   font-size: 0.92rem;
-  color: var(--brand, #6b4a2f);
+  color: var(--brand, var(--rbt-color-brand));
   display: block;
 }
 
 .mo-head small {
   font-size: 0.68rem;
-  color: var(--text-muted, #7d6446);
+  color: var(--text-muted, var(--rbt-color-text-muted));
 }
 
 .mo-row {
@@ -1632,11 +1632,11 @@ img {
   justify-content: space-between;
   font-size: 0.82rem;
   padding: 4px 0;
-  color: var(--text-muted, #7d6446);
+  color: var(--text-muted, var(--rbt-color-text-muted));
 }
 
 .mo-row b {
-  color: var(--text, #3a2418);
+  color: var(--text, var(--rbt-color-text));
 }
 
 .mo-actions {
@@ -1831,7 +1831,7 @@ a {
 
 .payment-alert-error {
   color: #8c1d18;
-  background: #fdeeee;
+  background: var(--rbt-color-danger-soft);
   border: 1px solid #f5c2c2;
 }
 
@@ -1902,7 +1902,7 @@ a {
   padding: 20px;
   margin-bottom: 20px;
   border-radius: 18px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--rbt-color-border);
 }
 
 .payment-result-icon {
@@ -1930,7 +1930,7 @@ a {
 }
 
 .payment-result-success {
-  background: #f0e6d8;
+  background: var(--rbt-color-brand-soft);
   border-color: #d5e8d8;
 }
 
@@ -1940,12 +1940,12 @@ a {
 }
 
 .payment-result-warning {
-  background: #faf6ee;
+  background: var(--rbt-color-brand-subtle);
   border-color: #e6dcc9;
 }
 
 .payment-result-warning .payment-result-icon {
-  background: #f5ead1;
+  background: var(--rbt-color-gold-soft);
 }
 
 /* ============================================================
@@ -1965,7 +1965,7 @@ a {
    ============================================================ */
 .payment-section {
   padding: 22px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid var(--rbt-color-border);
   border-radius: 18px;
   background: #fff;
   margin-top: 28px;
@@ -2411,7 +2411,7 @@ a {
   justify-content: space-between;
   gap: 10px;
   padding: 13px 16px;
-  background: #faf6ee;
+  background: var(--rbt-color-brand-subtle);
   border-bottom: 1px solid var(--invoice-border);
 }
 
@@ -2443,7 +2443,7 @@ a {
   grid-template-columns: 90px minmax(0, 1fr);
   gap: 12px;
   padding: 9px 16px;
-  border-bottom: 1px solid #f0e6d8;
+  border-bottom: 1px solid var(--rbt-color-brand-soft);
 }
 
 .party-row:last-child {
@@ -2483,8 +2483,8 @@ a {
 
 .products-table th {
   padding: 12px 10px;
-  background: #faf6ee;
-  color: #6b4a2f;
+  background: var(--rbt-color-brand-subtle);
+  color: var(--rbt-color-brand);
   border-bottom: 1px solid var(--invoice-border);
   font-size: 11px;
   font-weight: 900;
@@ -2493,7 +2493,7 @@ a {
 
 .products-table td {
   padding: 13px 10px;
-  border-bottom: 1px solid #f0e6d8;
+  border-bottom: 1px solid var(--rbt-color-brand-soft);
   color: var(--invoice-text);
   font-size: 12px;
   vertical-align: middle;
@@ -2588,7 +2588,7 @@ a {
   gap: 8px 18px;
   margin-top: 9px;
   padding-top: 9px;
-  border-top: 1px solid #f0e6d8;
+  border-top: 1px solid var(--rbt-color-brand-soft);
   color: var(--invoice-muted);
   font-size: 10px;
 }
@@ -2628,7 +2628,7 @@ a {
 
 .note-box p {
   margin: 0;
-  color: #6b4a2f;
+  color: var(--rbt-color-brand);
   font-size: 11px;
   line-height: 1.9;
 }
@@ -2657,7 +2657,7 @@ a {
   justify-content: space-between;
   gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px solid #f0e6d8;
+  border-bottom: 1px solid var(--rbt-color-brand-soft);
   font-size: 11px;
 }
 
@@ -2689,7 +2689,7 @@ a {
   margin-top: 12px;
   padding: 11px 14px;
   border-radius: 11px;
-  background: #faf6ee;
+  background: var(--rbt-color-brand-subtle);
   color: var(--invoice-muted);
   font-size: 11px;
 }
@@ -2722,7 +2722,7 @@ a {
   justify-content: space-between;
   gap: 12px;
   padding: 9px 0;
-  border-bottom: 1px solid #f0e6d8;
+  border-bottom: 1px solid var(--rbt-color-brand-soft);
   font-size: 11px;
 }
 
@@ -3317,7 +3317,7 @@ a {
   text-decoration: none;
   color: var(
     --text
-  ); /* #3a2418 — رنگ تیره‌ی صریح روی کارت سفید (رفع ارث‌بری رنگ روشن) */
+  ); /* var(--rbt-color-text) — رنگ تیره‌ی صریح روی کارت سفید (رفع ارث‌بری رنگ روشن) */
   transition: all 0.25s ease;
 }
 
@@ -3593,13 +3593,13 @@ body.drawer-open a.cart-fix {
   margin: 0;
   font-size: 0.9rem;
   font-weight: 800;
-  color: #3a2418;
+  color: var(--rbt-color-text);
 }
 
 .r6-contact-body p {
   margin: 0 0 6px;
   font-size: 0.8rem;
-  color: #6b4a2f;
+  color: var(--rbt-color-brand);
   line-height: 1.6;
 }
 
@@ -3608,7 +3608,7 @@ body.drawer-open a.cart-fix {
 }
 
 .r6-contact-body strong {
-  color: #3a2418;
+  color: var(--rbt-color-text);
   font-weight: 700;
 }
 
@@ -3639,7 +3639,7 @@ body.drawer-open a.cart-fix {
 .pdg-code-text {
   font-size: 0.72rem;
   font-weight: 800;
-  color: #3a2418;
+  color: var(--rbt-color-text);
   letter-spacing: 0.3px;
   direction: rtl;
 }
@@ -3669,7 +3669,7 @@ body.drawer-open a.cart-fix {
   position: relative;
   display: block;
   aspect-ratio: 1;
-  background: #faf6ee;
+  background: var(--rbt-color-brand-subtle);
   overflow: hidden;
 }
 
@@ -3690,7 +3690,7 @@ body.drawer-open a.cart-fix {
   top: 12px;
   right: 12px;
   background: rgba(255, 255, 255, 0.9);
-  color: #3a2418;
+  color: var(--rbt-color-text);
   padding: 4px 10px;
   border-radius: 8px;
   font-size: 0.7rem;
@@ -3712,23 +3712,23 @@ body.drawer-open a.cart-fix {
 }
 
 .r6-badge-stock.in {
-  background: #2e8b57;
+  background: var(--rbt-color-success);
 }
 
 .r6-badge-stock.out {
-  background: #c53d3d;
+  background: var(--rbt-color-danger);
 }
 
 .r6-product-code {
   font-size: 0.7rem;
-  color: #7d6446;
+  color: var(--rbt-color-text-muted);
   margin-bottom: 4px;
 }
 
 .r6-product-title {
   font-size: 0.9rem;
   font-weight: 800;
-  color: #3a2418;
+  color: var(--rbt-color-text);
   margin: 0 0 8px;
   line-height: 1.5;
   min-height: 2.7em;
@@ -3736,7 +3736,7 @@ body.drawer-open a.cart-fix {
 
 .r6-min-order {
   font-size: 0.75rem;
-  color: #6b4a2f;
+  color: var(--rbt-color-brand);
   background: #f5efe5;
   padding: 4px 8px;
   border-radius: 6px;
@@ -3766,12 +3766,12 @@ body.drawer-open a.cart-fix {
 
 .r6-price-unit {
   font-size: 0.75rem;
-  color: #7d6446;
+  color: var(--rbt-color-text-muted);
 }
 
 .r6-price-total {
   font-size: 0.7rem;
-  color: #7d6446;
+  color: var(--rbt-color-text-muted);
   margin-top: 4px;
 }
 
@@ -3788,7 +3788,7 @@ body.drawer-open a.cart-fix {
   background: #fff;
   border: 1px solid #ebe3d5;
   border-radius: 6px;
-  color: #4a2c1a;
+  color: var(--rbt-color-brand-strong);
   font-size: 1.1rem;
   font-weight: 700;
   cursor: pointer;
@@ -3864,7 +3864,7 @@ body.drawer-open a.cart-fix {
 }
 
 .prod-code {
-  color: #7d6446;
+  color: var(--rbt-color-text-muted);
   font-size: 10px;
   direction: rtl;
 }
@@ -5092,7 +5092,7 @@ body.drawer-open a.cart-fix {
 .prod-price-base {
   display: block;
   font-size: 0.7rem;
-  color: #7d6446;
+  color: var(--rbt-color-text-muted);
   margin-bottom: 6px;
 }
 
@@ -5204,7 +5204,7 @@ body.drawer-open a.cart-fix {
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  color: #3a2418;
+  color: var(--rbt-color-text);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
   order: -1;
 }
