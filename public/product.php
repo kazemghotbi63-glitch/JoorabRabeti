@@ -71,16 +71,7 @@ if (str_contains($productRouteSlug, '%')) {
 }
 
 $makeProductRouteSlug = static function ($value): string {
-    $value = trim((string)$value);
-    if ($value === '') {
-        return '';
-    }
-    if (!preg_match('/^جوراب(?:\\s|$)/u', $value)) {
-        $value = 'جوراب ' . $value;
-    }
-    $value = preg_replace('/\\s+/u', '-', $value) ?? $value;
-    $value = preg_replace('/-+/u', '-', $value) ?? $value;
-    return mb_strtolower(trim($value, '-'), 'UTF-8');
+    return rabeti_product_slug_from_name(is_scalar($value) ? (string)$value : null);
 };
 $smartCartReferrerPath = parse_url((string)($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_PATH);
 $fromSmartCart = (isset($_GET['from']) && is_scalar($_GET['from']) && (string)$_GET['from'] === 'smart-cart')
@@ -324,14 +315,33 @@ if ($productDisplayName !== '' && !preg_match('/^جوراب(?:\s|$)/u', $product
     $productDisplayName = 'جوراب ' . $productDisplayName;
 }
 
-$pageTitle       = $productDisplayName . ' | رابطی';
+$pageTitle = mb_substr($productDisplayName . ' | خرید عمده جوراب رابطی', 0, 75, 'UTF-8');
 $productRouteName = $makeProductRouteSlug($product['generated_name'] ?? '');
-$canonicalPath   = '/product/' . rawurlencode($productRouteName) . '/';
-$pageDescription = mb_substr(trim((string)($product['description'] ?? '')), 0, 155);
+$canonicalPath = rabeti_product_path_from_name($product['generated_name'] ?? '');
+$productUrl = site_url($canonicalPath);
+
+$descriptionParts = [
+    'خرید عمده ' . $productDisplayName . ' از تولیدکننده جوراب رابطی.',
+];
+$productDescription = trim(strip_tags((string)($product['description'] ?? '')));
+if ($productDescription !== '') {
+    $descriptionParts[] = $productDescription;
+}
+foreach ([
+    'جنس' => trim((string)($product['material'] ?? '')),
+    'رنگ' => trim((string)($product['color'] ?? '')),
+    'سایز' => trim((string)($product['size'] ?? '')),
+    'برند' => trim((string)($product['brand'] ?? '')),
+] as $label => $value) {
+    if ($value !== '') {
+        $descriptionParts[] = $label . ': ' . $value;
+    }
+}
+$descriptionParts[] = 'کد محصول: ' . trim((string)($product['code'] ?? ''));
+$descriptionParts[] = 'حداقل سفارش: ' . $moq . ' ' . $unitLabel;
+$pageDescription = mb_substr(implode(' ', $descriptionParts), 0, 300, 'UTF-8');
 
 /* ═══════════════ JSON-LD ═══════════════ */
-
-$productUrl = SITE_URL . '/product/' . rawurlencode($productRouteName) . '/';
 
 $pageCanonical = $productUrl;
 if (!empty($productImages[0]['image_path'])) {
@@ -367,16 +377,16 @@ $visibleSpecs = array_values(array_filter(
 ));
 
 
-$irrPrices = [];
-if ($basePrice > 0) {
-    $irrPrices[] = $basePrice * 10;
-}
-foreach ($pricingRows as $row) {
-    if ($row['unit_price'] > 0) {
-        $irrPrices[] = $row['unit_price'] * 10;
+// Structured data always uses the public regular-customer price, not a logged-in tier discount.
+$schemaPrices = [];
+foreach ($priceQuantities as $schemaQty) {
+    $schemaQuote = PricingService::calculate(db(), $productId, (int)$schemaQty, 'regular');
+    $schemaUnitPrice = (int)($schemaQuote['unit_price'] ?? 0);
+    if ($schemaUnitPrice > 0) {
+        $schemaPrices[] = $schemaUnitPrice * 10; // displayed prices are Toman; schema currency is IRR.
     }
 }
-$irrPrices = array_values(array_unique(array_filter($irrPrices, static fn($price) => $price > 0)));
+$irrPrices = array_values(array_unique($schemaPrices));
 
 $productLd = [
     '@context' => 'https://schema.org',
@@ -384,9 +394,18 @@ $productLd = [
     'name'     => $productDisplayName,
     'sku'      => (string)($product['code'] ?? ''),
     'url'      => $productUrl,
-    'brand'    => ['@type' => 'Brand', 'name' => 'رابطی'],
+    'manufacturer' => [
+        '@type' => 'Organization',
+        'name' => 'رابطی',
+        'url' => site_url('/'),
+    ],
     'category' => $product['cat_name'],
 ];
+
+$productBrand = trim((string)($product['brand'] ?? ''));
+if ($productBrand !== '') {
+    $productLd['brand'] = ['@type' => 'Brand', 'name' => $productBrand];
+}
 
 if ($pageDescription !== '') {
     $productLd['description'] = $pageDescription;
