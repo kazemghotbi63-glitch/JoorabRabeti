@@ -41,6 +41,7 @@ $brandPages = $read('public/admin/brand-pages.php');
 $brandPagesCss = $read('public/assets/css/admin-brand-pages.css');
 $ordersPage = $read('public/admin/orders.php');
 $ordersCss = $read('public/assets/css/admin-orders.css');
+$shippingPage = $read('public/admin/shipping.php');
 
 $pdfLoader = $read('app/services/PdfStyle.php');
 $pdfService = $read('app/services/PdfService.php');
@@ -77,12 +78,16 @@ $checks = [
         !str_contains($brandPages, 'rbt-u-f7f6acd4') &&
         !str_contains($brandPages, 'rbt-u-4fbeea2'),
     'orders date and action links use semantic classes' =>
-        substr_count($ordersPage, 'class="orders-date-input"') === 2 &&
-        str_contains($ordersPage, 'class="order-number-link"') &&
+        substr_count($ordersPage, 'class="admin-date-filter-input"') === 2 &&
+        str_contains($ordersPage, 'class="admin-order-number-link"') &&
         str_contains($ordersPage, 'class="order-detail-link"') &&
-        str_contains($ordersCss, '.orders-date-input') &&
-        str_contains($ordersCss, '.order-number-link') &&
+        str_contains($adminCss, '.admin-date-filter-input') &&
+        str_contains($adminCss, '.admin-order-number-link') &&
         str_contains($ordersCss, '.order-detail-link') &&
+        substr_count($shippingPage, 'class="admin-date-filter-input"') === 2 &&
+        str_contains($shippingPage, 'class="admin-order-number-link"') &&
+        !str_contains($shippingPage, 'rbt-u-e7488263') &&
+        !str_contains($shippingPage, 'rbt-u-c330b682') &&
         !str_contains($ordersPage, 'rbt-u-e7488263') &&
         !str_contains($ordersPage, 'rbt-u-c330b682') &&
         !str_contains($ordersPage, 'rbt-u-891ebe64'),
