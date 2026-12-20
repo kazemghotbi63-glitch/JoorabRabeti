@@ -982,21 +982,6 @@ ob_start();
                         placeholder="معرفی کوتاه و دقیق محصول..."><?= htmlspecialchars($product['description'] ?? '') ?></textarea>
                 </div>
 
-                <div class="pf-field pf-field-full">
-                    <label>عنوان سئو (Meta Title)</label>
-                    <input type="text" name="meta_title" maxlength="200"
-                        value="<?= htmlspecialchars($product['meta_title'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        placeholder="در صورت خالی بودن، عنوان از نام محصول ساخته می‌شود">
-                    <span class="pf-field-hint">عنوان اختصاصی این محصول؛ از تکرار عنوان سایر محصولات خودداری کنید.</span>
-                </div>
-
-                <div class="pf-field pf-field-full">
-                    <label>توضیحات سئو (Meta Description)</label>
-                    <textarea name="meta_description" rows="3" maxlength="320"
-                        placeholder="خلاصه‌ای واقعی از مشخصات، جنس، کاربرد و شرایط سفارش محصول..."><?= htmlspecialchars($product['meta_description'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
-                    <span class="pf-field-hint">فقط ویژگی‌های واقعی محصول را بنویسید؛ قیمت و موجودی باید با اطلاعات فعلی سایت هماهنگ باشند.</span>
-                </div>
-
             </div>
         </div>
 
