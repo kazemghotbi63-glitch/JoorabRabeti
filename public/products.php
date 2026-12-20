@@ -675,9 +675,9 @@ if ($activeCat) {
         $categoryNameForSeo = 'جوراب ' . $categoryNameForSeo;
     }
     $pageTitle = trim((string)($activeCat['meta_title'] ?? ''))
-        ?: ('خرید عمده ' . $categoryNameForSeo . ' | رابطی');
+        ?: ('خرید عمده ' . $categoryNameForSeo . ' از تولیدکننده | رابطی');
     $pageDescription = trim((string)($activeCat['meta_description'] ?? ''))
-        ?: ('مشاهده و خرید عمده ' . $categoryNameForSeo . ' در رابطی؛ بررسی مدل‌ها، مشخصات و شرایط ثبت سفارش.');
+        ?: ('مشاهده مدل‌ها و مشخصات ' . $categoryNameForSeo . ' تولید رابطی؛ بررسی محصولات و شرایط خرید عمده مستقیم از تولیدکننده.');
 }
 $canonicalParams = [];
 if ($activeCat) {
