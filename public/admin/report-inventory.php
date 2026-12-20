@@ -126,7 +126,7 @@ ob_start();
 
 <!-- دکمه خروجی CSV -->
 <div class="admin-report__period-caption">
-    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>&cat=<?= (int)$catId ?>&q=<?= $h($q) ?>"class="btn btn-orange admin-report__export-action">
+    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>&cat=<?= (int)$catId ?>&q=<?= $h($q) ?>" class="btn btn-orange admin-report__export-action">
         ⬇ خروجی CSV
     </a>
 </div>
