@@ -1,0 +1,82 @@
+/* Email-only presentation. Kept in a dedicated stylesheet and embedded at send time. */
+.rbt-email-reset,
+.rbt-email-notification {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 24px;
+  direction: rtl;
+  text-align: right;
+  font-family: Tahoma, Arial, sans-serif;
+}
+.rbt-email-reset { background: #f2f3f5; }
+.rbt-email-notification { background: #f5efe4; }
+.rbt-email-reset *,
+.rbt-email-notification * { box-sizing: border-box; }
+.rbt-email-card {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 28px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #fff;
+}
+.rbt-email-notification .rbt-email-card {
+  max-width: 520px;
+  padding: 24px;
+  border-color: transparent;
+  border-radius: 12px;
+}
+.rbt-email-title {
+  margin: 0 0 12px;
+  color: #183236;
+}
+.rbt-email-notification .rbt-email-title { color: #2a5f78; }
+.rbt-email-copy {
+  margin: 0;
+  color: #65777a;
+  font-size: 13px;
+  line-height: 1.9;
+}
+.rbt-email-notification .rbt-email-copy {
+  color: #23303a;
+  font-size: 14px;
+  line-height: 2;
+}
+.rbt-email-code-wrap {
+  margin: 18px 0;
+  text-align: center;
+}
+.rbt-email-code {
+  display: inline-block;
+  padding: 12px 22px;
+  border: 1px solid #dfeceb;
+  border-radius: 12px;
+  background: #f3faf9;
+  color: #005a5e;
+  direction: ltr;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 8px;
+}
+.rbt-email-footnote {
+  margin: 0;
+  color: #98a4a8;
+  font-size: 11px;
+  line-height: 1.8;
+}
+.rbt-email-divider {
+  margin: 16px 0;
+  border: 0;
+  border-top: 1px solid #eee;
+}
+.rbt-email-brand {
+  color: #999;
+  font-size: 12px;
+}
+@media only screen and (max-width: 600px) {
+  .rbt-email-reset,
+  .rbt-email-notification { padding: 12px; }
+  .rbt-email-card { padding: 20px; }
+}
