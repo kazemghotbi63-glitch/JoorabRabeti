@@ -1718,7 +1718,7 @@
 }
 
 .rbt-about-page .rbt-story-card {
-  background: linear-gradient(145deg, #f3eadb, #faf6ee);
+  background: linear-gradient(145deg, #f3eadb, var(--rbt-color-brand-subtle));
   border: 1px solid #e7d8bf;
   color: #513a2b;
   box-shadow: 0 8px 24px rgba(89, 63, 39, .05);
@@ -1732,7 +1732,7 @@
 }
 
 .rbt-about-page .rbt-stat {
-  background: linear-gradient(160deg, #f8f2e8 0%, #f1e7d8 100%);
+  background: linear-gradient(160deg, var(--rbt-color-surface-soft) 0%, #f1e7d8 100%);
   border: 1px solid #e5d6bd;
   box-shadow: 0 8px 24px rgba(89, 63, 39, .045);
 }

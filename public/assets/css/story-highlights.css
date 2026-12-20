@@ -83,7 +83,7 @@
 }
 .r6-stories-heading h2 {
   margin: 0;
-  color: #4a2c1a;
+  color: var(--rbt-color-brand-strong);
   font-size: 16px;
   font-weight: 900;
   line-height: 1.55;
@@ -109,7 +109,7 @@
   white-space: nowrap;
 }
 .r6-stories-count b {
-  color: #4a2c1a;
+  color: var(--rbt-color-brand-strong);
   font-size: 11px;
 }
 .r6-stories-count i {
@@ -342,7 +342,7 @@
   height: 30px;
   border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: 50%;
-  background: linear-gradient(135deg, #b58b4d, #4a2c1a);
+  background: linear-gradient(135deg, #b58b4d, var(--rbt-color-brand-strong));
   color: #fff;
   font-size: 13px;
   font-weight: 900;

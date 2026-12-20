@@ -740,7 +740,7 @@
 }
 
 .pf-sticky-text.is-dirty {
-  color: #c96f12;
+  color: var(--rbt-color-action-hover);
 }
 .pf-sticky-text.is-saved {
   color: var(--admin-success);

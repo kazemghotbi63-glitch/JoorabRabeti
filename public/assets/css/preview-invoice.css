@@ -200,7 +200,7 @@ body {
         .note {
             margin-top: 20px;
             padding: 12px 16px;
-            background: #fff4e5;
+            background: var(--rbt-color-action-soft);
             border-radius: 10px;
             font-size: 12px;
             color: #a06010;

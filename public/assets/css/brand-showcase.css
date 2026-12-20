@@ -41,7 +41,7 @@
 
 .r6-brand-showcase--minimal .r6-brand-showcase__heading h2 {
   margin: 0;
-  color: #4a2c1a;
+  color: var(--rbt-color-brand-strong);
   font-size: clamp(19px, 1.65vw, 23px);
   font-weight: 900;
   line-height: 1.6;

@@ -22,7 +22,7 @@
 }
 
 .payment-sadad-card.is-available {
-    border-color: var(--gold, #c9a961);
+    border-color: var(--gold, var(--rbt-color-gold));
     background: linear-gradient(135deg, #fff 0%, #fffaf0 100%);
 }
 
@@ -83,7 +83,7 @@
 }
 
 .payment-sadad-copy strong {
-    color: var(--text, #3a2418);
+    color: var(--text, var(--rbt-color-text));
     font-size: 16px;
     font-weight: 900;
 }
@@ -95,7 +95,7 @@
 }
 
 .payment-sadad-security {
-    color: var(--ok, #2e8b57);
+    color: var(--ok, var(--rbt-color-success));
     font-size: 11px;
     line-height: 1.8;
 }
@@ -108,14 +108,14 @@
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: var(--brand, #6b4a2f);
+    background: var(--brand, var(--rbt-color-brand));
     color: #fff;
     font-weight: 900;
 }
 
 .payment-sadad-hint {
     margin: 0;
-    color: var(--text-soft, #6b4a2f);
+    color: var(--text-soft, var(--rbt-color-brand));
     font-size: 13px;
     line-height: 2;
 }
