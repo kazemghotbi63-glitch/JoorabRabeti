@@ -1,6 +1,6 @@
 /* Semantic styles for the administration price update page. */
 
-.admin-body .admin-price-update__alert--success { display:block;margin-bottom:16px;background:var(--rbt-admin-instagram-color-success-surface);color:var(--teal-800); }
+.admin-body .admin-price-update__alert--success { display:block;margin-bottom:16px;background:var(--rbt-admin-status-color-success-surface);color:var(--teal-800); }
 
 .admin-body .admin-price-update__alert--error { display:block;margin-bottom:16px; }
 
@@ -21,9 +21,9 @@
 
 .admin-body .admin-price-update__preview-error { display:block; }
 
-.admin-body .admin-price-update__preview-success { display:block;background:var(--rbt-admin-instagram-color-success-surface);color:var(--teal-800); }
+.admin-body .admin-price-update__preview-success { display:block;background:var(--rbt-admin-status-color-success-surface);color:var(--teal-800); }
 
-.admin-body .admin-price-update__preview-note { display:block;background:var(--rbt-admin-instagram-color-success-surface);color:var(--teal-800);margin-bottom:14px; }
+.admin-body .admin-price-update__preview-note { display:block;background:var(--rbt-admin-status-color-success-surface);color:var(--teal-800);margin-bottom:14px; }
 
 .admin-body .admin-price-update__table-wrap { margin-bottom:16px; }
 
