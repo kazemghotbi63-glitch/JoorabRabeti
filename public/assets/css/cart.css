@@ -348,7 +348,9 @@
   border: 1.5px solid #e5e7eb;
   border-radius: 10px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: border-color 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease;
   background: #fff;
 }
 .payment-card:hover {
@@ -357,6 +359,7 @@
 .payment-card.active {
   border-color: #16a34a;
   background: #f0fdf4;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.07);
 }
 .payment-card input[type="radio"] {
   margin-top: 4px;
@@ -1773,14 +1776,6 @@
   border-radius: inherit;
   background: linear-gradient(90deg, #34d399, #059669);
   transition: width 0.25s ease;
-}
-.payment-card {
-  transition: border-color 0.18s ease,
-    background 0.18s ease,
-    box-shadow 0.18s ease;
-}
-.payment-card.active {
-  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.07);
 }
 .stepper.is-saving {
   opacity: 0.68;
