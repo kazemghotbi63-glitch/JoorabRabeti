@@ -76,7 +76,7 @@ function inspectPhp(file, source) {
     counts.cssAssetsWithStaticVersions += 1;
     errors.push(rel + ':' + lineAt(source, match.index) + ': CSS asset uses a hard-coded version; use filemtime-based cache busting.');
   }
-  const utilityHashes = [...source.matchAll(/\brbt-u-[a-f0-9]{8}\b/g)].map(match => match[0]);
+  const utilityHashes = [...source.matchAll(/\brbt-u-[a-f0-9]{6,8}\b/g)].map(match => match[0]);
   if (utilityHashes.length) {
     counts.legacyUtilityHashReferences += utilityHashes.length;
     legacyUtilityUsage[rel] = [...new Set(utilityHashes)];
@@ -135,7 +135,7 @@ for (const file of files) {
     counts.cssFiles += 1;
     if (rel === 'public/assets/css/admin-utilities.css') {
       const css = fs.readFileSync(file, 'utf8');
-      counts.legacyUtilityHashSelectors = [...css.matchAll(/\.rbt-u-[a-f0-9]{8}\s*\{/g)].length;
+      counts.legacyUtilityHashSelectors = [...css.matchAll(/\.rbt-u-[a-f0-9]{6,8}\s*\{/g)].length;
     }
   }
 }
