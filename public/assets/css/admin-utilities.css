@@ -729,3 +729,21 @@
 .admin-body [hidden] { display:none !important; }
 .admin-body #editIgModal.is-open { display:flex; }
 .admin-body .admin-unit-select-muted { opacity:.5; }
+
+/* Extracted declaration: padding:8px 10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit; */
+.admin-body .rbt-u-d2e210a0 { padding:8px 10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit; }
+
+/* Extracted declaration: display:block;margin-top:3px;color:#94a3b8;font-size:10px; */
+.admin-body .rbt-u-6c443176 { display:block;margin-top:3px;color:#94a3b8;font-size:10px; }
+
+/* Extracted declaration: overflow:auto */
+.admin-body .rbt-u-7e00de38 { overflow:auto; }
+
+/* Extracted declaration: background:#718087 */
+.admin-body .rbt-u-c0af180b { background:#718087; }
+
+/* Extracted declaration: display:flex;justify-content:flex-end;gap:8px;margin-top:14px */
+.admin-body .rbt-u-8c4fcb7 { display:flex;justify-content:flex-end;gap:8px;margin-top:14px; }
+
+/* Extracted declaration: width:100% */
+.admin-body .rbt-u-2618e2ed { width:100%; }
