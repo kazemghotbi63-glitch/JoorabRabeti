@@ -367,7 +367,7 @@ ob_start();
                     <td dir="ltr"><?= $h($r['invoice']) ?></td>
                     <td dir="ltr"><?= $h($r['order']) ?></td>
                     <td><?= $h($r['customer']) ?></td>
-                    <td style="color:<?= $statusColor ?>;font-weight:600;">
+                    <td class="admin-ledger-status" style="--ledger-status-color: <?= $statusColor ?>">
                         <?= $h($statusLabel) ?>
                     </td>
                     <td><?= $money($r['amount']) ?></td>
