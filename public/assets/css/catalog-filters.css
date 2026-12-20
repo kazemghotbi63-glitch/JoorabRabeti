@@ -21,7 +21,7 @@
 .catalog-sort-label {
   font-size: .82rem;
   font-weight: 700;
-  color: #70513a;
+  color: var(--rbt-catalog-color-text-strong);
 }
 
 #catalogSort {
@@ -29,9 +29,9 @@
   min-width: 170px;
   max-width: 100%;
   padding: 9px 12px;
-  border: 1px solid #e6ddcf;
+  border: 1px solid var(--rbt-catalog-color-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--rbt-color-surface);
   color: var(--rbt-color-brand-strong);
   font: inherit;
   font-size: .82rem;
@@ -47,7 +47,7 @@
   border: 1px solid #eee4d6;
   border-radius: 10px;
   background: #fffaf2;
-  color: #70513a;
+  color: var(--rbt-catalog-color-text-strong);
   font-size: .78rem;
   line-height: 1.6;
   cursor: pointer;
@@ -74,9 +74,9 @@
   min-width: 0;
   min-height: 40px;
   padding: 8px 11px;
-  border: 1px solid #e6ddcf;
+  border: 1px solid var(--rbt-catalog-color-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--rbt-color-surface);
   color: #5a3d2b;
   font-size: .82rem;
   font-weight: 700;
@@ -130,7 +130,7 @@
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   padding: 8px;
-  background: #fff;
+  background: var(--rbt-color-surface);
   border: 1px solid #e8dfd2;
   border-radius: 12px;
   box-shadow: 0 12px 32px rgba(67, 45, 25, .16);
