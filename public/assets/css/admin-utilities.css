@@ -770,3 +770,24 @@
 .admin-body .receivable-date-filter { padding:6px 10px; border:1px solid #ddd; border-radius:6px; font-size:.78rem; }
 .admin-body .receivable-invoice-link { color:var(--teal-700); }
 .admin-body .admin-report-submit { padding:7px 16px; font-size:.78rem; }
+
+/* Extracted declaration: display:block;width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px; */
+.admin-body .rbt-u-98d8e34c { display:block;width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px; }
+
+/* Extracted declaration: background:#047857;color:#fff;border:0;border-radius:8px;padding:9px;font-weight:700; */
+.admin-body .rbt-u-3d7cd481 { background:#047857;color:#fff;border:0;border-radius:8px;padding:9px;font-weight:700; }
+
+/* Extracted declaration: padding:8px;border:1px solid #cbd5e1;border-radius:8px; */
+.admin-body .rbt-u-a4135bb3 { padding:8px;border:1px solid #cbd5e1;border-radius:8px; }
+
+/* Extracted declaration: padding:6px 14px;font-size:.75rem; */
+.admin-body .rbt-u-18e3ff2c { padding:6px 14px;font-size:.75rem; }
+
+/* Extracted declaration: background:var(--admin-info-soft);color:var(--admin-info);padding:0 8px;height:28px;font-size:.72rem; */
+.admin-body .rbt-u-809ebd94 { background:var(--admin-info-soft);color:var(--admin-info);padding:0 8px;height:28px;font-size:.72rem; }
+
+/* Extracted declaration: padding:8px 12px;font-size:.78rem; */
+.admin-body .rbt-u-518cb893 { padding:8px 12px;font-size:.78rem; }
+
+/* Extracted declaration: font-family:monospace;font-size:12px; */
+.admin-body .rbt-u-4fb6ca2a { font-family:monospace;font-size:12px; }
