@@ -384,40 +384,40 @@ ob_start();
 ?>
 
 <?php if (!empty($_SESSION['flash_success'])): ?>
-    <div class="alert alert-success" style="background:#e8f5ee;color:#1a7f4b;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <div class="alert alert-success cu-alert cu-alert--success">
         <?= htmlspecialchars((string)$_SESSION['flash_success']) ?>
     </div>
     <?php unset($_SESSION['flash_success']); ?>
 <?php endif; ?>
 
 <?php if (!empty($_SESSION['flash_error'])): ?>
-    <div class="alert alert-danger" style="background:#fff0f0;color:#a32020;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <div class="alert alert-danger cu-alert cu-alert--error">
         <?= htmlspecialchars((string)$_SESSION['flash_error']) ?>
     </div>
     <?php unset($_SESSION['flash_error']); ?>
 <?php endif; ?>
 
-<section class="admin-card" style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+<section class="admin-card cu-page-head">
     <div>
-        <h2 style="font-size:1rem;margin:0 0 6px;">مدیریت مشتریان</h2>
-        <p style="font-size:.78rem;color:var(--admin-text-soft);margin:0;">
+        <h2 class="cu-page-title">مدیریت مشتریان</h2>
+        <p class="cu-page-description">
             فهرست مشتریان حقیقی و حقوقی، سطح همکاری و تخفیف‌ها. ثبت‌نام‌های جدید تا زمان علامت‌گذاری مدیر در شمارنده باقی می‌مانند.
         </p>
     </div>
-    <form method="post" style="margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <form class="cu-head-actions" method="post">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="mark_customers_seen">
-        <span style="font-size:.76rem;color:var(--admin-text-soft);">ثبت‌نام‌های جدید: <strong style="color:var(--admin-accent);"><?= number_format($newCustomerCount) ?></strong></span>
-        <button type="submit" class="btn btn-orange" style="padding:9px 14px;font-size:.76rem;">علامت‌گذاری به‌عنوان دیده‌شده</button>
+        <span class="cu-meta">ثبت‌نام‌های جدید: <strong class="cu-accent"><?= number_format($newCustomerCount) ?></strong></span>
+        <button type="submit" class="btn btn-orange cu-action-button">علامت‌گذاری به‌عنوان دیده‌شده</button>
     </form>
 </section>
 
 
 <?php if (!empty($companies)): ?>
-<section class="admin-card" style="margin-bottom:20px;">
-    <h2 style="font-size:1rem;margin:0 0 12px;">شرکت‌ها، اعتبار و شرایط پرداخت</h2>
-    <div class="admin-table-wrap" style="overflow-x:auto;">
-        <table class="admin-table" style="min-width:1120px;">
+<section class="admin-card cu-section-spacing">
+    <h2 class="cu-section-title">شرکت‌ها، اعتبار و شرایط پرداخت</h2>
+    <div class="admin-table-wrap cu-table-scroll">
+        <table class="admin-table cu-table">
             <thead><tr>
                 <th>شرکت / فروشگاه</th><th>مدیر و اعضا</th><th>گروه قیمت</th>
                 <th>سقف اعتبار</th><th>مهلت و شرایط پرداخت</th><th>وضعیت</th><th>عملیات</th>
@@ -435,18 +435,18 @@ ob_start();
                         <div dir="ltr"><?= htmlspecialchars((string)($company['owner_mobile'] ?? '')) ?></div>
                         <small><?= number_format((int)$company['user_count']) ?> عضو</small>
                         <?php if (!empty($company['owner_user_id'])): ?>
-                            <form method="post" style="margin-top:5px;">
+                            <form class="cu-inline-action-form" method="post">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="do" value="toggle_user_active">
                                 <input type="hidden" name="user_id" value="<?= (int)$company['owner_user_id'] ?>">
-                                <button class="btn" type="submit" style="padding:4px 8px;font-size:.68rem;">
+                                <button class="btn cu-mini-button" type="submit">
                                     <?= !empty($company['owner_is_active']) ? 'غیرفعال‌کردن ورود مدیر' : 'فعال‌کردن ورود مدیر' ?>
                                 </button>
                             </form>
                         <?php endif; ?>
                     </td>
                     <td colspan="3">
-                        <form method="post" class="customer-group-form" style="display:grid;grid-template-columns:110px 110px 90px 110px minmax(160px,1fr) auto;gap:6px;align-items:center;">
+                        <form method="post" class="customer-group-form cu-customer-group-form">
                             <?= csrf_field() ?>
                             <input type="hidden" name="do" value="update_company">
                             <input type="hidden" name="id" value="<?= (int)$company['id'] ?>">
@@ -459,18 +459,18 @@ ob_start();
                             <input type="number" name="due_days" min="0" value="<?= (int)$company['due_days'] ?>" aria-label="مهلت پرداخت به روز">
                             <input type="text" name="payment_terms" maxlength="30" value="<?= htmlspecialchars((string)($company['payment_terms'] ?? 'prepaid')) ?>" aria-label="شرایط پرداخت">
                             <textarea name="internal_notes" rows="1" maxlength="5000" aria-label="یادداشت داخلی"><?= htmlspecialchars((string)($company['internal_notes'] ?? '')) ?></textarea>
-                            <button class="btn btn-orange" type="submit" style="padding:6px 10px;">ذخیره</button>
+                            <button class="btn btn-orange cu-compact-button" type="submit">ذخیره</button>
                         </form>
                     </td>
                     <td><span class="admin-nav-badge"><?= htmlspecialchars($statusLabels[(string)$company['status']] ?? (string)$company['status']) ?></span></td>
-                    <td style="white-space:nowrap;">
+                    <td class="cu-nowrap">
                         <?php if ($company['status'] === 'pending'): ?>
-                            <form method="post" style="display:inline;"><?= csrf_field() ?><input type="hidden" name="do" value="approve"><input type="hidden" name="id" value="<?= (int)$company['id'] ?>"><button class="btn btn-orange" type="submit">تأیید</button></form>
-                            <form method="post" style="display:inline;" onsubmit="return confirm('درخواست شرکت رد شود؟');"><?= csrf_field() ?><input type="hidden" name="do" value="reject"><input type="hidden" name="id" value="<?= (int)$company['id'] ?>"><button class="btn" type="submit">رد</button></form>
+                            <form class="cu-inline-form" method="post"><?= csrf_field() ?><input type="hidden" name="do" value="approve"><input type="hidden" name="id" value="<?= (int)$company['id'] ?>"><button class="btn btn-orange" type="submit">تأیید</button></form>
+                            <form class="cu-inline-form" method="post" onsubmit="return confirm('درخواست شرکت رد شود؟');"><?= csrf_field() ?><input type="hidden" name="do" value="reject"><input type="hidden" name="id" value="<?= (int)$company['id'] ?>"><button class="btn" type="submit">رد</button></form>
                         <?php elseif ($company['status'] === 'active'): ?>
-                            <form method="post" style="display:inline;" onsubmit="return confirm('شرکت تعلیق شود؟');"><?= csrf_field() ?><input type="hidden" name="do" value="suspend"><input type="hidden" name="id" value="<?= (int)$company['id'] ?>"><button class="btn" type="submit">تعلیق</button></form>
+                            <form class="cu-inline-form" method="post" onsubmit="return confirm('شرکت تعلیق شود؟');"><?= csrf_field() ?><input type="hidden" name="do" value="suspend"><input type="hidden" name="id" value="<?= (int)$company['id'] ?>"><button class="btn" type="submit">تعلیق</button></form>
                         <?php else: ?>
-                            <form method="post" style="display:inline;"><?= csrf_field() ?><input type="hidden" name="do" value="activate"><input type="hidden" name="id" value="<?= (int)$company['id'] ?>"><button class="btn" type="submit">فعال‌سازی</button></form>
+                            <form class="cu-inline-form" method="post"><?= csrf_field() ?><input type="hidden" name="do" value="activate"><input type="hidden" name="id" value="<?= (int)$company['id'] ?>"><button class="btn" type="submit">فعال‌سازی</button></form>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -510,7 +510,7 @@ ob_start();
                     <td>
                         <b><?= htmlspecialchars((string)$customer['full_name']) ?></b>
                         <?php if ($storeName !== ''): ?>
-                            <br><span style="font-size:.72rem;color:var(--muted);"><?= htmlspecialchars($storeName) ?></span>
+                            <br><span class="cu-muted-meta"><?= htmlspecialchars($storeName) ?></span>
                         <?php endif; ?>
                     </td>
                     <td><?= $typeLabel ?></td>
@@ -518,38 +518,38 @@ ob_start();
                     <td>
                         <?= function_exists('to_jalali') ? htmlspecialchars(fa_digits(to_jalali((string)$customer['created_at']))) : htmlspecialchars((string)$customer['created_at']) ?>
                         <?php if (isset($lastSeenAt) && strtotime((string)$customer['created_at']) > strtotime($lastSeenAt)): ?>
-                            <span class="admin-nav-badge" style="display:inline-flex;background:var(--admin-accent-soft);color:var(--admin-primary);margin-right:5px;">جدید</span>
+                            <span class="admin-nav-badge cu-count-badge">جدید</span>
                         <?php endif; ?>
                     </td>
                     <td><?= number_format((int)$customer['total_purchased_jin']) ?></td>
                     <td>
                         <b><?= htmlspecialchars($groupLabels[$currentGroup]) ?></b>
-                        <br><span style="font-size:.72rem;color:var(--muted);">تخفیف <?= number_format($discount, 2) ?>٪</span>
+                        <br><span class="cu-muted-meta">تخفیف <?= number_format($discount, 2) ?>٪</span>
                     </td>
                     <td>
                         <form method="post" class="customer-group-form">
                             <?= csrf_field() ?>
                             <input type="hidden" name="do" value="update_customer_group">
                             <input type="hidden" name="user_id" value="<?= (int)$customer['id'] ?>">
-                            <select name="customer_group" style="font-size:.75rem;padding:6px;border:1px solid #ddd;border-radius:6px;">
+                            <select class="cu-group-select" name="customer_group">
                                 <?php foreach ($groupLabels as $key => $label): ?>
                                     <option value="<?= htmlspecialchars($key) ?>" <?= $currentGroup === $key ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($label) ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
-                            <button type="submit" class="btn btn-orange" style="padding:6px 10px;font-size:.7rem;">ثبت</button>
+                            <button type="submit" class="btn btn-orange cu-small-action">ثبت</button>
                         </form>
                     </td>
                     <td>
-                        <span class="admin-nav-badge" style="background:<?= !empty($customer['is_active']) ? '#e8f5ee' : '#fff0f0' ?>;color:<?= !empty($customer['is_active']) ? '#1a7f4b' : '#a32020' ?>;">
+                        <span class="admin-nav-badge cu-status-badge <?= !empty($customer['is_active']) ? 'is-active' : 'is-inactive' ?>">
                             <?= !empty($customer['is_active']) ? 'فعال' : 'غیرفعال' ?>
                         </span>
-                        <form method="post" style="margin-top:5px;">
+                        <form class="cu-inline-action-form" method="post">
                             <?= csrf_field() ?>
                             <input type="hidden" name="do" value="toggle_user_active">
                             <input type="hidden" name="user_id" value="<?= (int)$customer['id'] ?>">
-                            <button class="btn" type="submit" style="padding:5px 8px;font-size:.68rem;">
+                            <button class="btn cu-tiny-action" type="submit">
                                 <?= !empty($customer['is_active']) ? 'غیرفعال‌کردن' : 'فعال‌کردن' ?>
                             </button>
                         </form>
@@ -560,38 +560,38 @@ ob_start();
     </table>
 </div>
 
-<details style="margin-top:20px;background:#f8fafc;border:1px solid var(--card-border);border-radius:12px;padding:14px;">
-    <summary style="cursor:pointer;font-weight:700;font-size:.82rem;">⚙️ تنظیم حداقل خرید و درصد تخفیف سطوح</summary>
-    <form method="post" style="margin-top:12px;">
+<details class="cu-filter-panel">
+    <summary class="cu-filter-summary">⚙️ تنظیم حداقل خرید و درصد تخفیف سطوح</summary>
+    <form class="cu-filter-form-spacing" method="post">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="update_thresholds">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;">
+        <div class="cu-filter-grid">
             <div>
-                <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:4px;">حداقل خرید برنزی (جین)</label>
+                <label class="cu-field-label">حداقل خرید برنزی (جین)</label>
                 <input type="number" name="bronze_min_jin" value="<?= $thresholds['bronze'] ?>" min="1" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
             </div>
             <div>
-                <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:4px;">حداقل خرید نقره‌ای (جین)</label>
+                <label class="cu-field-label">حداقل خرید نقره‌ای (جین)</label>
                 <input type="number" name="silver_min_jin" value="<?= $thresholds['silver'] ?>" min="1" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
             </div>
             <div>
-                <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:4px;">حداقل خرید طلایی (جین)</label>
+                <label class="cu-field-label">حداقل خرید طلایی (جین)</label>
                 <input type="number" name="gold_min_jin" value="<?= $thresholds['gold'] ?>" min="1" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
             </div>
             <div>
-                <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:4px;">تخفیف برنزی (٪)</label>
+                <label class="cu-field-label">تخفیف برنزی (٪)</label>
                 <input type="number" name="bronze_discount_percent" value="<?= htmlspecialchars((string)($customerGroups['bronze'] ?? 0)) ?>" min="0" max="99.99" step="0.01" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
             </div>
             <div>
-                <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:4px;">تخفیف نقره‌ای (٪)</label>
+                <label class="cu-field-label">تخفیف نقره‌ای (٪)</label>
                 <input type="number" name="silver_discount_percent" value="<?= htmlspecialchars((string)($customerGroups['silver'] ?? 0)) ?>" min="0" max="99.99" step="0.01" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
             </div>
             <div>
-                <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:4px;">تخفیف طلایی (٪)</label>
+                <label class="cu-field-label">تخفیف طلایی (٪)</label>
                 <input type="number" name="gold_discount_percent" value="<?= htmlspecialchars((string)($customerGroups['gold'] ?? 0)) ?>" min="0" max="99.99" step="0.01" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
             </div>
         </div>
-        <button type="submit" class="btn btn-orange" style="margin-top:12px;padding:8px 20px;font-size:.78rem;">ذخیره تنظیمات</button>
+        <button type="submit" class="btn btn-orange cu-filter-submit">ذخیره تنظیمات</button>
     </form>
 </details>
 
