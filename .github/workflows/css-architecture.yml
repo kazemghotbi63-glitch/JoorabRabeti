@@ -34,5 +34,6 @@ jobs:
         run: |
           php tests/css-design-token-contract-check.php
           php tests/cart-payment-card-css-contract-check.php
+          php tests/cart-image-css-contract-check.php
           php tests/css-extracted-asset-contract-check.php
           php tests/product-page-css-contract-check.php
