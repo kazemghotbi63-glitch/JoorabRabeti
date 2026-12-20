@@ -105,7 +105,7 @@ if ($catSlug !== '') {
     if (!$activeCat) {
         http_response_code(404);
         $pageTitle = 'دسته یافت نشد';
-        $metaRobots = 'noindex';
+        $pageRobots = 'noindex,follow';
         ob_start();
 ?>
         <div class="empty-state">
@@ -206,6 +206,7 @@ $fromWhere = "
     LEFT JOIN categories pc ON pc.id = c.parent_id
     LEFT JOIN inventory inv ON inv.product_id = p.id
     WHERE p.is_active = 1
+      AND p.status = 'active'
 ";
 $params = [];
 
@@ -667,7 +668,17 @@ $clearFacetUrl = $catalogBasePath . ($clearFacetParams ? '?' . http_build_query(
  * عنوان صفحه
  * ============================================================ */
 $pageTitle = ($activeCat ? $activeCat['name'] . ' — ' : '') . 'کاتالوگ محصولات | رابطی';
-$pageDescription = 'خرید عمده جوراب مردانه، زنانه، بچگانه و اسپرت رابطی با تضمین کیفیت و اصالت کالا.';
+$pageDescription = 'خرید عمده جوراب مردانه، زنانه، بچگانه و اسپرت رابطی؛ مشاهده مدل‌ها، مشخصات و شرایط سفارش عمده.';
+if ($activeCat) {
+    $categoryNameForSeo = trim((string)$activeCat['name']);
+    if ($categoryNameForSeo !== '' && !preg_match('/جوراب/u', $categoryNameForSeo)) {
+        $categoryNameForSeo = 'جوراب ' . $categoryNameForSeo;
+    }
+    $pageTitle = trim((string)($activeCat['meta_title'] ?? ''))
+        ?: ('خرید عمده ' . $categoryNameForSeo . ' از تولیدکننده | رابطی');
+    $pageDescription = trim((string)($activeCat['meta_description'] ?? ''))
+        ?: ('مشاهده مدل‌ها و مشخصات ' . $categoryNameForSeo . ' تولید رابطی؛ بررسی محصولات و شرایط خرید عمده مستقیم از تولیدکننده.');
+}
 $canonicalParams = [];
 if ($activeCat) {
     $canonicalParams['cat'] = $activeCat['slug'];
@@ -676,7 +687,14 @@ if ($pageNumber > 1) {
     $canonicalParams['page'] = $pageNumber;
 }
 $pageCanonical = 'https://joorabrabeti.ir' . $catalogBasePath . ($canonicalParams ? '?' . http_build_query($canonicalParams) : '');
-$pageRobots = ($searchQuery !== '' || $inStockOnly || $sort !== 'newest' || $selectedBrandTokens || $selectedColors)
+$pageRobots = (
+    $searchQuery !== ''
+    || $inStockOnly
+    || $sort !== 'newest'
+    || $selectedBrandTokens
+    || $selectedColors
+    || ($activeCat && (int)$totalResults === 0)
+)
     ? 'noindex,follow'
     : 'index,follow,max-image-preview:large';
 if ($brandProfile) {
@@ -695,7 +713,7 @@ if ($brandProfile) {
     $stmt->execute([(string)$brandProfile['root_category_name']]);
     $brandRootCategory = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     if ($brandRootCategory) {
-        $stmt = db()->prepare("SELECT id, name, slug, image_path, (SELECT COUNT(*) FROM products p WHERE p.category_id = categories.id AND p.is_active = 1) AS product_count FROM categories WHERE parent_id = ? AND is_active = 1 ORDER BY sort_order ASC, id ASC");
+        $stmt = db()->prepare("SELECT id, name, slug, image_path, (SELECT COUNT(*) FROM products p WHERE p.category_id = categories.id AND p.is_active = 1 AND p.status = 'active') AS product_count FROM categories WHERE parent_id = ? AND is_active = 1 ORDER BY sort_order ASC, id ASC");
         $stmt->execute([(int)$brandRootCategory['id']]);
         $brandSubcategories = $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -709,6 +727,14 @@ ob_start();
     <h1 class="section-title"><?= $brandProfile ? $h($brandProfile['intro_heading']) : ($activeCat ? $h($activeCat['name']) : 'همه محصولات') ?></h1>
     <p class="section-sub"><?= $brandProfile ? $h($brandProfile['tagline']) : ($numFa($totalResults) . ' محصول بدون واسطه - مستقیم از درب کارخانه') ?></p>
 </section>
+
+<?php if ($activeCat && !$brandProfile && trim((string)($activeCat['seo_intro'] ?? '')) !== ''): ?>
+    <section class="catalog-seo-intro" aria-label="راهنمای <?= $h($activeCat['name']) ?>">
+        <div class="catalog-seo-intro-content">
+            <?= nl2br($h(trim((string)$activeCat['seo_intro']))) ?>
+        </div>
+    </section>
+<?php endif; ?>
 
 <?php if ($brandProfile): ?>
     <section class="brand-landing" aria-labelledby="brand-intro-title">
@@ -769,12 +795,71 @@ ob_start();
     <?php endforeach; ?>
 </nav>
 
+<?php if ($activeCat && !$brandProfile): ?>
+    <?php
+    $categoryBreadcrumbs = [
+        ['خانه', site_url('/')],
+        ['محصولات', site_url('/products')],
+    ];
+    foreach ($activeCatPath as $pathItem) {
+        $pathItemUrl = (($pathItem['slug'] ?? '') === ($activeCat['slug'] ?? ''))
+            ? $pageCanonical
+            : site_url('/products?cat=' . rawurlencode((string)$pathItem['slug']));
+        $categoryBreadcrumbs[] = [(string)$pathItem['name'], $pathItemUrl];
+    }
+
+    $categoryItemList = [];
+    foreach ($products as $productIndex => $categoryProduct) {
+        $productPath = rabeti_product_path_from_name((string)($categoryProduct['generated_name'] ?? ''));
+        if ($productPath === '') {
+            continue;
+        }
+        $itemName = trim((string)($categoryProduct['generated_name'] ?? ''));
+        if ($itemName !== '' && !preg_match('/^جوراب(?:\\s|$)/u', $itemName)) {
+            $itemName = 'جوراب ' . $itemName;
+        }
+        $categoryItemList[] = [
+            '@type' => 'ListItem',
+            'position' => count($categoryItemList) + 1,
+            'name' => $itemName,
+            'url' => site_url($productPath),
+        ];
+    }
+
+    $categoryCollectionSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        'name' => $pageTitle,
+        'description' => $pageDescription,
+        'url' => $pageCanonical,
+        'inLanguage' => 'fa-IR',
+        'isPartOf' => ['@type' => 'WebSite', 'name' => 'رابطی', 'url' => site_url('/')],
+        'breadcrumb' => [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => array_map(static function ($crumb, $index) {
+                return [
+                    '@type' => 'ListItem',
+                    'position' => $index + 1,
+                    'name' => $crumb[0],
+                    'item' => $crumb[1],
+                ];
+            }, $categoryBreadcrumbs, array_keys($categoryBreadcrumbs)),
+        ],
+        'mainEntity' => [
+            '@type' => 'ItemList',
+            'itemListElement' => $categoryItemList,
+        ],
+    ];
+    ?>
+    <script type="application/ld+json"><?= json_encode($categoryCollectionSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+<?php endif; ?>
+
 <!-- ═══ زیرمجموعه‌ها ═══ -->
 <?php if ($isParent): ?>
     <?php
     $stmt = db()->prepare("
         SELECT c.id, c.name, c.slug, c.image_path,
-            (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1) AS product_count
+            (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1 AND p.status = 'active') AS product_count
         FROM categories c
         WHERE c.parent_id = ? AND c.is_active = 1
         ORDER BY c.sort_order ASC, c.id ASC
@@ -805,7 +890,7 @@ $chipCats = db()->query("
     SELECT c.id, c.name, c.slug,
         (SELECT COUNT(*) FROM products p
             INNER JOIN categories cc ON cc.id = p.category_id
-            WHERE p.is_active = 1 AND (cc.id = c.id OR cc.parent_id = c.id)
+            WHERE p.is_active = 1 AND p.status = 'active' AND (cc.id = c.id OR cc.parent_id = c.id)
         ) AS product_count
     FROM categories c
     WHERE c.is_active = 1 AND c.parent_id IS NULL
@@ -1171,27 +1256,13 @@ $chipCats = db()->query("
 
             <?php
             $cardProductRouteName = trim((string)($p['generated_name'] ?? ''));
-            $cardProductName = $cardProductRouteName;
-            if ($cardProductName === '') {
-                $cardProductName = trim((string)($p['name'] ?? ''));
-            }
-            if ($cardProductName !== '' && !preg_match('/^جوراب(?:\s|$)/u', $cardProductName)) {
+            $cardProductName = $cardProductRouteName !== ''
+                ? $cardProductRouteName
+                : trim((string)($p['name'] ?? ''));
+            if ($cardProductName !== '' && !preg_match('/^جوراب(?:\\s|$)/u', $cardProductName)) {
                 $cardProductName = 'جوراب ' . $cardProductName;
             }
-            // SEO route is built from generated_name: prefix "جوراب", replace spaces with hyphens,
-            // and lowercase Latin characters while preserving Persian text and model-code hyphens.
-            $cardProductSlug = '';
-            if ($cardProductRouteName !== '') {
-                $cardRouteLabel = $cardProductRouteName;
-                if (!preg_match('/^جوراب(?:\\s|$)/u', $cardRouteLabel)) {
-                    $cardRouteLabel = 'جوراب ' . $cardRouteLabel;
-                }
-                $cardProductSlug = preg_replace('/\\s+/u', '-', trim($cardRouteLabel)) ?? trim($cardRouteLabel);
-                $cardProductSlug = mb_strtolower(trim($cardProductSlug, '-'), 'UTF-8');
-            }
-            $cardProductHref = $cardProductSlug !== ''
-                ? '/product/' . rawurlencode($cardProductSlug) . '/'
-                : '/products';
+            $cardProductHref = rabeti_product_path_from_name($cardProductRouteName) ?: '/products';
             ?>
             <article class="prod-card card <?= $canOrder ? '' : 'is-out' ?>" data-product-id="<?= (int)$p['id'] ?>">
 

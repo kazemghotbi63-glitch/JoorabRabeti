@@ -74,7 +74,7 @@ if ($pageTitle === '') {
 
 $pageDescription = trim((string)($pageDescription ?? ''));
 if ($pageDescription === '') {
-    $pageDescription = 'جوراب رابطی، تولیدکننده و عرضه‌کننده انواع جوراب مردانه، زنانه و بچگانه. خرید عمده جوراب با قیمت تولیدی، تضمین کیفیت و سفارش مستقیم از کارخانه.';
+    $pageDescription = 'جوراب رابطی، تولیدکننده انواع جوراب مردانه، زنانه و بچگانه است. مشاهده محصولات تولیدی، خرید عمده مستقیم و ثبت درخواست تولید جوراب با برند اختصاصی.';
 }
 
 /*
@@ -225,6 +225,52 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     <meta name="twitter:description" content="<?= $escapeHtml($pageDescription) ?>">
     <meta name="twitter:image" content="<?= $escapeHtml($ogImageUrl) ?>">
     <meta name="twitter:image:alt" content="<?= $escapeHtml($pageTitle) ?>">
+
+    <?php
+    $rabetiStructuredData = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Organization',
+                '@id' => $siteUrl . '/#organization',
+                'name' => 'رابطی',
+                'alternateName' => 'جوراب رابطی',
+                'url' => $siteUrl . '/',
+                'logo' => [
+                    '@type' => 'ImageObject',
+                    'url' => $toAbsoluteUrl($siteLogo),
+                ],
+                'description' => 'رابطی تولیدکننده جوراب و عرضه‌کننده مستقیم محصولات خود به‌صورت عمده است.',
+                'knowsAbout' => [
+                    'تولید جوراب',
+                    'خرید عمده جوراب',
+                    'تولید جوراب با برند اختصاصی',
+                ],
+                'areaServed' => [
+                    '@type' => 'Country',
+                    'name' => 'ایران',
+                ],
+            ],
+            [
+                '@type' => 'WebSite',
+                '@id' => $siteUrl . '/#website',
+                'url' => $siteUrl . '/',
+                'name' => 'جوراب رابطی',
+                'inLanguage' => 'fa-IR',
+                'publisher' => ['@id' => $siteUrl . '/#organization'],
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => [
+                        '@type' => 'EntryPoint',
+                        'urlTemplate' => $siteUrl . '/products?q={search_term_string}',
+                    ],
+                    'query-input' => 'required name=search_term_string',
+                ],
+            ],
+        ],
+    ];
+    ?>
+    <script type="application/ld+json"><?= json_encode($rabetiStructuredData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 
     <!-- ═══ Favicon & Icons ═══ -->
     <link rel="icon" href="<?= htmlspecialchars($siteFavicon, ENT_QUOTES, 'UTF-8') ?>">

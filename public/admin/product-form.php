@@ -739,22 +739,12 @@ if (!empty($product['category_id']) && isset($catParentMap[(int)$product['catego
 }
 
 /* ─────────────────────────────────────────────────────────────────
-   لینک عمومی محصول (بر اساس generated_name، مطابق products.php)
+   لینک عمومی محصول (منبع واحد URL در کل فروشگاه)
    ───────────────────────────────────────────────────────────────── */
 
 $productPublicUrl = '';
 if ($action === 'edit') {
-    $gen = trim((string)($product['generated_name'] ?? ''));
-    if ($gen !== '') {
-        if (!preg_match('/^جوراب(?:\s|$)/u', $gen)) {
-            $gen = 'جوراب ' . $gen;
-        }
-        $publicSlug = preg_replace('/\s+/u', '-', trim($gen)) ?? trim($gen);
-        $publicSlug = mb_strtolower(trim($publicSlug, '-'), 'UTF-8');
-        if ($publicSlug !== '') {
-            $productPublicUrl = '/product/' . rawurlencode($publicSlug) . '/';
-        }
-    }
+    $productPublicUrl = rabeti_product_path_from_name((string)($product['generated_name'] ?? ''));
 }
 
 /* ─────────────────────────────────────────────────────────────────

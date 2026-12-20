@@ -38,13 +38,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($do === 'add') {
 
         $name      = trim($_POST['name'] ?? '');
+        $metaTitle = trim((string)($_POST['meta_title'] ?? ''));
+        $metaDescription = trim((string)($_POST['meta_description'] ?? ''));
+        $seoIntro = trim((string)($_POST['seo_intro'] ?? ''));
         $icon      = trim($_POST['icon'] ?? '');
         $sortOrder = max(0, (int)($_POST['sort_order'] ?? 99));
         $parentId  = (int)($_POST['parent_id'] ?? 0);
         $parentId  = $parentId > 0 ? $parentId : null;
 
-        if (mb_strlen($name) < 2) {
-            $error = 'نام دسته‌بندی باید حداقل ۲ حرف باشد.';
+        if (
+            mb_strlen($name) < 2
+            || mb_strlen($metaTitle) > 200
+            || mb_strlen($metaDescription) > 320
+            || mb_strlen($seoIntro) > 12000
+        ) {
+            $error = 'نام دسته‌بندی یا اطلاعات سئوی آن معتبر نیست.';
         } else {
 
             /* اگر والد ارسال شده، باید واقعاً یک دستهٔ ریشه باشد */
@@ -64,10 +72,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $db->prepare("
                 INSERT INTO categories
-                    (name, slug, icon, image_path, sort_order, parent_id, is_active)
+                    (name, slug, meta_title, meta_description, seo_intro, icon, image_path, sort_order, parent_id, is_active)
                 VALUES
-                    (?,?,?,?,?,?,1)
-            ")->execute([$name, $slug, $icon, $imagePath, $sortOrder, $parentId]);
+                    (?,?,?,?,?,?,?,?,?,1)
+            ")->execute([$name, $slug, $metaTitle ?: null, $metaDescription ?: null, $seoIntro ?: null, $icon, $imagePath, $sortOrder, $parentId]);
 
             header('Location: /admin/categories?success=added');
             exit;
@@ -84,8 +92,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $parentId  = (int)($_POST['parent_id'] ?? 0);
         $parentId  = $parentId > 0 ? $parentId : null;
 
-        if ($id <= 0 || mb_strlen($name) < 2) {
-            $error = 'اطلاعات ویرایش نامعتبر است.';
+        if (
+            $id <= 0
+            || mb_strlen($name) < 2
+            || mb_strlen($metaTitle) > 200
+            || mb_strlen($metaDescription) > 320
+            || mb_strlen($seoIntro) > 12000
+        ) {
+            $error = 'اطلاعات ویرایش یا فیلدهای سئو نامعتبر است.';
         } else {
 
             /* جلوگیری از حلقه: نه خودش، نه زیرمجموعه‌اش */
@@ -117,10 +131,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $db->prepare("
                         UPDATE categories
-                        SET name=?, icon=?, image_path=?, sort_order=?, parent_id=?
+                        SET name=?, meta_title=?, meta_description=?, seo_intro=?,
+                            icon=?, image_path=?, sort_order=?, parent_id=?
                         WHERE id=?
                     ")->execute([
                         $name,
+                        $metaTitle ?: null,
+                        $metaDescription ?: null,
+                        $seoIntro ?: null,
                         $icon,
                         $imagePath !== '' ? $imagePath : null,
                         $sortOrder,
@@ -407,6 +425,9 @@ ob_start();
                                     <button type="button"class="btn cat-edit-btn rbt-u-809ebd94"
                                         data-id="<?= $rootId ?>"
                                         data-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
+                                        data-meta-title="<?= htmlspecialchars($root['meta_title'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                        data-meta-description="<?= htmlspecialchars($root['meta_description'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                        data-seo-intro="<?= htmlspecialchars($root['seo_intro'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                                         data-icon="<?= htmlspecialchars($iconVal, ENT_QUOTES, 'UTF-8') ?>"
                                         data-sort="<?= $sortOrder ?>"
                                         data-parent="0"
@@ -470,6 +491,21 @@ ob_start();
                         <label class="pf-field-label">نام دستهٔ اصلی</label>
                         <input type="text" name="name" required placeholder="مثلاً: مردانه"
                             value="<?= htmlspecialchars($lastForm['name'], ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+
+                    <div>
+                        <label class="pf-field-label">عنوان سئو (اختیاری)</label>
+                        <input type="text" name="meta_title" maxlength="200" placeholder="عنوان اختصاصی صفحه دسته‌بندی">
+                    </div>
+
+                    <div>
+                        <label class="pf-field-label">توضیحات سئو (اختیاری)</label>
+                        <textarea name="meta_description" rows="2" maxlength="320" placeholder="خلاصه اختصاصی برای نتیجه گوگل"></textarea>
+                    </div>
+
+                    <div class="cat-field-full">
+                        <label class="pf-field-label">معرفی دسته‌بندی برای مشتری و گوگل</label>
+                        <textarea name="seo_intro" rows="4" maxlength="12000" placeholder="توضیح واقعی درباره محصولات، کاربردها، جنس‌ها و شرایط خرید عمده این دسته..."></textarea>
                     </div>
 
                     <div>
@@ -576,6 +612,9 @@ ob_start();
                                             <button type="button" class="btn cat-edit-btn"
                                                 data-id="<?= (int)$ch['id'] ?>"
                                                 data-name="<?= htmlspecialchars($ch['name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                data-meta-title="<?= htmlspecialchars($ch['meta_title'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                                data-meta-description="<?= htmlspecialchars($ch['meta_description'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                                data-seo-intro="<?= htmlspecialchars($ch['seo_intro'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                                                 data-icon="<?= htmlspecialchars($chIcon, ENT_QUOTES, 'UTF-8') ?>"
                                                 data-sort="<?= (int)$ch['sort_order'] ?>"
                                                 data-parent="<?= $rootId ?>"
@@ -654,6 +693,21 @@ ob_start();
                     <input type="text" name="name" required placeholder="مثلاً: جوراب ساق‌بلند">
                 </div>
 
+                <div class="cat-modal-field">
+                    <label>عنوان سئو (اختیاری)</label>
+                    <input type="text" name="meta_title" maxlength="200" placeholder="عنوان اختصاصی صفحه دسته‌بندی">
+                </div>
+
+                <div class="cat-modal-field">
+                    <label>توضیحات سئو (اختیاری)</label>
+                    <textarea name="meta_description" rows="2" maxlength="320" placeholder="خلاصه اختصاصی برای نتیجه گوگل"></textarea>
+                </div>
+
+                <div class="cat-modal-field">
+                    <label>معرفی دسته‌بندی برای مشتری و گوگل</label>
+                    <textarea name="seo_intro" rows="4" maxlength="12000" placeholder="توضیح واقعی درباره محصولات، کاربردها، جنس‌ها و شرایط خرید عمده این دسته..."></textarea>
+                </div>
+
                 <div class="cat-modal-row">
                     <div class="cat-modal-field">
                         <label>ایموجی</label>
@@ -714,6 +768,21 @@ ob_start();
                 <div class="cat-modal-field">
                     <label>نام دسته‌بندی <span class="cat-danger-text">*</span></label>
                     <input type="text" name="name" id="edit_category_name" required>
+                </div>
+
+                <div class="cat-modal-field">
+                    <label>عنوان سئو (Meta Title)</label>
+                    <input type="text" name="meta_title" id="edit_category_meta_title" maxlength="200">
+                </div>
+
+                <div class="cat-modal-field">
+                    <label>توضیحات سئو (Meta Description)</label>
+                    <textarea name="meta_description" id="edit_category_meta_description" rows="2" maxlength="320"></textarea>
+                </div>
+
+                <div class="cat-modal-field">
+                    <label>معرفی دسته‌بندی برای مشتری و گوگل</label>
+                    <textarea name="seo_intro" id="edit_category_seo_intro" rows="4" maxlength="12000"></textarea>
                 </div>
 
                 <div class="cat-modal-field" id="edit_parent_field">
@@ -868,6 +937,9 @@ ob_start();
 
                 document.getElementById('edit_category_id').value = id;
                 document.getElementById('edit_category_name').value = name;
+                document.getElementById('edit_category_meta_title').value = btn.dataset.metaTitle || '';
+                document.getElementById('edit_category_meta_description').value = btn.dataset.metaDescription || '';
+                document.getElementById('edit_category_seo_intro').value = btn.dataset.seoIntro || '';
                 document.getElementById('edit_category_icon').value = icon;
                 document.getElementById('edit_category_sort').value = sort;
                 document.getElementById('edit_category_parent').value = parent;

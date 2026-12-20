@@ -86,7 +86,7 @@ $allChildren = db()->query("
             SELECT COUNT(*)
             FROM products p
             WHERE p.category_id = c.id
-              AND p.is_active = 1
+              AND p.is_active = 1 AND p.status = 'active'
         ) AS product_count
     FROM categories c
     WHERE c.is_active = 1
@@ -187,6 +187,7 @@ $bestSellers = db()->query("
         ON sold.product_id = p.id
 
     WHERE p.is_active = 1
+      AND p.status = 'active'
 
     ORDER BY total_sold DESC, p.id DESC
 
@@ -226,13 +227,15 @@ $newArrivals = db()->query("
         ON inv.product_id = p.id
 
     WHERE p.is_active = 1
+      AND p.status = 'active'
 
     ORDER BY p.created_at DESC, p.id DESC
 
     LIMIT 4
 ")->fetchAll();
 
-$pageTitle = 'رابطی — خرید عمده جوراب مستقیم از تولیدکننده';
+$pageTitle = 'تولیدی جوراب رابطی | تولیدکننده و فروش عمده مستقیم';
+$pageDescription = 'رابطی تولیدکننده انواع جوراب مردانه، زنانه و بچگانه است. مشاهده محصولات تولیدی، خرید عمده مستقیم و ثبت درخواست تولید جوراب با برند اختصاصی.';
 
 
 if (!function_exists('rabeti_thumb_url')) {
@@ -470,12 +473,15 @@ $pageCss = [
                     <div class="r6-hero-content">
 
                         <div class="r6-hero-text">
-                            <h1>
-                                <?= $h(
-                                    $banner['title']
-                                        ?? 'تولید و تو  زیع عمده انواع جوراب'
-                                ) ?>
-                            </h1>
+                            <?php if ($index === 0): ?>
+                                <h1>
+                                    <?= $h($banner['title'] ?? 'تولیدکننده انواع جوراب | خرید عمده مستقیم از رابطی') ?>
+                                </h1>
+                            <?php else: ?>
+                                <h2>
+                                    <?= $h($banner['title'] ?? 'تولیدکننده انواع جوراب | خرید عمده مستقیم از رابطی') ?>
+                                </h2>
+                            <?php endif; ?>
                             <p>
                                 <?= $h(
                                     $banner['subtitle']
@@ -984,27 +990,13 @@ $renderHomeProducts = static function (array $homeProducts) use ($h, $numFa, $mo
 
             <?php
             $cardProductRouteName = trim((string)($p['generated_name'] ?? ''));
-            $cardProductName = $cardProductRouteName;
-            if ($cardProductName === '') {
-                $cardProductName = trim((string)($p['name'] ?? ''));
-            }
-            if ($cardProductName !== '' && !preg_match('/^جوراب(?:\s|$)/u', $cardProductName)) {
+            $cardProductName = $cardProductRouteName !== ''
+                ? $cardProductRouteName
+                : trim((string)($p['name'] ?? ''));
+            if ($cardProductName !== '' && !preg_match('/^جوراب(?:\\s|$)/u', $cardProductName)) {
                 $cardProductName = 'جوراب ' . $cardProductName;
             }
-            // SEO route is built from generated_name: prefix "جوراب", replace spaces with hyphens,
-            // and lowercase Latin characters while preserving Persian text and model-code hyphens.
-            $cardProductSlug = '';
-            if ($cardProductRouteName !== '') {
-                $cardRouteLabel = $cardProductRouteName;
-                if (!preg_match('/^جوراب(?:\\s|$)/u', $cardRouteLabel)) {
-                    $cardRouteLabel = 'جوراب ' . $cardRouteLabel;
-                }
-                $cardProductSlug = preg_replace('/\\s+/u', '-', trim($cardRouteLabel)) ?? trim($cardRouteLabel);
-                $cardProductSlug = mb_strtolower(trim($cardProductSlug, '-'), 'UTF-8');
-            }
-            $cardProductHref = $cardProductSlug !== ''
-                ? '/product/' . rawurlencode($cardProductSlug) . '/'
-                : '/products';
+            $cardProductHref = rabeti_product_path_from_name($cardProductRouteName) ?: '/products';
             ?>
             <article class="prod-card card <?= $canOrder ? '' : 'is-out' ?>" data-product-id="<?= (int)$p['id'] ?>">
 
