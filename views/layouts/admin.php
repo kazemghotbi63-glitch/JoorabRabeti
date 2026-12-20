@@ -359,6 +359,7 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
     </title>
 
     <link rel="stylesheet" href="/assets/css/typography.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/typography.css') ?>">
+    <link rel="stylesheet" href="/assets/css/design-tokens.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/design-tokens.css') ?>">
 
     <link rel="stylesheet" href="/assets/css/admin.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/admin.css') ?>">
 
