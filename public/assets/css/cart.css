@@ -215,8 +215,7 @@
 .link-change:hover {
   text-decoration: underline;
 }
-.addr-change-details summary,
-.addr-new-details summary {
+.addr-new-details summary{
   cursor: pointer;
   color: var(--rbt-cart-color-action-link);
   font-size: 13px;
@@ -224,16 +223,13 @@
   padding: 8px 0;
   list-style: none;
 }
-.addr-change-details summary::-webkit-details-marker,
-.addr-new-details summary::-webkit-details-marker {
+.addr-new-details summary::-webkit-details-marker{
   display: none;
 }
-.addr-change-details summary::before,
-.addr-new-details summary::before {
+.addr-new-details summary::before{
   content: "▸ ";
 }
-.addr-change-details[open] summary::before,
-.addr-new-details[open] summary::before {
+.addr-new-details[open] summary::before{
   content: "▾ ";
 }
 
@@ -358,11 +354,7 @@
   color: #ea580c;
   font-size: 18px;
 }
-.summary-note {
-  font-size: 11px;
-  color: var(--rbt-cart-color-muted-neutral);
-  margin-bottom: 8px;
-}
+
 .checkout-btn {
   width: 100%;
   background: #f97316;
@@ -379,13 +371,7 @@
 .checkout-btn:hover {
   background: #ea580c;
 }
-.checkout-disclaimer {
-  font-size: 11px;
-  color: #9ca3af;
-  text-align: center;
-  margin-top: 12px;
-  line-height: 1.7;
-}
+
 .days-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -496,40 +482,11 @@
   padding: 12px 16px;
   margin-bottom: 12px;
 }
-.addr-change-details > summary.link-change {
-  color: var(--rbt-cart-color-action-link);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  padding: 2px 6px;
-  border-radius: 6px;
-  transition: background 0.15s;
-}
-.addr-change-details > summary.link-change:hover {
-  background: #dbeafe;
-}
-.addr-change-details > summary::-webkit-details-marker {
-  display: none;
-}
-.addr-list-mini {
-  background: var(--rbt-color-surface);
-  border: 1px solid var(--rbt-cart-color-border-neutral);
-  border-radius: 10px;
-  padding: 8px;
-  margin-top: 8px;
-  position: absolute;
-  left: 16px;
-  top: 100%;
-  min-width: 280px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
-  z-index: 50;
-}
-.addr-list-mini .btn {
-  display: block;
-  width: 100%;
-  text-align: right;
-  margin-bottom: 4px;
-}
+
+
+
+
+
 .pay-on-delivery-badge {
   display: inline-block;
   background: #fef3c7;
@@ -602,10 +559,7 @@
 #summary {
   scroll-margin-top: 24px;
 }
-.checkout-disclaimer {
-  color: #75634c;
-  line-height: 1.9;
-}
+
 @media (max-width: 640px) {
   .checkout-progress-nav {
     justify-content: flex-start;
