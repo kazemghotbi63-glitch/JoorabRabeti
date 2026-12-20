@@ -31,13 +31,13 @@
   font-size: clamp(1.15rem, 2.4vw, 1.65rem);
   line-height: 1.7;
   margin: 0 0 9px;
-  color: #4a2c1a
+  color: var(--rbt-color-brand-strong)
 }
 
 .brand-landing p {
   font-size: .9rem;
   line-height: 2.1;
-  color: #7d6446;
+  color: var(--rbt-color-text-muted);
   margin: 0;
   white-space: pre-line
 }
@@ -63,7 +63,7 @@
 .brand-landing-story h3 {
   font-size: 1rem;
   margin: 0 0 8px;
-  color: #4a2c1a
+  color: var(--rbt-color-brand-strong)
 }
 
 .brand-landing-cats {
@@ -80,14 +80,14 @@
   border: 1px solid #e6e5df;
   border-radius: 999px;
   background: #fff;
-  color: #6b4a2f;
+  color: var(--rbt-color-brand);
   text-decoration: none;
   font-size: .78rem;
   white-space: nowrap
 }
 
 .brand-landing-cats a.is-active {
-  background: #f5ead1;
+  background: var(--rbt-color-gold-soft);
   border-color: #e4d4bd
 }
 
