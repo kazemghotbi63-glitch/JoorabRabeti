@@ -26,9 +26,11 @@ $rbtCount = static function (string $sql, int $fallback = 0): int {
 
 $rbtPageViews = $rbtCount("SELECT COALESCE(SUM(page_views), 0) FROM site_analytics_daily");
 $rbtProductCount = $rbtCount("SELECT COUNT(*) FROM products WHERE is_active = 1 AND status = 'active'");
-$rbtCustomerCount = 200 + $rbtCount("SELECT COUNT(*) FROM users WHERE role = 'customer' AND is_active = 1 AND is_guest = 0");
+$rbtCustomerCount = $rbtCount("SELECT COUNT(*) FROM users WHERE role = 'customer' AND is_active = 1 AND is_guest = 0");
 
-$pageTitle = 'درباره ما | جوراب رابطی';
+$pageTitle = 'تولیدی جوراب رابطی | معرفی تولیدکننده و فروش عمده';
+$pageDescription = 'با رابطی، تولیدکننده جوراب، آشنا شوید؛ معرفی فعالیت تولیدی، عرضه مستقیم محصولات و شرایط همکاری و خرید عمده برای فروشگاه‌ها و کسب‌وکارها.';
+$pageCanonical = site_url('/about');
 
 ob_start();
 ?>
