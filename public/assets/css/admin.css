@@ -3037,3 +3037,19 @@ body.admin-menu-fixed {
   text-decoration: none;
 }
 
+
+/* Shared admin feedback states. */
+.admin-body .admin-alert--success,
+.admin-body .admin-alert--error {
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+.admin-body .admin-alert--success {
+  background: #e8f5ee;
+  color: #1a7f4b;
+}
+.admin-body .admin-alert--error {
+  background: #fff0f0;
+  color: #c62828;
+}

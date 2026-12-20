@@ -74,12 +74,12 @@ ob_start();
 </div>
 
 <?php if ($flash): ?>
-    <divclass="alert alert-success rbt-u-9def31d">
+    <div class="alert alert-success admin-alert--success">
         ✓ <?= htmlspecialchars($flash) ?>
     </div>
 <?php endif; ?>
 <?php if ($flashErr): ?>
-    <divclass="alert alert-error rbt-u-cf63362f">
+    <div class="alert alert-error admin-alert--error">
         ✗ <?= htmlspecialchars($flashErr) ?>
     </div>
 <?php endif; ?>
