@@ -145,13 +145,13 @@ ob_start();
 
 <?php fin_rangeForm('/admin/report-discounts'); ?>
 
-<div class="rbt-u-85b5cc00">
+<div class="admin-report__period-caption">
     <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>" class="btn btn-orange" class="admin-report-submit">
         ⬇ خروجی CSV
     </a>
 </div>
 
-<divclass="stat-cards rbt-u-80d5a1c0">
+<div class="stat-cards admin-report__stat-grid--three">
     <div class="stat-card stat-card-accent">
         <div class="stat-card-top"><span class="stat-card-label">تخفیف سطح مشتری</span><span class="stat-card-icon">🏷</span></div>
         <div class="num"><?= $money($totalGroupDisc) ?></div>
@@ -224,11 +224,11 @@ ob_start();
                     <td><?= $groupDisc > 0 ? $money($groupDisc) : '—' ?></td>
                     <td><?= $tierDisc > 0 ? $money($tierDisc) : '—' ?></td>
                     <td><?= $orderDisc > 0 ? $money($orderDisc) : '—' ?></td>
-                    <td class="rbt-u-30dc9bce"><?= $total > 0 ? $money($total) : '—' ?></td>
+                    <td class="admin-report__value--emphasis"><?= $total > 0 ? $money($total) : '—' ?></td>
                 </tr>
             <?php endforeach; ?>
-            <tr class="rbt-u-2499ef8c">
-                <td class="rbt-u-a1cc6d86" colspan="6">جمع کل تخفیف‌ها</td>
+            <tr class="admin-report__total-row">
+                <td class="admin-report__total-label" colspan="6">جمع کل تخفیف‌ها</td>
                 <td><?= $money($totalGroupDisc) ?></td>
                 <td><?= $money($totalTierDisc) ?></td>
                 <td><?= $money($totalOrderDisc) ?></td>
@@ -240,4 +240,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-reports.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-reports.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
