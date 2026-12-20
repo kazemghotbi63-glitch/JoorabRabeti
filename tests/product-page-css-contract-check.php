@@ -20,6 +20,7 @@ $layout = $read('views/layouts/main.php');
 $productCss = $read('public/assets/css/product-page.css');
 $componentCss = $read('public/assets/css/product-detail-components.css');
 $productJs = $read('public/assets/js/product-page.js');
+$productCartCss = $read('public/assets/css/product-cart.css');
 
 $checks = [
     'product route renders the current gallery markup' =>
@@ -42,6 +43,12 @@ $checks = [
     'product page stylesheet includes responsive and reduced-motion rules' =>
         str_contains($productCss, '@media (max-width: 760px)') &&
         str_contains($productCss, '@media (prefers-reduced-motion: reduce)'),
+    'product cart stylesheet consolidates repeated cart and price-badge rules' =>
+        preg_match_all('/^\.rabeti-cart\s*\{/m', $productCartCss) === 1 &&
+        preg_match_all('/^\.prod-card \[data-price-box\] \.prod-price-badge\s*\{/m', $productCartCss) === 1 &&
+        str_contains($productCartCss, 'min-height: 40px;') &&
+        str_contains($productCartCss, 'white-space: nowrap;') &&
+        str_contains($productCartCss, 'text-overflow: ellipsis;'),
     'product route separates page layout from recommendation component styles' =>
         str_contains($product, 'product-detail-components.css') &&
         str_contains($productCss, '.pd-smart-cart-return') &&
