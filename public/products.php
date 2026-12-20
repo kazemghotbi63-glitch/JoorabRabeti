@@ -845,7 +845,7 @@ ob_start();
     <?php if ($subCats): ?>
         <div class="prod-subcats-row">
             <?php foreach ($subCats as $sub): ?>
-                <a href="/products?cat=<?= $h($sub['slug']) ?>" data-scroll-preserve class="prod-subcat-chip" class="rbt-category-chip-link">
+                <a href="/products?cat=<?= $h($sub['slug']) ?>" data-scroll-preserve class="prod-subcat-chip rbt-category-chip-link">
                     <?php if (!empty($sub['image_path'])): ?>
                         <img src="<?= $h($sub['image_path']) ?>" alt="" class="rbt-category-chip-image">
                     <?php endif; ?>
