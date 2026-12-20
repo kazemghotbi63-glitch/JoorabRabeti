@@ -186,3 +186,8 @@ JavaScript نباید رنگ، فونت، حاشیه، فاصله یا طراح�
 - textarea داستان برند و نمایش URL عمومی به `bp-story-textarea` و `bp-public-url` منتقل شدند.
 - ورودی‌های تاریخ و دو نوع لینک صفحه سفارش به `orders-date-input`، `order-number-link` و `order-detail-link` منتقل شدند.
 - شش قاعده هش‌دار از `admin-utilities.css` حذف و تست قرارداد برای سه صفحه اضافه شد.
+
+
+#### تکمیل کلاس‌های مشترک سفارش در حمل‌ونقل
+
+در بازبینی CI مشخص شد دو hash مربوط به فیلتر تاریخ و شماره سفارش علاوه بر `orders.php` در `shipping.php` نیز استفاده می‌شدند. به‌جای نگه‌داشتن alias هش، هر دو صفحه اکنون از `admin-date-filter-input` و `admin-order-number-link` مشترک در `admin.css` استفاده می‌کنند. قواعد صفحه‌ای تکراری از `admin-orders.css` حذف و تست قرارداد هر دو صفحه را بررسی می‌کند.
