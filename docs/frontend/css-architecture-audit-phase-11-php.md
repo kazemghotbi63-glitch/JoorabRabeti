@@ -9,12 +9,15 @@ revision مبنا: `9a2925666613ca75a93b7c3e66dbed38c202543f`
 
 تمام ۱۸۴ فایل PHP در شاخه مبنا از طریق blobهای GitHub بررسی شدند. تمرکز بررسی بر تگ‌های `<style>`، ویژگی‌های `style=` و الگوهای دست‌کاری مستقیم style بود. موارد پیدا شده بر اساس نقش‌شان دسته‌بندی شدند؛ صرف وجود کلمه `style` به‌معنای CSS نمایشی تلقی نشد.
 
-## ۱. استایل‌های ایمیل — استثنای سازگاری
+## ۱. استایل‌های ایمیل — تغییر پس از revision ممیزی
 
-- `app/services/MailService.php`: هفت ویژگی inline در HTML ایمیل بازیابی رمز.
-- `app/services/NotifyService.php`: شش ویژگی inline در HTML اعلان ایمیل.
+در revision اولیه ممیزی (`9a2925666613ca75a93b7c3e66dbed38c202543f`)، هفت style attribute در `MailService.php` و شش مورد در `NotifyService.php` وجود داشت. در تغییرات بعدی ثبت‌شده روی `main`، این مقادیر از PHP خارج شدند:
 
-این موارد عمداً باقی می‌مانند. کلاینت‌های ایمیل ممکن است stylesheet خارجی یا بلوک style را حذف کنند و inline CSS سازگاری بیشتری دارد. این استثنا مربوط به ایمیل است، نه صفحات وب فروشگاه.
+- `public/assets/css/email-templates.css` منبع واحد CSS ایمیل است.
+- `app/services/EmailTemplateStyle.php` فایل CSS محلی را با کنترل وجود و قابلیت خواندن بارگذاری می‌کند.
+- `MailService.php` و `NotifyService.php` CSS را در تگ `<style>` سند ایمیل قرار می‌دهند؛ در نسخه فعلی هیچ style attribute در این دو فایل باقی نمانده است.
+
+این روش از لینک خارجی و وابستگی شبکه در زمان ارسال جلوگیری می‌کند و CSS را در یک فایل نگه می‌دارد. بااین‌حال پشتیبانی style block بین کلاینت‌های ایمیل متفاوت است؛ آزمون Gmail، Outlook و کلاینت موبایل هنوز باید اجرا شود.
 
 ## ۲. مقادیر پویا در HTML — حفظ‌شده
 
@@ -58,6 +61,7 @@ revision مبنا: `9a2925666613ca75a93b7c3e66dbed38c202543f`
 ## ۵. نتیجه صفحات وب
 
 - در `views/layouts/main.php` و `views/layouts/admin.php` تگ داخلی style یا style attribute مشاهده نشد.
+- پس از تغییرات بعدی main، `MailService.php` و `NotifyService.php` دیگر style attribute ندارند؛ هرکدام CSS را از `email-templates.css` در یک style block تعبیه می‌کنند.
 - ویژگی‌های inline باقی‌مانده در صفحات وب عادی، مقادیر custom property داده‌محور جدول بالا هستند.
 - استایل ثابت PDF از PHP خارج شد.
 - inline CSS ایمیل‌ها به‌عنوان استثنای سازگاری مستند شد.

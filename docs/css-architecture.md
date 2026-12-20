@@ -16,7 +16,7 @@
 
 در `views/layouts/main.php` ابتدا تایپوگرافی، توکن‌ها و وضعیت‌های مشترک بارگذاری می‌شوند. سپس فایل پایه و ماژول‌های مشترک فروشگاه و در پایان فایل‌های اختصاصی صفحه بارگذاری می‌شوند.
 
-فایل‌های پایه موجود مانند `core.css` و `core.min.css` فعلاً به‌عنوان لایه سازگاری حفظ شده‌اند. متغیرهای قدیمی آن‌ها به توکن‌های مرکزی ارجاع می‌دهند تا حذف یا ادغام نهایی بدون بررسی وابستگی‌ها انجام نشود.
+`design-tokens.css` تنها مالک توکن‌های سراسری و aliasهای legacy است و تمام متغیرهای root قدیمی که قبلاً در `core.css` و `core.min.css` تکرار شده بودند به آن منتقل شده‌اند. این دو فایل اکنون فقط قواعد ظاهری را مصرف می‌کنند و root token block ندارند. `core.css` برای مسیر ثبت‌نام و `core.min.css` برای layout اصلی فروشگاه و ورود مدیریت باقی می‌مانند؛ اختلاف declarationهای آن‌ها هنوز نیازمند همسان‌سازی جداگانه است.
 
 ### ۳. پوسته مدیریت
 
@@ -41,6 +41,7 @@
 - گالری محصول فعلی: `product-page.css` با قرارداد markup برابر `.pd-gallery` و رفتار تعاملی در `product-page.js`
 - سبد هوشمند: `smart-cart.css`
 - فاکتور چاپی و پیش‌نمایش: `invoice-print.css`، `preview-invoice.css` و `custom-invoice-print.css`
+- ایمیل‌ها: `email-templates.css` (بارگذاری از `EmailTemplateStyle` و تعبیه در سند ایمیل)
 - فاکتور PDF از مسیر عمومی: `invoice-pdf.css`
 - فاکتور PDF تولیدشده توسط `PdfService`: `pdf-service-invoice.css`
 - کنترل‌های سبد محصول: `product-cart-controls.css`
@@ -72,9 +73,10 @@ JavaScript نباید رنگ، فونت، حاشیه، فاصله یا طراح�
 
 فاکتورهای PDF با TCPDF تولید می‌شوند. در مسیر `PdfService`، `PdfStyle::get()` فایل `public/assets/css/pdf-service-invoice.css` را از دیسک می‌خواند و CSS را در تگ `<style>` سند HTML ساخته‌شده تزریق می‌کند؛ این تگ برای رندر TCPDF لازم است، اما منبع استایل دیگر PHP نیست. مسیر PDF مستقل در `public/invoice-pdf.php` نیز CSS را از فایل `invoice-pdf.css` می‌خواند و برای رندر تزریق می‌کند.
 
-## استثناهای مجاز inline
+## استثناهای مجاز و CSS تعبیه‌شده
 
-- قالب‌های ایمیل در `MailService` و `NotifyService` از style attribute استفاده می‌کنند؛ بسیاری از سرویس‌ها و کلاینت‌های ایمیل CSS خارجی یا بلوک style را حذف می‌کنند، بنابراین inline بودن استایل ایمیل یک الزام سازگاری است و جزو UI وب محسوب نمی‌شود.
+- قالب ایمیل از `public/assets/css/email-templates.css` تغذیه می‌شود. `EmailTemplateStyle::get()` فایل محلی را می‌خواند و `MailService` و `NotifyService` آن را در تگ `<style>` سند ایمیل قرار می‌دهند؛ از لینک CSS خارجی یا style attribute پراکنده در PHP استفاده نمی‌شود. به‌دلیل تفاوت پشتیبانی CSS در Gmail، Outlook و کلاینت‌های دیگر، سازگاری ایمیل باید جداگانه تست شود.
+- PDFهای TCPDF نیز CSS فایل محلی را هنگام ساخت HTML در تگ `<style>` سند قرار می‌دهند؛ این تگ منبع CSS نیست، فقط مسیر انتقال stylesheet به renderer است.
 - مقدارهای custom property که مستقیماً از داده محاسبه می‌شوند (مانند درصد پیشرفت، رنگ وضعیت، رنگ swatch و ترتیب انیمیشن) می‌توانند از PHP به HTML منتقل شوند. خود ظاهر و ساختار این متغیرها باید در فایل CSS تعریف شود.
 - JavaScript فقط مجاز است متغیرهای runtime مانند مختصات pointer، عرض محاسبه‌شده track یا درصد progress را تنظیم کند؛ تعریف ظاهر ثابت در JavaScript مجاز نیست.
 
