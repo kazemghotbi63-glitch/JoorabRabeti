@@ -47,7 +47,7 @@ if (
 }
 
 $productPage = file_get_contents(__DIR__ . '/../public/product.php');
-if (!is_string($productPage) || str_contains($productPage, "'@type' => count(")) {
+if (!is_string($productPage) || str_contains($productPage, "'AggregateOffer'")) {
     fwrite(STDERR, "Product structured data should not construct AggregateOffer from quantity tiers.\n");
     exit(1);
 }
