@@ -90,7 +90,7 @@ ob_start();
 <?php fin_rangeForm('/admin/report-shipping'); ?>
 
 <div class="admin-report__period-caption">
-    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>"class="btn btn-orange admin-report__export-action">⬇ خروجی CSV</a>
+    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>" class="btn btn-orange admin-report__export-action">⬇ خروجی CSV</a>
 </div>
 
 <!-- ═══ خلاصه به تفکیک روش ═══ -->
