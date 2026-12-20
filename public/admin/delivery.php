@@ -359,24 +359,24 @@ ob_start();
     </div>
     <div>
         <label class="rbt-u-4af42116">جستجو:</label>
-        <input type="text" name="q" value="<?= $h($filterQ) ?>" placeholder="شماره سفارش / نام / موبایل"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:220px;">
+        <input class="rbt-u-4841dfe0" type="text" name="q" value="<?= $h($filterQ) ?>" placeholder="شماره سفارش / نام / موبایل"
+           >
     </div>
     <div>
         <label class="rbt-u-4af42116">از تاریخ (شمسی):</label>
-        <input type="text" name="from" value="<?= $h($filterFrom) ?>" placeholder="<?= jalali_today() ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:130px;">
+        <input class="rbt-u-6ecec798" type="text" name="from" value="<?= $h($filterFrom) ?>" placeholder="<?= jalali_today() ?>"
+           >
     </div>
     <div>
         <label class="rbt-u-4af42116">تا تاریخ (شمسی):</label>
-        <input type="text" name="to" value="<?= $h($filterTo) ?>" placeholder="<?= jalali_today() ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:130px;">
+        <input class="rbt-u-6ecec798" type="text" name="to" value="<?= $h($filterTo) ?>" placeholder="<?= jalali_today() ?>"
+           >
     </div>
     <button class="rbt-u-f4c84e37" type="submit">
         فیلتر
     </button>
-    <a href="/admin/delivery?tab=<?= $h($filterTab) ?>"
-        style="padding:6px 14px;background:#f0f0f0;border-radius:6px;font-size:.78rem;text-decoration:none;color:#333;">
+    <a class="rbt-u-c354ef0a" href="/admin/delivery?tab=<?= $h($filterTab) ?>"
+       >
         پاک کردن
     </a>
 </form>
@@ -421,7 +421,7 @@ ob_start();
                     ?>
                     <tr>
                         <td>
-                            <a dir="ltr" href="/admin/order-detail?id=<?= (int)$s['id'] ?>" style="color:var(--teal-700);font-weight:700;">
+                            <a class="rbt-u-575d1da5" dir="ltr" href="/admin/order-detail?id=<?= (int)$s['id'] ?>">
                                 <?= $h($s['order_number']) ?>
                             </a>
                         </td>
@@ -474,12 +474,12 @@ ob_start();
 
                             <?php if ($isReady && $method === 'peyk'): ?>
                                 <!-- تحویل به پیک -->
-                                <button type="button"
+                                <button class="rbt-u-743433e3" type="button"
                                     onclick="document.getElementById('peyk-modal-<?= (int)$s['id'] ?>').showModal()"
-                                    style="padding:5px 10px;font-size:.72rem;background:#e8f5ee;color:#1a7f4b;border:none;border-radius:4px;cursor:pointer;">
+                                   >
                                     🛵 تحویل به پیک
                                 </button>
-                                <dialog id="peyk-modal-<?= (int)$s['id'] ?>" style="max-width:480px;border-radius:10px;border:1px solid #ccc;padding:20px;">
+                                <dialog class="rbt-u-e4bc4101" id="peyk-modal-<?= (int)$s['id'] ?>">
                                     <form method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="ship_to_peyk">
@@ -502,8 +502,8 @@ ob_start();
                                            >
 
                                         <div class="rbt-u-a1cc6d86">
-                                            <button type="button" onclick="document.getElementById('peyk-modal-<?= (int)$s['id'] ?>').close()"
-                                                style="padding:6px 12px;background:#f0f0f0;border:none;border-radius:4px;cursor:pointer;">انصراف</button>
+                                            <button class="rbt-u-354c64ad" type="button" onclick="document.getElementById('peyk-modal-<?= (int)$s['id'] ?>').close()"
+                                               >انصراف</button>
                                             <button class="rbt-u-beff0a15" type="submit"
                                                >
                                                 ثبت تحویل
@@ -514,12 +514,12 @@ ob_start();
 
                             <?php elseif ($isReady && $method === 'post'): ?>
                                 <!-- تحویل به پست -->
-                                <button type="button"
+                                <button class="rbt-u-e09a7546" type="button"
                                     onclick="document.getElementById('post-modal-<?= (int)$s['id'] ?>').showModal()"
-                                    style="padding:5px 10px;font-size:.72rem;background:#e8f0ff;color:#1a4fa0;border:none;border-radius:4px;cursor:pointer;">
+                                   >
                                     📦 تحویل به پست
                                 </button>
-                                <dialog id="post-modal-<?= (int)$s['id'] ?>" style="max-width:480px;border-radius:10px;border:1px solid #ccc;padding:20px;">
+                                <dialog class="rbt-u-e4bc4101" id="post-modal-<?= (int)$s['id'] ?>">
                                     <form method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="ship_to_post">
@@ -542,8 +542,8 @@ ob_start();
                                            >
 
                                         <div class="rbt-u-a1cc6d86">
-                                            <button type="button" onclick="document.getElementById('post-modal-<?= (int)$s['id'] ?>').close()"
-                                                style="padding:6px 12px;background:#f0f0f0;border:none;border-radius:4px;cursor:pointer;">انصراف</button>
+                                            <button class="rbt-u-354c64ad" type="button" onclick="document.getElementById('post-modal-<?= (int)$s['id'] ?>').close()"
+                                               >انصراف</button>
                                             <button class="rbt-u-cc3b842f" type="submit"
                                                >
                                                 ثبت تحویل
@@ -554,12 +554,12 @@ ob_start();
 
                             <?php elseif ($isInPersonReady): ?>
                                 <!-- آماده تحویل حضوری -->
-                                <button type="button"
+                                <button class="rbt-u-24584419" type="button"
                                     onclick="document.getElementById('pickup-modal-<?= (int)$s['id'] ?>').showModal()"
-                                    style="padding:5px 10px;font-size:.72rem;background:#fff0f0;color:#c62828;border:none;border-radius:4px;cursor:pointer;">
+                                   >
                                     🏪 آماده تحویل حضوری
                                 </button>
-                                <dialog id="pickup-modal-<?= (int)$s['id'] ?>" style="max-width:480px;border-radius:10px;border:1px solid #ccc;padding:20px;">
+                                <dialog class="rbt-u-e4bc4101" id="pickup-modal-<?= (int)$s['id'] ?>">
                                     <form method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="ready_for_pickup">
@@ -577,8 +577,8 @@ ob_start();
                                            >
 
                                         <div class="rbt-u-a1cc6d86">
-                                            <button type="button" onclick="document.getElementById('pickup-modal-<?= (int)$s['id'] ?>').close()"
-                                                style="padding:6px 12px;background:#f0f0f0;border:none;border-radius:4px;cursor:pointer;">انصراف</button>
+                                            <button class="rbt-u-354c64ad" type="button" onclick="document.getElementById('pickup-modal-<?= (int)$s['id'] ?>').close()"
+                                               >انصراف</button>
                                             <button class="rbt-u-8a6544e3" type="submit"
                                                >
                                                 ثبت آمادگی
@@ -600,12 +600,12 @@ ob_start();
                                     </button>
                                 </form>
 
-                                <button type="button"
+                                <button class="rbt-u-24584419" type="button"
                                     onclick="document.getElementById('fail-modal-<?= (int)$s['id'] ?>').showModal()"
-                                    style="padding:5px 10px;font-size:.72rem;background:#fff0f0;color:#c62828;border:none;border-radius:4px;cursor:pointer;">
+                                   >
                                     ✗ شکست
                                 </button>
-                                <dialog id="fail-modal-<?= (int)$s['id'] ?>" style="max-width:480px;border-radius:10px;border:1px solid #ccc;padding:20px;">
+                                <dialog class="rbt-u-e4bc4101" id="fail-modal-<?= (int)$s['id'] ?>">
                                     <form method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="fail_shipment">
@@ -616,15 +616,15 @@ ob_start();
                                             placeholder="مثلاً: گم‌شدگی محموله، رد توسط مشتری، ..."
                                            ></textarea>
                                         <div class="rbt-u-a1cc6d86">
-                                            <button type="button" onclick="document.getElementById('fail-modal-<?= (int)$s['id'] ?>').close()"
-                                                style="padding:6px 12px;background:#f0f0f0;border:none;border-radius:4px;cursor:pointer;">انصراف</button>
+                                            <button class="rbt-u-354c64ad" type="button" onclick="document.getElementById('fail-modal-<?= (int)$s['id'] ?>').close()"
+                                               >انصراف</button>
                                             <button class="rbt-u-8a6544e3" type="submit">ثبت</button>
                                         </div>
                                     </form>
                                 </dialog>
 
                             <?php else: ?>
-                                <a href="/admin/order-detail?id=<?= (int)$s['id'] ?>" style="color:var(--teal-700);font-size:.72rem;">
+                                <a class="rbt-u-d236d40a" href="/admin/order-detail?id=<?= (int)$s['id'] ?>">
                                     جزئیات ←
                                 </a>
                             <?php endif; ?>
