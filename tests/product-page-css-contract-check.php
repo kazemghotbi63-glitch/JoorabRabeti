@@ -42,10 +42,12 @@ $checks = [
     'product page stylesheet includes responsive and reduced-motion rules' =>
         str_contains($productCss, '@media (max-width: 760px)') &&
         str_contains($productCss, '@media (prefers-reduced-motion: reduce)'),
-    'product route loads recommendation component styles' =>
+    'product route separates page layout from recommendation component styles' =>
         str_contains($product, 'product-detail-components.css') &&
+        str_contains($productCss, '.pd-smart-cart-return') &&
+        !str_contains($componentCss, '.pd-smart-cart-return') &&
         str_contains($componentCss, '.rabeti-rec-section') &&
-        str_contains($componentCss, '.pd-smart-cart-return'),
+        str_contains($componentCss, '.rabeti-rec-card'),
 ];
 
 $failed = [];

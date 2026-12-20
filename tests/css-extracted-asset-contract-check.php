@@ -45,6 +45,10 @@ $shippingPage = $read('public/admin/shipping.php');
 $shipmentsPage = $read('public/admin/shipments.php');
 $shippingSettingsPage = $read('public/admin/shipping-settings.php');
 $shippingComponentsCss = $read('public/assets/css/admin-shipping-components.css');
+$productDetailPage = $read('public/product.php');
+$productPageCss = $read('public/assets/css/product-page.css');
+$productDetailComponentsCss = $read('public/assets/css/product-detail-components.css');
+$productPageJs = $read('public/assets/js/product-page.js');
 $categoriesPage = $read('public/admin/categories.php');
 $categoriesCss = $read('public/assets/css/admin-categories.css');
 $usersPage = $read('public/admin/users.php');
@@ -154,6 +158,19 @@ $checks = [
         str_contains($adminCss, '.admin-alert--error') &&
         !str_contains($backupPage, 'rbt-u-9def31d') &&
         !str_contains($backupPage, 'rbt-u-cf63362f'),
+    'product detail has one smart-cart style owner and no unused recommendation selectors' =>
+        str_contains($productDetailPage, 'class="pd-smart-cart-return"') &&
+        substr_count($productPageCss, '.pd-smart-cart-return-wrap {') === 1 &&
+        substr_count($productPageCss, '.pd-smart-cart-return {') === 1 &&
+        substr_count($productPageCss, '.pd-smart-cart-return:hover {') === 1 &&
+        substr_count($productPageCss, '.pd-smart-cart-return span {') === 1 &&
+        str_contains($productPageCss, 'text-decoration: none;') &&
+        str_contains($productPageCss, 'transform: translateY(-1px);') &&
+        !str_contains($productDetailComponentsCss, '.pd-smart-cart-return') &&
+        !str_contains($productPageCss, '.pd-recommend') &&
+        !str_contains($productDetailPage . $productPageJs, 'pd-recommend') &&
+        str_contains($productDetailComponentsCss, '.rabeti-rec-section') &&
+        str_contains($productDetailComponentsCss, '.rabeti-rec-card'),
     'shipping administration pages load semantic shared CSS without hash utilities' =>
         str_contains($shippingPage, '/assets/css/admin-shipping-components.css') &&
         str_contains($shipmentsPage, '/assets/css/admin-shipping-components.css') &&
