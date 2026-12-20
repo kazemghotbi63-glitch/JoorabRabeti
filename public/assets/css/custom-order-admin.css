@@ -639,3 +639,9 @@
         text-align: center;
     }
 }
+
+/* Database fallback error state. */
+.coa-msg--error {
+  background: #fee2e2;
+  color: #b91c1c;
+}
