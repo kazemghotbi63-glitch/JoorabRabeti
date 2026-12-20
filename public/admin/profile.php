@@ -252,105 +252,105 @@ ob_start();
 </div>
 
 <?php if ($flash): ?>
-    <div class="alert alert-success" style="background:#e8f5ee;color:#1a7f4b;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <divclass="alert alert-success rbt-u-9def31d">
         ✓ <?= htmlspecialchars($flash) ?>
     </div>
 <?php endif; ?>
 <?php if ($flashErr): ?>
-    <div class="alert alert-error" style="background:#fff0f0;color:#c62828;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <divclass="alert alert-error rbt-u-cf63362f">
         ✗ <?= htmlspecialchars($flashErr) ?>
     </div>
 <?php endif; ?>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+<div class="rbt-u-6bb03402">
 
     <!-- فرم ویرایش اطلاعات -->
-    <div class="admin-card" style="background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px;">
-        <h3 style="font-size:.95rem;margin:0 0 12px;">اطلاعات حساب</h3>
+    <divclass="admin-card rbt-u-e8333565">
+        <h3 class="rbt-u-987b20e5">اطلاعات حساب</h3>
         <form method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="do" value="update_info">
 
-            <div style="margin-bottom:14px;">
-                <label style="font-size:.82rem;font-weight:700;display:block;margin-bottom:6px;">نام و نام خانوادگی:</label>
+            <div class="rbt-u-a42dc5bd">
+                <label class="rbt-u-1ac218c">نام و نام خانوادگی:</label>
                 <input type="text" name="full_name" required
                     value="<?= htmlspecialchars($admin['full_name']) ?>"
                     style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;">
             </div>
 
-            <div style="margin-bottom:14px;">
-                <label style="font-size:.82rem;font-weight:700;display:block;margin-bottom:6px;">شماره موبایل تأییدشده:</label>
+            <div class="rbt-u-a42dc5bd">
+                <label class="rbt-u-1ac218c">شماره موبایل تأییدشده:</label>
                 <input type="text" readonly dir="ltr"
                     value="<?= htmlspecialchars($admin['mobile']) ?>"
                     style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;background:#f8fafc;">
-                <small style="color:#667085;">برای تغییر شماره، از بخش «تغییر شماره موبایل» و تأیید پیامکی استفاده کنید.</small>
+                <small class="rbt-u-a26eda54">برای تغییر شماره، از بخش «تغییر شماره موبایل» و تأیید پیامکی استفاده کنید.</small>
             </div>
 
-            <div style="margin-bottom:14px;font-size:.72rem;color:#999;">
+            <div class="rbt-u-89581fa8">
                 آخرین ورود: <?= jdate_fa($admin['last_login_at'] ?? null, true) ?>
                 <br>تاریخ ثبت: <?= jdate_fa($admin['created_at']) ?>
             </div>
 
-            <button type="submit" style="padding:8px 18px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer;">
+            <button class="rbt-u-22280f99" type="submit">
                 ذخیره
             </button>
         </form>
     </div>
 
     <!-- فرم تغییر رمز -->
-    <div class="admin-card" style="background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px;">
-        <h3 style="font-size:.95rem;margin:0 0 12px;">تغییر رمز عبور</h3>
+    <divclass="admin-card rbt-u-e8333565">
+        <h3 class="rbt-u-987b20e5">تغییر رمز عبور</h3>
         <form method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="do" value="change_password">
 
-            <div style="margin-bottom:14px;">
-                <label style="font-size:.82rem;font-weight:700;display:block;margin-bottom:6px;">رمز جدید مدیر (حداقل ۱۲ کاراکتر):</label>
-                <input type="password" name="new_password" required minlength="12"
-                    style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;">
+            <div class="rbt-u-a42dc5bd">
+                <label class="rbt-u-1ac218c">رمز جدید مدیر (حداقل ۱۲ کاراکتر):</label>
+                <input class="rbt-u-ea555823" type="password" name="new_password" required minlength="12"
+                   >
             </div>
 
-            <div style="margin-bottom:14px;">
-                <label style="font-size:.82rem;font-weight:700;display:block;margin-bottom:6px;">تکرار رمز جدید:</label>
-                <input type="password" name="confirm_password" required minlength="12"
-                    style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;">
+            <div class="rbt-u-a42dc5bd">
+                <label class="rbt-u-1ac218c">تکرار رمز جدید:</label>
+                <input class="rbt-u-ea555823" type="password" name="confirm_password" required minlength="12"
+                   >
             </div>
 
-            <button type="submit" style="padding:8px 18px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer;">
+            <button class="rbt-u-22280f99" type="submit">
                 تغییر رمز
             </button>
         </form>
     </div>
 
-<div class="admin-card" style="background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px;margin-top:16px;">
-    <h3 style="font-size:.95rem;margin:0 0 8px;">تغییر شماره موبایل</h3>
-    <p style="font-size:.78rem;color:#667085;line-height:1.9;margin:0 0 14px;">برای تغییر شماره مدیر، کد پیامکی به شماره جدید ارسال می‌شود و پس از تأیید اعمال خواهد شد.</p>
-    <form method="post" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end;">
+<divclass="admin-card rbt-u-e461830f">
+    <h3 class="rbt-u-3fabcb66">تغییر شماره موبایل</h3>
+    <p class="rbt-u-5dc6bb38">برای تغییر شماره مدیر، کد پیامکی به شماره جدید ارسال می‌شود و پس از تأیید اعمال خواهد شد.</p>
+    <form class="rbt-u-d01e5a1b" method="post">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="request_mobile_code">
         <div>
-            <label style="font-size:.82rem;font-weight:700;display:block;margin-bottom:6px;">شماره موبایل جدید</label>
-            <input type="text" name="new_mobile" required pattern="09[0-9]{9}" inputmode="tel" dir="ltr" placeholder="09xxxxxxxxx" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;">
+            <label class="rbt-u-1ac218c">شماره موبایل جدید</label>
+            <input class="rbt-u-ea555823" type="text" name="new_mobile" required pattern="09[0-9]{9}" inputmode="tel" dir="ltr" placeholder="09xxxxxxxxx">
         </div>
-        <button type="submit" style="padding:8px 18px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer;">ارسال کد تأیید</button>
+        <button class="rbt-u-22280f99" type="submit">ارسال کد تأیید</button>
     </form>
-    <form method="post" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end;margin-top:14px;">
+    <form class="rbt-u-d3168e1f" method="post">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="verify_mobile_code">
         <div>
-            <label style="font-size:.82rem;font-weight:700;display:block;margin-bottom:6px;">شماره موبایل جدید</label>
-            <input type="text" name="new_mobile" required pattern="09[0-9]{9}" inputmode="tel" dir="ltr" placeholder="09xxxxxxxxx" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;">
+            <label class="rbt-u-1ac218c">شماره موبایل جدید</label>
+            <input class="rbt-u-ea555823" type="text" name="new_mobile" required pattern="09[0-9]{9}" inputmode="tel" dir="ltr" placeholder="09xxxxxxxxx">
         </div>
         <div>
-            <label style="font-size:.82rem;font-weight:700;display:block;margin-bottom:6px;">کد پیامک‌شده</label>
-            <input type="text" name="verification_code" required pattern="[0-9۰-۹]{6}" maxlength="6" inputmode="numeric" dir="ltr" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;">
+            <label class="rbt-u-1ac218c">کد پیامک‌شده</label>
+            <input class="rbt-u-ea555823" type="text" name="verification_code" required pattern="[0-9۰-۹]{6}" maxlength="6" inputmode="numeric" dir="ltr">
         </div>
-        <button type="submit" style="padding:8px 18px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer;">تأیید و تغییر شماره</button>
+        <button class="rbt-u-22280f99" type="submit">تأیید و تغییر شماره</button>
     </form>
 </div>
 
 <!-- خروج امن -->
-<div style="margin-top:20px;text-align:left;">
+<div class="rbt-u-97398913">
     <a href="/admin/logout?t=<?= urlencode(logout_token()) ?>" class="admin-soft-action" style="background:#fff0f0;color:#c62828;text-decoration:none;padding:8px 18px;border-radius:6px;display:inline-block;">
         خروج از سامانه
     </a>
