@@ -474,6 +474,13 @@
   --rbt-product-color-brown-strong: #382013;
   --rbt-product-color-success: #2f8653;
   --rbt-product-color-danger: #b94a42;
+  --rbt-product-color-border-soft: #eee9e3;
+  --rbt-product-color-border-subtle: #eee8e0;
+  --rbt-product-color-muted-strong: #9a8b7f;
+  --rbt-product-color-text-secondary: #76685e;
+  --rbt-product-color-text-strong: #55473e;
+  --rbt-product-color-control-border: #e4d4bd;
+  --rbt-product-color-action: #806044;
   --rbt-product-radius: 14px;
   --pd-ink: var(--rbt-product-color-ink);
   --pd-muted: var(--rbt-product-color-muted);
