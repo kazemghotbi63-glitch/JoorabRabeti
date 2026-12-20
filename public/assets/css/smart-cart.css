@@ -602,61 +602,61 @@
 /* Desktop: stronger, readable type scale. Deliberately excluded from mobile/tablet. */
 @media (min-width:901px){
     .smart-cart-page .sc-section-heading h2,
-    .smart-cart-page .sc-results-heading h2{font-size:1.28rem !important;line-height:1.65 !important;}
+    .smart-cart-page .sc-results-heading h2{font-size:1.28rem;line-height:1.65;}
     .smart-cart-page .sc-section-heading p,
-    .smart-cart-page .sc-results-heading p{font-size:.86rem !important;line-height:1.9 !important;}
-    .smart-cart-page .sc-count{font-size:.82rem !important;}
-    .smart-cart-page .sc-mode-card-copy strong{font-size:1.08rem !important;}
-    .smart-cart-page .sc-mode-card-copy small{font-size:.82rem !important;}
-    .smart-cart-page .sc-mode-selected-main small{font-size:.74rem !important;}
-    .smart-cart-page .sc-mode-selected-main strong{font-size:1.12rem !important;}
-    .smart-cart-page .sc-mode-switch{font-size:.82rem !important;}
-    .smart-cart-page .sc-mode-switch b{font-size:.76rem !important;}
-    .smart-cart-page .sc-config-heading h2{font-size:1.24rem !important;}
-    .smart-cart-page .sc-config-heading p{font-size:.82rem !important;}
-    .smart-cart-page .sc-config-pack-badge{font-size:.78rem !important;}
-    .smart-cart-page .sc-config-subhead{font-size:.92rem !important;}
-    .smart-cart-page .sc-config-subhead>span{font-size:.76rem !important;}
-    .smart-cart-page .sc-allocation-name{font-size:.86rem !important;}
-    .smart-cart-page .sc-allocation-main small{font-size:.72rem !important;}
-    .smart-cart-page .sc-share-value{font-size:.94rem !important;}
-    .smart-cart-page .sc-share-money{font-size:.72rem !important;}
-    .smart-cart-page .sc-share-lock{font-size:.74rem !important;}
-    .smart-cart-page .sc-budget-input-row label{font-size:.9rem !important;}
-    .smart-cart-page .sc-budget-input-wrap input{font-size:1rem !important;}
-    .smart-cart-page .sc-budget-note{font-size:.76rem !important;}
-    .smart-cart-page .sc-popular-new-values{font-size:.78rem !important;}
-    .smart-cart-page .sc-popular-new-values b{font-size:.88rem !important;}
-    .smart-cart-page .sc-smart-form-footer>span{font-size:.76rem !important;}
-    .smart-cart-page .sc-smart-form-footer button{font-size:.82rem !important;}
-    .smart-cart-page .sc-smart-summary span{font-size:.78rem !important;}
-    .smart-cart-page .sc-smart-summary strong{font-size:1.02rem !important;}
-    .smart-cart-page .sc-smart-summary strong small{font-size:.76rem !important;}
+    .smart-cart-page .sc-results-heading p{font-size:.86rem;line-height:1.9;}
+    .smart-cart-page .sc-count{font-size:.82rem;}
+    .smart-cart-page .sc-mode-card-copy strong{font-size:1.08rem;}
+    .smart-cart-page .sc-mode-card-copy small{font-size:.82rem;}
+    .smart-cart-page .sc-mode-selected-main small{font-size:.74rem;}
+    .smart-cart-page .sc-mode-selected-main strong{font-size:1.12rem;}
+    .smart-cart-page .sc-mode-switch{font-size:.82rem;}
+    .smart-cart-page .sc-mode-switch b{font-size:.76rem;}
+    .smart-cart-page .sc-config-heading h2{font-size:1.24rem;}
+    .smart-cart-page .sc-config-heading p{font-size:.82rem;}
+    .smart-cart-page .sc-config-pack-badge{font-size:.78rem;}
+    .smart-cart-page .sc-config-subhead{font-size:.92rem;}
+    .smart-cart-page .sc-config-subhead>span{font-size:.76rem;}
+    .smart-cart-page .sc-allocation-name{font-size:.86rem;}
+    .smart-cart-page .sc-allocation-main small{font-size:.72rem;}
+    .smart-cart-page .sc-share-value{font-size:.94rem;}
+    .smart-cart-page .sc-share-money{font-size:.72rem;}
+    .smart-cart-page .sc-share-lock{font-size:.74rem;}
+    .smart-cart-page .sc-budget-input-row label{font-size:.9rem;}
+    .smart-cart-page .sc-budget-input-wrap input{font-size:1rem;}
+    .smart-cart-page .sc-budget-note{font-size:.76rem;}
+    .smart-cart-page .sc-popular-new-values{font-size:.78rem;}
+    .smart-cart-page .sc-popular-new-values b{font-size:.88rem;}
+    .smart-cart-page .sc-smart-form-footer>span{font-size:.76rem;}
+    .smart-cart-page .sc-smart-form-footer button{font-size:.82rem;}
+    .smart-cart-page .sc-smart-summary span{font-size:.78rem;}
+    .smart-cart-page .sc-smart-summary strong{font-size:1.02rem;}
+    .smart-cart-page .sc-smart-summary strong small{font-size:.76rem;}
     .smart-cart-page .sc-engine-note,
     .smart-cart-page .sc-availability-note,
-    .smart-cart-page .sc-budget-warning{font-size:.78rem !important;}
-    .smart-cart-page .sc-category-toolbar b{font-size:1.08rem !important;}
-    .smart-cart-page .sc-category-toolbar span{font-size:.78rem !important;}
-    .smart-cart-page .sc-category-kicker{font-size:.72rem !important;}
-    .smart-cart-page .sc-category-title-wrap strong{font-size:1.12rem !important;}
-    .smart-cart-page .sc-category-title-wrap small{font-size:.8rem !important;}
-    .smart-cart-page .sc-category-finance strong{font-size:1rem !important;}
+    .smart-cart-page .sc-budget-warning{font-size:.78rem;}
+    .smart-cart-page .sc-category-toolbar b{font-size:1.08rem;}
+    .smart-cart-page .sc-category-toolbar span{font-size:.78rem;}
+    .smart-cart-page .sc-category-kicker{font-size:.72rem;}
+    .smart-cart-page .sc-category-title-wrap strong{font-size:1.12rem;}
+    .smart-cart-page .sc-category-title-wrap small{font-size:.8rem;}
+    .smart-cart-page .sc-category-finance strong{font-size:1rem;}
     .smart-cart-page .sc-category-finance small,
-    .smart-cart-page .sc-category-finance em{font-size:.76rem !important;}
-    .smart-cart-page .sc-category-panel-head{font-size:.78rem !important;}
-    .smart-cart-page .sc-product-name{font-size:1rem !important;line-height:1.8 !important;}
-    .smart-cart-page .sc-product-meta{font-size:.76rem !important;line-height:1.7 !important;}
-    .smart-cart-page .sc-reason{font-size:.7rem !important;padding:4px 7px !important;}
-    .smart-cart-page .sc-included-mark{font-size:.7rem !important;padding:4px 7px !important;}
-    .smart-cart-page .sc-product-price strong{font-size:.96rem !important;}
-    .smart-cart-page .sc-product-price small{font-size:.72rem !important;line-height:1.65 !important;}
-    .smart-cart-page .sc-item-status{font-size:.72rem !important;}
-    .smart-cart-page .sc-product-remove{font-size:.8rem !important;min-width:62px !important;min-height:36px !important;}
-    .smart-cart-page .sc-selection-top strong{font-size:.92rem !important;}
-    .smart-cart-page .sc-selection-top b{font-size:1rem !important;}
-    .smart-cart-page .sc-selected-chip{font-size:.72rem !important;}
-    .smart-cart-page .sc-selection-actions button{font-size:.8rem !important;}
-    .smart-cart-page .sc-selection-actions a{font-size:.78rem !important;}
+    .smart-cart-page .sc-category-finance em{font-size:.76rem;}
+    .smart-cart-page .sc-category-panel-head{font-size:.78rem;}
+    .smart-cart-page .sc-product-name{font-size:1rem;line-height:1.8;}
+    .smart-cart-page .sc-product-meta{font-size:.76rem;line-height:1.7;}
+    .smart-cart-page .sc-reason{font-size:.7rem;padding:4px 7px;}
+    .smart-cart-page .sc-included-mark{font-size:.7rem;padding:4px 7px;}
+    .smart-cart-page .sc-product-price strong{font-size:.96rem;}
+    .smart-cart-page .sc-product-price small{font-size:.72rem;line-height:1.65;}
+    .smart-cart-page .sc-item-status{font-size:.72rem;}
+    .smart-cart-page .sc-product-remove{font-size:.8rem;min-width:62px;min-height:36px;}
+    .smart-cart-page .sc-selection-top strong{font-size:.92rem;}
+    .smart-cart-page .sc-selection-top b{font-size:1rem;}
+    .smart-cart-page .sc-selected-chip{font-size:.72rem;}
+    .smart-cart-page .sc-selection-actions button{font-size:.8rem;}
+    .smart-cart-page .sc-selection-actions a{font-size:.78rem;}
 }
 
 @media (prefers-reduced-motion:reduce){
