@@ -126,7 +126,7 @@ ob_start();
 
 <!-- دکمه خروجی CSV -->
 <div class="rbt-u-85b5cc00">
-    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>&cat=<?= (int)$catId ?>&q=<?= $h($q) ?>" class="btn btn-orange" style="padding:7px 16px;font-size:.78rem;">
+    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>&cat=<?= (int)$catId ?>&q=<?= $h($q) ?>"class="btn btn-orange rbt-u-9b0b50c4">
         ⬇ خروجی CSV
     </a>
 </div>
@@ -151,8 +151,8 @@ ob_start();
 
         <div class="rbt-u-bdf8c1da">
             <label class="rbt-u-d09581e0">جستجوی نام یا کد</label>
-            <input type="text" name="q" value="<?= $h($q) ?>"
-                style="width:100%;padding:8px 10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit;">
+            <input class="rbt-u-69a43b23" type="text" name="q" value="<?= $h($q) ?>"
+               >
         </div>
 
         <button type="submit"class="btn btn-orange rbt-u-d89a738b">اعمال</button>
