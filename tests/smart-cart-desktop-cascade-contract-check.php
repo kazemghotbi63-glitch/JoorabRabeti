@@ -20,7 +20,10 @@ $checks = [
         str_contains($desktopBlock, '@media (min-width:901px)'),
     'desktop typography selectors remain scoped under smart cart root' =>
         preg_match_all('/(^|\\n)\\s*([^{}]+)\\{/', $desktopBlock, $selectors) > 0 &&
-        !array_filter($selectors[2], static fn (string $selector): bool => !str_contains($selector, '.smart-cart-page')),
+        !array_filter($selectors[2], static fn (string $selector): bool =>
+            !str_starts_with(trim($selector), '@') &&
+            !str_contains($selector, '.smart-cart-page')
+        ),
     'desktop typography declarations no longer depend on important priority' =>
         $desktopBlock !== '' && !str_contains($desktopBlock, '!important'),
     'desktop heading type scale is preserved' =>
