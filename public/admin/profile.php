@@ -351,7 +351,7 @@ ob_start();
 
 <!-- خروج امن -->
 <div class="admin-profile__footer-actions">
-    <a href="/admin/logout?t=<?= urlencode(logout_token()) ?>"class="admin-soft-action admin-profile__logout">
+    <a href="/admin/logout?t=<?= urlencode(logout_token()) ?>" class="admin-soft-action admin-profile__logout">
         خروج از سامانه
     </a>
 </div>
