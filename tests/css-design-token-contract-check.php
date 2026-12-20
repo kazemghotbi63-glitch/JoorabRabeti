@@ -7,13 +7,14 @@ $paths = [
     'public/assets/css/design-tokens.css',
     'public/assets/css/typography.css',
     'public/assets/css/core.css',
-    'public/assets/css/core.min.css',
     'public/assets/css/footer-contact.css',
     'public/assets/css/header-refinements.css',
     'public/assets/css/home.css',
     'public/assets/css/product-card.css',
 ];
 
+$mainLayout = file_get_contents($root . '/views/layouts/main.php');
+$adminLogin = file_get_contents($root . '/public/admin/login.php');
 $contents = [];
 foreach ($paths as $relativePath) {
     $content = file_get_contents($root . '/' . $relativePath);
@@ -43,11 +44,16 @@ $missing = array_values(array_diff(array_keys($references), array_keys($definiti
 
 $checks = [
     'all component custom properties resolve to a declared token or local alias' => $missing === [],
+    'storefront and admin login use the single canonical core stylesheet' =>
+        is_string($mainLayout) && is_string($adminLogin) &&
+        str_contains($mainLayout, '/assets/css/core.css') &&
+        str_contains($adminLogin, '/assets/css/core.css') &&
+        !str_contains($mainLayout, 'core.min.css') &&
+        !str_contains($adminLogin, 'core.min.css'),
     'design tokens have one canonical root block' =>
         preg_match_all('/:root\\s*\\{/', $contents['public/assets/css/design-tokens.css']) === 1,
-    'core stylesheets consume tokens without redefining root variables' =>
-        preg_match_all('/:root\\s*\\{/', $contents['public/assets/css/core.css']) === 0 &&
-        preg_match_all('/:root\\s*\\{/', $contents['public/assets/css/core.min.css']) === 0,
+    'canonical core stylesheet consumes tokens without redefining root variables' =>
+        preg_match_all('/:root\\s*\\{/', $contents['public/assets/css/core.css']) === 0,
     'design tokens are the only stylesheet with a root block' => (static function () use ($root): bool {
         $cssFiles = glob($root . '/public/assets/css/*.css') ?: [];
         foreach ($cssFiles as $cssPath) {

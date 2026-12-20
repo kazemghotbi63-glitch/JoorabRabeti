@@ -274,7 +274,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/product-page.css'), ENT_QUOTES, 'UTF-8') ?>">
     <?php else: ?>
 
-        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/core.min.css'), ENT_QUOTES, 'UTF-8') ?>">
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/core.css'), ENT_QUOTES, 'UTF-8') ?>">
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/header-search.css'), ENT_QUOTES, 'UTF-8') ?>">
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/search-autocomplete.css'), ENT_QUOTES, 'UTF-8') ?>">
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/storefront-elite.css'), ENT_QUOTES, 'UTF-8') ?>">
