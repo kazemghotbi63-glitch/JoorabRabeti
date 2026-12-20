@@ -20,3 +20,7 @@
 .admin-user-toggle.is-inactive { background:#e8f5ee; color:#1a7f4b; }
 .admin-user-muted-note { color:var(--rbt-admin-neutral-placeholder); font-size:.72rem; }
 @media (max-width:600px) { .admin-user-create-form { grid-template-columns:1fr; } }
+
+.admin-user-password-trigger{padding:5px 12px;font-size:.72rem;background:#eef;color:#33475b;border:0;border-radius:4px;cursor:pointer}
+.admin-user-reset-dialog{border-radius:10px;border:1px solid #ccc;padding:20px}
+.admin-user-reset-cancel{padding:6px 12px;background:#f0f0f0;border:0;border-radius:4px;cursor:pointer}
