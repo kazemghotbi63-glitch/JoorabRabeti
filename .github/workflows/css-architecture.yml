@@ -55,6 +55,7 @@ jobs:
           php tests/catalog-semantic-color-token-contract-check.php
           php tests/search-premium-css-class-contract-check.php
           php tests/brand-landing-responsive-contract-check.php
+          php tests/brand-landing-semantic-color-token-contract-check.php
           php tests/smart-cart-css-class-contract-check.php
           php tests/smart-cart-semantic-color-token-contract-check.php
           php tests/css-extracted-asset-contract-check.php
