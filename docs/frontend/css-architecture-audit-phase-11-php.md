@@ -72,3 +72,23 @@ revision مبنا: `9a2925666613ca75a93b7c3e66dbed38c202543f`
 ## محدودیت
 
 این ممیزی بررسی متنی همه ۱۸۴ فایل PHP است و جایگزین تست اجرای واقعی تمام صفحات، ایمیل‌ها و اسناد PDF نیست. PHP lint برای فایل‌های تغییرکرده از طریق GitHub Actions جداگانه بررسی می‌شود.
+
+
+## ۷. حذف فایل‌های CSS بدون وابستگی runtime
+
+پس از بررسی ارجاع‌ها در تمام ۱۸۴ فایل PHP، تمام ۱۷ فایل JavaScript، تمام ۸۹ فایل CSS از نظر `@import` و نبود فایل HTML مستقل، این شش فایل هیچ مصرف‌کننده‌ای در مخزن نداشتند و حذف شدند:
+
+- `account.css` — صفحات حساب از `account-orders.css` و `account-profile.css` استفاده می‌کنند.
+- `checkout.css` — مسیرهای فعلی سبد و پرداخت stylesheetهای اختصاصی خود را دارند.
+- `critical.css` — هیچ بارگذاری یا خواندن runtime برای آن یافت نشد.
+- `invoice.css` — مسیرهای چاپ و PDF از `invoice-print.css`، `invoice-pdf.css` و `pdf-service-invoice.css` استفاده می‌کنند.
+- `product-detail.css` — صفحه محصول از `product-page.css` و `product-detail-components.css` استفاده می‌کند.
+- `ui-v2.css` — در layout یا هیچ entry point دیگری بارگذاری نمی‌شد.
+
+حجم metadata مجموع فایل‌های حذف‌شده: ۳۶٬۵۴۰ بایت. حذف فقط پس از بررسی وابستگی انجام شد و selector فعال یا فایل بارگذاری‌شده‌ای جایگزین نشد.
+
+### فایل‌های نیازمند بررسی جداگانه
+
+- `product-premium.css` در تست قدیمی `tests/product-retail-calculator-check.php` ارجاع دارد؛ بااین‌حال markup فعلی `product.php` دیگر calculator آن تست را ندارد. فایل فعلاً حفظ شده تا قرارداد تست و صفحه محصول جداگانه بازبینی شود.
+- `product-gallery.css` و `product-gallery.js` به markup قدیمی `.pdg-*` متکی‌اند و در layout فعلی بارگذاری نمی‌شوند. به‌دلیل commit اخیر مربوط به tilt و نبود تست اجرایی، حذف آن‌ها در این مرحله انجام نشد.
+- `core.css` همچنان در `public/register.php` استفاده می‌شود؛ حذف آن مجاز نیست.
