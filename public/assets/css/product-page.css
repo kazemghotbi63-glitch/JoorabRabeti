@@ -27,20 +27,10 @@
   font-display: swap;
 }
 
-:root {
+.pd-page-body {
   color-scheme: light;
-  --pd-ink: #30251f;
-  --pd-muted: #897b70;
-  --pd-line: #e8e2db;
-  --pd-cream: #faf7f1;
-  --pd-brown: #4a2c1a;
-  --pd-brown-dark: #382013;
-  --pd-green: #2f8653;
-  --pd-red: #b94a42;
-  --pd-radius: 14px;
   font-family: "IRANSansWeb", sans-serif;
 }
-
 * {
   box-sizing: border-box;
 }
