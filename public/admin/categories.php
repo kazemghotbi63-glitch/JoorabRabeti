@@ -526,8 +526,8 @@ ob_start();
                     $rootId = (int)$root['id'];
                     $childRows = $childrenByParent[$rootId] ?? [];
                 ?>
-                    <div class="cat-sub-wrap <?= empty($childRows) ? 'is-empty' : '' ?>"
-                        style="margin-bottom:18px;">
+                    <divclass="cat-sub-wrap <?= empty($childRows) ? 'is-empty' : '' ?> rbt-u-d9fcbe51"
+                       >
 
                         <div class="cat-sub-head">
                             <h4>
