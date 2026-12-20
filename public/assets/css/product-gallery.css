@@ -37,6 +37,7 @@
 .pdg-main.is-tilting {
   transition: none;
   cursor: crosshair;
+  transform: var(--pdg-tilt-transform, none);
 }
 
 .pdg-slides {
