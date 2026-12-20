@@ -2,7 +2,7 @@
 .brand-landing {
   margin: 0 0 24px;
   padding: clamp(16px, 3vw, 30px);
-  border: 1px solid rgba(168, 138, 69, .22);
+  border: 1px solid var(--rbt-brand-landing-color-border);
   border-radius: 18px;
   background: linear-gradient(135deg, #fff 0%, #fffdf9 100%);
 }
@@ -55,7 +55,7 @@
 }
 
 .brand-landing-story {
-  border-top: 1px solid rgba(168, 138, 69, .22);
+  border-top: 1px solid var(--rbt-brand-landing-color-border);
   margin-top: 22px;
   padding-top: 18px
 }
@@ -79,7 +79,7 @@
   padding: 8px 13px;
   border: 1px solid #e6e5df;
   border-radius: 999px;
-  background: #fff;
+  background: var(--rbt-color-surface);
   color: var(--rbt-color-brand);
   text-decoration: none;
   font-size: .78rem;
