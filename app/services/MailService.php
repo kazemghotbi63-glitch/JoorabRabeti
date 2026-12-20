@@ -2,13 +2,15 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/EmailTemplateStyle.php';
+
 final class MailService
 {
     /*
-    |--------------------------------------------------------------------------
+    |---------------------------------------------------------------------------
     | MODE = 'log'  → حالت تست: کد در storage/logs/mail.log ذخیره می‌شود
     | MODE = 'mail' → ارسال واقعی با تابع mail() (نیاز به کانفیگ سرور)
-    |--------------------------------------------------------------------------
+    |---------------------------------------------------------------------------
     */
 
     private const MODE       = 'log';
@@ -28,25 +30,29 @@ final class MailService
 
     private static function renderResetBody(string $code): string
     {
-        return <<<HTML
-<!doctype html>
+        $safeCode = htmlspecialchars($code, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $styles = EmailTemplateStyle::get();
+
+        return '<!doctype html>
 <html lang="fa" dir="rtl">
-<body style="font-family:Tahoma,Arial,sans-serif;direction:rtl;text-align:right;background:#f2f3f5;padding:24px;">
-    <div style="max-width:480px;margin:0 auto;background:#fff;border-radius:14px;padding:28px;border:1px solid #e5e7eb;">
-        <h2 style="color:#183236;margin:0 0 12px;">بازیابی رمز عبور</h2>
-        <p style="color:#65777a;font-size:13px;line-height:1.9;">
-            کد بازیابی رمز عبور شما در فروشگاه رابطی:
-        </p>
-        <div style="text-align:center;margin:18px 0;">
-            <span style="display:inline-block;font-size:26px;font-weight:800;letter-spacing:8px;color:#005a5e;background:#f3faf9;border:1px solid #dfeceb;border-radius:12px;padding:12px 22px;direction:ltr;">{$code}</span>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>' . $styles . '</style>
+</head>
+<body class="rbt-email-reset">
+    <div class="rbt-email-card">
+        <h2 class="rbt-email-title">بازیابی رمز عبور</h2>
+        <p class="rbt-email-copy">کد بازیابی رمز عبور شما در فروشگاه رابطی:</p>
+        <div class="rbt-email-code-wrap">
+            <span class="rbt-email-code">' . $safeCode . '</span>
         </div>
-        <p style="color:#98a4a8;font-size:11px;line-height:1.8;">
+        <p class="rbt-email-footnote">
             این کد ۱۰ دقیقه اعتبار دارد. اگر شما درخواست نداده‌اید، این ایمیل را نادیده بگیرید.
         </p>
     </div>
 </body>
-</html>
-HTML;
+</html>';
     }
 
     private static function viaMail(string $to, string $subject, string $html): bool
