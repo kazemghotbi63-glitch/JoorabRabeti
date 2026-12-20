@@ -56,6 +56,7 @@ jobs:
           php tests/search-premium-css-class-contract-check.php
           php tests/search-category-padding-cascade-contract-check.php
           php tests/search-premium-semantic-color-token-contract-check.php
+          php tests/search-autocomplete-cascade-contract-check.php
           php tests/brand-landing-responsive-contract-check.php
           php tests/brand-landing-semantic-color-token-contract-check.php
           php tests/product-listing-category-chip-contract-check.php

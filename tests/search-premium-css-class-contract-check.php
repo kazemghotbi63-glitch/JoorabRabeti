@@ -38,7 +38,8 @@ $checks = [
         str_contains($autocompleteCss, 'body.is-products-page .rp-search-wrap {') &&
         str_contains($autocompleteCss, 'z-index: 1000;') &&
         str_contains($autocompleteCss, 'body.is-products-page .r6-search-autocomplete') &&
-        str_contains($autocompleteCss, 'z-index: 99999 !important;'),
+        str_contains($autocompleteCss, 'z-index: 99999;') &&
+        !str_contains($autocompleteCss, '!important'),
     'premium search remains page-specific and autocomplete stylesheet loads before it' =>
         str_contains($page, "'/assets/css/search-premium.css?v=1023'") &&
         strpos($layout, "'/assets/css/search-autocomplete.css'") !== false &&

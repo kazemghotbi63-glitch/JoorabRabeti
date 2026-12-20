@@ -13,9 +13,6 @@
   direction: rtl;
   text-align: right;
 }
-.r6-search-autocomplete[hidden] {
-  display: none !important;
-}
 .r6-search-autocomplete-panel {
   width: 100%;
   max-height: min(68vh, 440px);
@@ -202,12 +199,12 @@ body.is-products-page .rp-search-wrap {
 
 /* خود لیست autocomplete بالاترین لایه ممکن */
 body.is-products-page .r6-search-autocomplete {
-  z-index: 99999 !important;
+  z-index: 99999;
 }
 
 /* چیپ‌ها و ردیف فیلترها به پایین‌ترین لایه بروند */
 body.is-products-page .rp-search-cats,
 body.is-products-page .rp-chip {
-  position: relative !important;
-  z-index: 1 !important;
+  position: relative;
+  z-index: 1;
 }
