@@ -1090,7 +1090,7 @@ ob_start();
                 <!-- مناسب برای (readonly) -->
                 <div class="pf-field">
                     <label>مناسب برای</label>
-                    <input class="rbt-u-3b2ff308" type="text" name="spec_<?= md5('مناسب برای') ?>"
+                    <input class="pf-input--readonly" type="text" name="spec_<?= md5('مناسب برای') ?>"
                         id="specForField"
                         value="<?= htmlspecialchars($currentSpecs['مناسب برای'] ?? '') ?>"
                         readonly
@@ -1101,7 +1101,7 @@ ob_start();
                 <!-- تعداد در بسته — خودکار بر اساس واحد سفارش -->
                 <div class="pf-field">
                     <label>تعداد در بسته</label>
-                    <input class="rbt-u-3b2ff308" type="number" name="spec_<?= md5('تعداد در بسته') ?>"
+                    <input class="pf-input--readonly" type="number" name="spec_<?= md5('تعداد در بسته') ?>"
                         id="packCountInput"
                         value="<?= htmlspecialchars($currentSpecs['تعداد در بسته'] ?? '12') ?>"
                         min="1" step="1" dir="ltr"
