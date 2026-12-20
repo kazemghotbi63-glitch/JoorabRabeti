@@ -14,6 +14,7 @@ foreach ([$catalog, $search, $listing, $tokens] as $content) {
     }
 }
 
+// The base chip remains active; only its unused count badge was retired.
 $checks = [
     'catalog and search white surfaces use the canonical surface token' =>
         !preg_match('/#fff(?![0-9a-f])/i', $catalog . $search . $listing) &&
