@@ -2138,7 +2138,7 @@ ob_start();
                         <div class="cart-line-total">
                             <small>جمع</small>
                             <b data-line-total-display><?= $moneyFa($lineTotal) ?></b>
-                            <small data-line-discount-display style="visibility:<?= $lineDiscount > 0 ? 'visible' : 'hidden' ?>;">
+                            <small data-line-discount-display class="<?= $lineDiscount > 0 ? 'is-visible' : 'is-hidden' ?>">
                                 <?= $lineDiscount > 0 ? $moneyFa($lineDiscount) . ' صرفه‌جویی' : '۰' ?>
                             </small>
                         </div>
@@ -2310,7 +2310,7 @@ ob_start();
                             </label>
 
                             <?php if (!empty($m['days'])): ?>
-                                <div class="ship-days-box ship-days-box__dynamic" data-method="<?= $h($mKey) ?>" style="display:<?= $isActive ? 'block' : 'none' ?>;">
+                                <div class="ship-days-box ship-days-box__dynamic <?= $isActive ? 'is-active' : '' ?>" data-method="<?= $h($mKey) ?>">
                                     <div class="days-grid">
                                         <?php foreach ($m['days'] as $dayIdx => $day): ?>
                                             <div class="day-col" data-day-idx="<?= $dayIdx ?>">
@@ -2348,7 +2348,7 @@ ob_start();
                 </div>
 
                 <div class="summary-row" id="summary-discount-row"
-                    class="cart-summary-discount" style="visibility:<?= $totalDiscount > 0 ? 'visible' : 'hidden' ?>;">
+                    class="cart-summary-discount <?= $totalDiscount > 0 ? 'is-visible' : 'is-hidden' ?>">
                     <span>تخفیف شما</span>
                     <span id="summary-total-discount"><?= $moneyFa($totalDiscount) ?></span>
                 </div>
@@ -2374,7 +2374,7 @@ ob_start();
                     </span>
                 </div>
 
-                <div class="free-shipping-progress cart-free-shipping-progress" id="free-shipping-progress" style="visibility:<?= $freeShippingProgress ? 'visible' : 'hidden' ?>;">
+                <div class="free-shipping-progress cart-free-shipping-progress <?= $freeShippingProgress ? 'is-visible' : 'is-hidden' ?>" id="free-shipping-progress">
                     <div class="free-shipping-progress__text" id="free-shipping-progress-text"><?php if ($freeShippingProgress): ?>فقط <strong><?= $moneyFa($freeShippingProgress['remaining']) ?></strong> تا فعال‌شدن ارسال رایگان<?php endif; ?></div>
                     <div class="free-shipping-progress__track"><span id="free-shipping-progress-bar" style="width:<?= (int)($freeShippingProgress['percent'] ?? 0) ?>%"></span></div>
                 </div>
@@ -2410,13 +2410,12 @@ ob_start();
                 }
                 ?>
 
-                <div class="form-alert error cart-issue-alert" id="cart-issue-alert"
-                    data-has-non-pair-issue="<?= $hasNonPairIssue ? '1' : '0' ?>"
-                    style="display:<?= $alertIsError ? 'block' : 'none' ?>;">
+                <div class="form-alert error cart-issue-alert <?= $alertIsError ? '' : 'is-hidden' ?>" id="cart-issue-alert"
+                    data-has-non-pair-issue="<?= $hasNonPairIssue ? '1' : '0' ?>">
                     ⚠️ <?= $h($alertMessage) ?>
                 </div>
 
-                <p id="address-checkout-warning" class="cart-address-checkout-warning" role="status" style="display:<?= $addressReady ? 'none' : 'block' ?>;">ابتدا اطلاعات ارسال را کامل، اصلاح و ذخیره کنید.</p>
+                <p id="address-checkout-warning" class="cart-address-checkout-warning <?= $addressReady ? 'is-hidden' : '' ?>" role="status">ابتدا اطلاعات ارسال را کامل، اصلاح و ذخیره کنید.</p>
                 <form method="post" id="placeOrderForm" data-address-ready="<?= $addressReady ? '1' : '0' ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="do" value="<?= $editOrderId > 0 ? 'save_edit_order' : 'place_order' ?>">
@@ -2517,10 +2516,10 @@ ob_start();
 
             function syncAddressGate() {
                 const ready = window.checkoutAddressReady();
-                if (addressWarning) addressWarning.style.display = ready ? 'none' : 'block';
+                if (addressWarning) addressWarning.classList.toggle('is-hidden', ready);
                 if (checkoutButton) {
                     const issue = document.getElementById('cart-issue-alert');
-                    checkoutButton.disabled = !ready || !document.querySelector('input[name="shipping_method_ui"]:checked') || (issue && issue.style.display !== 'none') || checkoutButton.dataset.shippingInvalid === '1';
+                    checkoutButton.disabled = !ready || !document.querySelector('input[name="shipping_method_ui"]:checked') || (issue && !issue.classList.contains('is-hidden')) || checkoutButton.dataset.shippingInvalid === '1';
                 }
             }
             if (addrForm) {
@@ -2582,7 +2581,7 @@ ob_start();
             function updateFeeUI(method, fee, hasDays) {
                 // روزها
                 document.querySelectorAll('.ship-days-box').forEach(box => {
-                    box.style.display = box.dataset.method === method ? 'block' : 'none';
+                    box.classList.toggle('is-active', box.dataset.method === method);
                 });
                 // نمایش هزینه
                 const selectedMethodRadio = document.querySelector('input[name="shipping_method_ui"]:checked');
@@ -2798,7 +2797,7 @@ ob_start();
                 const bar = document.getElementById('free-shipping-progress-bar');
                 if (!wrap || !text || !bar || !shipping) return;
                 if (shipping.free) {
-                    wrap.style.visibility = 'visible';
+                    wrap.classList.add('is-visible');
                     text.textContent = '🎉 ارسال این روش برای سفارش شما رایگان شد.';
                     bar.style.width = '100%';
                     return;
@@ -2808,8 +2807,8 @@ ob_start();
                         threshold = Number(shipping.free_threshold) || (baseTotal + remaining);
                     text.textContent = 'فقط ' + window.toFa(remaining) + ' تومان تا فعال‌شدن ارسال رایگان';
                     bar.style.width = (threshold > 0 ? Math.min(100, Math.floor((baseTotal / threshold) * 100)) : 0) + '%';
-                    wrap.style.visibility = 'visible';
-                } else wrap.style.visibility = 'hidden';
+                    wrap.classList.add('is-visible');
+                } else wrap.classList.remove('is-visible');
             }
 
             function applyShippingUpdate(shipping) {
@@ -3041,9 +3040,9 @@ ob_start();
             if (ltdEl) {
                 if (lineDiscount > 0) {
                     ltdEl.textContent = window.toFa(lineDiscount) + ' صرفه‌جویی';
-                    ltdEl.style.visibility = 'visible';
+                    ltdEl.classList.add('is-visible');
                 } else {
-                    ltdEl.style.visibility = 'hidden';
+                    ltdEl.classList.remove('is-visible');
                 }
             }
 
@@ -3069,9 +3068,9 @@ ob_start();
             if (discountRow && sumDiscount) {
                 if (totalDiscount > 0) {
                     sumDiscount.textContent = window.toFa(totalDiscount) + ' تومان';
-                    discountRow.style.visibility = 'visible';
+                    discountRow.classList.add('is-visible');
                 } else {
-                    discountRow.style.visibility = 'hidden';
+                    discountRow.classList.remove('is-visible');
                 }
             }
 
@@ -3136,10 +3135,10 @@ ob_start();
             if (violated) {
                 alertBox.innerHTML = '⚠️ حداقل خرید محصولات جفتی ' + window.toFa(pairMin) +
                     ' جفت است. فقط ' + window.toFa(needed) + ' جفت دیگر اضافه کنید.';
-                alertBox.style.display = 'block';
+                alertBox.classList.remove('is-hidden');
                 btn.disabled = true;
             } else if (!hasNonPairIssue) {
-                alertBox.style.display = 'none';
+                alertBox.classList.add('is-hidden');
                 btn.disabled = !window.checkoutAddressReady?.() || !document.querySelector('input[name="shipping_method_ui"]:checked') || btn.dataset.shippingInvalid === '1';
             }
             /* اگر hasNonPairIssue=true و pair violated نیست → هشدار غیر-جفت باقی می‌ماند */
