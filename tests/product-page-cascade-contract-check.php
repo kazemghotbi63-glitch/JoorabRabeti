@@ -16,17 +16,17 @@ $checks = [
         str_contains($css, ':where(body.pd-page-body a) {'),
     'product page form control reset uses zero-specificity where scope' =>
         str_contains($css, ':where(body.pd-page-body button, body.pd-page-body input) {'),
-    'product page component colors no longer rely on important priority' =>
-        !preg_match('/\\\\.pd-(?:skip-link|brand|nav|cart-link|account-link|login-button|logout-link|smart-cart-return|view-cart|custom-order-link|mobile-nav-item|not-found)[^{]*\\\\{[^}]*!important/s', $css),
+    'product page component colors and typography no longer rely on important priority' =>
+        !preg_match('/\.pd-(?:skip-link|brand|nav|cart-link|account-link|login-button|logout-link|smart-cart-return|remove-from-cart|view-cart|custom-order-link|mobile-nav-item|not-found)[^{]*\{[^}]*!important/s', $css),
     'only hidden-state and intentional motion overrides retain important priority' =>
-        preg_match_all('/!important\\\\b/', $css) === 6 &&
+        preg_match_all('/!important\b/', $css) === 6 &&
         str_contains($css, 'body.pd-page-body [hidden]') &&
         str_contains($css, '.pd-lightbox[hidden]') &&
         str_contains($css, '.pd-auth-overlay[hidden]') &&
         str_contains($css, '@media (max-width: 760px)') &&
         str_contains($css, '@media (prefers-reduced-motion: reduce)'),
     'main product image sizing no longer uses important overrides' =>
-        preg_match('/\\\\.pd-main-image\\\\s*\\\\{([^}]*)\\\\}/', $css, $imageRule) === 1 &&
+        preg_match('/\.pd-main-image\s*\{([^}]*)\}/', $css, $imageRule) === 1 &&
         !str_contains($imageRule[1], '!important') &&
         str_contains($imageRule[1], 'object-fit: contain;'),
     'product page CSS remains conditionally loaded only for detail pages' =>
