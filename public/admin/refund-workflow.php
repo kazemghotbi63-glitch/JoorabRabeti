@@ -87,9 +87,7 @@ $instructions=$db->query("
 $success=trim((string)($_GET['success']??''));$error=trim((string)($_GET['error']??''));
 $pageTitle='درخواست‌های بازگشت وجه';$activeMenu='refund-workflow';
 $pageStyles=<<<'CSS'
-<style>
-.rp{max-width:1180px;margin:auto;color:#182230}.rp *{box-sizing:border-box}.rp h1{font-size:1.45rem;margin:0 0 8px}.rp .lead{color:#667085;line-height:1.9;margin:0 0 18px}.rp .alert{padding:12px 15px;border-radius:12px;margin:12px 0}.rp .ok{background:#ecfdf3;color:#067647}.rp .err{background:#fef3f2;color:#b42318}.rp .note{padding:13px 15px;border:1px solid #b2ddff;background:#eff8ff;border-radius:12px;line-height:1.9;margin:14px 0}.rp .card{border:1px solid #e4e7ec;border-radius:15px;background:#fff;padding:16px;margin:12px 0}.rp .head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.rp h2{font-size:1rem;margin:0 0 5px}.rp .muted{font-size:.82rem;color:#667085;line-height:1.8}.rp .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:14px 0}.rp .stat{background:#f8fafc;padding:10px;border-radius:10px}.rp .stat small{display:block;color:#667085}.rp .stat b{display:block;margin-top:5px}.rp form{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid #eaecf0}.rp label{font-size:.78rem;display:block;font-weight:700;margin-bottom:4px}.rp input,.rp select{min-height:40px;border:1px solid #d0d5dd;border-radius:8px;padding:7px 9px;font:inherit;max-width:100%}.rp button{border:0;border-radius:8px;padding:10px 14px;background:#175cd3;color:white;font:inherit;font-weight:700;cursor:pointer}.rp button.secondary{background:#475467}.rp button.danger{background:#b42318}.rp .pill{background:#f2f4f7;border-radius:20px;padding:5px 9px;font-size:.78rem}.rp .section{margin-top:28px}.rp .empty{padding:20px;border:1px dashed #d0d5dd;border-radius:12px;color:#667085;text-align:center}
-</style>
+
 CSS;
 ob_start();
 ?>
@@ -170,4 +168,5 @@ $available=max(0,$remaining-(int)$r['issued_total']);
 </main>
 <?php
 $content=ob_get_clean();
-require ROOT_PATH.'/views/layouts/admin.php';
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-refund-workflow.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-refund-workflow.css') . '">';
+require ROOT_PATH . '/views/layouts/admin.php';
