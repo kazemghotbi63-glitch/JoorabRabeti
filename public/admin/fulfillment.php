@@ -211,24 +211,24 @@ ob_start();
     <input type="hidden" name="tab" value="<?= $h($filterTab) ?>">
     <div>
         <label class="rbt-u-4af42116">جستجو:</label>
-        <input type="text" name="q" value="<?= $h($filterQ) ?>" placeholder="شماره سفارش / نام / موبایل"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:220px;">
+        <input class="rbt-u-4841dfe0" type="text" name="q" value="<?= $h($filterQ) ?>" placeholder="شماره سفارش / نام / موبایل"
+           >
     </div>
     <div>
         <label class="rbt-u-4af42116">از تاریخ (شمسی):</label>
-        <input type="text" name="from" value="<?= $h($filterFrom) ?>" placeholder="<?= jalali_today() ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:130px;">
+        <input class="rbt-u-6ecec798" type="text" name="from" value="<?= $h($filterFrom) ?>" placeholder="<?= jalali_today() ?>"
+           >
     </div>
     <div>
         <label class="rbt-u-4af42116">تا تاریخ (شمسی):</label>
-        <input type="text" name="to" value="<?= $h($filterTo) ?>" placeholder="<?= jalali_today() ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:130px;">
+        <input class="rbt-u-6ecec798" type="text" name="to" value="<?= $h($filterTo) ?>" placeholder="<?= jalali_today() ?>"
+           >
     </div>
     <button class="rbt-u-f4c84e37" type="submit">
         فیلتر
     </button>
-    <a href="/admin/fulfillment?tab=<?= $h($filterTab) ?>"
-        style="padding:6px 14px;background:#f0f0f0;border-radius:6px;font-size:.78rem;text-decoration:none;color:#333;">
+    <a class="rbt-u-c354ef0a" href="/admin/fulfillment?tab=<?= $h($filterTab) ?>"
+       >
         پاک کردن
     </a>
 </form>
@@ -269,7 +269,7 @@ ob_start();
                     ?>
                     <tr>
                         <td>
-                            <a dir="ltr" href="/admin/order-detail?id=<?= (int)$o['id'] ?>" style="color:var(--teal-700);font-weight:700;">
+                            <a class="rbt-u-575d1da5" dir="ltr" href="/admin/order-detail?id=<?= (int)$o['id'] ?>">
                                 <?= $h($o['order_number']) ?>
                             </a>
                         </td>
