@@ -128,8 +128,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <link rel="stylesheet" href="/assets/css/typography.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/typography.css') ?>">
     <link rel="stylesheet" href="/assets/css/design-tokens.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/design-tokens.css') ?>">
-    <!-- core.css جایگزین app.css شد (تفکیک CSS — فقط قوانین سراسری لازم برای صفحه ثبت‌نام) -->
-    <link rel="stylesheet" href="/assets/css/core.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/core.css') ?>">
     <link rel="stylesheet" href="/assets/css/register.css?v=<?= filemtime(__DIR__ . '/assets/css/register.css') ?>">
 
     

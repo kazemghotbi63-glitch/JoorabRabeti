@@ -470,6 +470,30 @@
   --rbt-font-family: Vazirmatn, Tahoma, Arial, sans-serif;
   --rbt-font-family-product: "IRANSansWeb", sans-serif;
 
+  /* Standalone customer registration page palette. */
+  --rbt-register-color-page: #f6f2ea;
+  --rbt-register-color-text: #253a42;
+  --rbt-register-color-surface: #fff;
+  --rbt-register-color-border: #e6e0d7;
+  --rbt-register-shadow-card: 0 24px 70px rgba(28, 45, 53, .09);
+  --rbt-register-color-brand: #1d5261;
+  --rbt-register-color-heading: #243941;
+  --rbt-register-color-muted: #879297;
+  --rbt-register-color-error-border: #edcfca;
+  --rbt-register-color-error-surface: #fff6f4;
+  --rbt-register-color-error-text: #ae4840;
+  --rbt-register-color-label: #364a52;
+  --rbt-register-color-required: #d87932;
+  --rbt-register-color-field-border: #dce3e6;
+  --rbt-register-color-field-surface: #fbfcfc;
+  --rbt-register-color-field-text: #243841;
+  --rbt-register-color-focus: #719aa6;
+  --rbt-register-shadow-focus: 0 0 0 4px rgba(113, 154, 166, .10);
+  --rbt-register-color-hint: #929da2;
+  --rbt-register-color-action: #d97c34;
+  --rbt-register-color-back-muted: #8c969a;
+  --rbt-register-color-link: #4b7180;
+
 
   /* Administration compatibility aliases */
   --admin-bg: var(--rbt-admin-color-page);
