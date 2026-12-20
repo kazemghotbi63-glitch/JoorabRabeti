@@ -1,18 +1,7 @@
-:root {
-            --ink: #1a1a1a;
-            --muted: #6b7280;
-            --line: #e5e7eb;
-            --soft: #f9fafb;
-            --accent: #2a5f78;
-            --success: #059669;
-            --warning: #d97706;
-            --danger: #dc2626;
-        }
-
-        body.invoice-page {
+body.invoice-page {
             font-family: Tahoma, "Vazirmatn", sans-serif;
             background: #f2f3f5;
-            color: var(--ink);
+            color: var(--invoice-print-ink);
             font-size: 13px;
             margin: 0;
             padding: 24px 12px;
@@ -39,9 +28,9 @@
         }
 
         .action-btn {
-            border: 1px solid var(--line);
+            border: 1px solid var(--invoice-print-line);
             background: #fff;
-            color: var(--ink);
+            color: var(--invoice-print-ink);
             border-radius: 8px;
             padding: 8px 14px;
             font-size: 12px;
@@ -52,12 +41,12 @@
         }
 
         .action-btn:hover {
-            border-color: var(--ink);
+            border-color: var(--invoice-print-ink);
         }
 
         .action-print-a4 {
-            background: var(--ink);
-            border-color: var(--ink);
+            background: var(--invoice-print-ink);
+            border-color: var(--invoice-print-ink);
             color: #fff;
         }
 
@@ -66,7 +55,7 @@
             width: min(820px, 100%);
             margin: 0 auto;
             background: #fff;
-            border: 1px solid var(--line);
+            border: 1px solid var(--invoice-print-line);
             border-radius: 12px;
             overflow: hidden;
         }
@@ -86,7 +75,7 @@
             align-items: flex-start;
             gap: 16px;
             padding-bottom: 16px;
-            border-bottom: 2px solid var(--ink);
+            border-bottom: 2px solid var(--invoice-print-ink);
         }
 
         .brand-block {
@@ -108,13 +97,13 @@
 
         .brand-subtitle {
             font-size: 11px;
-            color: var(--muted);
+            color: var(--invoice-print-muted);
             margin-top: 2px;
         }
 
         .brand-site-url {
             font-size: 10px;
-            color: var(--muted);
+            color: var(--invoice-print-muted);
             direction: ltr;
             text-align: right;
         }
@@ -125,7 +114,7 @@
 
         .invoice-title-label {
             font-size: 11px;
-            color: var(--muted);
+            color: var(--invoice-print-muted);
         }
 
         .invoice-title-number {
@@ -142,7 +131,7 @@
         }
 
         .meta-card {
-            background: var(--soft);
+            background: var(--invoice-print-soft);
             border-radius: 8px;
             padding: 8px 12px;
         }
@@ -150,7 +139,7 @@
         .meta-label {
             display: block;
             font-size: 10px;
-            color: var(--muted);
+            color: var(--invoice-print-muted);
             margin-bottom: 2px;
         }
 
@@ -167,7 +156,7 @@
         }
 
         .party-card {
-            border: 1px solid var(--line);
+            border: 1px solid var(--invoice-print-line);
             border-radius: 10px;
             padding: 12px 14px;
         }
@@ -175,13 +164,13 @@
         .party-head {
             margin-bottom: 8px;
             padding-bottom: 6px;
-            border-bottom: 1px solid var(--line);
+            border-bottom: 1px solid var(--invoice-print-line);
         }
 
         .party-title {
             font-size: 12px;
             font-weight: 800;
-            color: var(--accent);
+            color: var(--invoice-print-accent);
         }
 
         .party-row,
@@ -203,7 +192,7 @@
         }
 
         .party-row-label {
-            color: var(--muted);
+            color: var(--invoice-print-muted);
             font-size: 11px;
             min-width: 52px;
         }
@@ -213,7 +202,7 @@
         }
 
         .receiver-line {
-            background: var(--soft);
+            background: var(--invoice-print-soft);
             border-radius: 8px;
             padding: 8px 12px;
             font-size: 11px;
@@ -225,10 +214,10 @@
         .section-title {
             font-size: 12px;
             font-weight: 800;
-            color: var(--accent);
+            color: var(--invoice-print-accent);
             margin-bottom: 8px;
             padding-bottom: 5px;
-            border-bottom: 1px solid var(--line);
+            border-bottom: 1px solid var(--invoice-print-line);
         }
 
         .products-section,
@@ -243,12 +232,12 @@
         }
 
         .products-table th {
-            background: var(--soft);
+            background: var(--invoice-print-soft);
             font-size: 10px;
-            color: var(--muted);
+            color: var(--invoice-print-muted);
             font-weight: 700;
             padding: 7px 8px;
-            border-bottom: 1px solid var(--line);
+            border-bottom: 1px solid var(--invoice-print-line);
             text-align: right;
         }
 
@@ -268,7 +257,7 @@
             height: 44px;
             object-fit: cover;
             border-radius: 6px;
-            border: 1px solid var(--line);
+            border: 1px solid var(--invoice-print-line);
         }
 
         .item-thumb-empty {
@@ -278,7 +267,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--soft);
+            background: var(--invoice-print-soft);
             border-radius: 6px;
             font-size: 18px;
         }
@@ -289,14 +278,14 @@
 
         .product-code {
             font-size: 10px;
-            color: var(--muted);
+            color: var(--invoice-print-muted);
             direction: ltr;
             text-align: right;
         }
 
         /* ─── Payments ─── */
         .payment-item {
-            border: 1px solid var(--line);
+            border: 1px solid var(--invoice-print-line);
             border-radius: 8px;
             padding: 10px 12px;
             margin-bottom: 8px;
@@ -331,17 +320,17 @@
         .payment-status-confirmed,
         .payment-status-adjusted {
             background: #eaf7ef;
-            color: var(--success);
+            color: var(--invoice-print-success);
         }
 
         .payment-status-pending {
             background: #fff7df;
-            color: var(--warning);
+            color: var(--invoice-print-warning);
         }
 
         .payment-status-rejected {
             background: #fff0ee;
-            color: var(--danger);
+            color: var(--invoice-print-danger);
         }
 
         .payment-item-meta {
@@ -350,9 +339,9 @@
             gap: 14px;
             margin-top: 8px;
             padding-top: 7px;
-            border-top: 1px dashed var(--line);
+            border-top: 1px dashed var(--invoice-print-line);
             font-size: 10px;
-            color: var(--muted);
+            color: var(--invoice-print-muted);
         }
 
         .payment-meta-label {
@@ -370,18 +359,18 @@
 
         .note-box {
             font-size: 11px;
-            color: var(--muted);
+            color: var(--invoice-print-muted);
             margin-bottom: 12px;
         }
 
         .note-box-title {
             font-weight: 800;
-            color: var(--ink);
+            color: var(--invoice-print-ink);
             margin-bottom: 4px;
         }
 
         .reconciliation-box {
-            border: 1px solid var(--line);
+            border: 1px solid var(--invoice-print-line);
             border-radius: 10px;
             padding: 12px 14px;
             margin-bottom: 10px;
@@ -390,7 +379,7 @@
         .reconciliation-title {
             font-size: 11px;
             font-weight: 800;
-            color: var(--accent);
+            color: var(--invoice-print-accent);
             margin-bottom: 6px;
         }
 
@@ -406,14 +395,14 @@
             display: flex;
             justify-content: space-between;
             font-size: 11px;
-            color: var(--muted);
+            color: var(--invoice-print-muted);
         }
 
         .totals-box {
-            border: 1px solid var(--line);
+            border: 1px solid var(--invoice-print-line);
             border-radius: 10px;
             padding: 14px 16px;
-            background: var(--soft);
+            background: var(--invoice-print-soft);
         }
 
         .totals-head {
@@ -431,7 +420,7 @@
         }
 
         .total-row.grand-total {
-            border-top: 2px solid var(--ink);
+            border-top: 2px solid var(--invoice-print-ink);
             margin-top: 6px;
             padding-top: 8px;
             font-size: 14px;
@@ -439,15 +428,15 @@
         }
 
         .refund-row {
-            color: var(--danger);
+            color: var(--invoice-print-danger);
         }
 
         /* ─── Footer ─── */
         .invoice-footer {
             padding: 12px 28px;
-            border-top: 1px solid var(--line);
+            border-top: 1px solid var(--invoice-print-line);
             font-size: 10px;
-            color: var(--muted);
+            color: var(--invoice-print-muted);
             text-align: center;
         }
 
