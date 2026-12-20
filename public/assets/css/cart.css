@@ -2140,7 +2140,6 @@
 #address-checkout-warning.is-hidden { display:none; }
 .free-shipping-progress.is-visible { visibility:visible; }
 .free-shipping-progress.is-hidden { visibility:hidden; }
-#free-shipping-progress-bar { width:var(--shipping-progress-width,0%); }
 [data-line-discount-display].is-visible, #summary-discount-row.is-visible { visibility:visible; }
 [data-line-discount-display].is-hidden, #summary-discount-row.is-hidden { visibility:hidden; }
 .cart-issue-alert { font-size:12px; margin-top:8px; }
