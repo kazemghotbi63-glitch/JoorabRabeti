@@ -341,7 +341,7 @@ ob_start();
                 <tr><td class="rbt-u-f2827f64" colspan="6">مطالباتی یافت نشد.</td></tr>
             <?php else: ?>
                 <?php foreach (array_slice($byCustomer, 0, 20, true) as $uid => $c): ?>
-                    <tr style="<?= $c['overdue_count'] > 0 ? 'background:#fff8f8;' : '' ?>">
+                    <tr class="receivable-customer-row <?= $c['overdue_count'] > 0 ? 'has-overdue' : '' ?>">
                         <td>
                             <?= htmlspecialchars($c['name']) ?><br>
                             <span class="rbt-u-28739640" dir="ltr"><?= htmlspecialchars($c['mobile']) ?></span>
@@ -349,7 +349,7 @@ ob_start();
                         <td><?= htmlspecialchars($c['company'] ?? '—') ?></td>
                         <td><?= (int)$c['count'] ?></td>
                         <td><b><?= number_format($c['total_balance']) ?></b> ت</td>
-                        <td style="<?= $c['overdue_balance'] > 0 ? 'color:#c62828;font-weight:700;' : '' ?>">
+                        <td class="receivable-balance <?= $c['overdue_balance'] > 0 ? 'is-overdue' : '' ?>">
                             <?= $c['overdue_balance'] > 0 ? number_format($c['overdue_balance']) : '—' ?>
                             <?= $c['overdue_balance'] > 0 ? ' ت' : '' ?>
                         </td>
@@ -398,7 +398,7 @@ ob_start();
                     $dueToday = $days === 0;
                     $upcoming = $days !== null && $days < 0;
                     ?>
-                    <tr style="<?= $overdue ? 'background:#fff0f0;' : ($dueToday ? 'background:#fffbea;' : '') ?>">
+                    <tr class="receivable-invoice-row <?= $overdue ? 'is-overdue' : ($dueToday ? 'is-due-today' : '') ?>">
                         <td class="rbt-u-12e6e5d3" dir="ltr">
                             <a href="/admin/payments?invoice_id=<?= (int)$r['id'] ?>" style="color:var(--teal-700);">
                                 <b><?= htmlspecialchars($r['invoice_number']) ?></b>
@@ -419,7 +419,7 @@ ob_start();
                         <td class="td-muted td-nowrap">
                             <?= $r['due_date'] !== null ? jdate_fa($r['due_date']) : '<span class="rbt-u-6074663b">تعریف نشده</span>' ?>
                         </td>
-                        <td style="font-weight:700;<?= $overdue ? 'color:#c62828;' : ($upcoming ? 'color:#a06010;' : '') ?>">
+                        <td class="receivable-invoice-amount <?= $overdue ? 'is-overdue' : ($upcoming ? 'is-upcoming' : '') ?>">
                             <?php
                             if ($days === null) {
                                 echo '—';
