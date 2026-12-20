@@ -48,6 +48,25 @@ $checks = [
     'core stylesheets consume tokens without redefining root variables' =>
         preg_match_all('/:root\\s*\\{/', $contents['public/assets/css/core.css']) === 0 &&
         preg_match_all('/:root\\s*\\{/', $contents['public/assets/css/core.min.css']) === 0,
+    'design tokens are the only stylesheet with a root block' => (static function () use ($root): bool {
+        $cssFiles = glob($root . '/public/assets/css/*.css') ?: [];
+        foreach ($cssFiles as $cssPath) {
+            $css = file_get_contents($cssPath);
+            if (!is_string($css)) {
+                return false;
+            }
+            $rootCount = preg_match_all('/:root\\s*\\{/', $css);
+            $expected = basename($cssPath) === 'design-tokens.css' ? 1 : 0;
+            if ($rootCount !== $expected) {
+                return false;
+            }
+        }
+        return true;
+    })(),
+    'canonical design tokens contain no duplicate declarations' => (static function () use ($contents): bool {
+        preg_match_all('/^\\s*(--[a-zA-Z0-9_-]+)\\s*:/m', $contents['public/assets/css/design-tokens.css'], $matches);
+        return count($matches[1]) === count(array_unique($matches[1]));
+    })(),
 ];
 
 foreach ([
