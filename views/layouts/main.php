@@ -910,7 +910,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 
 
                             <!-- دفتر فروش -->
-                            <div class="r6-footer-contact-card r6-footer-contact-card--office">
+                            <div class="r6-footer-contact-card">
                                 <div class="r6-footer-contact-heading">
                                     <span class="r6-footer-contact-icon r6-footer-contact-icon--office">
                                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -928,7 +928,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                             </div>
 
                             <!-- فروشگاه -->
-                            <div class="r6-footer-contact-card r6-footer-contact-card--office">
+                            <div class="r6-footer-contact-card">
                                 <div class="r6-footer-contact-heading">
                                     <span class="r6-footer-contact-icon r6-footer-contact-icon--showroom">
                                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -946,7 +946,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                                 </a>
                             </div>
                             <!-- کارخانه -->
-                            <div class="r6-footer-contact-card r6-footer-contact-card--office">
+                            <div class="r6-footer-contact-card">
                                 <div class="r6-footer-contact-heading">
                                     <span class="r6-footer-contact-icon r6-footer-contact-icon--factory">
                                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
