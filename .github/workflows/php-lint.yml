@@ -56,5 +56,8 @@ jobs:
       - name: Run extracted CSS asset contract checks
         run: php tests/css-extracted-asset-contract-check.php
 
+      - name: Run admin shipping markup contract checks
+        run: php tests/admin-shipping-markup-contract-check.php
+
       - name: Run SEO product URL contract checks
         run: php tests/seo-product-url-contract-check.php
