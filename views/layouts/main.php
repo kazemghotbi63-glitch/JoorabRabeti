@@ -906,60 +906,60 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 
                         </div>
                         <!-- ═══ نسخه فشرده و لاکچری فوتر ═══ -->
-                        <div class="r6-footer-contact" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 20px;">
+                        <div class="r6-footer-contact" class="rbt-footer-contact-grid">
 
 
                             <!-- دفتر فروش -->
-                            <div style="background: #fff; border-radius: 14px; padding: 16px 5px; border: 1px solid #eee; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
-                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                                    <span style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #e3f2fd, #bbdefb); color: #1565c0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <div class="rbt-footer-contact-card">
+                                <div class="rbt-footer-contact-head">
+                                    <span class="rbt-footer-contact-icon rbt-footer-contact-icon--sales">
                                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01" />
                                         </svg>
                                     </span>
-                                    <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #1a1a1a;">دفتر فروش (خرید حضوری)</h3>
+                                    <h3 class="rbt-footer-contact-title">دفتر فروش (خرید حضوری)</h3>
                                 </div>
-                                <p style="margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: #555;">
+                                <p class="rbt-footer-contact-address">
                                     بازار حاج قاسم، کوچه چراغ برق، کوچه حلم‌زاده، پلاک ۱۶، واحد ۱
                                 </p>
-                                <a href="tel:09120380974" style="font-size: 13.5px; color: #1565c0; text-decoration: none; font-weight: 600; direction: ltr; display: inline-block;">
+                                <a href="tel:09120380974" class="rbt-footer-contact-phone rbt-footer-contact-phone--sales">
                                     ۰۹۱۲-۰۳۸-۰۹۷۴
                                 </a>
                             </div>
 
                             <!-- فروشگاه -->
-                            <div style="background: #fff; border-radius: 14px; padding: 16px 5px; border: 1px solid #eee; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
-                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                                    <span style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #fff3e0, #ffe0b2); color: #b83a00; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <div class="rbt-footer-contact-card">
+                                <div class="rbt-footer-contact-head">
+                                    <span class="rbt-footer-contact-icon rbt-footer-contact-icon--showroom">
                                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 22V12h6v10" />
                                         </svg>
                                     </span>
-                                    <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #1a1a1a;">نمایشگاه(Showroom)</h3>
+                                    <h3 class="rbt-footer-contact-title">نمایشگاه(Showroom)</h3>
                                 </div>
-                                <p style="margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: #555;">
+                                <p class="rbt-footer-contact-address">
                                     بازار بزرگ تهران — بازار عباس‌آباد، سرای لطفی‌پور، پلاک ۲۲
                                 </p>
-                                <a href="tel:09197693149" style="font-size: 13.5px; color: #9e3300; text-decoration: none; font-weight: 600; direction: ltr; display: inline-block;">
+                                <a href="tel:09197693149" class="rbt-footer-contact-phone rbt-footer-contact-phone--showroom">
                                     ۰۹۱۹-۷۶۹-۳۱۴۹
                                 </a>
                             </div>
                             <!-- کارخانه -->
-                            <div style="background: #fff; border-radius: 14px; padding: 16px 5px; border: 1px solid #eee; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
-                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                                    <span style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #e8f5e9, #c8e6c9); color: #2e7d32; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <div class="rbt-footer-contact-card">
+                                <div class="rbt-footer-contact-head">
+                                    <span class="rbt-footer-contact-icon rbt-footer-contact-icon--factory">
                                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M2 20h20M4 20V8l6 4V8l6 4V4h4v16" />
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 20v-4h2v4M15 20v-4h2v4" />
                                         </svg>
                                     </span>
-                                    <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #1a1a1a;">کارخانه</h3>
+                                    <h3 class="rbt-footer-contact-title">کارخانه</h3>
                                 </div>
-                                <p style="margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: #555;">
+                                <p class="rbt-footer-contact-address">
                                     بازار حاج قاسم، کوچه علیرضا زمان، پلاک ۱۸
                                 </p>
-                                <a href="tel:02155890915" style="font-size: 13.5px; color: #2e7d32; text-decoration: none; font-weight: 600; direction: ltr; display: inline-block;">
+                                <a href="tel:02155890915" class="rbt-footer-contact-phone rbt-footer-contact-phone--factory">
                                     ۰۲۱-۵۵۸۹۰۹۱۵
                                 </a>
                             </div>
