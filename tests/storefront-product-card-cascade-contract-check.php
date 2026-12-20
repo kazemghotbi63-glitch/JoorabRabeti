@@ -51,12 +51,12 @@ $checks = [
     '760px card spacing is scoped and overrides the generic core selector without important' =>
         $mobile760 !== '' &&
         str_contains($mobile760, ".prod-card .prod-info {\n    padding: 10px;\n  }") &&
-        !str_contains($mobile760, '.prod-info {') &&
+        preg_match('/^\\s*\\.prod-info\\s*\\{/m', $mobile760) === 0 &&
         !str_contains($mobile760, '!important'),
     '380px card spacing remains compact and scoped without important' =>
         $mobile380 !== '' &&
         str_contains($mobile380, ".prod-card .prod-info {\n    padding: 8px;\n  }") &&
-        !str_contains($mobile380, '.prod-info {') &&
+        preg_match('/^\\s*\\.prod-info\\s*\\{/m', $mobile380) === 0 &&
         !str_contains($mobile380, '!important'),
     'shared layout loads core before storefront quality layer' =>
         strpos($layout, "'/assets/css/core.css'") !== false &&
