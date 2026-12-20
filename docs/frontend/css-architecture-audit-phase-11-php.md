@@ -1,0 +1,74 @@
+# ممیزی استایل‌های PHP — مرحله ۱۱
+
+تاریخ بررسی: ۲۰ دسامبر ۲۰۲۶  
+مخزن: `kazemghotbi63-glitch/JoorabRabeti`  
+revision مبنا: `9a2925666613ca75a93b7c3e66dbed38c202543f`  
+دامنه: تمام ۱۸۴ فایل PHP ثبت‌شده در درخت Git
+
+## نتیجه کلی
+
+تمام ۱۸۴ فایل PHP در شاخه مبنا از طریق blobهای GitHub بررسی شدند. تمرکز بررسی بر تگ‌های `<style>`، ویژگی‌های `style=` و الگوهای دست‌کاری مستقیم style بود. موارد پیدا شده بر اساس نقش‌شان دسته‌بندی شدند؛ صرف وجود کلمه `style` به‌معنای CSS نمایشی تلقی نشد.
+
+## ۱. استایل‌های ایمیل — استثنای سازگاری
+
+- `app/services/MailService.php`: هفت ویژگی inline در HTML ایمیل بازیابی رمز.
+- `app/services/NotifyService.php`: شش ویژگی inline در HTML اعلان ایمیل.
+
+این موارد عمداً باقی می‌مانند. کلاینت‌های ایمیل ممکن است stylesheet خارجی یا بلوک style را حذف کنند و inline CSS سازگاری بیشتری دارد. این استثنا مربوط به ایمیل است، نه صفحات وب فروشگاه.
+
+## ۲. مقادیر پویا در HTML — حفظ‌شده
+
+موارد زیر داده runtime را به CSS منتقل می‌کنند؛ مقدارها از PHP محاسبه می‌شوند و خود ظاهر در stylesheet تعریف می‌شود:
+
+| فایل | custom property | داده |
+|---|---|---|
+| `public/account-profile.php` | `--profile-completion` | درصد تکمیل پروفایل |
+| `public/admin/analytics.php` | `--sa-bar-width` | عرض نوار نمودار |
+| `public/admin/integrity-audit.php` | `--audit-metric-color`، `--audit-severity-color` | رنگ داده‌محور شاخص و شدت |
+| `public/admin/report-discounts.php` | `--group-badge-bg`، `--group-badge-border` | رنگ گروه تخفیف |
+| `public/admin/report-ledger.php` | `--ledger-status-color` | رنگ وضعیت دفتر |
+| `public/cart.php` | `--free-shipping-progress` | درصد پیشرفت ارسال رایگان |
+| `public/custom-invoice-print.php` | `--invoice-doc-color` | رنگ سند انتخاب‌شده |
+| `public/invoice-print.php` | `--invoice-recommendation-color` | رنگ پیشنهاد محاسبه‌شده |
+| `public/products.php` | `--catalog-swatch-color` | رنگ swatch محصول |
+| `public/smart-cart.php` | `--reveal-order` | ترتیب انیمیشن ورود گروه |
+
+این ۱۱ ویژگی inline ثابت نیستند؛ مقادیر داده‌ای‌اند. انتقال آن‌ها به کلاس‌های ثابت یا حذف‌شان رفتار و نمایش داده را مختل می‌کند. قرارداد صحیح، نگهداری declaration در CSS و ارسال مقدار runtime از PHP است.
+
+## ۳. PDF و HTML تولیدشده
+
+### PDF مسیر عمومی
+
+`public/invoice-pdf.php` محتوای فایل `public/assets/css/invoice-pdf.css` را در HTML ساخته‌شده برای موتور PDF قرار می‌دهد. تگ style در سند نهایی به‌دلیل نیاز renderer باقی می‌ماند؛ منبع CSS فایل مستقل است.
+
+### PDF سرویس فاکتور
+
+پیش از اصلاح، `app/services/PdfStyle.php` کل stylesheet را به‌صورت رشته PHP نگهداری می‌کرد و `PdfService.php` برای لوگو نیز style ثابت inline داشت.
+
+در PR شماره ۱۱:
+- CSS به `public/assets/css/pdf-service-invoice.css` منتقل شد.
+- `PdfStyle::get()` فایل محلی را با کنترل وجود و قابلیت خواندن بارگذاری می‌کند.
+- style ثابت تصویر لوگو حذف و ابعاد آن به CSS منتقل شد.
+- تگ style در HTML نهایی TCPDF حفظ شد تا موتور PDF همان CSS را دریافت کند.
+
+## ۴. false positiveهای بررسی متنی
+
+در `public/preview-invoice.php` متغیری با نام `$style` از `data-style` خوانده می‌شود. این یک ویژگی داده‌ای HTML است، نه ویژگی CSS `style=`.
+
+## ۵. نتیجه صفحات وب
+
+- در `views/layouts/main.php` و `views/layouts/admin.php` تگ داخلی style یا style attribute مشاهده نشد.
+- ویژگی‌های inline باقی‌مانده در صفحات وب عادی، مقادیر custom property داده‌محور جدول بالا هستند.
+- استایل ثابت PDF از PHP خارج شد.
+- inline CSS ایمیل‌ها به‌عنوان استثنای سازگاری مستند شد.
+
+## ۶. موارد باز و کنترل‌های بعدی
+
+1. تبدیل تدریجی custom propertyهای inline به قرارداد helper یا data attribute فقط در صورتی انجام شود که خوانایی و امنیت بهبود یابد؛ خود مقدار runtime باید باقی بماند.
+2. پیمایش نهایی تمام CSSها با parser استاندارد برای duplicate selector، specificity و تعارض declarationها هنوز لازم است.
+3. فایل `admin-stories.css` در ۵۲ فایل PHP مسیر مدیریت، layout مدیریت و ۱۷ فایل JavaScript ارجاعی نداشت؛ `public/admin/stories.php` به‌جای آن `admin-stories-page.css` را بارگذاری می‌کند. حذف فایل تا بررسی کامل importها و سایر entry pointها به تعویق افتاده است.
+4. `core.css` در لینک‌های `views/layouts/main.php` استفاده نمی‌شود و layout صفحات عمومی `core.min.css` را بارگذاری می‌کند؛ بااین‌حال حذف فایل تا پایان بررسی تمام ارجاع‌ها و تعیین وضعیت فرایند build انجام نمی‌شود.
+
+## محدودیت
+
+این ممیزی بررسی متنی همه ۱۸۴ فایل PHP است و جایگزین تست اجرای واقعی تمام صفحات، ایمیل‌ها و اسناد PDF نیست. PHP lint برای فایل‌های تغییرکرده از طریق GitHub Actions جداگانه بررسی می‌شود.
