@@ -129,6 +129,28 @@ foreach ($adminPaletteFiles as $relativePath) {
         preg_match('/(?<![0-9a-f])#(?:fff|64748b|e2e8f0|0f172a|cbd5e1|f8fafc|f1f5f9|1e293b|eef2f6|dbe2ea|94a3b8|ddd|667085|999)(?![0-9a-f])/i', $adminCss) === 0;
 }
 
+$brandPaletteExceptions = [
+    'design-tokens.css',
+    'email-templates.css',
+    'invoice-pdf.css',
+    'pdf-service-invoice.css',
+    'custom-invoice-print.css',
+    'thumb-debug.css',
+];
+$sharedBrandPalettePattern = '/(?<![0-9a-f])#(?:6b4a2f|4a2c1a|f0e6d8|faf6ee|c9a961|a88a45|f5ead1|faf3e0|e58a24|c96f12|fff4e5|f5efe4|f8f2e8|3a2418|7d6446|e7e7e7|2e8b57|c98a25|c53d3d|fdeeee)(?![0-9a-f])/i';
+$brandPaletteFiles = glob($root . '/public/assets/css/*.css') ?: [];
+foreach ($brandPaletteFiles as $cssPath) {
+    if (in_array(basename($cssPath), $brandPaletteExceptions, true)) {
+        continue;
+    }
+    $cssContent = file_get_contents($cssPath);
+    if (!is_string($cssContent)) {
+        throw new RuntimeException('Unable to read CSS asset: ' . $cssPath);
+    }
+    $checks[basename($cssPath) . ' consumes central brand tokens'] =
+        preg_match($sharedBrandPalettePattern, $cssContent) === 0;
+}
+
 $failed = [];
 foreach ($checks as $label => $passed) {
     echo ($passed ? "PASS: " : "FAIL: ") . $label . PHP_EOL;
