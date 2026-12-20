@@ -504,7 +504,7 @@
       }
       showForgotStep(2);
       if (authOverlay) authOverlay.classList.add("show");
-      document.body.style.overflow = "hidden";
+      document.body.classList.add("auth-modal-open");
     });
   }
 
@@ -527,7 +527,7 @@
         document.getElementById("view-forgot")?.classList.remove("active");
         document.getElementById("view-login")?.classList.add("active");
         var tabsBox = document.getElementById("authTabsBox");
-        if (tabsBox) tabsBox.style.display = "";
+        if (tabsBox) tabsBox.classList.remove("rbt-auth-tabs-hidden");
       }, 300);
     });
 
