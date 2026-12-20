@@ -51,10 +51,6 @@ foreach ([
         preg_match('/#[0-9a-fA-F]{3,8}\b|rgba?\s*\(/', $contents[$relativePath]) !== 1;
 }
 
-if (preg_match('/:\s*\{([^}]*)\}/s', '') === 1) {
-    throw new RuntimeException('Unexpected CSS parser sentinel.');
-}
-
 if (preg_match('/:root\s*\{([^}]*)\}/s', $contents['public/assets/css/home.css'], $homeRoot) !== 1) {
     throw new RuntimeException('Homepage token alias block was not found.');
 }
