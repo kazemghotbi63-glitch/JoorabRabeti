@@ -1012,12 +1012,11 @@ $chipCats = db()->query("
 
             requestAnimationFrame(function() {
                 var root = document.documentElement;
-                var previousScrollBehavior = root.style.scrollBehavior;
-                root.style.scrollBehavior = 'auto';
+                root.classList.add('rbt-scroll-behavior-auto');
                 window.scrollTo(0, targetY);
                 requestAnimationFrame(function() {
                     window.scrollTo(0, targetY);
-                    root.style.scrollBehavior = previousScrollBehavior;
+                    root.classList.remove('rbt-scroll-behavior-auto');
                     if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
                 });
             });
