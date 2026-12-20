@@ -162,12 +162,12 @@ ob_start();
 ?>
 
 <?php if ($flash): ?>
-    <div class="alert alert-success rbt-u-9def31d">
+    <div class="alert alert-success shipping-workflow__alert--success">
         ✓ <?= $h($flash) ?>
     </div>
 <?php endif; ?>
 <?php if ($flashErr): ?>
-    <div class="alert alert-error rbt-u-cf63362f">
+    <div class="alert alert-error shipping-workflow__alert--error">
         ✗ <?= $h($flashErr) ?>
     </div>
 <?php endif; ?>
@@ -181,53 +181,53 @@ ob_start();
 </div>
 
 <!-- ═══ شمارنده‌های بالا ═══ -->
-<div class="rbt-u-c33a4337">
-    <div class="rbt-u-414ef23d">
-        <div class="rbt-u-f05e0d4b">در انتظار بسته‌بندی</div>
-        <div class="rbt-u-172e551"><?= fa_digits((string)$countQueue) ?></div>
+<div class="fulfillment-workflow__stats-grid">
+    <div class="fulfillment-workflow__stat-card">
+        <div class="fulfillment-workflow__stat-label">در انتظار بسته‌بندی</div>
+        <div class="fulfillment-workflow__stat-value--queue"><?= fa_digits((string)$countQueue) ?></div>
     </div>
-    <div class="rbt-u-414ef23d">
-        <div class="rbt-u-f05e0d4b">بسته‌بندی شده (آماده تحویل)</div>
-        <div class="rbt-u-149fea3d"><?= fa_digits((string)$countPacked) ?></div>
+    <div class="fulfillment-workflow__stat-card">
+        <div class="fulfillment-workflow__stat-label">بسته‌بندی شده (آماده تحویل)</div>
+        <div class="fulfillment-workflow__stat-value--packed"><?= fa_digits((string)$countPacked) ?></div>
     </div>
 </div>
 
 <!-- ═══ تب‌ها ═══ -->
-<div class="rbt-u-5f8fa5c7">
+<div class="shipping-workflow__tabs">
     <a href="/admin/fulfillment?tab=queue"
-       class="st-badge <?= $filterTab === 'queue' ? 'st-new' : '' ?> rbt-u-767d0697"
+       class="st-badge <?= $filterTab === 'queue' ? 'st-new' : '' ?> shipping-workflow__tab"
        >
         در صف بسته‌بندی (<?= fa_digits((string)$countQueue) ?>)
     </a>
     <a href="/admin/fulfillment?tab=packed"
-       class="st-badge <?= $filterTab === 'packed' ? 'st-converted' : '' ?> rbt-u-767d0697"
+       class="st-badge <?= $filterTab === 'packed' ? 'st-converted' : '' ?> shipping-workflow__tab"
        >
         بسته‌بندی شده (<?= fa_digits((string)$countPacked) ?>)
     </a>
 </div>
 
 <!-- ═══ فیلترها ═══ -->
-<form class="rbt-u-14a3b854" method="get">
+<form class="shipping-workflow__filters" method="get">
     <input type="hidden" name="tab" value="<?= $h($filterTab) ?>">
     <div>
-        <label class="rbt-u-4af42116">جستجو:</label>
-        <input class="rbt-u-4841dfe0" type="text" name="q" value="<?= $h($filterQ) ?>" placeholder="شماره سفارش / نام / موبایل"
+        <label class="shipping-workflow__filter-label">جستجو:</label>
+        <input class="shipping-workflow__filter-input--wide" type="text" name="q" value="<?= $h($filterQ) ?>" placeholder="شماره سفارش / نام / موبایل"
            >
     </div>
     <div>
-        <label class="rbt-u-4af42116">از تاریخ (شمسی):</label>
-        <input class="rbt-u-6ecec798" type="text" name="from" value="<?= $h($filterFrom) ?>" placeholder="<?= jalali_today() ?>"
+        <label class="shipping-workflow__filter-label">از تاریخ (شمسی):</label>
+        <input class="shipping-workflow__filter-input--date" type="text" name="from" value="<?= $h($filterFrom) ?>" placeholder="<?= jalali_today() ?>"
            >
     </div>
     <div>
-        <label class="rbt-u-4af42116">تا تاریخ (شمسی):</label>
-        <input class="rbt-u-6ecec798" type="text" name="to" value="<?= $h($filterTo) ?>" placeholder="<?= jalali_today() ?>"
+        <label class="shipping-workflow__filter-label">تا تاریخ (شمسی):</label>
+        <input class="shipping-workflow__filter-input--date" type="text" name="to" value="<?= $h($filterTo) ?>" placeholder="<?= jalali_today() ?>"
            >
     </div>
-    <button class="rbt-u-f4c84e37" type="submit">
+    <button class="shipping-workflow__filter-submit" type="submit">
         فیلتر
     </button>
-    <a class="rbt-u-c354ef0a" href="/admin/fulfillment?tab=<?= $h($filterTab) ?>"
+    <a class="shipping-workflow__filter-reset" href="/admin/fulfillment?tab=<?= $h($filterTab) ?>"
        >
         پاک کردن
     </a>
@@ -258,7 +258,7 @@ ob_start();
         </thead>
         <tbody>
             <?php if (empty($orders)): ?>
-                <tr><td class="rbt-u-f2827f64" colspan="9">موردی یافت نشد.</td></tr>
+                <tr><td class="shipping-workflow__empty-state" colspan="9">موردی یافت نشد.</td></tr>
             <?php else: ?>
                 <?php foreach ($orders as $o): ?>
                     <?php
@@ -269,27 +269,27 @@ ob_start();
                     ?>
                     <tr>
                         <td>
-                            <a class="rbt-u-575d1da5" dir="ltr" href="/admin/order-detail?id=<?= (int)$o['id'] ?>">
+                            <a class="shipping-workflow__order-link" dir="ltr" href="/admin/order-detail?id=<?= (int)$o['id'] ?>">
                                 <?= $h($o['order_number']) ?>
                             </a>
                         </td>
                         <td>
                             <b><?= $h($o['customer_name'] ?? '') ?></b><br>
-                            <span class="rbt-u-28739640" dir="ltr"><?= $h($o['mobile'] ?? '') ?></span>
+                            <span class="shipping-workflow__text-muted-small" dir="ltr"><?= $h($o['mobile'] ?? '') ?></span>
                         </td>
                         <td><?= fa_digits(number_format((int)$o['total_qty'])) ?> واحد</td>
                         <td>
                             <b><?= fa_digits(number_format((float)$o['total'])) ?></b>
-                            <span class="rbt-u-28739640">ت</span>
+                            <span class="shipping-workflow__text-muted-small">ت</span>
                         </td>
                         <td>
                             <span class="st-badge st-quoted"><?= $h($methodLabel) ?></span>
                         </td>
-                        <td class="rbt-u-d2be9362">
+                        <td class="fulfillment-workflow__table-cell--address">
                             <?= $h($o['ship_city'] ?? '') ?> —
                             <?= $h(mb_substr((string)$o['ship_address'], 0, 40)) ?>…
                         </td>
-                        <td class="rbt-u-cfab71a2">
+                        <td class="shipping-workflow__text-small">
                             <?= to_jalali($o['created_at']) ?>
                         </td>
                         <td>
@@ -301,18 +301,18 @@ ob_start();
                         </td>
                         <td>
                             <?php if (!$isPacked): ?>
-                                <form class="rbt-u-bd2a3425" method="post"
+                                <form class="shipping-workflow__inline-form" method="post"
                                     onsubmit="return confirm('سفارش بسته‌بندی شد؟ به واحد تحویل ارجاع داده می‌شود.');">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="do" value="pack_order">
                                     <input type="hidden" name="order_id" value="<?= (int)$o['id'] ?>">
-                                    <button class="rbt-u-74c99ae9" type="submit"
+                                    <button class="fulfillment-workflow__action--success" type="submit"
                                        >
                                         📦 بسته‌بندی
                                     </button>
                                 </form>
                             <?php else: ?>
-                                <a class="rbt-u-d236d40a" href="/admin/delivery">
+                                <a class="shipping-workflow__details-link" href="/admin/delivery">
                                     به واحد تحویل ←
                                 </a>
                             <?php endif; ?>
@@ -326,4 +326,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-shipping-workflow.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-shipping-workflow.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
