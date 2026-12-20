@@ -405,6 +405,4 @@
 .order-alert { display:block; margin-bottom:16px; }
 .order-toolbar-meta { font-size:.78rem; color:var(--rbt-admin-neutral-muted); margin-inline-start:auto; }
 
-.filter-item .orders-date-input{direction:ltr;text-align:right}
-.order-number-link{font-weight:700;color:var(--rbt-admin-neutral-ink);text-decoration:none;font-size:.95rem}
 .order-detail-link{font-size:.72rem;color:#3b82f6;text-decoration:none;font-weight:600}
