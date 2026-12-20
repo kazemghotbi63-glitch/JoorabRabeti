@@ -3725,7 +3725,6 @@ body.drawer-open a.cart-fix {
     padding: 0 1px;
   }
   .container {
-    padding-top: 1px;
     padding-inline: 1px;
   }
   .header-left {
@@ -4084,7 +4083,6 @@ body.drawer-open a.cart-fix {
   .prod-name {
     min-height: 32px;
     height: 32px;
-    font-size: 12px;
   }
   .prod-name a {
     line-height: 19px;
