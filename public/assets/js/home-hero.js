@@ -41,7 +41,7 @@ window.updateCartBadges = function (count) {
     if (!el) return;
 
     el.textContent = fa(count);
-    el.style.removeProperty("display");
+    el.hidden = Number(count) <= 0;
 
     if (Number(count) > 0) {
       el.classList.add("has-count");
@@ -212,7 +212,7 @@ document.addEventListener("click", async (e) => {
     if (res.status === 401) {
       showToast("🔒 برای خرید ابتدا وارد شوید");
       document.getElementById("authModalOverlay")?.classList.add("show");
-      document.body.style.overflow = "hidden";
+      document.body.classList.add("rbt-auth-modal-open");
       return;
     }
 
@@ -227,7 +227,7 @@ document.addEventListener("click", async (e) => {
     const bf = document.getElementById("cartBadgeFloat");
     if (bf) {
       bf.textContent = enToFa(data.count);
-      bf.style.removeProperty("display");
+      bf.hidden = false;
     }
   } catch (err) {
     console.error("CART_ERROR:", err);
@@ -263,13 +263,13 @@ function isMobileAuth() {
 
 function openAuthModal(tab = "login") {
   authOverlay?.classList.add("show");
-  document.body.style.overflow = "hidden";
+  document.body.classList.add("rbt-auth-modal-open");
   switchAuthTab(tab);
 }
 
 function closeAuthModal() {
   authOverlay?.classList.remove("show");
-  document.body.style.overflow = "";
+  document.body.classList.remove("rbt-auth-modal-open");
 }
 
 function switchAuthTab(tab) {
@@ -284,7 +284,7 @@ function switchAuthTab(tab) {
   document.getElementById("view-forgot")?.classList.remove("active");
 
   const tabsBox = document.getElementById("authTabsBox");
-  if (tabsBox) tabsBox.style.display = "";
+  if (tabsBox) tabsBox.classList.remove("is-hidden");
 
   authTabs.forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
 
@@ -320,14 +320,14 @@ authOverlay?.addEventListener("click", (e) => {
 function showFormError(el, msg) {
   if (el) {
     el.textContent = msg;
-    el.style.display = "block";
+    el.classList.add("is-visible");
   }
 }
 
 function hideFormError(el) {
   if (el) {
     el.textContent = "";
-    el.style.display = "none";
+    el.classList.remove("is-visible");
   }
 }
 
@@ -410,11 +410,11 @@ function switchUserType(type) {
 
   const legalBox = pane.querySelector(".utype-legal");
   const realBox = pane.querySelector(".utype-real");
-  if (legalBox) legalBox.style.display = isLegal ? "block" : "none";
-  if (realBox) realBox.style.display = isLegal ? "none" : "block";
+  if (legalBox) legalBox.classList.toggle("is-visible", isLegal);
+  if (realBox) realBox.classList.toggle("is-visible", !isLegal);
 
   const slider = document.getElementById("utypeSlider");
-  if (slider) slider.style.transform = isLegal ? "translateX(-100%)" : "none";
+  if (slider) slider.classList.toggle("is-legal", isLegal);
 
   utypeTabs.forEach((b) =>
     b.classList.toggle("active", b.dataset.utype === type),
@@ -547,7 +547,7 @@ function showForgotStep(n) {
   ["forgot-step-1", "forgot-step-2", "forgot-step-3", "forgot-step-4"].forEach(
     (id, i) => {
       const el = document.getElementById(id);
-      if (el) el.style.display = i + 1 === n ? "block" : "none";
+      if (el) el.classList.toggle("is-active", i + 1 === n);
     },
   );
 }
@@ -558,7 +558,7 @@ document.getElementById("forgotLink")?.addEventListener("click", () => {
   document.getElementById("view-forgot")?.classList.add("active");
 
   const tabsBox = document.getElementById("authTabsBox");
-  if (tabsBox) tabsBox.style.display = "none";
+  if (tabsBox) tabsBox.classList.add("is-hidden");
 
   forgotChannel = "sms";
 
@@ -574,7 +574,7 @@ document.getElementById("forgotLink")?.addEventListener("click", () => {
   showForgotStep(2);
 
   authOverlay?.classList.add("show");
-  document.body.style.overflow = "hidden";
+  document.body.classList.add("rbt-auth-modal-open");
 });
 
 document
@@ -592,7 +592,7 @@ document.getElementById("forgotDoneBtn")?.addEventListener("click", () => {
     document.getElementById("view-login")?.classList.add("active");
 
     const tabsBox = document.getElementById("authTabsBox");
-    if (tabsBox) tabsBox.style.display = "";
+    if (tabsBox) tabsBox.classList.remove("is-hidden");
   }, 300);
 });
 
