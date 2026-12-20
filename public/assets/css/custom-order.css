@@ -811,3 +811,9 @@
 .coi-contact-row { margin-top: 20px; }
 
 .coi-track-hint { display:block; margin-top:12px; color:#6b7280; }
+
+
+.coi-action-box--spaced { margin-top:14px; }
+.coi-action-description { margin-top:12px; }
+.coi-action-form { margin-top:16px; }
+.coi-action-success { background:#f0fdf4; border-color:#86efac; color:#166534; }
