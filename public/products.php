@@ -947,7 +947,7 @@ $chipCats = db()->query("
                     ?>
                         <label class="catalog-facet-option <?= ((int)$colorOption['count'] === 0 && !$colorChecked) ? 'is-unavailable' : '' ?>">
                             <input class="catalog-facet-input" type="checkbox" name="color[]" value="<?= $h($colorOption['value']) ?>" <?= $colorChecked ? 'checked' : '' ?> <?= ((int)$colorOption['count'] === 0 && !$colorChecked) ? 'disabled' : '' ?>>
-                            <span class="catalog-color-dot" style="background:<?= $h($swatch) ?>"></span>
+                            <span class="catalog-color-dot" style="--catalog-swatch-color: <?= $h($swatch) ?>"></span>
                             <span class="catalog-facet-option-label"><?= $h($colorOption['label']) ?></span>
                             <small class="catalog-facet-option-count"><?= $numFa((int)$colorOption['count']) ?></small>
                         </label>
