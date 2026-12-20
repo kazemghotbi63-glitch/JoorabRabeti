@@ -32,3 +32,8 @@
 .sa-sub{color:#98a2b3;font-size:.7rem;margin-top:8px;line-height:1.8}
 @media(max-width:900px){.sa-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.sa-head h1{font-size:1.12rem}.sa-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sa-kpi{padding:11px}.sa-kpi strong{font-size:1.1rem}.sa-panel{padding:12px}.sa-chart-row{grid-template-columns:65px minmax(40px,1fr) 44px;gap:6px}}
+
+.sa-bar { width:var(--sa-bar-width,0%); }
+.sa-table--compact { min-width:320px; }
+.sa-table--wide { min-width:520px; }
+.sa-panel--spaced { margin:14px 0; }
