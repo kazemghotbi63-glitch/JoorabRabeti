@@ -190,7 +190,7 @@ ob_start();
 
 <div class="co-settings">
     <div class="container">
-        <divclass="header rbt-u-6f9051e3">
+        <div class="header co-settings__legacy-header">
             <h1>⚙️ تنظیمات سفارشات اختصاصی</h1>
             <a href="custom-orders.php">← بازگشت به لیست سفارشات</a>
         </div>
@@ -233,7 +233,7 @@ ob_start();
                                     <?php if ($s['setting_hint']): ?><p class="hint"><?= $h($s['setting_hint']) ?></p><?php endif; ?>
 
                                 <?php elseif ($s['setting_type'] === 'json'): ?>
-                                    <textarea class="rbt-u-4fb6ca2a" name="settings[<?= $h($s['setting_key']) ?>]" dir="ltr"><?= $h($s['setting_value']) ?></textarea>
+                                    <textarea class="co-settings__value-textarea" name="settings[<?= $h($s['setting_key']) ?>]" dir="ltr"><?= $h($s['setting_value']) ?></textarea>
                                     <?php if ($s['setting_hint']): ?><p class="hint"><?= $h($s['setting_hint']) ?> — فرمت JSON</p><?php endif; ?>
 
                                 <?php elseif ($s['setting_type'] === 'int'): ?>
@@ -251,7 +251,7 @@ ob_start();
                             </div>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <p class="rbt-u-869adeb5">تنظیماتی در این گروه وجود ندارد.</p>
+                        <p class="co-settings__empty-state">تنظیماتی در این گروه وجود ندارد.</p>
                     <?php endif; ?>
                 </div>
             <?php endforeach; ?>
