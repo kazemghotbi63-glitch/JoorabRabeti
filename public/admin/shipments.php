@@ -207,7 +207,7 @@ ob_start();
                     $badgeClass = in_array($s['status'], ['delivered']) ? 'badge-delivered' : 'badge-shipped';
                 ?>
                     <tr>
-                        <td><a href="/admin/order-detail?id=<?= (int)$s['id'] ?>" style="color:#0f172a; font-weight:600;"><?= $h($s['order_number']) ?></a></td>
+                        <td><a class="rbt-u-86acbb96" href="/admin/order-detail?id=<?= (int)$s['id'] ?>"><?= $h($s['order_number']) ?></a></td>
                         <td><?= $h($s['customer_name']) ?><br><span class="rbt-u-2ac1a22a" dir="ltr"><?= $h($s['customer_mobile']) ?></span></td>
                         <td><?= $h(['peyk' => 'پیک', 'post' => 'پست', 'tipax' => 'تیپاکس', 'barbari' => 'باربری', 'in_person' => 'تحویل حضوری'][(string)($s['shipping_method'] ?? '')] ?? '—') ?></td>
                         <td><?= number_format((float)$s['total']) ?> ت</td>
