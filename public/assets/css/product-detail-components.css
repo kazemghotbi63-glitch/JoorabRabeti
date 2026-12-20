@@ -40,7 +40,7 @@ Loaded after product-page.css and product-cart.css. */
   margin: 24px 0 18px;
   padding: 0;
   min-width: 0;
-  color: #4a2c1a
+  color: var(--rbt-color-brand-strong)
 }
 
 .rabeti-rec-section:last-of-type {
@@ -120,7 +120,7 @@ Loaded after product-page.css and product-cart.css. */
 }
 
 .rabeti-rec-name {
-  color: #4a2c1a;
+  color: var(--rbt-color-brand-strong);
   font-weight: 800;
   text-decoration: none;
   line-height: 1.6
@@ -136,7 +136,7 @@ Loaded after product-page.css and product-cart.css. */
 
 .rabeti-rec-price {
   font-size: .88rem;
-  color: #4a2c1a;
+  color: var(--rbt-color-brand-strong);
   margin-top: auto;
   padding-top: 6px
 }
