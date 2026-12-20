@@ -280,7 +280,7 @@ try {
         SELECT bp.id, bp.name_fa, bp.name_en, bpa.alias_value
         FROM brand_profiles bp
         INNER JOIN brand_profile_aliases bpa ON bpa.brand_profile_id = bp.id
-        WHERE bp.is_active = 1
+        WHERE bp.is_active = 1 AND p.status = 'active'
         ORDER BY bp.sort_order ASC, bp.id ASC, bpa.id ASC
     ")->fetchAll(PDO::FETCH_ASSOC);
     foreach ($brandAliasRows as $aliasRow) {
@@ -713,7 +713,7 @@ if ($brandProfile) {
     $stmt->execute([(string)$brandProfile['root_category_name']]);
     $brandRootCategory = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     if ($brandRootCategory) {
-        $stmt = db()->prepare("SELECT id, name, slug, image_path, (SELECT COUNT(*) FROM products p WHERE p.category_id = categories.id AND p.is_active = 1) AS product_count FROM categories WHERE parent_id = ? AND is_active = 1 ORDER BY sort_order ASC, id ASC");
+        $stmt = db()->prepare("SELECT id, name, slug, image_path, (SELECT COUNT(*) FROM products p WHERE p.category_id = categories.id AND p.is_active = 1 AND p.status = 'active') AS product_count FROM categories WHERE parent_id = ? AND is_active = 1 ORDER BY sort_order ASC, id ASC");
         $stmt->execute([(int)$brandRootCategory['id']]);
         $brandSubcategories = $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -859,7 +859,7 @@ ob_start();
     <?php
     $stmt = db()->prepare("
         SELECT c.id, c.name, c.slug, c.image_path,
-            (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1) AS product_count
+            (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.is_active = 1 AND p.status = 'active') AS product_count
         FROM categories c
         WHERE c.parent_id = ? AND c.is_active = 1
         ORDER BY c.sort_order ASC, c.id ASC
@@ -890,7 +890,7 @@ $chipCats = db()->query("
     SELECT c.id, c.name, c.slug,
         (SELECT COUNT(*) FROM products p
             INNER JOIN categories cc ON cc.id = p.category_id
-            WHERE p.is_active = 1 AND (cc.id = c.id OR cc.parent_id = c.id)
+            WHERE p.is_active = 1 AND p.status = 'active' AND (cc.id = c.id OR cc.parent_id = c.id)
         ) AS product_count
     FROM categories c
     WHERE c.is_active = 1 AND c.parent_id IS NULL
