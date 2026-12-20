@@ -724,3 +724,8 @@
 
 /* Extracted declaration: align-self:center */
 .admin-body .rbt-u-42b20b3e { align-self:center; }
+
+
+.admin-body [hidden] { display:none !important; }
+.admin-body #editIgModal.is-open { display:flex; }
+.admin-body .admin-unit-select-muted { opacity:.5; }
