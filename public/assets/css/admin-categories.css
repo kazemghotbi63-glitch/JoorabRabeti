@@ -161,7 +161,7 @@
     }
 
     /* ─── زیرمجموعه‌های هر والد ─── */
-    .cat-sub-wrap {
+    .cat-sub-wrap { margin-bottom:18px;
         margin-top: 18px;
         padding: 16px;
         background: var(--admin-surface-soft);
@@ -327,6 +327,9 @@
         background: var(--admin-info-soft) !important;
         color: var(--admin-info) !important;
         border-color: transparent !important;
+        padding: 0 8px;
+        height: 28px;
+        font-size: .72rem;
     }
 
     .cat-sub-actions .btn.cat-edit-btn:hover {
@@ -690,3 +693,7 @@
 .cat-option-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cat-muted-meta { color:var(--admin-text-muted); font-size:.72rem; }
 #edit_parent_field[hidden], .cat-file-input[hidden] { display:none; }
+
+.cat-add-sub-btn--root{padding:8px 12px;font-size:.78rem}
+.cat-add-sub-btn--compact{padding:6px 14px;font-size:.75rem}
+.cat-edit-btn--small{padding:0 8px;height:28px;font-size:.72rem}
