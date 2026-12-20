@@ -795,6 +795,65 @@ ob_start();
     <?php endforeach; ?>
 </nav>
 
+<?php if ($activeCat && !$brandProfile): ?>
+    <?php
+    $categoryBreadcrumbs = [
+        ['خانه', site_url('/')],
+        ['محصولات', site_url('/products')],
+    ];
+    foreach ($activeCatPath as $pathItem) {
+        $pathItemUrl = (($pathItem['slug'] ?? '') === ($activeCat['slug'] ?? ''))
+            ? $pageCanonical
+            : site_url('/products?cat=' . rawurlencode((string)$pathItem['slug']));
+        $categoryBreadcrumbs[] = [(string)$pathItem['name'], $pathItemUrl];
+    }
+
+    $categoryItemList = [];
+    foreach ($products as $productIndex => $categoryProduct) {
+        $productPath = rabeti_product_path_from_name((string)($categoryProduct['generated_name'] ?? ''));
+        if ($productPath === '') {
+            continue;
+        }
+        $itemName = trim((string)($categoryProduct['generated_name'] ?? ''));
+        if ($itemName !== '' && !preg_match('/^جوراب(?:\\s|$)/u', $itemName)) {
+            $itemName = 'جوراب ' . $itemName;
+        }
+        $categoryItemList[] = [
+            '@type' => 'ListItem',
+            'position' => count($categoryItemList) + 1,
+            'name' => $itemName,
+            'url' => site_url($productPath),
+        ];
+    }
+
+    $categoryCollectionSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        'name' => $pageTitle,
+        'description' => $pageDescription,
+        'url' => $pageCanonical,
+        'inLanguage' => 'fa-IR',
+        'isPartOf' => ['@type' => 'WebSite', 'name' => 'رابطی', 'url' => site_url('/')],
+        'breadcrumb' => [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => array_map(static function ($crumb, $index) {
+                return [
+                    '@type' => 'ListItem',
+                    'position' => $index + 1,
+                    'name' => $crumb[0],
+                    'item' => $crumb[1],
+                ];
+            }, $categoryBreadcrumbs, array_keys($categoryBreadcrumbs)),
+        ],
+        'mainEntity' => [
+            '@type' => 'ItemList',
+            'itemListElement' => $categoryItemList,
+        ],
+    ];
+    ?>
+    <script type="application/ld+json"><?= json_encode($categoryCollectionSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+<?php endif; ?>
+
 <!-- ═══ زیرمجموعه‌ها ═══ -->
 <?php if ($isParent): ?>
     <?php
