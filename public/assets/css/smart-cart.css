@@ -710,3 +710,30 @@
     .smart-cart-page .sc-share-rule-note{font-size:.54rem}
     .smart-cart-page .sc-share-lock{min-height:25px;font-size:.52rem}
 }
+
+
+/* Smart-cart animation state is expressed through classes and dynamic CSS values. */
+.sc-dust-particle {
+  left: var(--dust-left);
+  top: var(--dust-top);
+}
+.sc-product.is-collapsing {
+  height: var(--sc-collapse-height);
+  max-height: var(--sc-collapse-height);
+}
+.sc-product.is-collapsing.is-collapsed {
+  height: 0;
+  max-height: 0;
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  border-top-width: 0;
+  border-bottom-width: 0;
+}
+.sc-no-motion {
+  transition: none !important;
+  animation: none !important;
+}
+.sc-instant-scroll { scroll-behavior: auto !important; }
