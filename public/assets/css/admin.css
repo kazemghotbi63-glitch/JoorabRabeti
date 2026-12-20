@@ -3,38 +3,35 @@
    ========================================================= */
 
 :root {
-  --admin-bg: #f5f7f8;
-  --admin-surface: #ffffff;
-  --admin-surface-soft: #f8fafb;
+  /* Canonical values live in design-tokens.css; retain aliases for existing modules. */
+  --admin-bg: var(--rbt-admin-color-page);
+  --admin-surface: var(--rbt-admin-color-surface);
+  --admin-surface-soft: var(--rbt-admin-color-surface-soft);
 
-  --admin-primary: #173e4a;
-  --admin-primary-dark: #123640;
-  --admin-primary-soft: #eaf1f3;
+  --admin-primary: var(--rbt-admin-color-primary);
+  --admin-primary-dark: var(--rbt-admin-color-primary-strong);
+  --admin-primary-soft: var(--rbt-admin-color-primary-soft);
 
-  --admin-accent: #e28a43;
-  --admin-accent-soft: #fff2e7;
+  --admin-accent: var(--rbt-admin-color-accent);
+  --admin-accent-soft: var(--rbt-admin-color-accent-soft);
 
-  --admin-text: #263840;
-  --admin-text-soft: #61727a;
-  --admin-text-muted: #8a989e;
+  --admin-text: var(--rbt-admin-color-text);
+  --admin-text-soft: var(--rbt-admin-color-text-soft);
+  --admin-text-muted: var(--rbt-admin-color-text-muted);
 
-  --admin-border: #e4e9eb;
-  --admin-border-strong: #d7dfe2;
+  --admin-border: var(--rbt-admin-color-border);
+  --admin-border-strong: var(--rbt-admin-color-border-strong);
 
-  --admin-success: #2f8f68;
-  --admin-success-soft: #e8f6ef;
+  --admin-success: var(--rbt-admin-color-success);
+  --admin-success-soft: var(--rbt-admin-color-success-soft);
+  --admin-warning: var(--rbt-admin-color-warning);
+  --admin-warning-soft: var(--rbt-admin-color-warning-soft);
+  --admin-danger: var(--rbt-admin-color-danger);
+  --admin-danger-soft: var(--rbt-admin-color-danger-soft);
+  --admin-info: var(--rbt-admin-color-info);
+  --admin-info-soft: var(--rbt-admin-color-info-soft);
 
-  --admin-warning: #c98a25;
-  --admin-warning-soft: #fff5df;
-
-  --admin-danger: #c65353;
-  --admin-danger-soft: #fcecec;
-
-  --admin-info: #3f7fa1;
-  --admin-info-soft: #eaf4f9;
-
-  /* ── متغیرهای سازگاری (تکمیل شده) ── */
-  /* قبلاً در برخی صفحات استفاده می‌شدند ولی در :root تعریف نشده بودند. */
+  /* Legacy aliases retained for page styles that still consume these names. */
   --card-border: var(--admin-border);
   --card-border-strong: var(--admin-border-strong);
   --teal-100: var(--admin-primary-soft);
@@ -42,17 +39,14 @@
   --teal-800: var(--admin-primary-dark);
   --muted: var(--admin-text-muted);
 
-  --admin-sidebar-width: 270px;
-  --admin-topbar-height: 76px;
-
-  --admin-radius-sm: 8px;
-  --admin-radius-md: 12px;
-  --admin-radius-lg: 16px;
-
-  --admin-shadow-sm: 0 2px 10px rgba(107, 74, 47, 0.05);
-  --admin-shadow-md: 0 8px 30px rgba(107, 74, 47, 0.08);
-
-  --admin-transition: 180ms ease;
+  --admin-sidebar-width: var(--rbt-admin-sidebar-width);
+  --admin-topbar-height: var(--rbt-admin-topbar-height);
+  --admin-radius-sm: var(--rbt-admin-radius-sm);
+  --admin-radius-md: var(--rbt-admin-radius-md);
+  --admin-radius-lg: var(--rbt-admin-radius-lg);
+  --admin-shadow-sm: var(--rbt-admin-shadow-sm);
+  --admin-shadow-md: var(--rbt-admin-shadow-md);
+  --admin-transition: var(--rbt-admin-transition);
 }
 
 /* =========================================================
