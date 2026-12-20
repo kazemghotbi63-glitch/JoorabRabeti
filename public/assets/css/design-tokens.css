@@ -364,6 +364,14 @@
   --rbt-cart-color-surface-soft: #fbf8f3;
   --rbt-cart-color-gold: #8b6b3d;
   --rbt-cart-color-danger: #b94b45;
+  --rbt-cart-color-border-neutral: #e5e7eb;
+  --rbt-cart-color-success-strong: #16a34a;
+  --rbt-cart-color-success-soft: #f0fdf4;
+  --rbt-cart-color-ink-strong: #1f2937;
+  --rbt-cart-color-action-link: #2563eb;
+  --rbt-cart-color-muted-neutral: #6b7280;
+  --rbt-cart-color-danger-surface: #fff6f5;
+  --rbt-cart-color-muted-slate: #64748b;
   --cart-ink: var(--rbt-cart-color-ink);
   --cart-muted: var(--rbt-cart-color-muted);
   --cart-line: var(--rbt-cart-color-line);
