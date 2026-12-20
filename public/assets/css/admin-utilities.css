@@ -100,35 +100,6 @@
 .admin-body .rbt-u-d681c441 { cursor:pointer;font-weight:800; }
 
 
-/* Extracted declaration: padding:4px 10px; background:#10b981; color:var(--rbt-admin-neutral-white); border:none; border-radius:4px; cursor:pointer; font-size:0.75rem; */
-.admin-body .rbt-u-ed5e6f1 { padding:4px 10px; background:#10b981; color:var(--rbt-admin-neutral-white); border:none; border-radius:4px; cursor:pointer; font-size:0.75rem; }
-
-
-/* Extracted declaration: width:60px; padding:4px; border:1px solid var(--rbt-admin-neutral-border-strong); border-radius:4px; */
-.admin-body .rbt-u-4758a5a { width:60px; padding:4px; border:1px solid var(--rbt-admin-neutral-border-strong); border-radius:4px; }
-
-
-
-/* Extracted declaration: font-size:0.75rem; color:var(--rbt-admin-neutral-muted); */
-.admin-body .rbt-u-b8703d9 { font-size:0.75rem; color:var(--rbt-admin-neutral-muted); }
-
-
-
-
-
-/* Extracted declaration: margin:4px 0 0; color:var(--rbt-admin-neutral-muted); font-size:0.9rem; */
-.admin-body .rbt-u-c36273d { margin:4px 0 0; color:var(--rbt-admin-neutral-muted); font-size:0.9rem; }
-
-
-/* Extracted declaration: margin-bottom: 20px; */
-.admin-body .rbt-u-86a8b26 { margin-bottom: 20px; }
-
-
-
-
-
-/* Extracted declaration: margin:0 0 12px;font-size:12px;color:var(--rbt-admin-neutral-muted); */
-.admin-body .rbt-u-fdb6430 { margin:0 0 12px;font-size:12px;color:var(--rbt-admin-neutral-muted); }
 
 
 
@@ -142,8 +113,23 @@
 
 
 
-/* Extracted declaration: margin-top:auto; padding-top:12px; border-top:1px dashed var(--rbt-admin-neutral-border); */
-.admin-body .rbt-u-b45a3ae { margin-top:auto; padding-top:12px; border-top:1px dashed var(--rbt-admin-neutral-border); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -279,3 +265,6 @@
 /* Extracted declaration: border-radius:10px;border:1px solid #ccc;padding:20px; */
 
 /* Extracted declaration: padding:5px 12px;font-size:.72rem;background:#eef;color:#33475b;border:none;border-radius:4px;cursor:pointer; */
+
+/* Extracted declaration: display:inline; */
+.admin-body .rbt-u-bd2a3425 { display:inline; }
