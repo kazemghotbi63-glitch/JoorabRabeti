@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+'use strict';
+
+/**
+ * Rabeti CSS architecture guard.
+ *
+ * Enforces the separation between PHP/JavaScript behavior and static CSS.
+ * Runtime values may be passed only through CSS custom properties.
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = process.cwd();
+const SCAN_ROOTS = ['public', 'views', 'app'];
+const errors = [];
+const warnings = [];
+const counts = {
+  phpFiles: 0,
+  jsFiles: 0,
+  cssFiles: 0,
+  styleTags: 0,
+  dynamicCustomProperties: 0,
+  jsCustomPropertyWrites: 0,
+};
+
+function walk(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...walk(full));
+    else if (entry.isFile()) files.push(full);
+  }
+  return files;
+}
+
+function relative(file) {
+  return path.relative(ROOT, file).split(path.sep).join('/');
+}
+
+function lineAt(source, index) {
+  return source.slice(0, index).split('\n').length;
+}
+
+function inspectPhp(file, source) {
+  counts.phpFiles += 1;
+  const rel = relative(file);
+  const styleTagPattern = /<style\b/gi;
+  for (const match of source.matchAll(styleTagPattern)) {
+    counts.styleTags += 1;
+    const line = lineAt(source, match.index);
+    const stylesheetBridges = {
+      'public/invoice-pdf.php': ['$invoicePdfCss', 'invoice-pdf.css'],
+      'app/services/MailService.php': ['EmailTemplateStyle::get()', 'EmailTemplateStyle.php'],
+      'app/services/NotifyService.php': ['EmailTemplateStyle::get()', 'EmailTemplateStyle.php'],
+      'app/services/PdfService.php': ['PdfStyle::get()', 'PdfStyle.php'],
+    };
+    const bridgeMarkers = stylesheetBridges[rel] || [];
+    const isExternalStylesheetBridge =
+      bridgeMarkers.length > 0 &&
+      bridgeMarkers.every(marker => source.includes(marker));
+    if (!isExternalStylesheetBridge) {
+      errors.push(rel + ':' + line + ': inline <style> block without a dedicated stylesheet loader; move presentation to an external CSS asset.');
+    }
+  }
+
+  const attrPattern = /\sstyle\s*=\s*(["'])([\s\S]*?)\1/gi;
+  for (const match of source.matchAll(attrPattern)) {
+    const value = match[2];
+    const line = lineAt(source, match.index);
+    const hasPhp = /<\?(?:php|=)/i.test(value);
+    const hasCustomProperty = /--[a-z0-9_-]+\s*:/i.test(value);
+    if (hasPhp && hasCustomProperty) {
+      counts.dynamicCustomProperties += 1;
+      continue;
+    }
+    errors.push(
+      `${rel}:${line}: inline style attribute is not a runtime CSS custom property; move it to CSS/classes.`
+    );
+  }
+}
+
+function inspectJs(file, source) {
+  counts.jsFiles += 1;
+  const rel = relative(file);
+  const directAssignment = /\.style\.(?!setProperty\b)([A-Za-z_$][\w$]*)\s*=/g;
+  for (const match of source.matchAll(directAssignment)) {
+    errors.push(
+      `${rel}:${lineAt(source, match.index)}: direct style.${match[1]} assignment; use a state class or a CSS custom property for runtime data.`
+    );
+  }
+
+  const cssText = /\.style\s*\.\s*cssText\s*=|\.setAttribute\(\s*(['"])style\1\s*,/g;
+  for (const match of source.matchAll(cssText)) {
+    errors.push(
+      `${rel}:${lineAt(source, match.index)}: dynamic cssText/style attribute assignment is not allowed.`
+    );
+  }
+
+  const setProperty = /\.style\.setProperty\(\s*(['"])(--[a-z0-9_-]+)\1/g;
+  for (const match of source.matchAll(setProperty)) {
+    counts.jsCustomPropertyWrites += 1;
+  }
+  const nonCustomProperty = /\.style\.setProperty\(\s*(['"])(?!--)[^'"]+\1/g;
+  for (const match of source.matchAll(nonCustomProperty)) {
+    errors.push(
+      `${rel}:${lineAt(source, match.index)}: style.setProperty must write a CSS custom property beginning with --.`
+    );
+  }
+}
+
+const files = SCAN_ROOTS.flatMap(root => walk(path.join(ROOT, root)));
+for (const file of files) {
+  const rel = relative(file);
+  if (rel.endsWith('.php')) inspectPhp(file, fs.readFileSync(file, 'utf8'));
+  else if (rel.endsWith('.js')) inspectJs(file, fs.readFileSync(file, 'utf8'));
+  else if (rel.endsWith('.css')) counts.cssFiles += 1;
+}
+
+// The design-token registry is the single source for shared design values.
+const tokenFile = path.join(ROOT, 'public/assets/css/design-tokens.css');
+if (!fs.existsSync(tokenFile)) {
+  errors.push('public/assets/css/design-tokens.css: canonical design-token registry is missing.');
+} else {
+  const tokenSource = fs.readFileSync(tokenFile, 'utf8');
+  const definitions = [...tokenSource.matchAll(/(--[a-z0-9_-]+)\s*:/gi)].map(match => match[1]);
+  const seen = new Set();
+  for (const name of definitions) {
+    if (seen.has(name)) errors.push(`design-tokens.css: duplicate custom property definition ${name}.`);
+    seen.add(name);
+  }
+}
+
+console.log('Rabeti CSS architecture guard');
+console.log(JSON.stringify(counts, null, 2));
+for (const warning of warnings) console.warn('WARN ' + warning);
+for (const error of errors) console.error('ERROR ' + error);
+
+if (errors.length) {
+  console.error(`CSS architecture guard failed with ${errors.length} violation(s).`);
+  process.exitCode = 1;
+} else {
+  console.log('CSS architecture guard passed.');
+}
