@@ -28,8 +28,6 @@ const counts = {
 };
 const legacyUtilityUsage = {};
 
-//
-};
 
 function walk(dir) {
   if (!fs.existsSync(dir)) return [];
