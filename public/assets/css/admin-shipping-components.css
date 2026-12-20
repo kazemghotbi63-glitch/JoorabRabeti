@@ -1,0 +1,293 @@
+/* Semantic styles shared by shipping, shipment history and shipping settings. */
+.admin-body .admin-shipping__flash {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.admin-body .admin-shipping__page-intro {
+  margin-bottom: 16px;
+}
+
+.admin-body .admin-shipping__title {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.admin-body .admin-shipping__description {
+  margin: 4px 0 0;
+  color: var(--rbt-admin-neutral-muted);
+  font-size: .9rem;
+}
+
+.admin-body .admin-shipping__date-input {
+  direction: ltr;
+  text-align: right;
+}
+
+.admin-body .admin-shipping__order-count {
+  font-size: .78rem;
+  color: var(--rbt-admin-neutral-muted);
+  margin-right: auto;
+}
+
+.admin-body .admin-shipping__empty-card {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px;
+  background: var(--rbt-admin-neutral-page);
+  border-radius: 16px;
+  border: 2px dashed var(--rbt-admin-neutral-border);
+}
+
+.admin-body .admin-shipping__empty-title {
+  color: var(--rbt-admin-neutral-muted);
+}
+
+.admin-body .admin-shipping__order-link {
+  font-weight: 700;
+  color: var(--rbt-admin-neutral-ink);
+  text-decoration: none;
+  font-size: .95rem;
+}
+
+.admin-body .admin-shipping__date {
+  font-size: .68rem;
+  color: var(--rbt-admin-neutral-muted);
+  margin-top: 2px;
+}
+
+.admin-body .admin-shipping__order-row {
+  background: var(--rbt-admin-shipping-order-row-bg);
+  border: 1px solid var(--rbt-admin-shipping-order-row-border);
+  border-radius: 8px;
+  padding: 8px;
+  margin: 6px 0;
+}
+
+.admin-body .admin-shipping__customer-name {
+  color: var(--rbt-admin-shipping-customer-ink);
+  font-weight: 800;
+}
+
+.admin-body .admin-shipping__address {
+  max-width: 65%;
+  text-align: left;
+  font-size: .75rem;
+}
+
+.admin-body .admin-shipping__total {
+  color: var(--rbt-admin-shipping-total-ink);
+}
+
+.admin-body .admin-shipping__items-label {
+  font-size: .7rem;
+  color: var(--rbt-admin-neutral-muted);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.admin-body .admin-shipping__items-empty {
+  font-size: .75rem;
+  color: var(--rbt-admin-neutral-muted-soft);
+}
+
+.admin-body .admin-shipping__items {
+  flex: 1;
+}
+
+.admin-body .admin-shipping__items-more {
+  font-size: .7rem;
+  color: var(--rbt-admin-neutral-muted);
+  text-align: center;
+  padding-top: 4px;
+}
+
+.admin-body .admin-shipping__actions {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rbt-admin-neutral-border);
+}
+
+.admin-body .admin-shipping__tracking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-body .admin-shipping__tracking-input {
+  padding: 8px 12px;
+  border: 1px solid var(--rbt-admin-neutral-border-strong);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: .82rem;
+}
+
+.admin-body .admin-shipments__page-intro {
+  margin-bottom: 20px;
+}
+
+.admin-body .admin-shipments__section {
+  display: flex;
+  align-items: flex-end;
+}
+
+.admin-body .admin-shipments__section-title {
+  font-size: 1.1rem;
+  margin: 24px 0 12px;
+}
+
+.admin-body .admin-shipments__table-wrap {
+  overflow-x: auto;
+}
+
+.admin-body .admin-shipments__empty {
+  text-align: center;
+  padding: 40px;
+  color: var(--rbt-admin-neutral-muted-soft);
+}
+
+.admin-body .admin-shipments__order-link {
+  color: var(--rbt-admin-neutral-ink);
+  font-weight: 600;
+}
+
+.admin-body .admin-shipments__customer-mobile {
+  font-size: .7rem;
+  color: var(--rbt-admin-neutral-muted-soft);
+}
+
+.admin-body .admin-shipments__date {
+  font-size: .75rem;
+  color: var(--rbt-admin-neutral-muted);
+}
+
+.admin-body .admin-shipments__returns-title {
+  font-size: 1.1rem;
+  margin: 32px 0 12px;
+}
+
+.admin-body .admin-shipments__return-form {
+  display: inline;
+}
+
+.admin-body .admin-shipments__quantity {
+  width: 60px;
+  padding: 4px;
+  border: 1px solid var(--rbt-admin-neutral-border-strong);
+  border-radius: 4px;
+}
+
+.admin-body .admin-shipments__sellable {
+  padding: 4px;
+  border: 1px solid var(--rbt-admin-neutral-border-strong);
+  border-radius: 4px;
+}
+
+.admin-body .admin-shipments__receive {
+  padding: 4px 10px;
+  background: var(--rbt-admin-shipping-total-ink);
+  color: var(--rbt-admin-neutral-white);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: .75rem;
+}
+
+.admin-body .admin-shipments__empty-value {
+  color: var(--rbt-admin-neutral-muted-soft);
+  font-size: .75rem;
+}
+
+.admin-body .admin-shipping-settings__note {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--rbt-admin-neutral-muted);
+}
+
+.admin-body .admin-shipping-settings__column--type-unit {
+  width: 15%;
+}
+
+.admin-body .admin-shipping-settings__column--threshold {
+  width: 18%;
+}
+
+.admin-body .admin-shipping-settings__column--active {
+  width: 8%;
+}
+
+.admin-body .admin-shipping-settings__column--actions {
+  width: 6%;
+}
+
+.admin-body .admin-shipping-settings__field-control {
+  width: 100%;
+}
+
+.admin-body .admin-shipping-settings__method-label {
+  display: inline-block;
+  font-size: 11px;
+  margin-left: 6px;
+}
+
+.admin-body .admin-shipping-settings__unit-cell {
+  text-align: center;
+}
+
+.admin-body .admin-shipping-settings__remove-action {
+  background: var(--rbt-admin-shipping-remove-bg);
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  color: var(--rbt-admin-shipping-remove-ink);
+}
+
+.admin-body .admin-shipping-settings__add-action {
+  margin-top: 10px;
+  background: var(--rbt-admin-shipping-add-bg);
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  color: var(--rbt-admin-shipping-add-ink);
+  font-weight: 700;
+}
+
+.admin-body .admin-shipping-settings__section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.admin-body .admin-shipping-settings__helper-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-body .admin-shipping-settings__footer-note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--rbt-admin-neutral-muted);
+}
+
+.admin-body .admin-shipping-settings__holiday-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid var(--rbt-admin-neutral-border-subtle);
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.admin-body .admin-shipping-settings__save-action {
+  padding: 12px 30px;
+  font-size: .85rem;
+}
