@@ -63,7 +63,7 @@
   outline: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-  color: #3a2418;
+  color: var(--rbt-color-text);
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 500;
@@ -82,9 +82,9 @@
   min-width: 88px;
   height: 38px;
   padding: 0 15px;
-  border: 1px solid #4a2c1a;
+  border: 1px solid var(--rbt-color-brand-strong);
   border-radius: 11px;
-  background: linear-gradient(135deg, #765536 0%, #4a2c1a 100%);
+  background: linear-gradient(135deg, #765536 0%, var(--rbt-color-brand-strong) 100%);
   color: #fffaf1;
   font-family: inherit;
   font-size: 11.5px;
@@ -111,7 +111,7 @@
 }
 .r6-header-search-submit:focus-visible,
 .r6-header-search input[type="search"]:focus-visible {
-  outline: 2px solid #c9a961 !important;
+  outline: 2px solid var(--rbt-color-gold) !important;
   outline-offset: 3px;
 }
 @media (max-width: 980px) and (min-width: 761px) {
