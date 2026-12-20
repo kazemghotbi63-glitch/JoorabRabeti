@@ -765,3 +765,8 @@
 .admin-body .receivable-invoice-amount.is-upcoming { color:#a06010; }
 .admin-body .admin-discount-group-badge { background:var(--group-badge-bg); border:1px solid var(--group-badge-border); padding:2px 8px; border-radius:4px; font-size:.72rem; font-weight:700; }
 .admin-body .admin-ledger-status { color:var(--ledger-status-color); font-weight:600; }
+
+
+.admin-body .receivable-date-filter { padding:6px 10px; border:1px solid #ddd; border-radius:6px; font-size:.78rem; }
+.admin-body .receivable-invoice-link { color:var(--teal-700); }
+.admin-body .admin-report-submit { padding:7px 16px; font-size:.78rem; }
