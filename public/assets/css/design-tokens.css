@@ -380,6 +380,21 @@
   --cart-danger: var(--rbt-cart-color-danger);
 
 
+  /* Premium catalog search semantic colors; extracted without visual changes. */
+  --rbt-search-color-inset-highlight: rgba(255, 255, 255, 0.9);
+  --rbt-search-color-inset-shadow: rgba(0, 0, 0, 0.03);
+  --rbt-search-color-brand-soft: rgba(107, 74, 47, 0.08);
+  --rbt-search-color-brand-border: rgba(107, 74, 47, 0.12);
+  --rbt-search-color-brand-emphasis: rgba(107, 74, 47, 0.3);
+  --rbt-search-color-brand-hover-shadow: rgba(107, 74, 47, 0.14);
+  --rbt-search-color-brand-active-shadow: rgba(107, 74, 47, 0.16);
+  --rbt-search-color-brand-focus-shadow: rgba(107, 74, 47, 0.18);
+  --rbt-search-color-inset-highlight-soft: rgba(255, 255, 255, 0.7);
+  --rbt-search-color-inset-highlight-active: rgba(255, 255, 255, 0.18);
+  --rbt-search-color-inset-shadow-strong: rgba(0, 0, 0, 0.1);
+  --rbt-search-color-shimmer: rgba(255, 255, 255, 0.22);
+  --rbt-search-color-muted: #8b7355;
+
   /* Brand landing module semantic border color. */
   --rbt-brand-landing-color-border: rgba(168, 138, 69, .22);
 
