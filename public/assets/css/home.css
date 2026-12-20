@@ -142,6 +142,11 @@ main,
 .r6-hero-slide {
   position: absolute !important;
   inset: 0 !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity .35s ease;
 }
 
 /* picture باید کل اسلاید را بپوشاند */
@@ -992,14 +997,6 @@ main,
 }
 
 
-/* Hero carousel state is controlled by the existing is-active class. */
-.r6-hero-slide {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  z-index: 0;
-  transition: opacity .35s ease;
-}
 .r6-hero-slide.is-active {
   opacity: 1;
   visibility: visible;
