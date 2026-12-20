@@ -273,16 +273,16 @@ ob_start();
 
             <div class="rbt-u-a42dc5bd">
                 <label class="rbt-u-1ac218c">نام و نام خانوادگی:</label>
-                <input type="text" name="full_name" required
+                <input class="rbt-u-ea555823" type="text" name="full_name" required
                     value="<?= htmlspecialchars($admin['full_name']) ?>"
-                    style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;">
+                   >
             </div>
 
             <div class="rbt-u-a42dc5bd">
                 <label class="rbt-u-1ac218c">شماره موبایل تأییدشده:</label>
-                <input type="text" readonly dir="ltr"
+                <input class="rbt-u-150738e9" type="text" readonly dir="ltr"
                     value="<?= htmlspecialchars($admin['mobile']) ?>"
-                    style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;background:#f8fafc;">
+                   >
                 <small class="rbt-u-a26eda54">برای تغییر شماره، از بخش «تغییر شماره موبایل» و تأیید پیامکی استفاده کنید.</small>
             </div>
 
@@ -351,7 +351,7 @@ ob_start();
 
 <!-- خروج امن -->
 <div class="rbt-u-97398913">
-    <a href="/admin/logout?t=<?= urlencode(logout_token()) ?>" class="admin-soft-action" style="background:#fff0f0;color:#c62828;text-decoration:none;padding:8px 18px;border-radius:6px;display:inline-block;">
+    <a href="/admin/logout?t=<?= urlencode(logout_token()) ?>"class="admin-soft-action rbt-u-af994f4b">
         خروج از سامانه
     </a>
 </div>
