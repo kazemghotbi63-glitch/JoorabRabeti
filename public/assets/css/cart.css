@@ -2076,3 +2076,16 @@
   .cart-empty-state { padding:56px 16px; }
   .cart-address-form-actions { gap:12px; }
 }
+
+
+/* Explicit state classes replace presentation mutations in cart JavaScript. */
+.ship-days-box__dynamic { display: none; }
+.ship-days-box__dynamic.is-active { display: block; }
+.cart-free-shipping-progress { visibility: hidden; }
+.cart-free-shipping-progress.is-visible { visibility: visible; }
+[data-line-discount-display],
+.cart-summary-discount { visibility: hidden; }
+[data-line-discount-display].is-visible,
+.cart-summary-discount.is-visible { visibility: visible; }
+.cart-issue-alert.is-hidden,
+.cart-address-checkout-warning.is-hidden { display: none; }
