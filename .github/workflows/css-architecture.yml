@@ -45,6 +45,7 @@ jobs:
           php tests/cart-css-important-contract-check.php
           php tests/cart-css-legacy-selector-contract-check.php
           php tests/cart-semantic-color-token-contract-check.php
+          node tools/php-inline-style-audit.js
           php tests/smart-cart-css-class-contract-check.php
           php tests/smart-cart-semantic-color-token-contract-check.php
           php tests/css-extracted-asset-contract-check.php
