@@ -89,12 +89,12 @@ ob_start();
 
 <?php fin_rangeForm('/admin/report-shipping'); ?>
 
-<div class="rbt-u-85b5cc00">
-    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>"class="btn btn-orange rbt-u-9b0b50c4">⬇ خروجی CSV</a>
+<div class="admin-report__period-caption">
+    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>"class="btn btn-orange admin-report__export-action">⬇ خروجی CSV</a>
 </div>
 
 <!-- ═══ خلاصه به تفکیک روش ═══ -->
-<divclass="admin-table-wrap rbt-u-bd7d9c60">
+<div class="admin-table-wrap admin-report__table-wrap">
     <table class="admin-table">
         <thead>
             <tr>
@@ -112,7 +112,7 @@ ob_start();
                     <td><b><?= $money((int)$m['total_fee']) ?></b></td>
                 </tr>
             <?php endforeach; ?>
-            <tr class="rbt-u-2499ef8c">
+            <tr class="admin-report__total-row">
                 <td>جمع کل</td>
                 <td><?= number_format(count($rows)) ?></td>
                 <td><?= $money($grandTotal) ?></td>
@@ -150,8 +150,8 @@ ob_start();
                     <td><b><?= $money((int)$r['fee']) ?></b></td>
                 </tr>
             <?php endforeach; ?>
-            <tr class="rbt-u-2499ef8c">
-                <td class="rbt-u-a1cc6d86" colspan="7">جمع کل هزینه‌های ارسال</td>
+            <tr class="admin-report__total-row">
+                <td class="admin-report__total-label" colspan="7">جمع کل هزینه‌های ارسال</td>
                 <td><?= $money($grandTotal) ?></td>
             </tr>
         </tbody>
@@ -160,4 +160,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-reports.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-reports.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
