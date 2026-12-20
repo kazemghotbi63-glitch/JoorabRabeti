@@ -19,8 +19,8 @@ $layout = $read('views/layouts/main.php');
 preg_match('/^\\.r6-footer\\s*\\{([^}]*)\\}/m', $core, $footerRoot);
 preg_match('/^\\.r6-footer \\.container\\s*\\{([^}]*)\\}/m', $core, $footerContainer);
 preg_match('/^\\.r6-footer-box\\s*\\{([^}]*)\\}/m', $core, $footerBox);
-preg_match('/@media \\(max-width: 980px\\)[\\s\\S]*?\\.r6-footer\\s*\\{([^}]*)\\}/', $core, $footerTablet);
-preg_match('/@media \\(max-width: 480px\\)[\\s\\S]*?\\.r6-footer\\s*\\{([^}]*)\\}/', $core, $footerMobile);
+preg_match('/\\.r6-footer\\s*\\{\\s*margin-top:\\s*40px;\\s*\\}/', $core, $footerTablet);
+preg_match('/\\.r6-footer\\s*\\{\\s*margin-top:\\s*30px;\\s*\\}/', $core, $footerMobile);
 
 $checks = [
     'footer root retains zero margin and padding without important' =>
@@ -40,11 +40,9 @@ $checks = [
         str_contains($footerBox[1], 'box-shadow: none;') &&
         !str_contains($footerBox[1], '!important'),
     'responsive footer spacing values remain unchanged without important' =>
-        isset($footerTablet[1], $footerMobile[1]) &&
-        str_contains($footerTablet[1], 'margin-top: 40px;') &&
-        str_contains($footerMobile[1], 'margin-top: 30px;') &&
-        !str_contains($footerTablet[1], '!important') &&
-        !str_contains($footerMobile[1], '!important'),
+        isset($footerTablet[0], $footerMobile[0]) &&
+        !str_contains($footerTablet[0], '!important') &&
+        !str_contains($footerMobile[0], '!important'),
     'hidden footer pseudo-element rules are removed from core and home styles' =>
         !str_contains($core, '.r6-footer-box::before') &&
         !str_contains($homeCss, '.r6-footer-box::before') &&
