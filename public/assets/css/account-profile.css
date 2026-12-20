@@ -34,3 +34,9 @@
 a.rbt-profile-btn.secondary { text-decoration: none; }
 .rbt-profile-inline--spaced { margin-top: 14px; }
 .rbt-profile-grid--spaced { margin-top: 15px; }
+
+
+/* Data-driven progress value; presentation remains in this component stylesheet. */
+.rbt-profile-progress__bar {
+  width: var(--completion, 0%);
+}
