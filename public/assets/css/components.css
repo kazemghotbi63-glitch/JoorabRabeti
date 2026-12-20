@@ -108,3 +108,5 @@
 .badge.is-empty {
   display: none;
 }
+
+.auth-tabs.is-hidden { display: none; }
