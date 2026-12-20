@@ -162,3 +162,4 @@
 .pfi-drop-empty-icon { width:32px; height:32px; }
 .pfi-drop-empty-title { font-size:.9rem; }
 .pfi-drop-empty-description { color:#607d8b; font-size:.75rem; }
+.pf-field .pf-input--readonly{background:#f5f7f8;cursor:not-allowed}
