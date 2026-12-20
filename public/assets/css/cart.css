@@ -2131,3 +2131,18 @@
 }
 
 #free-shipping-progress-bar { width: var(--free-shipping-progress, 0%); }
+
+
+.ship-days-box { margin:12px 0 16px; }
+.ship-days-box.is-visible { display:block; }
+.ship-days-box.is-hidden { display:none; }
+#address-checkout-warning.is-visible { display:block; }
+#address-checkout-warning.is-hidden { display:none; }
+.free-shipping-progress.is-visible { visibility:visible; }
+.free-shipping-progress.is-hidden { visibility:hidden; }
+#free-shipping-progress-bar { width:var(--shipping-progress-width,0%); }
+[data-line-discount-display].is-visible, #summary-discount-row.is-visible { visibility:visible; }
+[data-line-discount-display].is-hidden, #summary-discount-row.is-hidden { visibility:hidden; }
+.cart-issue-alert { font-size:12px; margin-top:8px; }
+.cart-issue-alert.is-visible { display:block; }
+.cart-issue-alert.is-hidden { display:none; }
