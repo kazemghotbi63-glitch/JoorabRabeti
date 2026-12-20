@@ -21,6 +21,9 @@ jobs:
       - name: Enforce CSS architecture boundaries
         run: node tools/css-architecture-audit.js
 
+      - name: Reject fully superseded CSS rules
+        run: node tools/css-superseded-rule-audit.js
+
       - name: Set up PHP for stylesheet contract checks
         uses: shivammathur/setup-php@v2
         with:
