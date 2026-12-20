@@ -473,12 +473,15 @@ $pageCss = [
                     <div class="r6-hero-content">
 
                         <div class="r6-hero-text">
-                            <h1>
-                                <?= $h(
-                                    $banner['title']
-                                        ?? 'تولید و تو  زیع عمده انواع جوراب'
-                                ) ?>
-                            </h1>
+                            <?php if ($index === 0): ?>
+                                <h1>
+                                    <?= $h($banner['title'] ?? 'تولید و توزیع عمده انواع جوراب') ?>
+                                </h1>
+                            <?php else: ?>
+                                <h2>
+                                    <?= $h($banner['title'] ?? 'تولید و توزیع عمده انواع جوراب') ?>
+                                </h2>
+                            <?php endif; ?>
                             <p>
                                 <?= $h(
                                     $banner['subtitle']
