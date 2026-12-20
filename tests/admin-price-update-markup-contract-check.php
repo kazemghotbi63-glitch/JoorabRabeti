@@ -27,7 +27,7 @@ $checks = [
     'price update stylesheet contains no generated utility hash names' =>
         preg_match('/rbt-u-[a-f0-9]+/', $css) === 0,
     'price update stylesheet uses centralized success token' =>
-        str_contains($css, 'var(--rbt-admin-instagram-color-success-surface)'),
+        str_contains($css, 'var(--rbt-admin-status-color-success-surface)'),
     'price update stylesheet contains no hardcoded color literals' =>
         preg_match('/#[0-9a-fA-F]{3,8}\\b|rgba?\\s*\\(/', $css) === 0,
     'retired price update utility hashes are absent from the shared layer' =>
