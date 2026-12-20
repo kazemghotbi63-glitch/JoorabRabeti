@@ -372,16 +372,8 @@ $visibleSpecs = array_values(array_filter(
 ));
 
 
-$irrPrices = [];
-if ($basePrice > 0) {
-    $irrPrices[] = $basePrice * 10;
-}
-foreach ($pricingRows as $row) {
-    if ($row['unit_price'] > 0) {
-        $irrPrices[] = $row['unit_price'] * 10;
-    }
-}
-$irrPrices = array_values(array_unique(array_filter($irrPrices, static fn($price) => $price > 0)));
+// Googlebot visits as a guest, so this is the public unit price shown at the minimum order quantity.
+$schemaUnitPrice = (int)($userPricing['unit_price'] ?? $basePrice);
 
 $productLd = [
     '@context' => 'https://schema.org',
@@ -411,22 +403,16 @@ if ($ldImages) {
     $productLd['image'] = $ldImages;
 }
 
-if ($irrPrices) {
+if ($schemaUnitPrice > 0) {
     $productLd['offers'] = [
-        '@type'            => count($irrPrices) > 1 ? 'AggregateOffer' : 'Offer',
+        '@type'            => 'Offer',
+        'price'            => $schemaUnitPrice * 10,
         'priceCurrency'    => 'IRR',
         'availability'     => $inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         'url'              => $productUrl,
         'eligibleQuantity' => ['@type' => 'QuantitativeValue', 'minValue' => $moq],
         'seller'           => ['@type' => 'Organization', 'name' => 'رابطی'],
     ];
-    if (count($irrPrices) > 1) {
-        $productLd['offers']['lowPrice']   = min($irrPrices);
-        $productLd['offers']['highPrice']  = max($irrPrices);
-        $productLd['offers']['offerCount'] = count($irrPrices);
-    } else {
-        $productLd['offers']['price'] = $irrPrices[0];
-    }
 }
 
 $crumbs = [
