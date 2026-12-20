@@ -163,7 +163,7 @@ ob_start();
                 <strong>تنظیمات عمومی نوار</strong>
                 <span class="ann-muted">ذخیره در جدول settings</span>
             </div>
-            <div class="ann-preview" style="margin-bottom:15px">
+            <div class="ann-preview ann-preview--spaced">
                 <span>✨</span><b>پیش‌نمایش استایل Premium رابطی</b>
             </div>
             <form method="post" class="ann-inline">
@@ -225,11 +225,11 @@ ob_start();
                             <input type="text" inputmode="numeric" name="ends_at" placeholder="۱۴۰۵/۰۹/۲۰ ۱۲:۰۰" value="<?= $h(jalali_input_value((string)($message['ends_at'] ?? ''), true)) ?>">
                         </div>
                     </div>
-                    <div class="ann-inline" style="margin-top:14px">
+                    <div class="ann-inline ann-inline--spaced">
                         <button class="ann-btn" type="submit">ذخیره اعلان</button>
                     </div>
                 </form>
-                <form method="post" onsubmit="return confirm('این اعلان حذف شود؟')" style="margin-top:8px">
+                <form method="post" onsubmit="return confirm('این اعلان حذف شود؟')" class="ann-delete-form">
                     <?= csrf_field() ?>
                     <input type="hidden" name="do" value="delete_message">
                     <input type="hidden" name="id" value="<?= (int)$message['id'] ?>">
@@ -240,7 +240,7 @@ ob_start();
 
         <?php if (!$messages): ?><div class="ann-empty">هنوز پیامی ثبت نشده است. اولین پیام را از فرم زیر اضافه کنید.</div><?php endif; ?>
 
-        <section class="ann-card" style="margin-top:18px">
+        <section class="ann-card ann-card--spaced">
             <div class="ann-card-head"><strong>افزودن پیام جدید</strong><span class="ann-muted">حداکثر ۳۰۰ نویسه</span></div>
             <form method="post">
                 <?= csrf_field() ?>
@@ -275,7 +275,7 @@ ob_start();
                         <input type="text" inputmode="numeric" name="ends_at" placeholder="۱۴۰۵/۰۹/۲۰ ۱۲:۰۰">
                     </div>
                 </div>
-                <div class="ann-inline" style="margin-top:14px"><button class="ann-btn" type="submit">افزودن پیام</button></div>
+                <div class="ann-inline ann-inline--spaced"><button class="ann-btn" type="submit">افزودن پیام</button></div>
             </form>
         </section>
     <?php endif; ?>
