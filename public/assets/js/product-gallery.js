@@ -152,12 +152,12 @@
     if (lbImg) lbImg.src = images[current];
     if (lbCounter) lbCounter.textContent = current + 1 + " / " + total;
     if (lb) lb.classList.add("is-open");
-    document.body.style.overflow = "hidden";
+    document.body.classList.add("rbt-scroll-locked");
   }
 
   function closeLb() {
     if (lb) lb.classList.remove("is-open");
-    document.body.style.overflow = "";
+    document.body.classList.remove("rbt-scroll-locked");
   }
 
   function lbGo(dir) {
