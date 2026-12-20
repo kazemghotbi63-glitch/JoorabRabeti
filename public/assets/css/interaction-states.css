@@ -33,6 +33,7 @@ body.rbt-scroll-locked {
 
 #cartBadge[hidden],
 #cartBadgeBottom[hidden],
+#cartBadgeFloat[hidden],
 .pd-cart-count[hidden] {
   display: none;
 }
