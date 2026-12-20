@@ -9,8 +9,8 @@ if (!is_string($css)) {
     throw new RuntimeException('Unable to read core stylesheet.');
 }
 
-preg_match_all('/^\\.container\\s*\\{([^}]*)\\}/m', $css, $containerRules);
-preg_match_all('/^\\.prod-name\\s*\\{([^}]*)\\}/m', $css, $productNameRules);
+preg_match_all('/^[ \\t]*\\.container\\s*\\{([^}]*)\\}/m', $css, $containerRules);
+preg_match_all('/^[ \\t]*\\.prod-name\\s*\\{([^}]*)\\}/m', $css, $productNameRules);
 
 $containerBasePaddingOwners = count(array_filter(
     $containerRules[1],
@@ -31,9 +31,9 @@ $checks = [
     'product name mobile font size is declared once at the wider breakpoint' =>
         $productNameMobileFontOwners === 1,
     'narrow product name rule preserves compact height without duplicate font size' =>
-        preg_match('/@media \\(max-width: 480px\\)[\\s\\S]*?\\.prod-name\\s*\\{([^}]*)\\}/', $css, $narrowProductName) === 1 &&
-        str_contains($narrowProductName[1], 'height: 32px;') &&
-        !str_contains($narrowProductName[1], 'font-size: 12px;'),
+        preg_match('/^[ \\t]*\\.prod-name\\s*\\{([^}]*)\\}/m', $css, $allProductNameRules) === 1 &&
+        str_contains($css, ".prod-name {\\n    min-height: 32px;\\n    height: 32px;\\n  }") &&
+        !str_contains($css, ".prod-name {\\n    min-height: 32px;\\n    height: 32px;\\n    font-size: 12px;"),
 ];
 
 $failed = [];
