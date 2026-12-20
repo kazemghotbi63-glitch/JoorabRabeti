@@ -147,7 +147,7 @@
 .sc-product-price{grid-column:3;grid-row:2;align-self:start;min-width:0;padding-top:4px}
 .sc-product-price strong{display:block;color:#705638;font-size:.66rem;font-weight:900;white-space:nowrap}.sc-product-price small{display:block;margin-top:2px;color:#a29789;font-size:.5rem;line-height:1.5;white-space:normal}.sc-item-status{display:block;margin-top:3px;color:#a45b4e;font-size:.5rem;line-height:1.4}.sc-item-status.is-error{color:#a5483d}
 .sc-product-dust{position:absolute;inset:0;z-index:4;pointer-events:none}
-.sc-dust-particle{position:absolute;width:4px;height:4px;border-radius:1px;background:linear-gradient(135deg,#d9bd8f,#9d7d51);opacity:0;box-shadow:0 0 5px rgba(189,153,96,.28);animation:scDustOut .68s cubic-bezier(.16,.7,.25,1) var(--dust-delay,0ms) forwards}
+.sc-dust-particle{position:absolute;left:var(--dust-left);top:var(--dust-top);width:4px;height:4px;border-radius:1px;background:linear-gradient(135deg,#d9bd8f,#9d7d51);opacity:0;box-shadow:0 0 5px rgba(189,153,96,.28);animation:scDustOut .68s cubic-bezier(.16,.7,.25,1) var(--dust-delay,0ms) forwards}
 .sc-product.is-disintegrating{border-color:transparent;box-shadow:none;animation:scCardVanish .68s ease forwards}
 .sc-product.is-disintegrating .sc-product-main,.sc-product.is-disintegrating .sc-product-image,.sc-product.is-disintegrating .sc-product-price,.sc-product.is-disintegrating .sc-product-select{animation:scContentVanish .4s ease forwards}
 .sc-product.is-restoring{animation:scCardRestore .48s ease both}
@@ -416,6 +416,8 @@
 }
 .smart-cart-page .sc-product.is-collapsing{
     overflow:hidden;
+    height:var(--sc-collapse-height);
+    max-height:var(--sc-collapse-height);
     min-height:0 !important;
     transition:height .28s ease, max-height .28s ease, min-height .28s ease,
         padding .28s ease, margin .28s ease, border-width .28s ease;
@@ -713,14 +715,6 @@
 
 
 /* Smart-cart animation state is expressed through classes and dynamic CSS values. */
-.sc-dust-particle {
-  left: var(--dust-left);
-  top: var(--dust-top);
-}
-.sc-product.is-collapsing {
-  height: var(--sc-collapse-height);
-  max-height: var(--sc-collapse-height);
-}
 .sc-product.is-collapsing.is-collapsed {
   height: 0;
   max-height: 0;
