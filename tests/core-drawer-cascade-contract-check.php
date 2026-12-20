@@ -10,10 +10,11 @@ if (!is_string($css)) {
 }
 
 $checks = [
-    'legacy mobile drawer positioning override is removed' =>
-        !str_contains($css, 'top: 8px;') &&
-        !str_contains($css, 'bottom: 65px;') &&
-        !str_contains($css, 'width: min(300px, calc(100vw - 32px));'),
+    'legacy drawer positioning is removed from the generic component rule' =>
+        preg_match('/^\\.r6-drawer\\s*\\{([^}]*)\\}/m', $css, $genericDrawerRule) === 1 &&
+        !preg_match('/(?:^|;)\\s*(?:position|top|right|bottom|width|max-width|background|border-radius|overflow|display|flex-direction|box-shadow|z-index|height)\\s*:/m', $genericDrawerRule[1]),
+    'obsolete mobile drawer positioning block is removed' =>
+        preg_match('/@media \\(max-width: 760px\\)\\s*\\{[\\s\\S]*?\\.r6-drawer\\s*\\{\\s*(?:top|right|bottom|width|max-width)\\s*:/', $css) === 0,
     'redundant mobile drawer user-box padding is removed' =>
         preg_match('/\\.r6-drawer \\.drawer-user-box\\s*\\{\\s*padding:\\s*8px;/', $css) === 0,
     'mobile drawer link retains its intentional minimum height' =>
