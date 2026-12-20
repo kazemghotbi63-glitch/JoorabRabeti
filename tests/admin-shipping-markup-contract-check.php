@@ -41,6 +41,10 @@ $checks['semantic stylesheet defines delivery and fulfillment components'] =
 $checks['semantic stylesheet defines delivery dialog components'] =
     str_contains($workflowCss, '.admin-body .delivery-workflow__dialog') &&
     str_contains($workflowCss, '.admin-body .delivery-workflow__dialog-submit');
+$checks['shipping workflow stylesheet consumes centralized status tokens'] =
+    str_contains($workflowCss, 'var(--rbt-admin-shipping-color-success-surface)') &&
+    str_contains($workflowCss, 'var(--rbt-admin-shipping-color-danger-surface)') &&
+    preg_match('/#[0-9a-fA-F]{3,8}\\b|rgba?\\s*\\(/', $workflowCss) === 0;
 
 $failed = [];
 foreach ($checks as $label => $passed) {
