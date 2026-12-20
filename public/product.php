@@ -128,6 +128,7 @@ if (!$product && $productRouteSlug !== '') {
             )
         ) = LOWER(?)
           AND p.is_active = 1
+          AND p.status = 'active'
         LIMIT 1
     ";
 
@@ -142,6 +143,7 @@ if (!$product && $productRouteSlug !== '') {
     $legacyStmt = db()->prepare($productSelectSql . "
         WHERE p.slug = ?
           AND p.is_active = 1
+          AND p.status = 'active'
         LIMIT 1
     ");
     $legacyStmt->execute([$productRouteSlug]);
