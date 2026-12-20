@@ -105,7 +105,7 @@ if ($catSlug !== '') {
     if (!$activeCat) {
         http_response_code(404);
         $pageTitle = 'دسته یافت نشد';
-        $metaRobots = 'noindex';
+        $pageRobots = 'noindex,follow';
         ob_start();
 ?>
         <div class="empty-state">
@@ -206,6 +206,7 @@ $fromWhere = "
     LEFT JOIN categories pc ON pc.id = c.parent_id
     LEFT JOIN inventory inv ON inv.product_id = p.id
     WHERE p.is_active = 1
+      AND p.status = 'active'
 ";
 $params = [];
 
@@ -1171,27 +1172,13 @@ $chipCats = db()->query("
 
             <?php
             $cardProductRouteName = trim((string)($p['generated_name'] ?? ''));
-            $cardProductName = $cardProductRouteName;
-            if ($cardProductName === '') {
-                $cardProductName = trim((string)($p['name'] ?? ''));
-            }
-            if ($cardProductName !== '' && !preg_match('/^جوراب(?:\s|$)/u', $cardProductName)) {
+            $cardProductName = $cardProductRouteName !== ''
+                ? $cardProductRouteName
+                : trim((string)($p['name'] ?? ''));
+            if ($cardProductName !== '' && !preg_match('/^جوراب(?:\\s|$)/u', $cardProductName)) {
                 $cardProductName = 'جوراب ' . $cardProductName;
             }
-            // SEO route is built from generated_name: prefix "جوراب", replace spaces with hyphens,
-            // and lowercase Latin characters while preserving Persian text and model-code hyphens.
-            $cardProductSlug = '';
-            if ($cardProductRouteName !== '') {
-                $cardRouteLabel = $cardProductRouteName;
-                if (!preg_match('/^جوراب(?:\\s|$)/u', $cardRouteLabel)) {
-                    $cardRouteLabel = 'جوراب ' . $cardRouteLabel;
-                }
-                $cardProductSlug = preg_replace('/\\s+/u', '-', trim($cardRouteLabel)) ?? trim($cardRouteLabel);
-                $cardProductSlug = mb_strtolower(trim($cardProductSlug, '-'), 'UTF-8');
-            }
-            $cardProductHref = $cardProductSlug !== ''
-                ? '/product/' . rawurlencode($cardProductSlug) . '/'
-                : '/products';
+            $cardProductHref = rabeti_product_path_from_name($cardProductRouteName) ?: '/products';
             ?>
             <article class="prod-card card <?= $canOrder ? '' : 'is-out' ?>" data-product-id="<?= (int)$p['id'] ?>">
 
