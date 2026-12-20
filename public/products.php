@@ -668,7 +668,17 @@ $clearFacetUrl = $catalogBasePath . ($clearFacetParams ? '?' . http_build_query(
  * عنوان صفحه
  * ============================================================ */
 $pageTitle = ($activeCat ? $activeCat['name'] . ' — ' : '') . 'کاتالوگ محصولات | رابطی';
-$pageDescription = 'خرید عمده جوراب مردانه، زنانه، بچگانه و اسپرت رابطی با تضمین کیفیت و اصالت کالا.';
+$pageDescription = 'خرید عمده جوراب مردانه، زنانه، بچگانه و اسپرت رابطی؛ مشاهده مدل‌ها، مشخصات و شرایط سفارش عمده.';
+if ($activeCat) {
+    $categoryNameForSeo = trim((string)$activeCat['name']);
+    if ($categoryNameForSeo !== '' && !preg_match('/جوراب/u', $categoryNameForSeo)) {
+        $categoryNameForSeo = 'جوراب ' . $categoryNameForSeo;
+    }
+    $pageTitle = trim((string)($activeCat['meta_title'] ?? ''))
+        ?: ('خرید عمده ' . $categoryNameForSeo . ' | رابطی');
+    $pageDescription = trim((string)($activeCat['meta_description'] ?? ''))
+        ?: ('مشاهده و خرید عمده ' . $categoryNameForSeo . ' در رابطی؛ بررسی مدل‌ها، مشخصات و شرایط ثبت سفارش.');
+}
 $canonicalParams = [];
 if ($activeCat) {
     $canonicalParams['cat'] = $activeCat['slug'];
@@ -677,7 +687,14 @@ if ($pageNumber > 1) {
     $canonicalParams['page'] = $pageNumber;
 }
 $pageCanonical = 'https://joorabrabeti.ir' . $catalogBasePath . ($canonicalParams ? '?' . http_build_query($canonicalParams) : '');
-$pageRobots = ($searchQuery !== '' || $inStockOnly || $sort !== 'newest' || $selectedBrandTokens || $selectedColors)
+$pageRobots = (
+    $searchQuery !== ''
+    || $inStockOnly
+    || $sort !== 'newest'
+    || $selectedBrandTokens
+    || $selectedColors
+    || ($activeCat && (int)$totalResults === 0)
+)
     ? 'noindex,follow'
     : 'index,follow,max-image-preview:large';
 if ($brandProfile) {
@@ -710,6 +727,14 @@ ob_start();
     <h1 class="section-title"><?= $brandProfile ? $h($brandProfile['intro_heading']) : ($activeCat ? $h($activeCat['name']) : 'همه محصولات') ?></h1>
     <p class="section-sub"><?= $brandProfile ? $h($brandProfile['tagline']) : ($numFa($totalResults) . ' محصول بدون واسطه - مستقیم از درب کارخانه') ?></p>
 </section>
+
+<?php if ($activeCat && !$brandProfile && trim((string)($activeCat['seo_intro'] ?? '')) !== ''): ?>
+    <section class="catalog-seo-intro" aria-label="راهنمای <?= $h($activeCat['name']) ?>">
+        <div class="catalog-seo-intro-content">
+            <?= nl2br($h(trim((string)$activeCat['seo_intro']))) ?>
+        </div>
+    </section>
+<?php endif; ?>
 
 <?php if ($brandProfile): ?>
     <section class="brand-landing" aria-labelledby="brand-intro-title">
