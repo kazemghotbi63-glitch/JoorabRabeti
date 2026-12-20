@@ -568,27 +568,27 @@ ob_start();
         <div class="cu-filter-grid">
             <div>
                 <label class="cu-field-label">حداقل خرید برنزی (جین)</label>
-                <input class="rbt-u-fab854ae" type="number" name="bronze_min_jin" value="<?= $thresholds['bronze'] ?>" min="1">
+                <input class="cu-number-input" type="number" name="bronze_min_jin" value="<?= $thresholds['bronze'] ?>" min="1">
             </div>
             <div>
                 <label class="cu-field-label">حداقل خرید نقره‌ای (جین)</label>
-                <input class="rbt-u-fab854ae" type="number" name="silver_min_jin" value="<?= $thresholds['silver'] ?>" min="1">
+                <input class="cu-number-input" type="number" name="silver_min_jin" value="<?= $thresholds['silver'] ?>" min="1">
             </div>
             <div>
                 <label class="cu-field-label">حداقل خرید طلایی (جین)</label>
-                <input class="rbt-u-fab854ae" type="number" name="gold_min_jin" value="<?= $thresholds['gold'] ?>" min="1">
+                <input class="cu-number-input" type="number" name="gold_min_jin" value="<?= $thresholds['gold'] ?>" min="1">
             </div>
             <div>
                 <label class="cu-field-label">تخفیف برنزی (٪)</label>
-                <input class="rbt-u-fab854ae" type="number" name="bronze_discount_percent" value="<?= htmlspecialchars((string)($customerGroups['bronze'] ?? 0)) ?>" min="0" max="99.99" step="0.01">
+                <input class="cu-number-input" type="number" name="bronze_discount_percent" value="<?= htmlspecialchars((string)($customerGroups['bronze'] ?? 0)) ?>" min="0" max="99.99" step="0.01">
             </div>
             <div>
                 <label class="cu-field-label">تخفیف نقره‌ای (٪)</label>
-                <input class="rbt-u-fab854ae" type="number" name="silver_discount_percent" value="<?= htmlspecialchars((string)($customerGroups['silver'] ?? 0)) ?>" min="0" max="99.99" step="0.01">
+                <input class="cu-number-input" type="number" name="silver_discount_percent" value="<?= htmlspecialchars((string)($customerGroups['silver'] ?? 0)) ?>" min="0" max="99.99" step="0.01">
             </div>
             <div>
                 <label class="cu-field-label">تخفیف طلایی (٪)</label>
-                <input class="rbt-u-fab854ae" type="number" name="gold_discount_percent" value="<?= htmlspecialchars((string)($customerGroups['gold'] ?? 0)) ?>" min="0" max="99.99" step="0.01">
+                <input class="cu-number-input" type="number" name="gold_discount_percent" value="<?= htmlspecialchars((string)($customerGroups['gold'] ?? 0)) ?>" min="0" max="99.99" step="0.01">
             </div>
         </div>
         <button type="submit" class="btn btn-orange cu-filter-submit">ذخیره تنظیمات</button>
