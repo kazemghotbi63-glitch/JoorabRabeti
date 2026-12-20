@@ -614,14 +614,6 @@ main,
   color: #fff !important;
 }
 
-.r6-footer-box {
-  box-shadow: none !important;
-}
-
-.r6-footer-box::before {
-  display: none !important;
-}
-
 /* ═══════════════════════════════════════════════  
    هدر بخش دسته‌بندی  
    ═══════════════════════════════════════════════ */
