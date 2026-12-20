@@ -1,0 +1,2 @@
+.payment-callback-page { max-width:640px; margin:50px auto; padding:24px; font-family:Tahoma,sans-serif; text-align:center; }
+@media (max-width:680px) { .payment-callback-page { margin:20px auto; padding:16px; } }
