@@ -50,7 +50,11 @@ $pageCanonical = rtrim(SITE_URL, '/') . ($activeCategory ? '/magazine/category/'
 if ($page > 1) {
     $pageCanonical .= '?page=' . $page;
 }
-$pageRobots = ($search !== '' || ($activeCategory && $total === 0))
+$pageRobots = (
+    $search !== ''
+    || ($categorySlug !== '' && !$activeCategory)
+    || ($activeCategory && $total === 0)
+)
     ? 'noindex,follow'
     : 'index,follow,max-image-preview:large';
 $pageOgImage = '/Image/logo3.jpg';
