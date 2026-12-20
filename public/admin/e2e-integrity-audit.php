@@ -64,9 +64,7 @@ $review=count(array_filter($checks,fn($c)=>$c['status']==='review'));
 $blocked=count(array_filter($checks,fn($c)=>$c['status']==='blocked'));
 $pageTitle='ممیزی انتهابه‌انتهای رابطی';$activeMenu='';
 $pageStyles=<<<'CSS'
-<style>
-.e2e{max-width:1100px;margin:auto;color:#182230}.e2e h1{font-size:1.4rem}.e2e .note{padding:13px;border:1px solid #b2ddff;background:#eff8ff;border-radius:12px;line-height:1.9;margin:14px 0}.e2e .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}.e2e .metric{border:1px solid #e4e7ec;border-radius:12px;padding:13px}.e2e .metric small{display:block;color:#667085}.e2e .metric b{font-size:1.5rem}.e2e .item{border:1px solid #e4e7ec;border-radius:11px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}.e2e .detail{font-size:.82rem;color:#667085;line-height:1.7}.e2e .tag{font-size:.75rem;border-radius:20px;padding:5px 9px;background:#f2f4f7;white-space:nowrap}.e2e .ok{color:#067647}.e2e .review{color:#b54708}.e2e .blocked{color:#475467}
-</style>
+
 CSS;
 ob_start();
 ?>
@@ -84,4 +82,5 @@ ob_start();
 <?php endforeach;?>
 <div class="note"><b>شرط پذیرش نهایی فاز ۰۷۰:</b> تمام ساختارها موجود باشند، اسناد posted تراز باشند، رویدادهای واجد شرایط تعیین تکلیف شده باشند و سناریوهای دستی سفارش، پرداخت، ارسال، لغو و استرداد با شواهد دیتابیس و گردش واقعی بانک تأیید شوند.</div>
 </main>
-<?php $content=ob_get_clean();require ROOT_PATH.'/views/layouts/admin.php';
+<?php $content=ob_get_clean();$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-e2e-integrity-audit.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-e2e-integrity-audit.css') . '">';
+require ROOT_PATH . '/views/layouts/admin.php';
