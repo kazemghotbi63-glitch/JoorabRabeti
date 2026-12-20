@@ -58,3 +58,13 @@
 - تست design-token اکنون یکتایی entry point هسته را برای layout فروشگاه و ورود مدیریت الزام می‌کند.
 
 این روش declarationهای نسخه فعال را عیناً حفظ می‌کند و دو فایل موازی با cascade متفاوت را حذف می‌کند. تست مرورگر واقعی همچنان در محیط XAMPP لازم است.
+
+
+## الحاقیه مرحله ۱۸ — حذف دو گروه duplicate باقی‌مانده
+
+پس از انتقال هسته فعال به `core.css`، parser ساختاری روی نسخه canonical دو گروه selector تکراری در یک media context شناسایی کرد:
+
+- `@media print / body`: declaration دوم `background: #fff !important` کاملاً توسط قانون قبلی `html, body` پوشش داده می‌شد؛ بلوک تکراری حذف شد.
+- `@media (max-width: 760px) / .auth-modal`: قانون دوم فقط width/height/max-height/border-radius و padding-bottom را با `!important` تثبیت می‌کرد. declarationها با همان اولویت و مقدار در قانون اصلی ادغام و قانون تکراری حذف شد.
+
+هیچ مقدار محاسبه‌شده یا breakpoint تغییر نکرده است. parser پس از اصلاح باید هیچ selector تکراری در context یکسان گزارش نکند؛ overrideهای selectorهای متفاوت و breakpointهای جداگانه عمداً حفظ می‌شوند.
