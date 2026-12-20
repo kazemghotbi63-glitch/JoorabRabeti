@@ -105,11 +105,32 @@ try {
     error_log('sitemap: ' . $e->getMessage());
 }
 
-/* Published magazine articles are indexed independently so a missing optional module
- * cannot prevent the product sitemap from being generated. */
+/* Indexable magazine categories and published articles. */
 try {
+    $magazineCategories = db()->query("
+        SELECT mc.slug
+        FROM magazine_categories mc
+        WHERE mc.is_active = 1
+          AND EXISTS (
+              SELECT 1
+              FROM magazine_articles a
+              WHERE a.category_id = mc.id
+                AND a.status = 'published'
+                AND a.published_at IS NOT NULL
+                AND a.published_at <= NOW()
+                AND a.allow_index = 1
+          )
+        ORDER BY mc.sort_order, mc.id
+    ")->fetchAll(PDO::FETCH_COLUMN);
+
+    foreach ($magazineCategories as $categorySlug) {
+        if (preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', (string)$categorySlug)) {
+            $urls[] = ['/magazine/category/' . $categorySlug, '0.7', 'weekly', null];
+        }
+    }
+
     $magazineArticles = db()->query("
-        SELECT slug, updated_at
+        SELECT slug, updated_at, canonical_url
         FROM magazine_articles
         WHERE status = 'published'
           AND published_at IS NOT NULL
@@ -118,13 +139,40 @@ try {
         ORDER BY published_at DESC, id DESC
     ")->fetchAll(PDO::FETCH_ASSOC);
 
+    $siteHost = strtolower((string)parse_url(site_url('/'), PHP_URL_HOST));
+
     foreach ($magazineArticles as $row) {
         $slug = (string)$row['slug'];
         if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
             continue;
         }
+
+        $articlePath = '/magazine/' . $slug;
+        $canonicalUrl = trim((string)($row['canonical_url'] ?? ''));
+        if ($canonicalUrl !== '') {
+            $canonicalParts = parse_url($canonicalUrl);
+            if (!is_array($canonicalParts)) {
+                continue;
+            }
+
+            $canonicalHost = strtolower((string)($canonicalParts['host'] ?? ''));
+            if ($canonicalHost !== '' && $canonicalHost !== $siteHost) {
+                continue;
+            }
+
+            $canonicalPath = (string)($canonicalParts['path'] ?? '');
+            if ($canonicalPath === '' || !str_starts_with($canonicalPath, '/')) {
+                continue;
+            }
+
+            $articlePath = $canonicalPath;
+            if (!empty($canonicalParts['query'])) {
+                $articlePath .= '?' . $canonicalParts['query'];
+            }
+        }
+
         $ts = !empty($row['updated_at']) ? strtotime((string)$row['updated_at']) : false;
-        $urls[] = ['/magazine/' . $slug, '0.7', 'monthly', $ts ? date('c', $ts) : null];
+        $urls[] = [$articlePath, '0.7', 'monthly', $ts ? date('c', $ts) : null];
     }
 } catch (Throwable $e) {
     error_log('sitemap magazine: ' . $e->getMessage());
