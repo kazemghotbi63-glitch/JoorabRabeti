@@ -45,13 +45,7 @@
   .r6-announce-control,
   .r6-hero-prev,
   .r6-hero-next
-) 
-.rp-view-btn,
-.pd-step,
-.pdg-nav,
-.r6-announce-control,
-.r6-hero-prev,
-.r6-hero-next {
+) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
