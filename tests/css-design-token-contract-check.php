@@ -84,6 +84,28 @@ $checks['homepage palette aliases are centralized and no page root block remains
     preg_match('/--rb-orange:\\s*var\\(--rbt-color-action\\);/', $contents['public/assets/css/design-tokens.css']) === 1 &&
     preg_match('/--rb-shadow-md:\\s*var\\(--rbt-shadow-home-md\\);/', $contents['public/assets/css/design-tokens.css']) === 1;
 
+$adminPaletteFiles = [
+    'public/assets/css/admin.css',
+    'public/assets/css/admin-orders.css',
+    'public/assets/css/admin-shipping.css',
+    'public/assets/css/admin-utilities.css',
+    'public/assets/css/admin-products.css',
+    'public/assets/css/admin-product-form.css',
+    'public/assets/css/admin-stories-page.css',
+    'public/assets/css/admin-categories.css',
+];
+
+foreach ($adminPaletteFiles as $relativePath) {
+    $adminCss = file_get_contents($root . '/' . $relativePath);
+    if (!is_string($adminCss)) {
+        throw new RuntimeException('Unable to read admin CSS asset: ' . $relativePath);
+    }
+
+    $checks[$relativePath . ' consumes the shared admin neutral palette'] =
+        str_contains($adminCss, 'var(--rbt-admin-neutral-') &&
+        preg_match('/(?<![0-9a-f])#(?:fff|64748b|e2e8f0|0f172a|cbd5e1|f8fafc|f1f5f9|1e293b|eef2f6|dbe2ea|94a3b8|ddd|667085|999)(?![0-9a-f])/i', $adminCss) === 0;
+}
+
 $failed = [];
 foreach ($checks as $label => $passed) {
     echo ($passed ? "PASS: " : "FAIL: ") . $label . PHP_EOL;
