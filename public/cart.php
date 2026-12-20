@@ -2375,7 +2375,7 @@ ob_start();
 
                 <div class="free-shipping-progress <?= $freeShippingProgress ? 'is-visible' : '' ?>" id="free-shipping-progress">
                     <div class="free-shipping-progress__text" id="free-shipping-progress-text"><?php if ($freeShippingProgress): ?>فقط <strong><?= $moneyFa($freeShippingProgress['remaining']) ?></strong> تا فعال‌شدن ارسال رایگان<?php endif; ?></div>
-                    <div class="free-shipping-progress__track"><span id="free-shipping-progress-bar" style="width:<?= (int)($freeShippingProgress['percent'] ?? 0) ?>%"></span></div>
+                    <div class="free-shipping-progress__track"><span id="free-shipping-progress-bar" style="--free-shipping-progress: <?= (int)($freeShippingProgress['percent'] ?? 0) ?>%"></span></div>
                 </div>
 
                 <div class="summary-divider"></div>
