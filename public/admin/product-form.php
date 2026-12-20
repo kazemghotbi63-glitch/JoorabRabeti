@@ -769,7 +769,7 @@ ob_start();
 
 <div class="pf-wrap">
 
-    <link rel="stylesheet" href="/assets/css/product-form-images.css?v=10">
+
 
     
 
@@ -1850,5 +1850,6 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
-$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-product-form.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-product-form.css') . '">';
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-product-form.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-product-form.css') . '">' 
+    . '<link rel="stylesheet" href="/assets/css/product-form-images.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/product-form-images.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
