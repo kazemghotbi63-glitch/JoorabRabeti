@@ -64,6 +64,7 @@ jobs:
           php tests/header-responsive-specificity-contract-check.php
           php tests/header-nav-dead-selector-contract-check.php
           php tests/footer-contact-module-contract-check.php
+          php tests/footer-root-cascade-contract-check.php
           php tests/brand-landing-responsive-contract-check.php
           php tests/brand-landing-semantic-color-token-contract-check.php
           php tests/product-listing-category-chip-contract-check.php
