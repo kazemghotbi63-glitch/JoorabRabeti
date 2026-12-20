@@ -598,19 +598,19 @@ ob_start();
         const tr = document.createElement('tr');
         const idx = freeCounter++;
         tr.innerHTML = `
-        <td><select name="free[${idx}][type]" class="free-type-select" style="width:100%"><option value="amount">مبلغ</option><option value="unit">واحد</option></select></td>
-        <td><input type="number" name="free[${idx}][threshold]" min="0" style="width:100%"></td>
-        <td><select name="free[${idx}][unit]" class="free-unit-select" style="width:100%" disabled><option value="جین">جین</option><option value="بسته">بسته</option><option value="جفتی">جفتی</option></select></td>
+        <td><select name="free[${idx}][type]"class="free-type-select rbt-u-2618e2ed"><option value="amount">مبلغ</option><option value="unit">واحد</option></select></td>
+        <td><input class="rbt-u-2618e2ed" type="number" name="free[${idx}][threshold]" min="0"></td>
+        <td><select name="free[${idx}][unit]"class="free-unit-select rbt-u-2618e2ed" disabled><option value="جین">جین</option><option value="بسته">بسته</option><option value="جفتی">جفتی</option></select></td>
         <td>
             <?php foreach (['all' => 'همه', 'post' => 'پست', 'tipax' => 'تیپاکس', 'barbari' => 'باربری', 'peyk' => 'پیک', 'in_person' => 'حضوری'] as $mk => $mv): ?>
-            <label style="display:inline-block;font-size:11px;margin-left:6px;"><input type="checkbox" name="free[${idx}][methods][]" value="<?= $mk ?>"> <?= $mv ?></label>
+            <label class="rbt-u-6d09dc02"><input type="checkbox" name="free[${idx}][methods][]" value="<?= $mk ?>"> <?= $mv ?></label>
             <?php endforeach; ?>
         </td>
-        <td style="text-align:center">
+        <td class="rbt-u-eda68451">
             <input type="hidden" name="free[${idx}][active]" value="0">
             <input type="checkbox" name="free[${idx}][active]" value="1" checked>
         </td>
-        <td><button type="button" onclick="this.closest('tr').remove()" style="background:#fee2e2;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;color:#b91c1c">✕</button></td>
+        <td><button class="rbt-u-22392363" type="button" onclick="this.closest('tr').remove()">✕</button></td>
     `;
         tbody.appendChild(tr);
     }
@@ -620,10 +620,10 @@ ob_start();
         const tr = document.createElement('tr');
         const idx = tierCounter++;
         tr.innerHTML = `
-        <td><input type="number" name="tier[${idx}][min]" min="0" style="width:100%"></td>
-        <td><input type="number" name="tier[${idx}][max]" min="0" placeholder="بی‌نهایت" style="width:100%"></td>
-        <td><input type="number" name="tier[${idx}][fee]" min="0" style="width:100%"></td>
-        <td><button type="button" onclick="this.closest('tr').remove()" style="background:#fee2e2;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;color:#b91c1c">✕</button></td>
+        <td><input class="rbt-u-2618e2ed" type="number" name="tier[${idx}][min]" min="0"></td>
+        <td><input class="rbt-u-2618e2ed" type="number" name="tier[${idx}][max]" min="0" placeholder="بی‌نهایت"></td>
+        <td><input class="rbt-u-2618e2ed" type="number" name="tier[${idx}][fee]" min="0"></td>
+        <td><button class="rbt-u-22392363" type="button" onclick="this.closest('tr').remove()">✕</button></td>
     `;
         tbody.appendChild(tr);
     }
