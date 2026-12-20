@@ -41,3 +41,10 @@
 .cu-field-label { display:block; margin-bottom:4px; color:var(--muted); font-size:.72rem; }
 .cu-filter-submit { margin-top:12px; padding:8px 20px; font-size:.78rem; }
 @media (max-width:760px) { .cu-customer-group-form { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.cu-number-input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--rbt-admin-neutral-border-muted);
+    border-radius: 6px;
+}
