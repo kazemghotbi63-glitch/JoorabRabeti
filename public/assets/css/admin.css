@@ -1305,9 +1305,7 @@
    ========================================================= */
 
 @media (max-width: 1180px) {
-  :root {
-    --admin-sidebar-width: 250px;
-  }
+  
 
   .admin-content {
     padding: 26px;
@@ -1356,9 +1354,7 @@
 }
 
 @media (max-width: 620px) {
-  :root {
-    --admin-topbar-height: 68px;
-  }
+  
 
   .admin-topbar {
     gap: 10px;
@@ -2870,31 +2866,7 @@ body.admin-menu-fixed {
 /* =========================================================
    RABETI ADMIN — warm premium palette + editorial consistency
    ========================================================= */
-:root {
-  --admin-bg: #f7f3ed;
-  --admin-surface: #fffdfa;
-  --admin-surface-soft: #f5efe6;
-  --admin-primary: #60442f;
-  --admin-primary-dark: #38291f;
-  --admin-primary-soft: #f0e7dc;
-  --admin-accent: #bd8a45;
-  --admin-accent-soft: #f7eedf;
-  --admin-text: #33271f;
-  --admin-text-soft: #76675b;
-  --admin-text-muted: #9a8d80;
-  --admin-border: #e9dfd3;
-  --admin-border-strong: #d8c8b5;
-  --admin-success: #39765b;
-  --admin-success-soft: #eaf3ed;
-  --admin-warning: #a87527;
-  --admin-warning-soft: #fbf2df;
-  --admin-danger: #ad5148;
-  --admin-danger-soft: #f8ece9;
-  --admin-info: #54788a;
-  --admin-info-soft: #eaf1f3;
-  --admin-shadow-sm: 0 2px 12px rgba(77, 52, 31, .045);
-  --admin-shadow-md: 0 10px 32px rgba(77, 52, 31, .085);
-}
+
 .admin-body { background:var(--admin-bg); color:var(--admin-text); }
 .admin-sidebar {
   background:linear-gradient(165deg,#493426 0%,#30231c 100%);
