@@ -560,4 +560,8 @@
 
   /* Dedicated ink tone for the integrity audit report. */
   --rbt-admin-integrity-color-ink: #172033;
+
+
+  /* Success state surface for Instagram administration. */
+  --rbt-admin-instagram-color-success-surface: #e8f7f3;
 }

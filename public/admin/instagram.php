@@ -151,49 +151,49 @@ ob_start();
 ?>
 
 <?php if ($error): ?>
-    <divclass="form-alert error rbt-u-3eab38ab">
+    <div class="form-alert error instagram-admin__alert--error">
         <?= htmlspecialchars($error) ?>
     </div>
 <?php endif; ?>
 
 <?php if ($success): ?>
-    <divclass="form-alert rbt-u-a09da5f3">
+    <div class="form-alert instagram-admin__alert--success">
         <?= htmlspecialchars($success) ?>
     </div>
 <?php endif; ?>
 
 
 <!-- ═══ افزودن پست جدید ═══ -->
-<divclass="admin-card rbt-u-6f21a462">
+<div class="admin-card instagram-admin__card">
 
-    <div class="rbt-u-334dba3b">
-        <div class="rbt-u-e655f2c4">
+    <div class="instagram-admin__section-heading">
+        <div class="instagram-admin__section-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
                 <rect x="3" y="3" width="18" height="18" rx="5" />
                 <circle cx="12" cy="12" r="4" />
                 <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" />
             </svg>
         </div>
-        <h2 class="rbt-u-e189a073">
+        <h2 class="instagram-admin__section-title">
             افزودن پست جدید
         </h2>
     </div>
 
-    <form class="rbt-u-8481e7d5" method="post" enctype="multipart/form-data"
+    <form class="instagram-admin__upload-form" method="post" enctype="multipart/form-data"
        >
         <?= csrf_field() ?>
 
         <input type="hidden" name="do" value="add">
 
         <div>
-            <label class="rbt-u-41f4ee68">
-                تصویر <span class="rbt-u-feba261a">*</span>
+            <label class="instagram-admin__field-label">
+                تصویر <span class="instagram-admin__required">*</span>
             </label>
-            <labelclass="admin-file rbt-u-a137ad01">
+            <label class="admin-file instagram-admin__file-field">
                 <input type="file" name="image" required
                     accept="image/jpeg,image/png,image/webp"
                     onchange="updateFileName(this)">
-                <spanclass="admin-file-btn rbt-u-18f21ddf">
+                <span class="admin-file-btn instagram-admin__file-button">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
                         <polyline points="17 8 12 3 7 8" />
@@ -201,37 +201,37 @@ ob_start();
                     </svg>
                     انتخاب
                 </span>
-                <spanclass="admin-file-name rbt-u-fcccc302" data-placeholder="—">—</span>
+                <span class="admin-file-name instagram-admin__file-name" data-placeholder="—">—</span>
             </label>
         </div>
 
         <div>
-            <label class="rbt-u-41f4ee68">
+            <label class="instagram-admin__field-label">
                 متن (کپشن)
             </label>
-            <input class="rbt-u-ec03af6f" type="text" name="caption"
+            <input class="instagram-admin__text-field" type="text" name="caption"
                 placeholder="مثلاً: جدیدترین طرح"
                >
         </div>
 
         <div>
-            <label class="rbt-u-41f4ee68">
+            <label class="instagram-admin__field-label">
                 لینک پست
             </label>
-            <input class="rbt-u-ec03af6f" type="url" name="link" dir="ltr"
+            <input class="instagram-admin__text-field" type="url" name="link" dir="ltr"
                 placeholder="https://instagram.com/p/..."
                >
         </div>
 
         <div>
-            <label class="rbt-u-41f4ee68">
+            <label class="instagram-admin__field-label">
                 ترتیب
             </label>
-            <input class="rbt-u-384f055f" type="number" name="sort_order" value="99" min="0"
+            <input class="instagram-admin__sort-field" type="number" name="sort_order" value="99" min="0"
                >
         </div>
 
-        <button type="submit"class="btn btn-orange rbt-u-b239157f">
+        <button type="submit" class="btn btn-orange instagram-admin__submit">
             + افزودن
         </button>
     </form>
@@ -243,19 +243,19 @@ ob_start();
     <table class="admin-table">
         <thead>
             <tr>
-                <th class="rbt-u-554d0f0b">تصویر</th>
+                <th class="instagram-admin__column--image-status">تصویر</th>
                 <th>متن</th>
                 <th>لینک</th>
-                <th class="rbt-u-5aa949bc">ترتیب</th>
-                <th class="rbt-u-554d0f0b">وضعیت</th>
-                <th class="rbt-u-5e04ab52">عملیات</th>
+                <th class="instagram-admin__column--sort">ترتیب</th>
+                <th class="instagram-admin__column--image-status">وضعیت</th>
+                <th class="instagram-admin__column--actions">عملیات</th>
             </tr>
         </thead>
         <tbody>
 
             <?php if (!$posts): ?>
                 <tr>
-                    <td class="rbt-u-c03ab9ec" colspan="6">
+                    <td class="instagram-admin__empty-state" colspan="6">
                         هنوز پستی اضافه نشده.
                     </td>
                 </tr>
@@ -264,7 +264,7 @@ ob_start();
             <?php foreach ($posts as $post): ?>
                 <tr>
                     <td>
-                        <img class="rbt-u-4e08c835" src="<?= htmlspecialchars($post['image_path']) ?>" alt=""
+                        <img class="instagram-admin__thumbnail" src="<?= htmlspecialchars($post['image_path']) ?>" alt=""
                            >
                     </td>
 
@@ -274,18 +274,18 @@ ob_start();
 
                     <td>
                         <?php if (!empty($post['link'])): ?>
-                            <a class="rbt-u-da1894ca" href="<?= htmlspecialchars($post['link']) ?>"
+                            <a class="instagram-admin__external-link" href="<?= htmlspecialchars($post['link']) ?>"
                                 target="_blank" rel="noopener"
                                 dir="ltr"
                                >
                                 مشاهده ↗
                             </a>
                         <?php else: ?>
-                            <span class="rbt-u-3688ae24">—</span>
+                            <span class="instagram-admin__muted">—</span>
                         <?php endif; ?>
                     </td>
 
-                    <td class="rbt-u-872272de">
+                    <td class="instagram-admin__cell--center">
                         <?= (int)$post['sort_order'] ?>
                     </td>
 
@@ -296,9 +296,9 @@ ob_start();
                     </td>
 
                     <td>
-                        <div class="rbt-u-3de0c329">
+                        <div class="instagram-admin__actions">
 
-                            <button type="button"class="btn btn-sm rbt-u-f3cacd38"
+                            <button type="button" class="btn btn-sm instagram-admin__action--edit"
                                 onclick='openEditIg(
                                     <?= (int)$post["id"] ?>,
                                     <?= htmlspecialchars(json_encode($post["caption"] ?? "", JSON_UNESCAPED_UNICODE), ENT_QUOTES, "UTF-8") ?>,
@@ -309,7 +309,7 @@ ob_start();
                                 ✏️ ویرایش
                             </button>
 
-                            <form class="rbt-u-bd2a3425" method="post">
+                            <form class="instagram-admin__inline-form" method="post">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="do" value="toggle">
                                 <input type="hidden" name="id" value="<?= (int)$post['id'] ?>">
@@ -318,12 +318,12 @@ ob_start();
                                 </button>
                             </form>
 
-                            <form class="rbt-u-bd2a3425" method="post"
+                            <form class="instagram-admin__inline-form" method="post"
                                 onsubmit="return confirm('حذف شود؟');">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="do" value="delete">
                                 <input type="hidden" name="id" value="<?= (int)$post['id'] ?>">
-                                <buttonclass="btn btn-sm rbt-u-88a89720"
+                                <button class="btn btn-sm instagram-admin__action--delete"
                                    >
                                     🗑
                                 </button>
@@ -340,7 +340,7 @@ ob_start();
 
 
 <!-- ═══ Modal ویرایش ═══ -->
-<div id="editIgModal"class="admin-modal-overlay rbt-u-7830d708">
+<div id="editIgModal" class="admin-modal-overlay instagram-admin__modal-overlay">
     <div class="admin-modal">
 
         <div class="admin-modal-head">
@@ -443,4 +443,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-instagram.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-instagram.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
