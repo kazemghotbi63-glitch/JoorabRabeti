@@ -124,3 +124,15 @@ JavaScript نباید رنگ، فونت، حاشیه، فاصله یا طراح�
 `core.css` و `core.min.css` دو فایل هم‌ارز نیستند. فایل `core.min.css` در نام خود min دارد، اما نسخه minified مکانیکی `core.css` نیست؛ هر دو فایل اختلاف‌های selector و declaration دارند و در مسیرهای متفاوت بارگذاری می‌شوند. تا زمان تکمیل تست بصری و ساخت pipeline قابل تکرار، این دو فایل نباید با یکدیگر جایگزین شوند.
 
 قواعد تکراری با declarationهای یکسان یا کاملاً پوشش‌داده‌شده فقط پس از اثبات عدم اثر بر cascade حذف می‌شوند. قواعد تکراری دارای مقادیر متفاوت، به‌ویژه در media queryها، باید به‌عنوان overrideهای احتمالی بررسی شوند و نباید با ادغام خودکار پاک شوند.
+
+## استفاده از پالت برند در ماژول‌ها
+
+رنگ‌های تکرارشونده برند، طلایی، اکشن، متن، سطح و بازخورد باید از توکن‌های پایه مانند `--rbt-color-brand`، `--rbt-color-brand-strong`، `--rbt-color-gold`، `--rbt-color-action`، `--rbt-color-text`، `--rbt-color-page` و `--rbt-color-danger` مصرف شوند. ماژول‌ها نباید مقدار literal همان رنگ‌ها را دوباره تعریف کنند.
+
+استثناهای مجاز برای stylesheetهای مستقل و خودبسنده:
+- `email-templates.css` که به‌صورت مستقل در سند ایمیل embed می‌شود.
+- `invoice-pdf.css` و `pdf-service-invoice.css` که renderer PDF باید بتواند بدون stylesheet خارجی دریافت کند.
+- `custom-invoice-print.css` که در مسیر چاپ مستقل بارگذاری می‌شود.
+- `thumb-debug.css` که فایل تشخیصی است.
+
+تست `css-design-token-contract-check.php` نبودن literalهای پالت مشترک را در سایر فایل‌های CSS کنترل می‌کند.
