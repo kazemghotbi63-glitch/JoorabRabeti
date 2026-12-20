@@ -252,110 +252,111 @@ ob_start();
 </div>
 
 <?php if ($flash): ?>
-    <divclass="alert alert-success rbt-u-9def31d">
+    <div class="alert alert-success rbt-u-9def31d">
         ✓ <?= htmlspecialchars($flash) ?>
     </div>
 <?php endif; ?>
 <?php if ($flashErr): ?>
-    <divclass="alert alert-error rbt-u-cf63362f">
+    <div class="alert alert-error rbt-u-cf63362f">
         ✗ <?= htmlspecialchars($flashErr) ?>
     </div>
 <?php endif; ?>
 
-<div class="rbt-u-6bb03402">
+<div class="admin-profile__columns">
 
     <!-- فرم ویرایش اطلاعات -->
-    <divclass="admin-card rbt-u-e8333565">
-        <h3 class="rbt-u-987b20e5">اطلاعات حساب</h3>
+    <div class="admin-card admin-profile__card">
+        <h3 class="admin-profile__card-title">اطلاعات حساب</h3>
         <form method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="do" value="update_info">
 
-            <div class="rbt-u-a42dc5bd">
-                <label class="rbt-u-1ac218c">نام و نام خانوادگی:</label>
-                <input class="rbt-u-ea555823" type="text" name="full_name" required
+            <div class="admin-profile__field">
+                <label class="admin-profile__field-label">نام و نام خانوادگی:</label>
+                <input class="admin-profile__input" type="text" name="full_name" required
                     value="<?= htmlspecialchars($admin['full_name']) ?>"
                    >
             </div>
 
-            <div class="rbt-u-a42dc5bd">
-                <label class="rbt-u-1ac218c">شماره موبایل تأییدشده:</label>
-                <input class="rbt-u-150738e9" type="text" readonly dir="ltr"
+            <div class="admin-profile__field">
+                <label class="admin-profile__field-label">شماره موبایل تأییدشده:</label>
+                <input class="admin-profile__input--readonly" type="text" readonly dir="ltr"
                     value="<?= htmlspecialchars($admin['mobile']) ?>"
                    >
-                <small class="rbt-u-a26eda54">برای تغییر شماره، از بخش «تغییر شماره موبایل» و تأیید پیامکی استفاده کنید.</small>
+                <small class="admin-profile__hint">برای تغییر شماره، از بخش «تغییر شماره موبایل» و تأیید پیامکی استفاده کنید.</small>
             </div>
 
-            <div class="rbt-u-89581fa8">
+            <div class="admin-profile__meta">
                 آخرین ورود: <?= jdate_fa($admin['last_login_at'] ?? null, true) ?>
                 <br>تاریخ ثبت: <?= jdate_fa($admin['created_at']) ?>
             </div>
 
-            <button class="rbt-u-22280f99" type="submit">
+            <button class="admin-profile__submit" type="submit">
                 ذخیره
             </button>
         </form>
     </div>
 
     <!-- فرم تغییر رمز -->
-    <divclass="admin-card rbt-u-e8333565">
-        <h3 class="rbt-u-987b20e5">تغییر رمز عبور</h3>
+    <div class="admin-card admin-profile__card">
+        <h3 class="admin-profile__card-title">تغییر رمز عبور</h3>
         <form method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="do" value="change_password">
 
-            <div class="rbt-u-a42dc5bd">
-                <label class="rbt-u-1ac218c">رمز جدید مدیر (حداقل ۱۲ کاراکتر):</label>
-                <input class="rbt-u-ea555823" type="password" name="new_password" required minlength="12"
+            <div class="admin-profile__field">
+                <label class="admin-profile__field-label">رمز جدید مدیر (حداقل ۱۲ کاراکتر):</label>
+                <input class="admin-profile__input" type="password" name="new_password" required minlength="12"
                    >
             </div>
 
-            <div class="rbt-u-a42dc5bd">
-                <label class="rbt-u-1ac218c">تکرار رمز جدید:</label>
-                <input class="rbt-u-ea555823" type="password" name="confirm_password" required minlength="12"
+            <div class="admin-profile__field">
+                <label class="admin-profile__field-label">تکرار رمز جدید:</label>
+                <input class="admin-profile__input" type="password" name="confirm_password" required minlength="12"
                    >
             </div>
 
-            <button class="rbt-u-22280f99" type="submit">
+            <button class="admin-profile__submit" type="submit">
                 تغییر رمز
             </button>
         </form>
     </div>
 
-<divclass="admin-card rbt-u-e461830f">
-    <h3 class="rbt-u-3fabcb66">تغییر شماره موبایل</h3>
-    <p class="rbt-u-5dc6bb38">برای تغییر شماره مدیر، کد پیامکی به شماره جدید ارسال می‌شود و پس از تأیید اعمال خواهد شد.</p>
-    <form class="rbt-u-d01e5a1b" method="post">
+<div class="admin-card admin-profile__mobile-card">
+    <h3 class="admin-profile__mobile-title">تغییر شماره موبایل</h3>
+    <p class="admin-profile__mobile-description">برای تغییر شماره مدیر، کد پیامکی به شماره جدید ارسال می‌شود و پس از تأیید اعمال خواهد شد.</p>
+    <form class="admin-profile__mobile-form" method="post">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="request_mobile_code">
         <div>
-            <label class="rbt-u-1ac218c">شماره موبایل جدید</label>
-            <input class="rbt-u-ea555823" type="text" name="new_mobile" required pattern="09[0-9]{9}" inputmode="tel" dir="ltr" placeholder="09xxxxxxxxx">
+            <label class="admin-profile__field-label">شماره موبایل جدید</label>
+            <input class="admin-profile__input" type="text" name="new_mobile" required pattern="09[0-9]{9}" inputmode="tel" dir="ltr" placeholder="09xxxxxxxxx">
         </div>
-        <button class="rbt-u-22280f99" type="submit">ارسال کد تأیید</button>
+        <button class="admin-profile__submit" type="submit">ارسال کد تأیید</button>
     </form>
-    <form class="rbt-u-d3168e1f" method="post">
+    <form class="admin-profile__mobile-form--verify" method="post">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="verify_mobile_code">
         <div>
-            <label class="rbt-u-1ac218c">شماره موبایل جدید</label>
-            <input class="rbt-u-ea555823" type="text" name="new_mobile" required pattern="09[0-9]{9}" inputmode="tel" dir="ltr" placeholder="09xxxxxxxxx">
+            <label class="admin-profile__field-label">شماره موبایل جدید</label>
+            <input class="admin-profile__input" type="text" name="new_mobile" required pattern="09[0-9]{9}" inputmode="tel" dir="ltr" placeholder="09xxxxxxxxx">
         </div>
         <div>
-            <label class="rbt-u-1ac218c">کد پیامک‌شده</label>
-            <input class="rbt-u-ea555823" type="text" name="verification_code" required pattern="[0-9۰-۹]{6}" maxlength="6" inputmode="numeric" dir="ltr">
+            <label class="admin-profile__field-label">کد پیامک‌شده</label>
+            <input class="admin-profile__input" type="text" name="verification_code" required pattern="[0-9۰-۹]{6}" maxlength="6" inputmode="numeric" dir="ltr">
         </div>
-        <button class="rbt-u-22280f99" type="submit">تأیید و تغییر شماره</button>
+        <button class="admin-profile__submit" type="submit">تأیید و تغییر شماره</button>
     </form>
 </div>
 
 <!-- خروج امن -->
-<div class="rbt-u-97398913">
-    <a href="/admin/logout?t=<?= urlencode(logout_token()) ?>"class="admin-soft-action rbt-u-af994f4b">
+<div class="admin-profile__footer-actions">
+    <a href="/admin/logout?t=<?= urlencode(logout_token()) ?>"class="admin-soft-action admin-profile__logout">
         خروج از سامانه
     </a>
 </div>
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-profile.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-profile.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
