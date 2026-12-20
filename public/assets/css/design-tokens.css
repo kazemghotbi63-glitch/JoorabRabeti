@@ -146,3 +146,29 @@
   --rbt-admin-transition: 180ms ease;
 }
 
+/* Login page palette — separate from the signed-in admin shell. */
+:root {
+  --rbt-admin-login-color-page: #f6f2ea;
+  --rbt-admin-login-color-surface: #ffffff;
+  --rbt-admin-login-color-border: #e8e2d9;
+  --rbt-admin-login-color-primary: #1e5262;
+  --rbt-admin-login-color-heading: #213740;
+  --rbt-admin-login-color-text: #23353d;
+  --rbt-admin-login-color-muted: #7c878d;
+  --rbt-admin-login-color-label: #334750;
+  --rbt-admin-login-color-field-border: #dce3e6;
+  --rbt-admin-login-color-field-bg: #fbfcfc;
+  --rbt-admin-login-color-focus: #6d9ba8;
+  --rbt-admin-login-color-accent: #d77c36;
+  --rbt-admin-login-color-error-border: #efd0cc;
+  --rbt-admin-login-color-error-bg: #fff6f4;
+  --rbt-admin-login-color-error-text: #b44b41;
+  --rbt-admin-login-color-footer-border: #edf0f1;
+  --rbt-admin-login-color-footer-muted: #8b969b;
+  --rbt-admin-login-color-link: #3e6e7b;
+  --rbt-admin-login-shadow-page: rgba(31, 48, 57, .10);
+  --rbt-admin-login-shadow-mark: rgba(30, 82, 98, .20);
+  --rbt-admin-login-focus-ring: rgba(109, 155, 168, .10);
+  --rbt-admin-login-glow: rgba(53, 104, 118, .10);
+}
+
