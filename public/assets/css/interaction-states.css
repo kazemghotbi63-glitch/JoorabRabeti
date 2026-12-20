@@ -42,3 +42,5 @@ body.rbt-scroll-locked {
 .utype-legal-on .utype-legal { display:block; }
 .utype-legal-on .utype-real { display:none; }
 #utypeSlider.is-legal { transform:translateX(-100%); }
+
+html.rbt-scroll-behavior-auto, body.rbt-scroll-behavior-auto { scroll-behavior:auto !important; }
