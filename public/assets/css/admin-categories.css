@@ -331,7 +331,7 @@
 
     .cat-sub-actions .btn.cat-edit-btn:hover {
         background: var(--admin-info) !important;
-        color: #fff !important;
+        color: var(--rbt-admin-neutral-white) !important;
     }
 
     /* ─── فرم افزودن (inline زیر کارت اصلی) ─── */
@@ -405,7 +405,7 @@
 
     .btn-add-sub:hover {
         background: var(--admin-info);
-        color: #fff;
+        color: var(--rbt-admin-neutral-white);
     }
 
     /* ─── مودال افزودن زیرمجموعه ─── */
