@@ -55,3 +55,6 @@ jobs:
 
       - name: Run extracted CSS asset contract checks
         run: php tests/css-extracted-asset-contract-check.php
+
+      - name: Run centralized font contract checks
+        run: php tests/css-font-contract-check.php
