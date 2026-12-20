@@ -94,16 +94,6 @@
 .admin-body .rbt-u-42c4dcd5 { background:#fee2e2;color:#b91c1c; }
 
 
-/* Extracted declaration: text-align:left; */
-.admin-body .rbt-u-a1cc6d86 { text-align:left; }
-
-
-
-
-
-
-
-
 /* Extracted declaration: font-size:.72rem; */
 .admin-body .rbt-u-cfab71a2 { font-size:.72rem; }
 
@@ -209,47 +199,17 @@
 /* Extracted declaration: display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 18px;align-items:flex-end; */
 .admin-body .rbt-u-ee28d2e6 { display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 18px;align-items:flex-end; }
 
-/* Extracted declaration: background:var(--rbt-admin-neutral-page);font-weight:800; */
-.admin-body .rbt-u-2499ef8c { background:var(--rbt-admin-neutral-page);font-weight:800; }
-
-/* Extracted declaration: font-weight:800; */
-.admin-body .rbt-u-30dc9bce { font-weight:800; }
-
-/* Extracted declaration: grid-template-columns:repeat(3,minmax(0,1fr)); */
-.admin-body .rbt-u-80d5a1c0 { grid-template-columns:repeat(3,minmax(0,1fr)); }
-
-/* Extracted declaration: text-align:left;margin:8px 0 14px; */
-.admin-body .rbt-u-85b5cc00 { text-align:left;margin:8px 0 14px; }
-
 /* Extracted declaration: padding:9px 20px;font-size:.78rem; */
 .admin-body .rbt-u-d89a738b { padding:9px 20px;font-size:.78rem; }
 
 /* Extracted declaration: display:block;font-size:11px;font-weight:700;margin-bottom:4px; */
 .admin-body .rbt-u-d09581e0 { display:block;font-size:11px;font-weight:700;margin-bottom:4px; }
 
-/* Extracted declaration: flex:1;min-width:200px; */
-.admin-body .rbt-u-bdf8c1da { flex:1;min-width:200px; }
-
-/* Extracted declaration: width:100%;padding:8px 10px;border:1px solid var(--rbt-admin-neutral-border-subtle);border-radius:9px;font-family:inherit; */
-.admin-body .rbt-u-69a43b23 { width:100%;padding:8px 10px;border:1px solid var(--rbt-admin-neutral-border-subtle);border-radius:9px;font-family:inherit; }
-
 /* Extracted declaration: display:flex;gap:10px;flex-wrap:wrap;align-items:end; */
 .admin-body .rbt-u-6f101a06 { display:flex;gap:10px;flex-wrap:wrap;align-items:end; }
 
 /* Extracted declaration: padding:14px;margin-bottom:16px; */
 .admin-body .rbt-u-2b0ae71e { padding:14px;margin-bottom:16px; }
-
-/* Extracted declaration: color:var(--admin-success); */
-.admin-body .rbt-u-9261d80 { color:var(--admin-success); }
-
-/* Extracted declaration: background:#fefce8;font-weight:700; */
-.admin-body .rbt-u-33ad9e { background:#fefce8;font-weight:700; }
-
-/* Extracted declaration: grid-template-columns:repeat(4,minmax(0,1fr)); */
-.admin-body .rbt-u-1093f919 { grid-template-columns:repeat(4,minmax(0,1fr)); }
-
-/* Extracted declaration: margin-bottom:20px; */
-.admin-body .rbt-u-bd7d9c60 { margin-bottom:20px; }
 
 /* Extracted declaration: margin-top:20px */
 .admin-body .rbt-u-368c61d7 { margin-top:20px; }
@@ -567,9 +527,6 @@
 .admin-body .rbt-u-4f558afd { padding:6px 14px;font-size:.72rem;background:var(--teal-100);color:var(--teal-800); }
 
 
-
-/* Extracted declaration: padding:7px 16px;font-size:.78rem; */
-.admin-body .rbt-u-9b0b50c4 { padding:7px 16px;font-size:.78rem; }
 
 /* Extracted declaration: color:var(--rbt-admin-neutral-ink); font-weight:600; */
 .admin-body .rbt-u-86acbb96 { color:var(--rbt-admin-neutral-ink); font-weight:600; }
