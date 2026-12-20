@@ -97,9 +97,6 @@
   }
 
   .brand-landing-image {
-    order: -1;
-    width: 142px;
-    height: 177px;
-    aspect-ratio: 142/177
+    order: -1
   }
 }
