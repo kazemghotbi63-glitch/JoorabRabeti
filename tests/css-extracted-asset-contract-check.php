@@ -31,6 +31,10 @@ $storiesPage = $read('public/admin/stories.php');
 $storiesCss = $read('public/assets/css/admin-stories-page.css');
 $productFormPage = $read('public/admin/product-form.php');
 $productFormCss = $read('public/assets/css/admin-product-form.css');
+$backupPage = $read('public/admin/backup.php');
+$stockAdjustPage = $read('public/admin/stock-adjust.php');
+$stockInPage = $read('public/admin/stock-in.php');
+$adminCss = $read('public/assets/css/admin.css');
 
 $pdfLoader = $read('app/services/PdfStyle.php');
 $pdfService = $read('app/services/PdfService.php');
@@ -55,6 +59,17 @@ $checks = [
         !$hasInlineStyleAttribute($mailService) &&
         !$hasInlineStyleAttribute($notifyService),
     'email stylesheet exists and is not empty' => trim($emailCss) !== '',
+    'backup and stock pages use valid semantic shared alert classes' =>
+        substr_count($backupPage, 'class="alert alert-success admin-alert--success"') === 1 &&
+        substr_count($backupPage, 'class="alert alert-error admin-alert--error"') === 1 &&
+        substr_count($stockAdjustPage, 'class="alert alert-success admin-alert--success"') === 1 &&
+        substr_count($stockAdjustPage, 'class="alert alert-error admin-alert--error"') === 1 &&
+        substr_count($stockInPage, 'class="alert alert-success admin-alert--success"') === 1 &&
+        substr_count($stockInPage, 'class="alert alert-error admin-alert--error"') === 1 &&
+        str_contains($adminCss, '.admin-alert--success') &&
+        str_contains($adminCss, '.admin-alert--error') &&
+        !str_contains($backupPage, 'rbt-u-9def31d') &&
+        !str_contains($backupPage, 'rbt-u-cf63362f'),
     'tax reconciliation current-month link uses page-scoped CSS' =>
         str_contains($taxPage, 'class="taxr-current-month-link"') &&
         str_contains($taxCss, '.taxr .taxr-current-month-link') &&
