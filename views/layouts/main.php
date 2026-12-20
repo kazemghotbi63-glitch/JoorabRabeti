@@ -1013,7 +1013,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <form class="auth-pane active" id="pane-login" method="post">
                         <h3 class="auth-pane-title">ورود به حساب</h3>
 
-                        <div class="form-error" id="loginError" style="display:none;"></div>
+                        <div class="form-error" id="loginError"></div>
                         <div class="form-field">
                             <label for="loginMobile">شماره موبایل یا نام کاربری</label>
                             <input
@@ -1052,7 +1052,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 
                     <form class="auth-pane active" id="pane-register" method="post" novalidate>
 
-                        <div class="form-error" id="registerError" style="display:none;"></div>
+                        <div class="form-error" id="registerError"></div>
 
                         <div class="form-field">
                             <label>نام و نام خانوادگی <i>*</i></label>
@@ -1113,11 +1113,11 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                 <div class="auth-view" id="view-forgot">
 
                     <!-- مرحله ۱: انتخاب روش -->
-                    <div id="forgot-step-1">
+                    <div id="forgot-step-1" class="auth-forgot-step is-active">
                         <h3 class="auth-pane-title">بازیابی رمز عبور</h3>
                         <p class="auth-pane-note">روش دریافت کد بازیابی را انتخاب کنید.</p>
 
-                        <div class="form-error" id="forgotError" style="display:none;"></div>
+                        <div class="form-error" id="forgotError"></div>
 
                         <div class="forgot-channel-grid">
                             <button type="button" class="forgot-channel" data-channel="sms">
@@ -1130,7 +1130,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     </div>
 
                     <!-- مرحله ۲: ورود شماره/ایمیل -->
-                    <div id="forgot-step-2" style="display:none;">
+                    <div id="forgot-step-2" class="auth-forgot-step">
                         <button type="button" class="auth-back" id="forgotBack1">→</button>
                         <h3 class="auth-pane-title" id="forgotTargetTitle">ارسال کد بازیابی</h3>
 
@@ -1145,11 +1145,11 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     </div>
 
                     <!-- مرحله ۳: کد + رمز جدید -->
-                    <div id="forgot-step-3" style="display:none;">
+                    <div id="forgot-step-3" class="auth-forgot-step">
                         <button type="button" class="auth-back" id="forgotBack2">→</button>
                         <h3 class="auth-pane-title">ثبت کد و رمز جدید</h3>
 
-                        <div class="form-error" id="forgotError2" style="display:none;"></div>
+                        <div class="form-error" id="forgotError2"></div>
 
                         <div class="form-field">
                             <label>کد ۶ رقمی ارسال‌شده</label>
@@ -1172,7 +1172,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     </div>
 
                     <!-- مرحله ۴: موفقیت -->
-                    <div id="forgot-step-4" style="display:none;">
+                    <div id="forgot-step-4" class="auth-forgot-step">
                         <div class="payment-result payment-result-success">
                             <div class="payment-result-icon">✓</div>
                             <div>
