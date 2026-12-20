@@ -201,7 +201,7 @@ ob_start();
                                 <?= htmlspecialchars($m['movement_type']) ?>
                             </span>
                         </td>
-                        <td dir="ltr" style="text-align:right;<?= $m['quantity'] < 0 ? 'color:#c62828;' : '' ?>">
+                        <td dir="ltr" class="admin-movement-quantity <?= $m['quantity'] < 0 ? 'is-negative' : '' ?>">
                             <?= $m['quantity'] >= 0 ? '+' : '' ?><?= (int)$m['quantity'] ?>
                         </td>
                         <td class="rbt-u-12e6e5d3" dir="ltr">
