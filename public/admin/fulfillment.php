@@ -195,13 +195,13 @@ ob_start();
 <!-- ═══ تب‌ها ═══ -->
 <div class="rbt-u-5f8fa5c7">
     <a href="/admin/fulfillment?tab=queue"
-        class="st-badge <?= $filterTab === 'queue' ? 'st-new' : '' ?>"
-        style="text-decoration:none;padding:8px 18px;">
+       class="st-badge <?= $filterTab === 'queue' ? 'st-new' : '' ?> rbt-u-767d0697"
+       >
         در صف بسته‌بندی (<?= fa_digits((string)$countQueue) ?>)
     </a>
     <a href="/admin/fulfillment?tab=packed"
-        class="st-badge <?= $filterTab === 'packed' ? 'st-converted' : '' ?>"
-        style="text-decoration:none;padding:8px 18px;">
+       class="st-badge <?= $filterTab === 'packed' ? 'st-converted' : '' ?> rbt-u-767d0697"
+       >
         بسته‌بندی شده (<?= fa_digits((string)$countPacked) ?>)
     </a>
 </div>
