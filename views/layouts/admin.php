@@ -358,13 +358,9 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
         | پنل مدیریت
     </title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
-
+    <!-- Shared local typography and design tokens; no external font dependency. -->
+    <link rel="stylesheet" href="/assets/css/fonts.css">
+    <link rel="stylesheet" href="/assets/css/design-tokens.css">
     <link rel="stylesheet" href="/assets/css/admin.css?v=1018">
 
     <?php if (!empty($pageStyles)): ?>
