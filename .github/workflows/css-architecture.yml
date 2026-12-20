@@ -36,5 +36,6 @@ jobs:
           php tests/cart-payment-card-css-contract-check.php
           php tests/cart-image-css-contract-check.php
           php tests/core-drawer-cascade-contract-check.php
+          php tests/core-responsive-cascade-contract-check.php
           php tests/css-extracted-asset-contract-check.php
           php tests/product-page-css-contract-check.php
