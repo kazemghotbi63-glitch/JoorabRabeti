@@ -136,17 +136,17 @@ ob_start();
 
 
 <?php if (!empty($_SESSION['flash_error'])): ?>
-    <div class="form-alert error" style="display:block; margin-bottom:16px;">⚠️ <?= $h($_SESSION['flash_error']) ?></div>
+    <divclass="form-alert error rbt-u-9e3eae0f">⚠️ <?= $h($_SESSION['flash_error']) ?></div>
     <?php unset($_SESSION['flash_error']); ?>
 <?php endif; ?>
 <?php if (!empty($_SESSION['flash_success'])): ?>
-    <div class="form-alert success" style="display:block; margin-bottom:16px;">✅ <?= $h($_SESSION['flash_success']) ?></div>
+    <divclass="form-alert success rbt-u-9e3eae0f">✅ <?= $h($_SESSION['flash_success']) ?></div>
     <?php unset($_SESSION['flash_success']); ?>
 <?php endif; ?>
 
-<div class="admin-page-intro" style="margin-bottom: 20px;">
-    <h1 style="margin:0; font-size:1.4rem;">گزارش ارسال و مرجوعی</h1>
-    <p style="margin:4px 0 0; color:#64748b; font-size:0.9rem;">تاریخچه ارسال‌ها و مدیریت درخواست‌های بازگشت کالا.</p>
+<divclass="admin-page-intro rbt-u-86a8b26">
+    <h1 class="rbt-u-52298c51">گزارش ارسال و مرجوعی</h1>
+    <p class="rbt-u-c36273d">تاریخچه ارسال‌ها و مدیریت درخواست‌های بازگشت کالا.</p>
 </div>
 
 <!-- فیلترها -->
@@ -170,14 +170,14 @@ ob_start();
         <label>تا تاریخ:</label>
         <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= $h(jalali_input_value($filterTo)) ?>">
     </div>
-    <div style="display:flex; align-items:flex-end;">
+    <div class="rbt-u-5f52472d">
         <button type="submit">فیلتر</button>
     </div>
 </form>
 
 <!-- جدول گزارش ارسال‌ها -->
-<h2 style="font-size:1.1rem; margin:24px 0 12px;">تاریخچه ارسال‌ها (<?= count($shipments) ?>)</h2>
-<div style="overflow-x:auto;">
+<h2 class="rbt-u-91fc9b45">تاریخچه ارسال‌ها (<?= count($shipments) ?>)</h2>
+<div class="rbt-u-42ba8060">
     <table class="report-table">
         <thead>
             <tr>
@@ -192,7 +192,7 @@ ob_start();
         <tbody>
             <?php if (empty($shipments)): ?>
                 <tr>
-                    <td colspan="6" style="text-align:center; padding:40px; color:#94a3b8;">هیچ ارسالی یافت نشد.</td>
+                    <td class="rbt-u-c579793c" colspan="6">هیچ ارسالی یافت نشد.</td>
                 </tr>
             <?php else: ?>
                 <?php foreach ($shipments as $s):
@@ -208,11 +208,11 @@ ob_start();
                 ?>
                     <tr>
                         <td><a href="/admin/order-detail?id=<?= (int)$s['id'] ?>" style="color:#0f172a; font-weight:600;"><?= $h($s['order_number']) ?></a></td>
-                        <td><?= $h($s['customer_name']) ?><br><span dir="ltr" style="font-size:0.7rem; color:#94a3b8;"><?= $h($s['customer_mobile']) ?></span></td>
+                        <td><?= $h($s['customer_name']) ?><br><span class="rbt-u-2ac1a22a" dir="ltr"><?= $h($s['customer_mobile']) ?></span></td>
                         <td><?= $h(['peyk' => 'پیک', 'post' => 'پست', 'tipax' => 'تیپاکس', 'barbari' => 'باربری', 'in_person' => 'تحویل حضوری'][(string)($s['shipping_method'] ?? '')] ?? '—') ?></td>
                         <td><?= number_format((float)$s['total']) ?> ت</td>
                         <td><span class="badge-status <?= $badgeClass ?>"><?= $statusLabel ?></span></td>
-                        <td style="font-size:0.75rem; color:#64748b;"><?= $h(jdate_fa($s['created_at'], true)) ?></td>
+                        <td class="rbt-u-b8703d9"><?= $h(jdate_fa($s['created_at'], true)) ?></td>
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>
@@ -222,8 +222,8 @@ ob_start();
 
 <!-- جدول مرجوعی‌ها -->
 <?php if (!empty($returns)): ?>
-    <h2 style="font-size:1.1rem; margin:32px 0 12px;">درخواست‌های بازگشت کالا (<?= count($returns) ?>)</h2>
-    <div style="overflow-x:auto;">
+    <h2 class="rbt-u-7c02a19a">درخواست‌های بازگشت کالا (<?= count($returns) ?>)</h2>
+    <div class="rbt-u-42ba8060">
         <table class="report-table">
             <thead>
                 <tr>
@@ -254,19 +254,19 @@ ob_start();
                         <td><span class="badge-status badge-pending"><?= $returnLabel ?></span></td>
                         <td>
                             <?php if (($r['return_status'] ?? '') === 'requested' || ($r['return_status'] ?? '') === 'in_transit'): ?>
-                                <form method="post" style="display:inline;">
+                                <form class="rbt-u-bd2a3425" method="post">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="do" value="return_received">
                                     <input type="hidden" name="refund_id" value="<?= (int)$r['id'] ?>">
-                                    <input type="number" name="qty" placeholder="تعداد" min="1" required style="width:60px; padding:4px; border:1px solid #cbd5e1; border-radius:4px;">
-                                    <select name="sellable" style="padding:4px; border:1px solid #cbd5e1; border-radius:4px;">
+                                    <input class="rbt-u-4758a5a" type="number" name="qty" placeholder="تعداد" min="1" required>
+                                    <select class="rbt-u-4e71056b" name="sellable">
                                         <option value="1">سالم</option>
                                         <option value="0">معیوب</option>
                                     </select>
-                                    <button type="submit" style="padding:4px 10px; background:#10b981; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:0.75rem;">دریافت</button>
+                                    <button class="rbt-u-ed5e6f1" type="submit">دریافت</button>
                                 </form>
                             <?php else: ?>
-                                <span style="color:#94a3b8; font-size:0.75rem;">—</span>
+                                <span class="rbt-u-4aeeb8b9">—</span>
                             <?php endif; ?>
                         </td>
                     </tr>
