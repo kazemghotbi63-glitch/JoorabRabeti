@@ -1384,5 +1384,6 @@ if (!empty($brandProfile)) {
 }
 $pageCss[] = '/assets/css/catalog-filters.css';
 $pageCss[] = '/assets/css/product-listing.css';
+$pageCss[] = '/assets/css/product-cart.css';
 $pageCss[] = '/assets/css/product-card.css';
 require ROOT_PATH . '/views/layouts/main.php';

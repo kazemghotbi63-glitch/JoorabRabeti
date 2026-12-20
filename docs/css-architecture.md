@@ -224,4 +224,6 @@ JavaScript نباید رنگ، فونت، حاشیه، فاصله یا طراح�
 
 هیچ markup، JavaScript اجرایی، داده یا منطق سبد خرید تغییر نکرده است.
 
-در فایل product-cart.css دو declaration تکراری .rabeti-cart و .prod-card [data-price-box] .prod-price-badge ادغام شدند. مقادیر نهایی cascade حفظ شدند؛ به‌ویژه white-space: nowrap، overflow: hidden و text-overflow: ellipsis. تست قرارداد تعداد ruleهای canonical را کنترل می‌کند.
+در فایل product-cart.css دو declaration تکراری .rabeti-cart و .prod-card [data-price-box] .prod-price-badge ادغام شدند.
+
+صفحه فهرست محصولات نیز از view مشترک `views/product-cart-controls.php` و اسکریپت `product-cart.js` استفاده می‌کند؛ بنابراین `product-cart.css` به `$pageCss` آن اضافه شد و پیش از `product-card.css` بارگذاری می‌شود. helper مرکزی `cssAssetUrl` نسخه فایل را از `filemtime` محاسبه می‌کند. مقادیر نهایی cascade حفظ شدند؛ به‌ویژه white-space: nowrap، overflow: hidden و text-overflow: ellipsis. تست قرارداد تعداد ruleهای canonical را کنترل می‌کند.
