@@ -3,33 +3,9 @@
    Clean, consolidated stylesheet. Keep all product-page rules in this file.
    ========================================================================== */
 
-@font-face {
-  font-family: "IRANSansWeb";
-  src: url("/fonts/IRANSansWeb.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "IRANSansWeb";
-  src: url("/fonts/IRANSansWeb_Medium.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "IRANSansWeb";
-  src: url("/fonts/IRANSansWeb_Bold.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 700 900;
-  font-display: swap;
-}
-
 .pd-page-body {
   color-scheme: light;
-  font-family: "IRANSansWeb", sans-serif;
+  font-family: var(--rbt-font-family-product, "IRANSansWeb", sans-serif);
 }
 * {
   box-sizing: border-box;
@@ -46,7 +22,7 @@ body.pd-page-body {
   padding-bottom: 0;
   color: var(--pd-ink);
   background: #fff;
-  font-family: "IRANSansWeb", sans-serif;
+  font-family: var(--rbt-font-family-product, "IRANSansWeb", sans-serif);
   font-size: 14px;
   line-height: 1.8;
   text-rendering: optimizeLegibility;
