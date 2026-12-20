@@ -244,12 +244,3 @@ body.is-products-page .r6-header-search {
   .r6-desktop-nav a:hover,.r6-desktop-nav a:focus-visible{background:#f5eee2;color:#3f2819}
 }
 
-/* Auth actions are part of the primary desktop navigation. */
-@media(min-width:1200px){
-  .r6-desktop-nav a.r6-desktop-logout{
-    color:#8a3e2c;
-    border:1px solid rgba(138,62,44,.22);
-    background:rgba(255,255,255,.55);
-  }
-  .r6-desktop-nav a.r6-desktop-logout:hover{background:#f8e9e4;color:#71301f}
-}
