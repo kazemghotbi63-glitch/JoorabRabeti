@@ -510,7 +510,7 @@ ob_start();
 
                             <!-- اقلام مخفی (در ابتدا بسته) -->
                             <?php if ($hiddenCount > 0): ?>
-                                <div id="hidden-items-<?= $o['id'] ?>" style="display: none;">
+                                <div id="hidden-items-<?= $o['id'] ?>" class="order-items-extra">
                                     <?php foreach ($hiddenItems as $item): ?>
                                         <div class="picking-item">
                                             <div class="order-flex-fill">
