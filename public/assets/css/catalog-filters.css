@@ -321,3 +321,49 @@
     font-size: .72rem;
   }
 }
+
+
+/* Catalog subcategory chips and swatch colors. */
+.catalog-subcats-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  margin: 0 0 18px;
+  padding: 4px 2px 16px;
+  scrollbar-width: thin;
+}
+.catalog-subcat-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid rgba(168, 138, 69, .24);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--teal-800, #4a2c1a);
+  font-size: .82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all .25s ease;
+}
+.catalog-subcat-image {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.catalog-subcat-count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(201, 169, 97, .16);
+  color: var(--teal-700, #6b4a2f);
+  font-size: .7rem;
+}
+.catalog-color-dot { background: var(--catalog-swatch); }
+@media (max-width: 600px) {
+  .catalog-subcats-row { gap: 8px; }
+  .catalog-subcat-chip { padding: 7px 12px; }
+}
