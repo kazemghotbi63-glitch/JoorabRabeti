@@ -265,6 +265,10 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     $assetVersion = '1021';
     ?>
 
+    <!-- Rabeti design foundation: shared tokens and locally hosted typography. -->
+    <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/fonts.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/design-tokens.css'), ENT_QUOTES, 'UTF-8') ?>">
+
     <?php if ($isProductDetailPage): ?>
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/product-page.css'), ENT_QUOTES, 'UTF-8') ?>">
     <?php else: ?>
