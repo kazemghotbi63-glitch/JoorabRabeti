@@ -78,12 +78,11 @@ foreach ([
         preg_match('/#[0-9a-fA-F]{3,8}\b|rgba?\s*\(/', $contents[$relativePath]) !== 1;
 }
 
-if (preg_match('/:root\s*\{([^}]*)\}/s', $contents['public/assets/css/home.css'], $homeRoot) !== 1) {
-    throw new RuntimeException('Homepage token alias block was not found.');
-}
-
-$checks['homepage root palette uses central tokens rather than literal colors'] =
-    preg_match('/#[0-9a-fA-F]{3,8}\b|rgba?\s*\(/', $homeRoot[1]) !== 1;
+$checks['homepage palette aliases are centralized and no page root block remains'] =
+    preg_match('/:root\\s*\\{/', $contents['public/assets/css/home.css']) === 0 &&
+    preg_match('/--rb-teal:\\s*var\\(--rbt-color-brand\\);/', $contents['public/assets/css/design-tokens.css']) === 1 &&
+    preg_match('/--rb-orange:\\s*var\\(--rbt-color-action\\);/', $contents['public/assets/css/design-tokens.css']) === 1 &&
+    preg_match('/--rb-shadow-md:\\s*var\\(--rbt-shadow-home-md\\);/', $contents['public/assets/css/design-tokens.css']) === 1;
 
 $failed = [];
 foreach ($checks as $label => $passed) {
