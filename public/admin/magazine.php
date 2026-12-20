@@ -225,12 +225,12 @@ ob_start();
                     <label class="mag-check"><input type="checkbox" name="allow_index" value="1" <?=!empty($article['allow_index'])?'checked':''?>> اجازه ایندکس در موتورهای جست‌وجو</label>
                 </aside>
             </div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="mag-btn">ذخیره مقاله</button><a class="mag-btn" style="background:#718087" href="/admin/magazine">مقاله جدید</a></div>
+            <div class="rbt-u-8c4fcb7"><button class="mag-btn">ذخیره مقاله</button><aclass="mag-btn rbt-u-c0af180b" href="/admin/magazine">مقاله جدید</a></div>
         </form>
     </section>
 
     <div class="mag-grid">
-        <section class="mag-card"><h2>مقاله‌های ثبت‌شده</h2><div style="overflow:auto"><table class="mag-table"><thead><tr><th>عنوان</th><th>دسته</th><th>وضعیت</th><th>بازدید</th><th>عملیات</th></tr></thead><tbody>
+        <section class="mag-card"><h2>مقاله‌های ثبت‌شده</h2><div class="rbt-u-7e00de38"><table class="mag-table"><thead><tr><th>عنوان</th><th>دسته</th><th>وضعیت</th><th>بازدید</th><th>عملیات</th></tr></thead><tbody>
             <?php foreach ($articles as $item): ?><tr><td><?=$h($item['title'])?><div class="mag-muted">/magazine/<?=$h($item['slug'])?></div></td><td><?=$h($item['category_name'] ?? '—')?></td><td><?=['draft'=>'پیش‌نویس','scheduled'=>'زمان‌بندی‌شده','published'=>'منتشرشده'][$item['status']]?></td><td><?=number_format((int)$item['view_count'])?></td><td><div class="mag-row"><a href="/admin/magazine?edit=<?=(int)$item['id']?>">ویرایش</a><?php if ($item['status']==='published'): ?><a target="_blank" rel="noopener" href="/magazine/<?=$h($item['slug'])?>">مشاهده</a><?php endif; ?><form method="post" onsubmit="return confirm('مقاله حذف شود؟')"><?=csrf_field()?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$item['id']?>"><button type="submit">حذف</button></form></div></td></tr><?php endforeach; ?>
             <?php if (!$articles): ?><tr><td colspan="5">هنوز مقاله‌ای ثبت نشده است.</td></tr><?php endif; ?>
         </tbody></table></div></section>
