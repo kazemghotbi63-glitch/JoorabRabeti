@@ -1,8 +1,33 @@
+/* Standalone page reset: do not load the full storefront core on registration. */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
 /* Standalone customer registration page styles. */
 body.register-page {
     margin: 0;
-    background: #f6f2ea;
-    color: #253a42;
+    padding: 0;
+    min-height: 100vh;
+    font-size: 13px;
+    line-height: 1.7;
+    background: var(--rbt-register-color-page);
+    color: var(--rbt-register-color-text);
     font-family: Vazirmatn, Tahoma, sans-serif;
 }
 
@@ -17,10 +42,10 @@ body.register-page {
 .register-card {
     width: min(500px, 100%);
     padding: 28px;
-    border: 1px solid #e6e0d7;
+    border: 1px solid var(--rbt-register-color-border);
     border-radius: 24px;
-    background: #fff;
-    box-shadow: 0 24px 70px rgba(28, 45, 53, .09);
+    background: var(--rbt-register-color-surface);
+    box-shadow: 0 24px 70px var(--rbt-register-shadow-card);
 }
 
 .register-brand {
@@ -35,22 +60,22 @@ body.register-page {
     place-items: center;
     margin: 0 auto 12px;
     border-radius: 15px;
-    background: #1d5261;
-    color: #fff;
+    background: var(--rbt-register-color-brand);
+    color: var(--rbt-register-color-surface);
     font-size: 19px;
     font-weight: 900;
 }
 
 .register-brand h1 {
     margin: 0 0 6px;
-    color: #243941;
+    color: var(--rbt-register-color-heading);
     font-size: 22px;
     font-weight: 900;
 }
 
 .register-brand p {
     margin: 0;
-    color: #879297;
+    color: var(--rbt-register-color-muted);
     font-size: 11px;
     line-height: 1.9;
 }
@@ -58,10 +83,10 @@ body.register-page {
 .register-error {
     margin-bottom: 14px;
     padding: 10px 12px;
-    border: 1px solid #edcfca;
+    border: 1px solid var(--rbt-register-color-error-border);
     border-radius: 11px;
-    background: #fff6f4;
-    color: #ae4840;
+    background: var(--rbt-register-color-error-surface);
+    color: var(--rbt-register-color-error-text);
     font-size: 11px;
     line-height: 1.8;
 }
@@ -73,13 +98,13 @@ body.register-page {
 .register-field label {
     display: block;
     margin-bottom: 7px;
-    color: #364a52;
+    color: var(--rbt-register-color-label);
     font-size: 11px;
     font-weight: 800;
 }
 
 .register-field label i {
-    color: #d87932;
+    color: var(--rbt-register-color-required);
     font-style: normal;
 }
 
@@ -88,25 +113,25 @@ body.register-page {
     height: 45px;
     padding: 0 12px;
     box-sizing: border-box;
-    border: 1px solid #dce3e6;
+    border: 1px solid var(--rbt-register-color-field-border);
     border-radius: 11px;
-    background: #fbfcfc;
-    color: #243841;
+    background: var(--rbt-register-color-field-surface);
+    color: var(--rbt-register-color-field-text);
     font-family: inherit;
     font-size: 13px;
     outline: none;
 }
 
 .register-field input:focus {
-    background: #fff;
-    border-color: #719aa6;
-    box-shadow: 0 0 0 4px rgba(113, 154, 166, .10);
+    background: var(--rbt-register-color-surface);
+    border-color: var(--rbt-register-color-focus);
+    box-shadow: 0 0 0 4px var(--rbt-register-shadow-focus);
 }
 
 .register-hint {
     display: block;
     margin-top: 6px;
-    color: #929da2;
+    color: var(--rbt-register-color-hint);
     font-size: 9px;
 }
 
@@ -116,8 +141,8 @@ body.register-page {
     margin-top: 4px;
     border: 0;
     border-radius: 12px;
-    background: #d97c34;
-    color: #fff;
+    background: var(--rbt-register-color-action);
+    color: var(--rbt-register-color-surface);
     font-family: inherit;
     font-size: 12px;
     font-weight: 900;
@@ -127,12 +152,12 @@ body.register-page {
 .register-back {
     margin-top: 17px;
     text-align: center;
-    color: #8c969a;
+    color: var(--rbt-register-color-back-muted);
     font-size: 10px;
 }
 
 .register-back a {
-    color: #4b7180;
+    color: var(--rbt-register-color-link);
     text-decoration: none;
     font-weight: 800;
 }
