@@ -3971,24 +3971,12 @@ body.drawer-open a.cart-fix {
     height: 36px;
     font-size: 11px;
   }
-  .r6-drawer {
-    top: 8px;
-    bottom: 65px;
-    right: 8px;
-    width: min(300px, calc(100vw - 32px));
-    max-width: 300px;
-  }
   .r6-drawer .drawer-head {
     height: 58px;
     min-height: 58px;
   }
-  .r6-drawer .drawer-user-box {
-    padding: 8px;
-  }
   .r6-drawer .r6-drawer-link {
     min-height: 39px;
-    padding-top: 6px;
-    padding-bottom: 6px;
   }
 }
 @media (max-width: 640px) {
