@@ -739,22 +739,12 @@ if (!empty($product['category_id']) && isset($catParentMap[(int)$product['catego
 }
 
 /* ─────────────────────────────────────────────────────────────────
-   لینک عمومی محصول (بر اساس generated_name، مطابق products.php)
+   لینک عمومی محصول (منبع واحد URL در کل فروشگاه)
    ───────────────────────────────────────────────────────────────── */
 
 $productPublicUrl = '';
 if ($action === 'edit') {
-    $gen = trim((string)($product['generated_name'] ?? ''));
-    if ($gen !== '') {
-        if (!preg_match('/^جوراب(?:\s|$)/u', $gen)) {
-            $gen = 'جوراب ' . $gen;
-        }
-        $publicSlug = preg_replace('/\s+/u', '-', trim($gen)) ?? trim($gen);
-        $publicSlug = mb_strtolower(trim($publicSlug, '-'), 'UTF-8');
-        if ($publicSlug !== '') {
-            $productPublicUrl = '/product/' . rawurlencode($publicSlug) . '/';
-        }
-    }
+    $productPublicUrl = rabeti_product_path_from_name((string)($product['generated_name'] ?? ''));
 }
 
 /* ─────────────────────────────────────────────────────────────────
@@ -990,6 +980,21 @@ ob_start();
                     <label>توضیحات محصول</label>
                     <textarea name="description" rows="5"
                         placeholder="معرفی کوتاه و دقیق محصول..."><?= htmlspecialchars($product['description'] ?? '') ?></textarea>
+                </div>
+
+                <div class="pf-field pf-field-full">
+                    <label>عنوان سئو (Meta Title)</label>
+                    <input type="text" name="meta_title" maxlength="200"
+                        value="<?= htmlspecialchars($product['meta_title'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                        placeholder="در صورت خالی بودن، عنوان از نام محصول ساخته می‌شود">
+                    <span class="pf-field-hint">عنوان اختصاصی این محصول؛ از تکرار عنوان سایر محصولات خودداری کنید.</span>
+                </div>
+
+                <div class="pf-field pf-field-full">
+                    <label>توضیحات سئو (Meta Description)</label>
+                    <textarea name="meta_description" rows="3" maxlength="320"
+                        placeholder="خلاصه‌ای واقعی از مشخصات، جنس، کاربرد و شرایط سفارش محصول..."><?= htmlspecialchars($product['meta_description'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                    <span class="pf-field-hint">فقط ویژگی‌های واقعی محصول را بنویسید؛ قیمت و موجودی باید با اطلاعات فعلی سایت هماهنگ باشند.</span>
                 </div>
 
             </div>
