@@ -23,7 +23,10 @@ const counts = {
   dynamicCustomProperties: 0,
   jsCustomPropertyWrites: 0,
   cssAssetsWithStaticVersions: 0,
+  legacyUtilityHashReferences: 0,
+  legacyUtilityHashSelectors: 0,
 };
+const legacyUtilityUsage = {};
 
 function walk(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -71,6 +74,11 @@ function inspectPhp(file, source) {
   for (const match of source.matchAll(staticCssVersion)) {
     counts.cssAssetsWithStaticVersions += 1;
     errors.push(rel + ':' + lineAt(source, match.index) + ': CSS asset uses a hard-coded version; use filemtime-based cache busting.');
+  }
+  const utilityHashes = [...source.matchAll(/\brbt-u-[a-f0-9]{8}\b/g)].map(match => match[0]);
+  if (utilityHashes.length) {
+    counts.legacyUtilityHashReferences += utilityHashes.length;
+    legacyUtilityUsage[rel] = [...new Set(utilityHashes)];
   }
   const attrPattern = /\sstyle\s*=\s*(["'])([\s\S]*?)\1/gi;
   for (const match of source.matchAll(attrPattern)) {
@@ -122,7 +130,13 @@ for (const file of files) {
   const rel = relative(file);
   if (rel.endsWith('.php')) inspectPhp(file, fs.readFileSync(file, 'utf8'));
   else if (rel.endsWith('.js')) inspectJs(file, fs.readFileSync(file, 'utf8'));
-  else if (rel.endsWith('.css')) counts.cssFiles += 1;
+  else if (rel.endsWith('.css')) {
+    counts.cssFiles += 1;
+    if (rel === 'public/assets/css/admin-utilities.css') {
+      const css = fs.readFileSync(file, 'utf8');
+      counts.legacyUtilityHashSelectors = [...css.matchAll(/\\.rbt-u-[a-f0-9]{8}\\s*\\{/g)].length;
+    }
+  }
 }
 
 // The design-token registry is the single source for shared design values.
@@ -141,6 +155,7 @@ if (!fs.existsSync(tokenFile)) {
 
 console.log('Rabeti CSS architecture guard');
 console.log(JSON.stringify(counts, null, 2));
+console.log('Legacy utility hash usage by file: ' + JSON.stringify(legacyUtilityUsage));
 for (const warning of warnings) console.warn('WARN ' + warning);
 for (const error of errors) console.error('ERROR ' + error);
 
