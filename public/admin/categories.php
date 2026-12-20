@@ -396,21 +396,21 @@ ob_start();
                             <div class="cat-root-actions">
 
                                 <button type="button"
-                                    class="btn btn-add-sub cat-add-sub-btn"
+                                   class="btn btn-add-sub cat-add-sub-btn rbt-u-518cb893"
                                     data-parent-id="<?= $rootId ?>"
                                     data-parent-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
-                                    style="padding:8px 12px;font-size:.78rem;">
+                                   >
                                     + افزودن زیرمجموعه
                                 </button>
 
                                 <div class="cat-root-btnrow">
-                                    <button type="button" class="btn cat-edit-btn"
+                                    <button type="button"class="btn cat-edit-btn rbt-u-809ebd94"
                                         data-id="<?= $rootId ?>"
                                         data-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
                                         data-icon="<?= htmlspecialchars($iconVal, ENT_QUOTES, 'UTF-8') ?>"
                                         data-sort="<?= $sortOrder ?>"
                                         data-parent="0"
-                                        style="background:var(--admin-info-soft);color:var(--admin-info);padding:0 8px;height:28px;font-size:.72rem;">
+                                       >
                                         ✏️ ویرایش
                                     </button>
 
@@ -534,10 +534,10 @@ ob_start();
                                 <?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>
                                 <span>(<?= count($childRows) ?> زیرمجموعه)</span>
                             </h4>
-                            <button type="button" class="btn btn-add-sub cat-add-sub-btn"
+                            <button type="button"class="btn btn-add-sub cat-add-sub-btn rbt-u-18e3ff2c"
                                 data-parent-id="<?= $rootId ?>"
                                 data-parent-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
-                                style="padding:6px 14px;font-size:.75rem;">
+                               >
                                 + افزودن زیرمجموعه
                             </button>
                         </div>
