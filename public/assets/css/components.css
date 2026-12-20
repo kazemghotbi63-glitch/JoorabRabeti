@@ -1,0 +1,14 @@
+/*
+ * Shared UI component foundations.
+ * Keep visual rules here; JavaScript may set state and dynamic custom properties.
+ */
+.jalali-date-input {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: plaintext;
+  font-variant-numeric: tabular-nums;
+}
+
+.jalali-date-input::placeholder {
+  opacity: 0.65;
+}
