@@ -491,4 +491,20 @@
   --admin-shadow-sm: var(--rbt-admin-shadow-sm);
   --admin-shadow-md: var(--rbt-admin-shadow-md);
   --admin-transition: var(--rbt-admin-transition);
+
+  /* Shared neutral palette for administration modules. */
+  --rbt-admin-neutral-white: #fff;
+  --rbt-admin-neutral-ink: #0f172a;
+  --rbt-admin-neutral-text: #1e293b;
+  --rbt-admin-neutral-muted: #64748b;
+  --rbt-admin-neutral-muted-soft: #94a3b8;
+  --rbt-admin-neutral-border: #e2e8f0;
+  --rbt-admin-neutral-border-strong: #cbd5e1;
+  --rbt-admin-neutral-page: #f8fafc;
+  --rbt-admin-neutral-surface-soft: #f1f5f9;
+  --rbt-admin-neutral-panel: #eef2f6;
+  --rbt-admin-neutral-border-subtle: #dbe2ea;
+  --rbt-admin-neutral-border-muted: #ddd;
+  --rbt-admin-neutral-text-muted: #667085;
+  --rbt-admin-neutral-placeholder: #999;
 }
