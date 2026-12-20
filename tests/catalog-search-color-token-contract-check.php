@@ -35,7 +35,7 @@ $checks = [
         !str_contains($search, '.rp-subcats-row'),
     'active search chips, category filters and listing grid remain styled' =>
         preg_match('/\\.rp-chip\\s*\\{/', $search) === 1 &&
-        str_contains($catalog, '.cf-panel') &&
+        str_contains($catalog, '.catalog-toolbar') &&
         str_contains($listing, '.rbt-category-chip-link') &&
         str_contains($search, '.prod-grid'),
 ];
