@@ -122,10 +122,10 @@ ob_start();
     </a>
 </div>
 
-<form class="rbt-u-14a3b854" method="get">
+<form class="admin-inventory-movements__filter-form" method="get">
     <div>
-        <label class="rbt-u-4af42116">محصول:</label>
-        <select class="rbt-u-f48a2a77" name="product_id">
+        <label class="admin-finance-field-label">محصول:</label>
+        <select class="admin-finance-field-control" name="product_id">
             <option value="">همه</option>
             <?php foreach ($products as $p): ?>
                 <option value="<?= (int)$p['id'] ?>" <?= $filterProduct === (int)$p['id'] ? 'selected' : '' ?>>
@@ -136,8 +136,8 @@ ob_start();
     </div>
 
     <div>
-        <label class="rbt-u-4af42116">نوع گردش:</label>
-        <select class="rbt-u-f48a2a77" name="type">
+        <label class="admin-finance-field-label">نوع گردش:</label>
+        <select class="admin-finance-field-control" name="type">
             <option value="">همه</option>
             <option value="stock_in" <?= $filterType === 'stock_in' ? 'selected' : '' ?>>ورود کالا</option>
             <option value="stock_out" <?= $filterType === 'stock_out' ? 'selected' : '' ?>>خروج کالا</option>
@@ -153,18 +153,18 @@ ob_start();
     </div>
 
     <div>
-        <label class="rbt-u-4af42116">از تاریخ:</label>
-        <input class="rbt-u-f48a2a77" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
+        <label class="admin-finance-field-label">از تاریخ:</label>
+        <input class="admin-finance-field-control" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
            >
     </div>
 
     <div>
-        <label class="rbt-u-4af42116">تا تاریخ:</label>
-        <input class="rbt-u-f48a2a77" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
+        <label class="admin-finance-field-label">تا تاریخ:</label>
+        <input class="admin-finance-field-control" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
            >
     </div>
 
-    <button class="rbt-u-f4c84e37" type="submit">
+    <button class="admin-finance-filter-submit--brand" type="submit">
         فیلتر
     </button>
 </form>
@@ -187,14 +187,14 @@ ob_start();
         </thead>
         <tbody>
             <?php if (empty($movements)): ?>
-                <tr><td class="rbt-u-e7bcbb2f" colspan="10">هیچ گردشی یافت نشد.</td></tr>
+                <tr><td class="admin-inventory-movements__empty" colspan="10">هیچ گردشی یافت نشد.</td></tr>
             <?php else: ?>
                 <?php foreach ($movements as $m): ?>
                     <tr>
                         <td class="td-muted td-nowrap"><?= jdate_fa($m['created_at'], true) ?></td>
                         <td>
                             <b><?= htmlspecialchars($m['product_code'] ?? '—') ?></b><br>
-                            <span class="rbt-u-28739640"><?= htmlspecialchars($m['product_name'] ?? '') ?></span>
+                            <span class="admin-finance-meta"><?= htmlspecialchars($m['product_name'] ?? '') ?></span>
                         </td>
                         <td>
                             <span class="st-badge <?= in_array($m['movement_type'], ['reserve','ship','stock_out','allocate']) ? 'st-rejected' : 'st-converted' ?>">
@@ -204,23 +204,23 @@ ob_start();
                         <td dir="ltr" class="admin-movement-quantity <?= $m['quantity'] < 0 ? 'is-negative' : '' ?>">
                             <?= $m['quantity'] >= 0 ? '+' : '' ?><?= (int)$m['quantity'] ?>
                         </td>
-                        <td class="rbt-u-12e6e5d3" dir="ltr">
+                        <td class="admin-finance-number" dir="ltr">
                             فیزیکی: <?= (int)$m['balance_physical'] ?>
-                            <br><span class="rbt-u-28739640">رزرو: <?= (int)$m['balance_reserved'] ?></span>
+                            <br><span class="admin-finance-meta">رزرو: <?= (int)$m['balance_reserved'] ?></span>
                         </td>
-                        <td class="rbt-u-88db3a30" dir="ltr">
+                        <td class="admin-inventory-movements__amount" dir="ltr">
                             <?= htmlspecialchars($m['reference_type'] ?? '—') ?>:<?= htmlspecialchars($m['reference_id'] ?? '') ?>
                         </td>
-                        <td class="rbt-u-12e6e5d3" dir="ltr">
+                        <td class="admin-finance-number" dir="ltr">
                             <?php if ($m['order_id']): ?>
-                                <a class="rbt-u-7fa4b80d" href="/admin/order-detail?id=<?= (int)$m['order_id'] ?>">
+                                <a class="admin-inventory-movements__order-link" href="/admin/order-detail?id=<?= (int)$m['order_id'] ?>">
                                     #<?= (int)$m['order_id'] ?>
                                 </a>
                             <?php else: ?>—<?php endif; ?>
                         </td>
-                        <td class="rbt-u-cfab71a2"><?= htmlspecialchars($m['reason'] ?? '') ?></td>
-                        <td class="rbt-u-cfab71a2"><?= htmlspecialchars($m['creator_name'] ?? 'سیستم') ?></td>
-                        <td class="rbt-u-a7d340c6" dir="ltr"><?= htmlspecialchars($m['ip'] ?? '') ?></td>
+                        <td class="admin-inventory-movements__secondary-cell"><?= htmlspecialchars($m['reason'] ?? '') ?></td>
+                        <td class="admin-inventory-movements__secondary-cell"><?= htmlspecialchars($m['creator_name'] ?? 'سیستم') ?></td>
+                        <td class="admin-inventory-movements__ip" dir="ltr"><?= htmlspecialchars($m['ip'] ?? '') ?></td>
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>
@@ -229,7 +229,7 @@ ob_start();
 </div>
 
 <?php if (count($movements) === $perPage): ?>
-    <div class="rbt-u-6eeeb108">
+    <div class="admin-inventory-movements__pagination">
         <a href="?<?= http_build_query(array_merge($_GET, ['page' => $page + 1])) ?>" class="btn">
             صفحهٔ بعد ←
         </a>
