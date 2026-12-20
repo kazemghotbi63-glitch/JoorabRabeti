@@ -6,20 +6,20 @@
             box-sizing: border-box;
             background:
                 radial-gradient(circle at top right,
-                    rgba(53, 104, 118, .10),
+                    var(--rbt-admin-login-glow),
                     transparent 38%),
-                #f6f2ea;
+                var(--rbt-admin-login-color-page);
         }
 
         .admin-login-card {
             width: min(440px, 100%);
-            background: #fff;
-            border: 1px solid #e8e2d9;
+            background: var(--rbt-admin-login-color-surface);
+            border: 1px solid var(--rbt-admin-login-color-border);
             border-radius: 24px;
             padding: 30px;
             box-sizing: border-box;
             box-shadow:
-                0 24px 70px rgba(31, 48, 57, .10);
+                0 24px 70px var(--rbt-admin-login-shadow-page);
         }
 
         .admin-login-brand {
@@ -34,23 +34,23 @@
             display: grid;
             place-items: center;
             border-radius: 17px;
-            background: #1e5262;
-            color: #fff;
+            background: var(--rbt-admin-login-color-primary);
+            color: var(--rbt-admin-login-color-surface);
             font-size: 23px;
             font-weight: 900;
-            box-shadow: 0 10px 25px rgba(30, 82, 98, .20);
+            box-shadow: 0 10px 25px var(--rbt-admin-login-shadow-mark);
         }
 
         .admin-login-brand h1 {
             margin: 0 0 6px;
-            color: #213740;
+            color: var(--rbt-admin-login-color-heading);
             font-size: 22px;
             font-weight: 900;
         }
 
         .admin-login-brand p {
             margin: 0;
-            color: #7c878d;
+            color: var(--rbt-admin-login-color-muted);
             font-size: 12px;
             line-height: 1.9;
         }
@@ -58,7 +58,7 @@
         .admin-login-label {
             display: block;
             margin-bottom: 7px;
-            color: #334750;
+            color: var(--rbt-admin-login-color-label);
             font-size: 12px;
             font-weight: 800;
         }
@@ -72,10 +72,10 @@
             height: 46px;
             padding: 0 13px;
             box-sizing: border-box;
-            border: 1px solid #dce3e6;
+            border: 1px solid var(--rbt-admin-login-color-field-border);
             border-radius: 12px;
-            background: #fbfcfc;
-            color: #23353d;
+            background: var(--rbt-admin-login-color-field-bg);
+            color: var(--rbt-admin-login-color-text);
             font-family: inherit;
             font-size: 14px;
             outline: none;
@@ -83,9 +83,9 @@
         }
 
         .admin-login-field input:focus {
-            background: #fff;
-            border-color: #6d9ba8;
-            box-shadow: 0 0 0 4px rgba(109, 155, 168, .10);
+            background: var(--rbt-admin-login-color-surface);
+            border-color: var(--rbt-admin-login-color-focus);
+            box-shadow: 0 0 0 4px var(--rbt-admin-login-focus-ring);
         }
 
         .admin-login-submit {
@@ -93,8 +93,8 @@
             height: 46px;
             border: 0;
             border-radius: 12px;
-            background: #d77c36;
-            color: #fff;
+            background: var(--rbt-admin-login-color-accent);
+            color: var(--rbt-admin-login-color-surface);
             font-family: inherit;
             font-size: 13px;
             font-weight: 900;
@@ -110,10 +110,10 @@
         .admin-login-error {
             padding: 10px 12px;
             margin-bottom: 14px;
-            border: 1px solid #efd0cc;
+            border: 1px solid var(--rbt-admin-login-color-error-border);
             border-radius: 11px;
-            background: #fff6f4;
-            color: #b44b41;
+            background: var(--rbt-admin-login-color-error-bg);
+            color: var(--rbt-admin-login-color-error-text);
             font-size: 12px;
             line-height: 1.8;
         }
@@ -121,14 +121,14 @@
         .admin-login-footer {
             margin-top: 20px;
             padding-top: 16px;
-            border-top: 1px solid #edf0f1;
+            border-top: 1px solid var(--rbt-admin-login-color-footer-border);
             text-align: center;
-            color: #8b969b;
+            color: var(--rbt-admin-login-color-footer-muted);
             font-size: 11px;
         }
 
         .admin-login-footer a {
-            color: #3e6e7b;
+            color: var(--rbt-admin-login-color-link);
             text-decoration: none;
             font-weight: 800;
         }
