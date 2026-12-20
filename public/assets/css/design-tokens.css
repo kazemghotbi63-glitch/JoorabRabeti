@@ -3,8 +3,6 @@
  * so existing page modules can migrate incrementally without visual regressions.
  */
 :root {
-  color-scheme: light;
-
   /* Brand */
   --rbt-color-brand: #6b4a2f;
   --rbt-color-brand-strong: #4a2c1a;
