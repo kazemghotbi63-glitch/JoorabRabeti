@@ -2,6 +2,7 @@
 .rabeti-cart {
   width: 100%;
   margin-top: 10px;
+  min-height: 40px;
 }
 .rabeti-cart .rct-add {
   position: relative;
@@ -151,10 +152,6 @@
 }
 
 /* Keep product cards steady while cart quantities and server prices update. */
-.rabeti-cart {
-  min-height: 40px;
-}
-
 .prod-card .prod-price-now,
 .prod-card [data-price-final] {
   white-space: nowrap;
@@ -183,7 +180,10 @@
 .prod-card [data-price-box] .prod-price-badge {
   min-height: 23px;
   line-height: 1.35;
-  white-space: normal;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .prod-card .rabeti-cart {
   min-height: 40px;
@@ -198,12 +198,6 @@
   min-height: 40px;
 }
 
-.prod-card [data-price-box] .prod-price-badge {
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .rabeti-rec-action {
     width: 100%;
     margin-top: 10px;
