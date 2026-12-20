@@ -270,10 +270,10 @@ ob_start();
 <!-- ====================================================
      فیلتر
 ==================================================== -->
-<form method="get" style="display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 18px;align-items:flex-end;">
+<form class="rbt-u-ee28d2e6" method="get">
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">وضعیت تأخیر:</label>
-        <select name="aging" style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <label class="rbt-u-4af42116">وضعیت تأخیر:</label>
+        <select class="rbt-u-f48a2a77" name="aging">
             <option value="">همه</option>
             <option value="overdue"    <?= $filterAging === 'overdue' ? 'selected' : '' ?>>معوق (سررسید شده)</option>
             <option value="due_today"  <?= $filterAging === 'due_today' ? 'selected' : '' ?>>سررسید امروز</option>
@@ -286,8 +286,8 @@ ob_start();
     </div>
 
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">مشتری:</label>
-        <select name="user_id" style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <label class="rbt-u-4af42116">مشتری:</label>
+        <select class="rbt-u-f48a2a77" name="user_id">
             <option value="">همه</option>
             <?php foreach ($users as $u): ?>
                 <option value="<?= (int)$u['id'] ?>" <?= $filterUser === (int)$u['id'] ? 'selected' : '' ?>>
@@ -298,18 +298,18 @@ ob_start();
     </div>
 
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">از تاریخ صدور:</label>
+        <label class="rbt-u-4af42116">از تاریخ صدور:</label>
         <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
             style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
     </div>
 
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">تا:</label>
+        <label class="rbt-u-4af42116">تا:</label>
         <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
             style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
     </div>
 
-    <button type="submit" style="padding:6px 14px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer;">
+    <button class="rbt-u-f4c84e37" type="submit">
         فیلتر
     </button>
 </form>
@@ -317,14 +317,14 @@ ob_start();
 <!-- ====================================================
      جدول خلاصه بر اساس مشتری
 ==================================================== -->
-<div class="admin-section-head" style="margin-top:24px;">
+<divclass="admin-section-head rbt-u-5073bd0">
     <div>
         <span class="admin-kicker">خلاصه</span>
         <h2>مطالبات بر اساس مشتری</h2>
     </div>
 </div>
 
-<div class="admin-table-wrap" style="margin-bottom:32px;">
+<divclass="admin-table-wrap rbt-u-e136cd5d">
     <table class="admin-table">
         <thead>
             <tr>
@@ -338,13 +338,13 @@ ob_start();
         </thead>
         <tbody>
             <?php if (empty($byCustomer)): ?>
-                <tr><td colspan="6" style="text-align:center;padding:24px;color:#999;">مطالباتی یافت نشد.</td></tr>
+                <tr><td class="rbt-u-f2827f64" colspan="6">مطالباتی یافت نشد.</td></tr>
             <?php else: ?>
                 <?php foreach (array_slice($byCustomer, 0, 20, true) as $uid => $c): ?>
                     <tr style="<?= $c['overdue_count'] > 0 ? 'background:#fff8f8;' : '' ?>">
                         <td>
                             <?= htmlspecialchars($c['name']) ?><br>
-                            <span dir="ltr" style="font-size:.7rem;color:#999;"><?= htmlspecialchars($c['mobile']) ?></span>
+                            <span class="rbt-u-28739640" dir="ltr"><?= htmlspecialchars($c['mobile']) ?></span>
                         </td>
                         <td><?= htmlspecialchars($c['company'] ?? '—') ?></td>
                         <td><?= (int)$c['count'] ?></td>
@@ -389,7 +389,7 @@ ob_start();
         </thead>
         <tbody>
             <?php if (empty($rows)): ?>
-                <tr><td colspan="10" style="text-align:center;padding:24px;color:#999;">مطالباتی یافت نشد.</td></tr>
+                <tr><td class="rbt-u-f2827f64" colspan="10">مطالباتی یافت نشد.</td></tr>
             <?php else: ?>
                 <?php foreach ($rows as $r): ?>
                     <?php
@@ -399,7 +399,7 @@ ob_start();
                     $upcoming = $days !== null && $days < 0;
                     ?>
                     <tr style="<?= $overdue ? 'background:#fff0f0;' : ($dueToday ? 'background:#fffbea;' : '') ?>">
-                        <td dir="ltr" style="text-align:right;">
+                        <td class="rbt-u-12e6e5d3" dir="ltr">
                             <a href="/admin/payments?invoice_id=<?= (int)$r['id'] ?>" style="color:var(--teal-700);">
                                 <b><?= htmlspecialchars($r['invoice_number']) ?></b>
                             </a>
