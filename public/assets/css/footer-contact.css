@@ -1,0 +1,91 @@
+/* Rabeti storefront footer contact cards.
+   Component styles are isolated here so layout markup contains no presentation rules. */
+.r6-footer-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.r6-footer-contact-card {
+  min-width: 0;
+  padding: 16px 12px;
+  border: 1px solid var(--line, #eee);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  box-shadow: var(--shadow-sm, 0 2px 12px rgba(0, 0, 0, 0.04));
+}
+
+.r6-footer-contact-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.r6-footer-contact-icon {
+  display: inline-flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.r6-footer-contact-icon--office {
+  color: #1565c0;
+  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+}
+
+.r6-footer-contact-icon--showroom {
+  color: #b83a00;
+  background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+}
+
+.r6-footer-contact-icon--factory {
+  color: #2e7d32;
+  background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+}
+
+.r6-footer-contact-title {
+  margin: 0;
+  color: var(--text, #1a1a1a);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.r6-footer-contact-address {
+  margin: 0 0 6px;
+  color: var(--text-soft, #555);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.r6-footer-contact-phone {
+  display: inline-block;
+  direction: ltr;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 160ms ease;
+}
+
+.r6-footer-contact-phone:hover {
+  opacity: 0.78;
+}
+
+.r6-footer-contact-phone--office { color: #1565c0; }
+.r6-footer-contact-phone--showroom { color: #9e3300; }
+.r6-footer-contact-phone--factory { color: #2e7d32; }
+
+@media (max-width: 480px) {
+  .r6-footer-contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .r6-footer-contact-card {
+    padding: 14px;
+  }
+}
