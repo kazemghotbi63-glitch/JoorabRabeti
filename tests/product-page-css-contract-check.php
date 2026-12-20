@@ -22,6 +22,8 @@ $componentCss = $read('public/assets/css/product-detail-components.css');
 $productJs = $read('public/assets/js/product-page.js');
 $productCartCss = $read('public/assets/css/product-cart.css');
 $productsListingPage = $read('public/products.php');
+$productCardCss = $read('public/assets/css/product-card.css');
+$indexPage = $read('public/index.php');
 
 $checks = [
     'product route renders the current gallery markup' =>
@@ -44,6 +46,12 @@ $checks = [
     'product page stylesheet includes responsive and reduced-motion rules' =>
         str_contains($productCss, '@media (max-width: 760px)') &&
         str_contains($productCss, '@media (prefers-reduced-motion: reduce)'),
+    'product card pricing uses page cascade without important overrides' =>
+        !str_contains($productCardCss, '!important') &&
+        str_contains($productCardCss, '.prod-card .prod-price') &&
+        str_contains($productCardCss, '.prod-card .prod-price .prod-price-now') &&
+        str_contains($indexPage, '/assets/css/product-card.css') &&
+        str_contains($productsListingPage, "'/assets/css/product-card.css'"),
     'product listing loads shared cart control styles before product card overrides' =>
         str_contains($productsListingPage, "'/assets/css/product-cart.css'") &&
         strpos($productsListingPage, "'/assets/css/product-cart.css'") < strpos($productsListingPage, "'/assets/css/product-card.css'") &&
