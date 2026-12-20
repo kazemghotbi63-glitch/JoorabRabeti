@@ -406,14 +406,14 @@ ob_start();
                     ?>
                         <tr>
                             <td>
-                                <select name="free[<?= $idx ?>][type]" class="free-type-select" style="width:100%">
+                                <select name="free[<?= $idx ?>][type]"class="free-type-select rbt-u-2618e2ed">
                                     <option value="amount" <?= $fr['rule_type'] === 'amount' ? 'selected' : '' ?>>مبلغ</option>
                                     <option value="unit" <?= $fr['rule_type'] === 'unit' ? 'selected' : '' ?>>واحد</option>
                                 </select>
                             </td>
-                            <td><input type="number" name="free[<?= $idx ?>][threshold]" value="<?= (int)$fr['threshold'] ?>" min="0" style="width:100%"></td>
+                            <td><input class="rbt-u-2618e2ed" type="number" name="free[<?= $idx ?>][threshold]" value="<?= (int)$fr['threshold'] ?>" min="0"></td>
                             <td>
-                                <select name="free[<?= $idx ?>][unit]" class="free-unit-select" style="width:100%">
+                                <select name="free[<?= $idx ?>][unit]"class="free-unit-select rbt-u-2618e2ed">
                                     <?php foreach (['جین', 'بسته', 'جفتی'] as $u): ?>
                                         <option value="<?= $u ?>" <?= ($fr['unit_name'] ?? '') === $u ? 'selected' : '' ?>><?= $u ?></option>
                                     <?php endforeach; ?>
@@ -485,9 +485,9 @@ ob_start();
                         $tIdx = $tierIdx++;
                     ?>
                         <tr>
-                            <td><input type="number" name="tier[<?= $tIdx ?>][min]" value="<?= (int)$t['min_amount'] ?>" min="0" style="width:100%"></td>
-                            <td><input type="number" name="tier[<?= $tIdx ?>][max]" value="<?= $t['max_amount'] !== null ? (int)$t['max_amount'] : '' ?>" min="0" placeholder="بی‌نهایت" style="width:100%"></td>
-                            <td><input type="number" name="tier[<?= $tIdx ?>][fee]" value="<?= (int)$t['fee'] ?>" min="0" style="width:100%"></td>
+                            <td><input class="rbt-u-2618e2ed" type="number" name="tier[<?= $tIdx ?>][min]" value="<?= (int)$t['min_amount'] ?>" min="0"></td>
+                            <td><input class="rbt-u-2618e2ed" type="number" name="tier[<?= $tIdx ?>][max]" value="<?= $t['max_amount'] !== null ? (int)$t['max_amount'] : '' ?>" min="0" placeholder="بی‌نهایت"></td>
+                            <td><input class="rbt-u-2618e2ed" type="number" name="tier[<?= $tIdx ?>][fee]" value="<?= (int)$t['fee'] ?>" min="0"></td>
                             <td><button class="rbt-u-22392363" type="button" onclick="this.closest('tr').remove()"
                                    >✕</button></td>
                         </tr>
