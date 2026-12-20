@@ -14,6 +14,7 @@ unset($__bp, $__b);
 require_once ROOT_PATH . '/config/database.php';
 require_once ROOT_PATH . '/config/auth.php';
 require_once ROOT_PATH . '/app/services/PricingService.php';
+require_once ROOT_PATH . '/app/services/CategorySeoService.php';
 
 $h = static function ($v) {
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
@@ -667,14 +668,22 @@ $clearFacetUrl = $catalogBasePath . ($clearFacetParams ? '?' . http_build_query(
  * عنوان صفحه
  * ============================================================ */
 $categoryName = trim((string)($activeCat['name'] ?? ''));
-$categoryMetaTitle = trim((string)($activeCat['meta_title'] ?? ''));
-$categoryMetaDescription = trim((string)($activeCat['meta_description'] ?? ''));
+$categoryParentName = '';
+if ($activeCat && count($activeCatPath) > 1) {
+    $categoryParentName = (string)($activeCatPath[count($activeCatPath) - 2]['name'] ?? '');
+}
+
+$categorySeo = $activeCat
+    ? CategorySeoService::build($activeCat, $categoryParentName, $totalResults)
+    : null;
+$categorySeoLabel = $categorySeo['label'] ?? '';
+$categorySeoIntro = $categorySeo['intro'] ?? '';
 
 $pageTitle = $activeCat
-    ? ($categoryMetaTitle !== '' ? $categoryMetaTitle : 'خرید عمده جوراب ' . $categoryName . ' از تولیدکننده رابطی')
+    ? $categorySeo['title']
     : 'خرید عمده جوراب از تولیدکننده رابطی | کاتالوگ محصولات';
 $pageDescription = $activeCat
-    ? ($categoryMetaDescription !== '' ? $categoryMetaDescription : 'خرید عمده ' . $categoryName . ' از تولیدکننده جوراب رابطی؛ مشاهده مدل‌ها، مشخصات و شرایط سفارش مستقیم.')
+    ? $categorySeo['description']
     : 'مشاهده و خرید عمده جوراب مردانه، زنانه و بچگانه از تولیدکننده جوراب رابطی؛ بررسی مدل‌ها، مشخصات و شرایط سفارش مستقیم.';
 $canonicalParams = [];
 if ($activeCat) {
@@ -747,13 +756,13 @@ ob_start();
 
 <!-- ═══ سربرگ ═══ -->
 <section class="page-head">
-    <h1 class="section-title"><?= $brandProfile ? $h($brandProfile['intro_heading']) : ($activeCat ? $h($activeCat['name']) : 'همه محصولات') ?></h1>
+    <h1 class="section-title"><?= $brandProfile ? $h($brandProfile['intro_heading']) : ($activeCat ? $h($categorySeoLabel) : 'همه محصولات') ?></h1>
     <p class="section-sub"><?= $brandProfile ? $h($brandProfile['tagline']) : ($numFa($totalResults) . ' محصول بدون واسطه - مستقیم از درب کارخانه') ?></p>
 </section>
 
-<?php if (!$brandProfile && $activeCat && trim((string)($activeCat['seo_intro'] ?? '')) !== ''): ?>
+<?php if (!$brandProfile && $activeCat && $categorySeoIntro !== ''): ?>
     <section class="page-head category-seo-intro" aria-label="معرفی دسته‌بندی">
-        <p class="section-sub"><?= nl2br($h(trim((string)$activeCat['seo_intro']))) ?></p>
+        <p class="section-sub"><?= nl2br($h($categorySeoIntro)) ?></p>
     </section>
 <?php endif; ?>
 
