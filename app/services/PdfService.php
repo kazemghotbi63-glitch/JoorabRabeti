@@ -260,7 +260,7 @@ final class PdfService
         if (is_file($logoPath)) {
             $logoHtml = '<img src="'
                 . $e(str_replace('\\', '/', $logoPath))
-                . '" style="max-width:22mm; max-height:22mm; width:auto; height:auto;">';
+                . '">';
         }
 
         /*
