@@ -1,39 +1,5 @@
-/* Product-detail-only refinements and recommendation cards.
+/* Product-detail recommendation cards.
 Loaded after product-page.css and product-cart.css. */
-
-.pd-smart-cart-return-wrap {
-  display: flex;
-  justify-content: flex-start;
-  margin: 0 0 14px;
-  direction: rtl
-}
-
-.pd-smart-cart-return {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 7px 13px;
-  border: 1px solid rgba(177, 139, 82, .35);
-  border-radius: 10px;
-  background: #fffdf9;
-  color: #765536;
-  font-size: 13px;
-  font-weight: 800;
-  text-decoration: none;
-  transition: background .2s, border-color .2s, transform .2s
-}
-
-.pd-smart-cart-return:hover {
-  background: #f7f1e7;
-  border-color: #b18b52;
-  transform: translateY(-1px)
-}
-
-.pd-smart-cart-return span {
-  font-size: 18px;
-  line-height: 1
-}
 
 .rabeti-rec-section {
   direction: rtl;
