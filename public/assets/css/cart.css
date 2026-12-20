@@ -2129,3 +2129,5 @@
   .cart-empty-state { padding: 56px 16px; }
   .cart-address-form-actions { gap: 10px; }
 }
+
+#free-shipping-progress-bar { width: var(--free-shipping-progress, 0%); }
