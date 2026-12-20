@@ -3129,3 +3129,5 @@ body.admin-menu-fixed {
   font-weight: 700;
   text-decoration: none;
 }
+
+.admin-menu-fixed { top:var(--admin-scroll-lock-top,0); }
