@@ -32,7 +32,7 @@ $checks = [
         str_contains($brandCss, '#e6e5df') &&
         str_contains($brandCss, '#e4d4bd'),
     'brand landing CSS remains conditional and design tokens load first' =>
-        str_contains($page, "if (!empty($brandProfile))") &&
+        str_contains($page, 'if (!empty($brandProfile))') &&
         str_contains($page, "'/assets/css/brand-landing.css'") &&
         strpos($layout, "'/assets/css/design-tokens.css'") !== false &&
         strpos($layout, '$pageCss ?? []') !== false &&
