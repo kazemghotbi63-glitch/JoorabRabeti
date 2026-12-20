@@ -337,7 +337,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                             <circle cx="9" cy="20" r="1.4"></circle>
                             <circle cx="18" cy="20" r="1.4"></circle>
                         </svg>
-                        <span class="pd-cart-count" id="cartBadge" <?= $cartCount ? '' : 'style="display:none;"' ?>><?= $cartCount ?></span>
+                        <span class="pd-cart-count" id="cartBadge" <?= $cartCount ? '' : 'hidden' ?>><?= $cartCount ?></span>
                     </a>
                     <?php if ($isAdmin): ?>
                         <a href="/admin" class="pd-account-link">پنل مدیریت</a>
