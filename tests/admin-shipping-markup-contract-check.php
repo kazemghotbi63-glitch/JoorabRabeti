@@ -45,6 +45,8 @@ $checks['shipping workflow stylesheet consumes centralized status tokens'] =
     str_contains($workflowCss, 'var(--rbt-admin-shipping-color-success-surface)') &&
     str_contains($workflowCss, 'var(--rbt-admin-shipping-color-danger-surface)') &&
     preg_match('/#[0-9a-fA-F]{3,8}\\b|rgba?\\s*\\(/', $workflowCss) === 0;
+$checks['semantic stylesheet contains no generated utility hash names'] =
+    preg_match('/rbt-u-[a-f0-9]+/', $workflowCss) === 0;
 
 $failed = [];
 foreach ($checks as $label => $passed) {
