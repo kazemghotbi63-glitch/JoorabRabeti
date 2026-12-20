@@ -333,10 +333,10 @@ ob_start();
                             <td><?= $h($it['name']) ?></td>
                             <td><?= $h($it['cat']) ?></td>
                             <td><?= number_format($it['old']) ?></td>
-                            <td style="color:<?= $it['diff'] > 0 ? 'var(--admin-success)' : 'var(--admin-danger)' ?>;font-weight:800;">
+                            <td class="admin-price-diff-value <?= $it['diff'] > 0 ? 'is-positive' : 'is-negative' ?>">
                                 <?= number_format($it['new']) ?>
                             </td>
-                            <td style="color:<?= $it['diff'] > 0 ? 'var(--admin-success)' : 'var(--admin-danger)' ?>;">
+                            <td class="admin-price-diff-amount <?= $it['diff'] > 0 ? 'is-positive' : 'is-negative' ?>">
                                 <?= $it['diff'] > 0 ? '+' : '' ?><?= number_format($it['diff']) ?>
                             </td>
                         </tr>
