@@ -23,6 +23,8 @@ $customOrdersPage = $read('public/admin/custom-orders.php');
 $customOrdersCss = $read('public/assets/css/custom-order-admin.css');
 $customOrderSettingsPage = $read('public/admin/custom-order-settings.php');
 $customOrderSettingsCss = $read('public/assets/css/admin-custom-order-settings.css');
+$customersPage = $read('public/admin/customers.php');
+$customersCss = $read('public/assets/css/admin-customers.css');
 
 $pdfLoader = $read('app/services/PdfStyle.php');
 $pdfService = $read('app/services/PdfService.php');
@@ -47,6 +49,10 @@ $checks = [
         !$hasInlineStyleAttribute($mailService) &&
         !$hasInlineStyleAttribute($notifyService),
     'email stylesheet exists and is not empty' => trim($emailCss) !== '',
+    'customer number fields use a semantic page-scoped class' =>
+        substr_count($customersPage, 'class="cu-number-input"') === 6 &&
+        str_contains($customersCss, '.cu-number-input') &&
+        !str_contains($customersPage, 'rbt-u-fab854ae'),
     'custom order settings use valid markup and semantic page-scoped classes' =>
         str_contains($customOrderSettingsPage, '<div class="header co-settings__legacy-header">') &&
         str_contains($customOrderSettingsPage, 'class="co-settings__value-textarea"') &&
