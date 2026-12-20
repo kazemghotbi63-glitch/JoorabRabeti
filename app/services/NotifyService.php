@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/EmailTemplateStyle.php';
+
 /* [FILE] app/services/NotifyService.php — ارسال SMS (پیامک v3) و Email */
 
 final class NotifyService
@@ -130,21 +132,26 @@ final class NotifyService
         $mailer->Subject = $subject;
         $mailer->isHTML(true);
 
-        $mailer->Body = '
-            <div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;
-                 background:#f5efe4;padding:24px;">
-                <div style="background:#fff;border-radius:12px;
-                     padding:24px;max-width:520px;margin:0 auto;">
-                    <h2 style="color:#2a5f78;margin:0 0 12px;">' .
-            htmlspecialchars($subject, ENT_QUOTES, 'UTF-8') . '
-                    </h2>
-                    <p style="color:#23303a;font-size:14px;line-height:2;">' .
-            nl2br(htmlspecialchars($body, ENT_QUOTES, 'UTF-8')) . '
-                    </p>
-                    <hr style="border:none;border-top:1px solid #eee;margin:16px 0;">
-                    <small style="color:#999;">تولیدی جوراب رابطی — خرید عمده، مستقیم از تولیدکننده</small>
+        $safeSubject = htmlspecialchars($subject, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $safeBody = nl2br(htmlspecialchars($body, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        $emailStyles = EmailTemplateStyle::get();
+
+        $mailer->Body = '<!doctype html>
+            <html lang="fa" dir="rtl">
+            <head>
+                <meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <style>' . $emailStyles . '</style>
+            </head>
+            <body class="rbt-email-notification">
+                <div class="rbt-email-card">
+                    <h2 class="rbt-email-title">' . $safeSubject . '</h2>
+                    <p class="rbt-email-copy">' . $safeBody . '</p>
+                    <hr class="rbt-email-divider">
+                    <small class="rbt-email-brand">تولیدی جوراب رابطی — خرید عمده، مستقیم از تولیدکننده</small>
                 </div>
-            </div>';
+            </body>
+            </html>';
 
         $mailer->AltBody = strip_tags($body);
 
