@@ -372,8 +372,11 @@ $visibleSpecs = array_values(array_filter(
 ));
 
 
-// Googlebot visits as a guest, so this is the public unit price shown at the minimum order quantity.
-$schemaUnitPrice = (int)($userPricing['unit_price'] ?? $basePrice);
+// Keep structured data independent from a logged-in customer's private discount group.
+$publicSchemaPricing = $userGroup === 'regular'
+    ? $userPricing
+    : PricingService::calculate(db(), $productId, $moq, 'regular');
+$schemaUnitPrice = (int)($publicSchemaPricing['unit_price'] ?? $basePrice);
 
 $productLd = [
     '@context' => 'https://schema.org',
