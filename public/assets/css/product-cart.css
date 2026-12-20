@@ -154,9 +154,7 @@
 .rabeti-cart {
   min-height: 40px;
 }
-.prod-card [data-price-box] {
-  min-height: 58px;
-}
+
 .prod-card .prod-price-now,
 .prod-card [data-price-final] {
   white-space: nowrap;
