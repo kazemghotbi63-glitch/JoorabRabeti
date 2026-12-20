@@ -8,32 +8,32 @@
 
 .admin-body .integrity-audit__summary-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px; }
 
-.admin-body .integrity-audit__summary-card { border:1px solid #e4e7ec;border-radius:12px;padding:14px;background:var(--rbt-admin-neutral-white); }
+.admin-body .integrity-audit__summary-card { border:1px solid var(--rbt-admin-report-color-border-strong);border-radius:12px;padding:14px;background:var(--rbt-admin-neutral-white); }
 
 .admin-body .integrity-audit__summary-label { font-size:.8rem;color:var(--rbt-admin-neutral-text-muted); }
 
-.admin-body .integrity-audit__notice { padding:13px 15px;border:1px solid #b2ddff;background:#eff8ff;color:#1849a9;border-radius:12px;line-height:1.8;margin-bottom:18px; }
+.admin-body .integrity-audit__notice { padding:13px 15px;border:1px solid var(--rbt-admin-report-color-info-border);background:var(--rbt-admin-report-color-info-surface);color:var(--rbt-admin-report-color-info-text);border-radius:12px;line-height:1.8;margin-bottom:18px; }
 
-.admin-body .integrity-audit__check-card { border:1px solid #e4e7ec;border-radius:14px;background:var(--rbt-admin-neutral-white);padding:15px;margin:12px 0; }
+.admin-body .integrity-audit__check-card { border:1px solid var(--rbt-admin-report-color-border-strong);border-radius:14px;background:var(--rbt-admin-neutral-white);padding:15px;margin:12px 0; }
 
 .admin-body .integrity-audit__check-header { display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap; }
 
 .admin-body .integrity-audit__check-title { font-size:1rem;margin:0 0 6px; }
 
-.admin-body .integrity-audit__check-code { font-size:.75rem;color:#98a2b3;direction:ltr;text-align:right; }
+.admin-body .integrity-audit__check-code { font-size:.75rem;color:var(--rbt-admin-report-color-muted);direction:ltr;text-align:right; }
 
-.admin-body .integrity-audit__check-description { margin:10px 0 0;line-height:1.85;color:#475467;font-size:.88rem; }
+.admin-body .integrity-audit__check-description { margin:10px 0 0;line-height:1.85;color:var(--rbt-admin-report-color-data-text);font-size:.88rem; }
 
 .admin-body .integrity-audit__samples { margin-top:10px; }
 
-.admin-body .integrity-audit__samples-toggle { cursor:pointer;color:#175cd3;font-size:.84rem; }
+.admin-body .integrity-audit__samples-toggle { cursor:pointer;color:var(--rbt-admin-report-color-action);font-size:.84rem; }
 
 .admin-body .integrity-audit__samples-table-wrap { overflow:auto;margin-top:8px; }
 
 .admin-body .integrity-audit__samples-table { width:100%;border-collapse:collapse;font-size:.78rem; }
 
-.admin-body .integrity-audit__samples-header { text-align:right;padding:8px;border-bottom:1px solid #e4e7ec;background:#f9fafb; }
+.admin-body .integrity-audit__samples-header { text-align:right;padding:8px;border-bottom:1px solid var(--rbt-admin-report-color-border-strong);background:var(--rbt-admin-report-color-table-header); }
 
-.admin-body .integrity-audit__samples-cell { padding:8px;border-bottom:1px solid #f2f4f7;white-space:nowrap; }
+.admin-body .integrity-audit__samples-cell { padding:8px;border-bottom:1px solid var(--rbt-admin-report-color-chart-track);white-space:nowrap; }
 
 .admin-body .integrity-audit__footnote { font-size:.78rem;color:var(--rbt-admin-neutral-text-muted);line-height:1.8;margin-top:18px; }
