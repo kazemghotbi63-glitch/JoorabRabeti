@@ -41,8 +41,8 @@ ob_start();
     <header class="rbt-page-heading" data-scroll-reveal>
         <div class="rbt-page-heading-copy">
             <span class="rbt-page-heading-label">RABETI / ABOUT</span>
-            <h1>درباره ما</h1>
-            <p>از خط تولید، مستقیم به فروشگاه شما؛ خرید عمده با قیمت شفاف، موجودی واقعی و همراهی مطمئن.</p>
+            <h1>درباره تولیدی جوراب رابطی</h1>
+            <p>رابطی تولیدکننده جوراب است و محصولات تولیدی خود را به‌صورت مستقیم و عمده در اختیار فروشگاه‌ها و همکاران قرار می‌دهد.</p>
         </div>
         <span class="rbt-page-heading-mark" aria-hidden="true">R</span>
     </header>
