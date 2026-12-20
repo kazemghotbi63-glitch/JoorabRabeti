@@ -22,8 +22,8 @@ $checks = [
         str_contains($paymentCardRule[1], 'box-shadow 0.18s ease;') &&
         !str_contains($paymentCardRule[1], 'transition: all 0.15s;'),
     'active payment card retains success border, surface and focus ring' =>
-        str_contains($css, 'border-color: #16a34a;') &&
-        str_contains($css, 'background: #f0fdf4;') &&
+        str_contains($css, 'border-color: var(--rbt-cart-color-success-strong);') &&
+        str_contains($css, 'background: var(--rbt-cart-color-success-soft);') &&
         str_contains($css, 'box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.07);'),
 ];
 
