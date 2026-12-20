@@ -990,3 +990,22 @@ main,
   font-size: .85rem;
   text-align: center;
 }
+
+
+/* Hero carousel state is controlled by the existing is-active class. */
+.r6-hero-slide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity .35s ease;
+}
+.r6-hero-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .r6-hero-slide { transition: none; }
+}
