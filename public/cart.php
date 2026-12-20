@@ -2799,14 +2799,14 @@ ob_start();
                 if (shipping.free) {
                     wrap.classList.add('is-visible'); wrap.classList.remove('is-hidden');
                     text.textContent = '🎉 ارسال این روش برای سفارش شما رایگان شد.';
-                    bar.style.setProperty('--shipping-progress-width', '100%');
+                    bar.style.setProperty('--free-shipping-progress', '100%');
                     return;
                 }
                 if (shipping.free_remaining !== null && Number(shipping.free_remaining) > 0) {
                     const remaining = Number(shipping.free_remaining),
                         threshold = Number(shipping.free_threshold) || (baseTotal + remaining);
                     text.textContent = 'فقط ' + window.toFa(remaining) + ' تومان تا فعال‌شدن ارسال رایگان';
-                    bar.style.setProperty('--shipping-progress-width', (threshold > 0 ? Math.min(100, Math.floor((baseTotal / threshold) * 100)) : 0) + '%');
+                    bar.style.setProperty('--free-shipping-progress', (threshold > 0 ? Math.min(100, Math.floor((baseTotal / threshold) * 100)) : 0) + '%');
                     wrap.classList.add('is-visible'); wrap.classList.remove('is-hidden');
                 } else wrap.classList.add('is-hidden'); wrap.classList.remove('is-visible');
             }
