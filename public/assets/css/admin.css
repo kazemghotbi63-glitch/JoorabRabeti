@@ -2,36 +2,12 @@
    ADMIN DESIGN SYSTEM
    ========================================================= */
 
-:root {
-  /* Canonical values live in design-tokens.css; retain aliases for existing modules. */
-  --admin-bg: var(--rbt-admin-color-page);
-  --admin-surface: var(--rbt-admin-color-surface);
-  --admin-surface-soft: var(--rbt-admin-color-surface-soft);
+/* =========================================================
+   BASE
+   ========================================================= */
 
-  --admin-primary: var(--rbt-admin-color-primary);
-  --admin-primary-dark: var(--rbt-admin-color-primary-strong);
-  --admin-primary-soft: var(--rbt-admin-color-primary-soft);
-
-  --admin-accent: var(--rbt-admin-color-accent);
-  --admin-accent-soft: var(--rbt-admin-color-accent-soft);
-
-  --admin-text: var(--rbt-admin-color-text);
-  --admin-text-soft: var(--rbt-admin-color-text-soft);
-  --admin-text-muted: var(--rbt-admin-color-text-muted);
-
-  --admin-border: var(--rbt-admin-color-border);
-  --admin-border-strong: var(--rbt-admin-color-border-strong);
-
-  --admin-success: var(--rbt-admin-color-success);
-  --admin-success-soft: var(--rbt-admin-color-success-soft);
-  --admin-warning: var(--rbt-admin-color-warning);
-  --admin-warning-soft: var(--rbt-admin-color-warning-soft);
-  --admin-danger: var(--rbt-admin-color-danger);
-  --admin-danger-soft: var(--rbt-admin-color-danger-soft);
-  --admin-info: var(--rbt-admin-color-info);
-  --admin-info-soft: var(--rbt-admin-color-info-soft);
-
-  /* Legacy aliases retained for page styles that still consume these names. */
+.admin-body {
+  /* Admin-only aliases stay scoped to the admin shell. */
   --card-border: var(--admin-border);
   --card-border-strong: var(--admin-border-strong);
   --teal-100: var(--admin-primary-soft);
@@ -39,21 +15,6 @@
   --teal-800: var(--admin-primary-dark);
   --muted: var(--admin-text-muted);
 
-  --admin-sidebar-width: var(--rbt-admin-sidebar-width);
-  --admin-topbar-height: var(--rbt-admin-topbar-height);
-  --admin-radius-sm: var(--rbt-admin-radius-sm);
-  --admin-radius-md: var(--rbt-admin-radius-md);
-  --admin-radius-lg: var(--rbt-admin-radius-lg);
-  --admin-shadow-sm: var(--rbt-admin-shadow-sm);
-  --admin-shadow-md: var(--rbt-admin-shadow-md);
-  --admin-transition: var(--rbt-admin-transition);
-}
-
-/* =========================================================
-   BASE
-   ========================================================= */
-
-.admin-body {
   margin: 0;
   min-height: 100vh;
   background: var(--admin-bg);

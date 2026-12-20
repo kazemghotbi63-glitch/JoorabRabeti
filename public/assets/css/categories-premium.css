@@ -3,23 +3,6 @@
    نسخه‌ی یکپارچه — بدون تکرار
    ═══════════════════════════════════════════════════════ */
 
-:root {
-  --rp-teal: #a35c3c;
-  --rp-teal-700: #7a3f26;
-  --rp-teal-100: #f9ece3;
-  --rp-orange: #d67d3f;
-  --rp-cream: #f8f3ec;
-  --rp-ivory: #fffcf8;
-  --rp-ink: #4a2c1a;
-  --rp-muted: #856b5a;
-  --rp-shadow-sm: 0 4px 14px rgba(163, 92, 60, 0.08);
-  --rp-shadow-md: 0 12px 32px rgba(163, 92, 60, 0.12);
-  --rp-shadow-lg: 0 24px 60px rgba(163, 92, 60, 0.16);
-  --rp-radius-lg: 28px;
-  --rp-radius-md: 20px;
-  --rp-radius-sm: 14px;
-}
-
 /* ═══════════════ SECTION ═══════════════ */
 
 .r-cats-premium {

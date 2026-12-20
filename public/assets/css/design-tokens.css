@@ -305,4 +305,190 @@
   --r6-gold: var(--rbt-color-gold);
   --text-2: var(--rbt-color-text-muted);
   --dark: var(--rbt-color-brand-strong);
+
+  /* Home page compatibility aliases; canonical values live above. */
+  --rb-teal: var(--rbt-color-brand);
+  --rb-teal-d: var(--rbt-color-brand-strong);
+  --rb-teal-l: var(--rbt-color-brand-soft);
+  --rb-teal-xl: var(--rbt-color-brand-subtle);
+  --rb-steel: var(--rb-teal);
+  --rb-steel-d: var(--rb-teal-d);
+  --rb-steel-l: var(--rb-teal-l);
+  --rb-orange: var(--rbt-color-action);
+  --rb-orange-d: var(--rbt-color-action-hover);
+  --rb-orange-l: var(--rbt-color-action-soft);
+  --rb-cream: var(--rbt-color-home-cream);
+  --rb-white: var(--rbt-color-surface);
+  --rb-ink: var(--rbt-color-text);
+  --rb-mut: var(--rbt-color-home-muted);
+  --rb-line: var(--rbt-color-home-border);
+  
+  --rb-shadow-sm: var(--rbt-shadow-home-sm);
+  --rb-shadow-md: var(--rbt-shadow-home-md);
+  --rb-shadow-lg: var(--rbt-shadow-home-lg);
+  
+  --rb-ease: var(--rbt-ease-standard);
+  --rb-radius-lg: var(--rbt-radius-home-lg);
+
+  /* Storefront focus and card tokens. */
+  --rbt-color-focus: #8a5a18;
+  --rbt-shadow-focus-ring: 0 0 0 3px rgba(201, 169, 97, 0.42);
+  --rbt-color-card-border-soft: rgba(74, 44, 26, 0.12);
+  --rabeti-focus: var(--rbt-color-focus);
+  --rabeti-focus-ring: var(--rbt-shadow-focus-ring);
+  --rabeti-card-border: var(--rbt-color-card-border-soft);
+
+  /* Cart module tokens and compatibility aliases */
+
+  --rbt-cart-color-ink: #3f3024;
+  --rbt-cart-color-muted: #817365;
+  --rbt-cart-color-line: #eee5d9;
+  --rbt-cart-color-surface-soft: #fbf8f3;
+  --rbt-cart-color-gold: #8b6b3d;
+  --rbt-cart-color-danger: #b94b45;
+  --cart-ink: var(--rbt-cart-color-ink);
+  --cart-muted: var(--rbt-cart-color-muted);
+  --cart-line: var(--rbt-cart-color-line);
+  --cart-soft: var(--rbt-cart-color-surface-soft);
+  --cart-gold: var(--rbt-cart-color-gold);
+  --cart-danger: var(--rbt-cart-color-danger);
+
+
+  /* Premium category module tokens and compatibility aliases */
+
+  --rbt-category-color-primary: #a35c3c;
+  --rbt-category-color-primary-strong: #7a3f26;
+  --rbt-category-color-primary-soft: #f9ece3;
+  --rbt-category-color-action: #d67d3f;
+  --rbt-category-color-cream: #f8f3ec;
+  --rbt-category-color-ivory: #fffcf8;
+  --rbt-category-color-ink: #4a2c1a;
+  --rbt-category-color-muted: #856b5a;
+  --rbt-category-shadow-sm: 0 4px 14px rgba(163, 92, 60, 0.08);
+  --rbt-category-shadow-md: 0 12px 32px rgba(163, 92, 60, 0.12);
+  --rbt-category-shadow-lg: 0 24px 60px rgba(163, 92, 60, 0.16);
+  --rbt-category-radius-lg: 28px;
+  --rbt-category-radius-md: 20px;
+  --rbt-category-radius-sm: 14px;
+  --rp-teal: var(--rbt-category-color-primary);
+  --rp-teal-700: var(--rbt-category-color-primary-strong);
+  --rp-teal-100: var(--rbt-category-color-primary-soft);
+  --rp-orange: var(--rbt-category-color-action);
+  --rp-cream: var(--rbt-category-color-cream);
+  --rp-ivory: var(--rbt-category-color-ivory);
+  --rp-ink: var(--rbt-category-color-ink);
+  --rp-muted: var(--rbt-category-color-muted);
+  --rp-shadow-sm: var(--rbt-category-shadow-sm);
+  --rp-shadow-md: var(--rbt-category-shadow-md);
+  --rp-shadow-lg: var(--rbt-category-shadow-lg);
+  --rp-radius-lg: var(--rbt-category-radius-lg);
+  --rp-radius-md: var(--rbt-category-radius-md);
+  --rp-radius-sm: var(--rbt-category-radius-sm);
+
+
+  /* Custom order module tokens and compatibility aliases */
+
+  --rbt-custom-order-color-action: #ea7a1f;
+  --rbt-custom-order-color-action-strong: #c95f0a;
+  --rbt-custom-order-color-action-soft: #fff7ed;
+  --rbt-custom-order-color-ink: #1f2937;
+  --rbt-custom-order-color-muted: #6b7280;
+  --rbt-custom-order-color-border: #e5e7eb;
+  --rbt-custom-order-color-page: #f8fafc;
+  --rbt-custom-order-color-success: #16a34a;
+  --rbt-custom-order-color-success-soft: #f0fdf4;
+  --rbt-custom-order-color-success-border: #86efac;
+  --rbt-custom-order-color-danger: #dc2626;
+  --rbt-custom-order-color-danger-soft: #fef2f2;
+  --rbt-custom-order-color-danger-border: #fca5a5;
+  --rbt-custom-order-radius: 12px;
+  --co-orange: var(--rbt-custom-order-color-action);
+  --co-orange-dark: var(--rbt-custom-order-color-action-strong);
+  --co-orange-soft: var(--rbt-custom-order-color-action-soft);
+  --co-ink: var(--rbt-custom-order-color-ink);
+  --co-muted: var(--rbt-custom-order-color-muted);
+  --co-line: var(--rbt-custom-order-color-border);
+  --co-bg: var(--rbt-custom-order-color-page);
+  --co-ok: var(--rbt-custom-order-color-success);
+  --co-ok-bg: var(--rbt-custom-order-color-success-soft);
+  --co-ok-line: var(--rbt-custom-order-color-success-border);
+  --co-bad: var(--rbt-custom-order-color-danger);
+  --co-bad-bg: var(--rbt-custom-order-color-danger-soft);
+  --co-bad-line: var(--rbt-custom-order-color-danger-border);
+  --co-radius: var(--rbt-custom-order-radius);
+
+
+  /* Invoice print tokens with isolated legacy aliases */
+
+  --rbt-invoice-print-color-ink: #1a1a1a;
+  --rbt-invoice-print-color-muted: #6b7280;
+  --rbt-invoice-print-color-border: #e5e7eb;
+  --rbt-invoice-print-color-surface-soft: #f9fafb;
+  --rbt-invoice-print-color-accent: #2a5f78;
+  --rbt-invoice-print-color-success: #059669;
+  --rbt-invoice-print-color-warning: #d97706;
+  --rbt-invoice-print-color-danger: #dc2626;
+  --invoice-print-ink: var(--rbt-invoice-print-color-ink);
+  --invoice-print-muted: var(--rbt-invoice-print-color-muted);
+  --invoice-print-line: var(--rbt-invoice-print-color-border);
+  --invoice-print-soft: var(--rbt-invoice-print-color-surface-soft);
+  --invoice-print-accent: var(--rbt-invoice-print-color-accent);
+  --invoice-print-success: var(--rbt-invoice-print-color-success);
+  --invoice-print-warning: var(--rbt-invoice-print-color-warning);
+  --invoice-print-danger: var(--rbt-invoice-print-color-danger);
+
+
+  /* Product detail module tokens and compatibility aliases */
+
+  --rbt-product-color-ink: #30251f;
+  --rbt-product-color-muted: #897b70;
+  --rbt-product-color-border: #e8e2db;
+  --rbt-product-color-cream: #faf7f1;
+  --rbt-product-color-brown: #4a2c1a;
+  --rbt-product-color-brown-strong: #382013;
+  --rbt-product-color-success: #2f8653;
+  --rbt-product-color-danger: #b94a42;
+  --rbt-product-radius: 14px;
+  --pd-ink: var(--rbt-product-color-ink);
+  --pd-muted: var(--rbt-product-color-muted);
+  --pd-line: var(--rbt-product-color-border);
+  --pd-cream: var(--rbt-product-color-cream);
+  --pd-brown: var(--rbt-product-color-brown);
+  --pd-brown-dark: var(--rbt-product-color-brown-strong);
+  --pd-green: var(--rbt-product-color-success);
+  --pd-red: var(--rbt-product-color-danger);
+  --pd-radius: var(--rbt-product-radius);
+  --rbt-font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+
+
+  /* Administration compatibility aliases */
+  --admin-bg: var(--rbt-admin-color-page);
+  --admin-surface: var(--rbt-admin-color-surface);
+  --admin-surface-soft: var(--rbt-admin-color-surface-soft);
+  --admin-primary: var(--rbt-admin-color-primary);
+  --admin-primary-dark: var(--rbt-admin-color-primary-strong);
+  --admin-primary-soft: var(--rbt-admin-color-primary-soft);
+  --admin-accent: var(--rbt-admin-color-accent);
+  --admin-accent-soft: var(--rbt-admin-color-accent-soft);
+  --admin-text: var(--rbt-admin-color-text);
+  --admin-text-soft: var(--rbt-admin-color-text-soft);
+  --admin-text-muted: var(--rbt-admin-color-text-muted);
+  --admin-border: var(--rbt-admin-color-border);
+  --admin-border-strong: var(--rbt-admin-color-border-strong);
+  --admin-success: var(--rbt-admin-color-success);
+  --admin-success-soft: var(--rbt-admin-color-success-soft);
+  --admin-warning: var(--rbt-admin-color-warning);
+  --admin-warning-soft: var(--rbt-admin-color-warning-soft);
+  --admin-danger: var(--rbt-admin-color-danger);
+  --admin-danger-soft: var(--rbt-admin-color-danger-soft);
+  --admin-info: var(--rbt-admin-color-info);
+  --admin-info-soft: var(--rbt-admin-color-info-soft);
+  --admin-sidebar-width: var(--rbt-admin-sidebar-width);
+  --admin-topbar-height: var(--rbt-admin-topbar-height);
+  --admin-radius-sm: var(--rbt-admin-radius-sm);
+  --admin-radius-md: var(--rbt-admin-radius-md);
+  --admin-radius-lg: var(--rbt-admin-radius-lg);
+  --admin-shadow-sm: var(--rbt-admin-shadow-sm);
+  --admin-shadow-md: var(--rbt-admin-shadow-md);
+  --admin-transition: var(--rbt-admin-transition);
 }

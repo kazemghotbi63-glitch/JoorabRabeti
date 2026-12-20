@@ -1,11 +1,5 @@
 /* Rabeti storefront quality layer — accessible, compact and responsive.
    Loaded after existing page styles to improve consistency without replacing layouts. */
-:root {
-  --rabeti-focus: #8a5a18;
-  --rabeti-focus-ring: 0 0 0 3px rgba(201, 169, 97, 0.42);
-  --rabeti-card-border: rgba(74, 44, 26, 0.12);
-}
-
 /* Keyboard users always retain a visible path through the storefront. */
 .rabeti-skip-link {
   position: fixed;
