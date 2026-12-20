@@ -16,8 +16,8 @@ $checks = [
         str_contains($css, ':where(body.pd-page-body a) {'),
     'product page form control reset uses zero-specificity where scope' =>
         str_contains($css, ':where(body.pd-page-body button, body.pd-page-body input) {'),
-    'product page component colors and typography no longer rely on important priority' =>
-        !preg_match('/\.pd-(?:skip-link|brand|nav|cart-link|account-link|login-button|logout-link|smart-cart-return|remove-from-cart|view-cart|custom-order-link|mobile-nav-item|not-found)[^{]*\{[^}]*!important/s', $css),
+    'product page color, typography and image sizing declarations no longer rely on important priority' =>
+        !preg_match('/\\b(?:color|font-size|width|height|max-width|max-height|object-fit|object-position)\\s*:[^;]*!important/', $css),
     'only hidden-state and intentional motion overrides retain important priority' =>
         preg_match_all('/!important\b/', $css) === 6 &&
         str_contains($css, 'body.pd-page-body [hidden]') &&
