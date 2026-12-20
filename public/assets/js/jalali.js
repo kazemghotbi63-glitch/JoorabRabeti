@@ -215,9 +215,6 @@
       }, true);
     });
 
-    const style = document.createElement('style');
-    style.textContent = '.jalali-date-input{direction:ltr;text-align:left;unicode-bidi:plaintext;font-variant-numeric:tabular-nums}.jalali-date-input::placeholder{opacity:.65}';
-    document.head.appendChild(style);
   }
 
   if (document.readyState === 'loading') {
