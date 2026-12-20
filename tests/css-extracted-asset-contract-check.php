@@ -50,6 +50,8 @@ $creditorsPage = $read('public/admin/accounting-creditors.php');
 $creditorsCss = $read('public/assets/css/admin-accounting-creditors.css');
 $magazinePage = $read('public/admin/magazine.php');
 $magazineCss = $read('public/assets/css/admin-magazine.css');
+$accountingOperationsPage = $read('public/admin/accounting-operations-status.php');
+$accountingOperationsCss = $read('public/assets/css/admin-accounting-operations-status.css');
 
 $pdfLoader = $read('app/services/PdfStyle.php');
 $pdfService = $read('app/services/PdfService.php');
@@ -74,6 +76,13 @@ $checks = [
         !$hasInlineStyleAttribute($mailService) &&
         !$hasInlineStyleAttribute($notifyService),
     'email stylesheet exists and is not empty' => trim($emailCss) !== '',
+    'accounting operations status page loads dedicated semantic CSS' =>
+        str_contains($accountingOperationsPage, 'accounting-operations-status__title') &&
+        str_contains($accountingOperationsPage, 'accounting-operations-status__table-wrap') &&
+        str_contains($accountingOperationsPage, '/assets/css/admin-accounting-operations-status.css') &&
+        str_contains($accountingOperationsCss, '.accounting-operations-status__warning') &&
+        str_contains($accountingOperationsCss, '.accounting-operations-status__header-cell') &&
+        !str_contains($accountingOperationsPage, 'rbt-u-5882a2bd'),
     'categories page uses semantic classes and valid markup' =>
         str_contains($categoriesPage, 'cat-add-sub-btn--root') &&
         str_contains($categoriesPage, '<div class="cat-sub-wrap') &&

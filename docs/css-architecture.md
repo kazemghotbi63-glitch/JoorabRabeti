@@ -200,3 +200,8 @@ JavaScript نباید رنگ، فونت، حاشیه، فاصله یا طراح�
 - سه hash تسویه بستانکاران به `fc-bank-reference-input`، `fc-confirm-payment` و `fc-issue-amount-input` منتقل شدند.
 - چهار hash مجله به `mag-cover-preview`، `mag-form-actions`، `mag-btn--secondary` و `mag-table-scroll` منتقل شدند؛ تگ `<a>` خراب اصلاح شد.
 - چهارده rule هش‌دار از `admin-utilities.css` حذف و تست قرارداد هر چهار صفحه اضافه شد.
+
+
+### صفحه وضعیت زیرساخت حسابداری
+
+۹ کلاس هش‌دار صفحه `accounting-operations-status.php` به کلاس‌های BEM اختصاصی منتقل شدند. فایل مستقل `admin-accounting-operations-status.css` ایجاد و با `filemtime` از layout مدیریت بارگذاری شد. قواعد از `admin-utilities.css` حذف و تست قرارداد برای link، table و warning اضافه شد. منطق خواندن جدول‌ها و وضعیت زیرساخت تغییر نکرد.
