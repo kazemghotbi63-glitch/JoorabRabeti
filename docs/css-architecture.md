@@ -195,7 +195,7 @@ JavaScript نباید رنگ، فونت، حاشیه، فاصله یا طراح�
 
 ### مهاجرت دسته‌بندی، کاربران، حسابداری و مجله — مرحله ۲۸
 
-- چهار hash صفحه دسته‌بندی به modifierهای `cat-add-sub-btn--root`، `cat-add-sub-btn--compact` و `cat-edit-btn--small` و spacing مستقیم `.cat-sub-wrap` منتقل شدند؛ دو تگ خراب نیز اصلاح شدند.
+- چهار hash صفحه دسته‌بندی بررسی شدند: padding دکمه اصلی به `cat-add-sub-btn--root` منتقل شد؛ دو declaration روی دکمه‌های داخل `.cat-sub-actions` به‌دلیل `!important` در قاعده عمومی از قبل بی‌اثر بودند و حذف شدند. فاصله wrapper به `.cat-sub-wrap` منتقل شد؛ دو تگ خراب نیز اصلاح شدند.
 - سه hash پنجره تغییر رمز کاربران به `admin-user-password-trigger`، `admin-user-reset-dialog` و `admin-user-reset-cancel` منتقل شدند.
 - سه hash تسویه بستانکاران به `fc-bank-reference-input`، `fc-confirm-payment` و `fc-issue-amount-input` منتقل شدند.
 - چهار hash مجله به `mag-cover-preview`، `mag-form-actions`، `mag-btn--secondary` و `mag-table-scroll` منتقل شدند؛ تگ `<a>` خراب اصلاح شد.
