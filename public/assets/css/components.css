@@ -87,3 +87,24 @@
 .r6-footer-contact__phone--showroom { color: #9e3300; }
 .r6-footer-contact__phone--factory { color: #2e7d32; }
 
+
+
+/* Authentication visibility states are controlled by semantic classes. */
+.auth-modal .form-error {
+  display: none;
+}
+.auth-modal .form-error.is-visible {
+  display: block;
+}
+
+.auth-forgot-step {
+  display: none;
+}
+.auth-forgot-step.is-active {
+  display: block;
+}
+
+/* Cart badge visibility is a UI state, not an inline style. */
+.badge.is-empty {
+  display: none;
+}
