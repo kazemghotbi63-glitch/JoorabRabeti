@@ -212,7 +212,7 @@ document.addEventListener("click", async (e) => {
     if (res.status === 401) {
       showToast("🔒 برای خرید ابتدا وارد شوید");
       document.getElementById("authModalOverlay")?.classList.add("show");
-      document.body.classList.add("rbt-auth-modal-open");
+      document.body.classList.add("auth-modal-open");
       return;
     }
 
@@ -263,13 +263,13 @@ function isMobileAuth() {
 
 function openAuthModal(tab = "login") {
   authOverlay?.classList.add("show");
-  document.body.classList.add("rbt-auth-modal-open");
+  document.body.classList.add("auth-modal-open");
   switchAuthTab(tab);
 }
 
 function closeAuthModal() {
   authOverlay?.classList.remove("show");
-  document.body.classList.remove("rbt-auth-modal-open");
+  document.body.classList.remove("auth-modal-open");
 }
 
 function switchAuthTab(tab) {
@@ -284,7 +284,7 @@ function switchAuthTab(tab) {
   document.getElementById("view-forgot")?.classList.remove("active");
 
   const tabsBox = document.getElementById("authTabsBox");
-  if (tabsBox) tabsBox.classList.remove("is-hidden");
+  if (tabsBox) tabsBox.classList.remove("rbt-auth-tabs-hidden");
 
   authTabs.forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
 
@@ -558,7 +558,7 @@ document.getElementById("forgotLink")?.addEventListener("click", () => {
   document.getElementById("view-forgot")?.classList.add("active");
 
   const tabsBox = document.getElementById("authTabsBox");
-  if (tabsBox) tabsBox.classList.add("is-hidden");
+  if (tabsBox) tabsBox.classList.add("rbt-auth-tabs-hidden");
 
   forgotChannel = "sms";
 
@@ -574,7 +574,7 @@ document.getElementById("forgotLink")?.addEventListener("click", () => {
   showForgotStep(2);
 
   authOverlay?.classList.add("show");
-  document.body.classList.add("rbt-auth-modal-open");
+  document.body.classList.add("auth-modal-open");
 });
 
 document
@@ -592,7 +592,7 @@ document.getElementById("forgotDoneBtn")?.addEventListener("click", () => {
     document.getElementById("view-login")?.classList.add("active");
 
     const tabsBox = document.getElementById("authTabsBox");
-    if (tabsBox) tabsBox.classList.remove("is-hidden");
+    if (tabsBox) tabsBox.classList.remove("rbt-auth-tabs-hidden");
   }, 300);
 });
 
