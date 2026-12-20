@@ -303,4 +303,6 @@
   --r6-mut: var(--rbt-color-text-muted);
   --r6-line: var(--rbt-color-border);
   --r6-gold: var(--rbt-color-gold);
+  --text-2: var(--rbt-color-text-muted);
+  --dark: var(--rbt-color-brand-strong);
 }
