@@ -512,6 +512,7 @@ ob_start();
                     <div class="cat-field-full">
                         <label class="pf-field-label">معرفی دسته‌بندی برای مشتری و گوگل</label>
                         <textarea name="seo_intro" rows="4" maxlength="12000" placeholder="توضیح واقعی درباره محصولات، کاربردها، جنس‌ها و شرایط خرید عمده این دسته..."><?= htmlspecialchars($lastForm['seo_intro'], ENT_QUOTES, 'UTF-8') ?></textarea>
+                        <small class="field-hint">اگر خالی بماند، معرفی کوتاه از نام دسته و تعداد واقعی محصولات فعال ساخته می‌شود. برای متن اختصاصی، فقط ویژگی‌های تأییدشده همین دسته را بنویسید.</small>
                     </div>
 
                     <div>
@@ -712,6 +713,7 @@ ob_start();
                 <div class="cat-modal-field">
                     <label>معرفی دسته‌بندی برای مشتری و گوگل</label>
                     <textarea name="seo_intro" rows="4" maxlength="12000" placeholder="توضیح واقعی درباره محصولات، کاربردها، جنس‌ها و شرایط خرید عمده این دسته..."></textarea>
+                    <small class="field-hint">در صورت خالی بودن، معرفی کوتاه بر اساس نام دسته و تعداد واقعی محصولات فعال ساخته می‌شود؛ ویژگی غیرواقعی وارد نکنید.</small>
                 </div>
 
                 <div class="cat-modal-row">
@@ -789,6 +791,7 @@ ob_start();
                 <div class="cat-modal-field">
                     <label>معرفی دسته‌بندی برای مشتری و گوگل</label>
                     <textarea name="seo_intro" id="edit_category_seo_intro" rows="4" maxlength="12000"></textarea>
+                    <small class="field-hint">متن دستی بر متن خودکار اولویت دارد؛ فقط اطلاعات واقعی محصولات همین دسته را درج کنید.</small>
                 </div>
 
                 <div class="cat-modal-field" id="edit_parent_field">
