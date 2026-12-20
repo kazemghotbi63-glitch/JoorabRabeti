@@ -385,9 +385,9 @@ ob_start();
                                                         <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
                                                         <input type="hidden" name="action" value="confirm_refund_instruction">
                                                         <input type="hidden" name="instruction_id" value="<?= (int)$it['id'] ?>">
-                                                        <input class="rbt-u-a4135bb3" name="bank_document_no" maxlength="100" placeholder="<?= ($it['method']??'')==='cash' ? 'شماره رسید تحویل نقدی' : 'شماره سند بانکی (اختیاری)' ?>">
-                                                        <input class="rbt-u-a4135bb3" name="bank_reference_no" maxlength="100" placeholder="<?= ($it['method']??'')==='cash' ? 'شماره صورتجلسه / پیگیری تحویل' : 'شماره پیگیری واقعی بانک' ?>">
-                                                        <button class="rbt-u-3d7cd481" type="submit" onclick="return confirm('<?= ($it['method']??'')==='cash' ? 'آیا وجه نقد واقعاً به مشتری تحویل شده و رسید آن ثبت شده است؟' : 'آیا انتقال وجه واقعاً در بانک انجام شده و قابل تأیید است؟' ?>');"><?= ($it['method']??'')==='cash' ? 'تأیید تحویل نقدی و ثبت سند' : 'تأیید انتقال واقعی و ثبت سند' ?></button>
+                                                        <input class="fc-bank-reference-input" name="bank_document_no" maxlength="100" placeholder="<?= ($it['method']??'')==='cash' ? 'شماره رسید تحویل نقدی' : 'شماره سند بانکی (اختیاری)' ?>">
+                                                        <input class="fc-bank-reference-input" name="bank_reference_no" maxlength="100" placeholder="<?= ($it['method']??'')==='cash' ? 'شماره صورتجلسه / پیگیری تحویل' : 'شماره پیگیری واقعی بانک' ?>">
+                                                        <button class="fc-confirm-payment" type="submit" onclick="return confirm('<?= ($it['method']??'')==='cash' ? 'آیا وجه نقد واقعاً به مشتری تحویل شده و رسید آن ثبت شده است؟' : 'آیا انتقال وجه واقعاً در بانک انجام شده و قابل تأیید است؟' ?>');"><?= ($it['method']??'')==='cash' ? 'تأیید تحویل نقدی و ثبت سند' : 'تأیید انتقال واقعی و ثبت سند' ?></button>
                                                     </form>
                                                     <form class="fc-action-row" method="post">
                                                         <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
@@ -412,7 +412,7 @@ ob_start();
                                         <input type="hidden" name="action" value="issue_refund_instruction">
                                         <input type="hidden" name="refund_request_id" value="<?= $reqId ?>">
                                         <label class="fc-label">مبلغ دستور پرداخت
-                                            <input class="rbt-u-98d8e34c" required type="number" name="amount" min="1" max="<?= $freeToIssue ?>" value="<?= $freeToIssue ?>">
+                                            <input class="fc-issue-amount-input" required type="number" name="amount" min="1" max="<?= $freeToIssue ?>" value="<?= $freeToIssue ?>">
                                         </label>
                                         <label class="fc-label">روش انتقال
                                             <select class="fc-select" name="method" required>
