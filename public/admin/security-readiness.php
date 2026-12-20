@@ -92,9 +92,7 @@ $blocked = count(array_filter($checks, fn($c) => $c['status'] === 'blocked'));
 $pageTitle = 'ممیزی امنیتی نهایی رابطی';
 $activeMenu = '';
 $pageStyles = <<<'CSS'
-<style>
-.sec071{max-width:1100px;margin:auto;color:#182230}.sec071 h1{font-size:1.4rem;margin:0 0 8px}.sec071 .note{padding:13px;border:1px solid #b2ddff;background:#eff8ff;border-radius:12px;line-height:1.9;margin:14px 0}.sec071 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}.sec071 .metric,.sec071 .item{border:1px solid #e4e7ec;border-radius:12px;padding:12px;background:white}.sec071 .metric small{display:block;color:#667085}.sec071 .metric b{font-size:1.5rem}.sec071 .item{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0}.sec071 .detail{font-size:.82rem;color:#667085;line-height:1.8}.sec071 .tag{font-size:.75rem;border-radius:20px;padding:5px 9px;background:#f2f4f7;white-space:nowrap}.sec071 .ok{color:#067647}.sec071 .review{color:#b54708}.sec071 .blocked{color:#b42318}
-</style>
+
 CSS;
 ob_start();
 ?>
@@ -117,4 +115,5 @@ ob_start();
     <div class="note"><b>شرط اعلام آمادگی انتشار:</b> هیچ کنترل مسدود باقی نماند؛ همه موارد بازبینی با مدرک تعیین تکلیف شوند؛ HTTPS، پشتیبان‌گیری و بازیابی، مجوزها، CSRF همه عملیات تغییردهنده، آزمون پرداخت/استرداد و تست امنیتی مستقل در محیط staging تأیید شوند.</div>
 </main>
 <?php $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-security-readiness.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-security-readiness.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
