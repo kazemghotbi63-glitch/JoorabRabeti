@@ -1,0 +1,7 @@
+/* Shared semantic components for shipping administration pages. */
+
+.admin-body .admin-shipping__alert { display:block; margin-bottom:16px; }
+
+.admin-body .admin-shipping__title { margin:0; font-size:1.4rem; }
+
+.admin-body .admin-shipping__description { margin:4px 0 0; color:var(--rbt-admin-neutral-muted); font-size:0.9rem; }
