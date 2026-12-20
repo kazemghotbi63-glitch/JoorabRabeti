@@ -119,15 +119,10 @@
       if (rafId) cancelAnimationFrame(rafId);
 
       rafId = requestAnimationFrame(function () {
-        main.style.transform =
-          "perspective(1400px) " +
-          "rotateX(" +
-          tiltX.toFixed(2) +
-          "deg) " +
-          "rotateY(" +
-          tiltY.toFixed(2) +
-          "deg) " +
-          "translateZ(0)";
+        main.style.setProperty(
+          "--pdg-tilt-transform",
+          "perspective(1400px) rotateX(" + tiltX.toFixed(2) + "deg) rotateY(" + tiltY.toFixed(2) + "deg) translateZ(0)"
+        );
       });
     });
 
@@ -137,7 +132,7 @@
 
     main.addEventListener("mouseleave", function () {
       main.classList.remove("is-tilting");
-      main.style.transform = "";
+      main.style.removeProperty("--pdg-tilt-transform");
 
       if (rafId) cancelAnimationFrame(rafId);
     });
