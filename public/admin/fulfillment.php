@@ -162,12 +162,12 @@ ob_start();
 ?>
 
 <?php if ($flash): ?>
-    <divclass="alert alert-success rbt-u-9def31d">
+    <div class="alert alert-success rbt-u-9def31d">
         ✓ <?= $h($flash) ?>
     </div>
 <?php endif; ?>
 <?php if ($flashErr): ?>
-    <divclass="alert alert-error rbt-u-cf63362f">
+    <div class="alert alert-error rbt-u-cf63362f">
         ✗ <?= $h($flashErr) ?>
     </div>
 <?php endif; ?>
