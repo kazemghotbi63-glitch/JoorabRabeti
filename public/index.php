@@ -1265,7 +1265,7 @@ $renderHomeProducts = static function (array $homeProducts) use ($h, $numFa, $mo
             </button>
             <div class="r6-ig-lb-stage">
                 <img id="r6IgLbImg" src="" alt="">
-                <video id="r6IgLbVid" src="" controls playsinline style="display:none;"></video>
+                <video id="r6IgLbVid" src="" controls playsinline hidden></video>
             </div>
             <div class="r6-ig-lb-caption" id="r6IgLbCaption"></div>
         </div>
