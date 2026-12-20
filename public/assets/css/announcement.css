@@ -9,7 +9,7 @@
   padding: 7px 48px;
   overflow: hidden;
   color: #fff;
-  background: #4a2c1a;
+  background: var(--rbt-color-brand-strong);
   border-bottom: 1px solid rgba(80, 66, 36, 0.72);
   box-shadow: 0 3px 14px rgba(104, 50, 37, 0.12);
   box-sizing: border-box;
