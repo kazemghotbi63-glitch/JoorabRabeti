@@ -285,7 +285,7 @@
 
     var tabsBox = document.getElementById("authTabsBox");
     if (tabsBox) {
-      tabsBox.style.display = "";
+      tabsBox.classList.remove("is-hidden");
       tabsBox.classList.toggle("register-mode", isRegister);
     }
     authTabs.forEach(function (b) {
