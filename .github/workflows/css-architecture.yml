@@ -44,5 +44,6 @@ jobs:
           php tests/smart-cart-desktop-cascade-contract-check.php
           php tests/cart-css-important-contract-check.php
           php tests/cart-css-legacy-selector-contract-check.php
+          php tests/smart-cart-css-class-contract-check.php
           php tests/css-extracted-asset-contract-check.php
           php tests/product-page-css-contract-check.php
