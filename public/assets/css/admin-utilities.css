@@ -747,3 +747,21 @@
 
 /* Extracted declaration: width:100% */
 .admin-body .rbt-u-2618e2ed { width:100%; }
+
+
+.admin-body .admin-audit-metric { display:block; font-size:1.55rem; color:var(--audit-metric-color); }
+.admin-body .admin-audit-severity { display:inline-block; padding:5px 9px; border-radius:20px; background:#f2f4f7; color:var(--audit-severity-color); font-size:.78rem; font-weight:700; }
+.admin-body .admin-movement-quantity { text-align:right; }
+.admin-body .admin-movement-quantity.is-negative { color:#c62828; }
+.admin-body .admin-price-diff-value { font-weight:800; }
+.admin-body .admin-price-diff-value.is-positive, .admin-body .admin-price-diff-amount.is-positive, .admin-body .admin-inventory-stock.is-positive { color:var(--admin-success); }
+.admin-body .admin-price-diff-value.is-negative, .admin-body .admin-price-diff-amount.is-negative, .admin-body .admin-inventory-stock.is-negative { color:var(--admin-danger); }
+.admin-body .receivable-customer-row.has-overdue { background:#fff8f8; }
+.admin-body .receivable-balance.is-overdue { color:#c62828; font-weight:700; }
+.admin-body .receivable-invoice-row.is-overdue { background:#fff0f0; }
+.admin-body .receivable-invoice-row.is-due-today { background:#fffbea; }
+.admin-body .receivable-invoice-amount { font-weight:700; }
+.admin-body .receivable-invoice-amount.is-overdue { color:#c62828; }
+.admin-body .receivable-invoice-amount.is-upcoming { color:#a06010; }
+.admin-body .admin-discount-group-badge { background:var(--group-badge-bg); border:1px solid var(--group-badge-border); padding:2px 8px; border-radius:4px; font-size:.72rem; font-weight:700; }
+.admin-body .admin-ledger-status { color:var(--ledger-status-color); font-weight:600; }
