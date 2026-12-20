@@ -785,9 +785,9 @@ ob_start();
     <?php if ($subCats): ?>
         <div class="prod-subcats-row">
             <?php foreach ($subCats as $sub): ?>
-                <a href="/products?cat=<?= $h($sub['slug']) ?>" data-scroll-preserve class="prod-subcat-chip" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:#fff;border:1px solid rgba(168,138,69,.24);border-radius:999px;color:var(--teal-800, #4a2c1a);text-decoration:none;font-size:.82rem;font-weight:600;white-space:nowrap;transition:all .25s ease;">
+                <a href="/products?cat=<?= $h($sub['slug']) ?>" data-scroll-preserve class="prod-subcat-chip" class="rbt-category-chip-link">
                     <?php if (!empty($sub['image_path'])): ?>
-                        <img src="<?= $h($sub['image_path']) ?>" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+                        <img src="<?= $h($sub['image_path']) ?>" alt="" class="rbt-category-chip-image">
                     <?php endif; ?>
                     <span><?= $h($sub['name']) ?></span>
                     <span class="prod-subcat-count"><?= $numFa((int)$sub['product_count']) ?> محصول</span>
@@ -1332,5 +1332,6 @@ if (!empty($brandProfile)) {
     $pageCss[] = '/assets/css/brand-landing.css';
 }
 $pageCss[] = '/assets/css/catalog-filters.css';
+$pageCss[] = '/assets/css/product-listing.css';
 $pageCss[] = '/assets/css/product-card.css';
 require ROOT_PATH . '/views/layouts/main.php';
