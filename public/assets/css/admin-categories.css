@@ -327,9 +327,6 @@
         background: var(--admin-info-soft) !important;
         color: var(--admin-info) !important;
         border-color: transparent !important;
-        padding: 0 8px;
-        height: 28px;
-        font-size: .72rem;
     }
 
     .cat-sub-actions .btn.cat-edit-btn:hover {
@@ -695,5 +692,3 @@
 #edit_parent_field[hidden], .cat-file-input[hidden] { display:none; }
 
 .cat-add-sub-btn--root{padding:8px 12px;font-size:.78rem}
-.cat-add-sub-btn--compact{padding:6px 14px;font-size:.75rem}
-.cat-edit-btn--small{padding:0 8px;height:28px;font-size:.72rem}
