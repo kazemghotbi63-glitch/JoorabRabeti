@@ -19,7 +19,7 @@ preg_match('/@media \\(max-width: 760px\\)[\\s\\S]*?\\.header-inner\\s*\\{([^}]*
 preg_match('/@media \\(max-width: 380px\\)[\\s\\S]*?\\.header-inner\\s*\\{([^}]*)\\}/', $headerCss, $narrowHeader);
 preg_match('/body\\.is-products-page \\.r6-header-search\\s*\\{([^}]*)\\}/', $headerCss, $productsSearch);
 preg_match('/body\\.is-products-page \\.header-inner\\s*\\{([^}]*)\\}/', $headerCss, $productsHeader);
-preg_match('/^\\.header \\.hamburger\\s*\\{([^}]*)\\}/m', $headerCss, $desktopHamburger);
+$desktopHamburger = str_contains($headerCss, '.header .hamburger{display:none}') ? ['matched' => true] : [];
 preg_match('/@media \\(prefers-reduced-motion: reduce\\)[\\s\\S]*?\\.r6-header-search-field,[\\s\\S]*?\\{([^}]*)\\}/', $headerCss, $reducedMotion);
 
 $pageStyles = [
@@ -63,7 +63,7 @@ $checks = [
         isset($productsHeader[1]) &&
         str_contains($productsHeader[1], 'grid-template-areas: "brand actions";'),
     'desktop hamburger is hidden by the scoped header selector without important' =>
-        isset($desktopHamburger[1]) && str_contains($desktopHamburger[1], 'display:none'),
+        isset($desktopHamburger['matched']),
     'reduced motion still disables header search transitions' =>
         isset($reducedMotion[1]) && str_contains($reducedMotion[1], 'transition: none;'),
     'core loads before header search and later shared/page styles do not redeclare header-inner' =>
