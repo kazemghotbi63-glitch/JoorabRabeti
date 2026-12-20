@@ -4468,9 +4468,7 @@ body.drawer-open a.cart-fix {
     gap: 30px;
     padding-bottom: 24px;
   }
-  .r6-footer-brand p {
-    max-width: 100%;
-  }
+  
   .r6-footer-contact {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -4855,9 +4853,7 @@ body.drawer-open a.cart-fix {
   .brand-name {
     font-size: 20px;
   }
-  .brand-subtitle {
-    font-size: 9px;
-  }
+  
   .meta-card {
     padding: 9px 11px;
   }
@@ -4947,21 +4943,10 @@ body.drawer-open a.cart-fix {
   .r6-footer-col {
     padding: 0;
   }
-  .r6-footer-col + .r6-footer-col::before {
-    display: none;
-  }
-  .r6-footer-contact-item {
-    padding: 12px 14px;
-    gap: 12px;
-  }
-  .r6-footer-contact-icon {
-    width: 40px;
-    height: 40px;
-  }
-  .r6-footer-bottom {
-    justify-content: center;
-    text-align: center;
-  }
+  
+  
+  
+  
 }
 
 /* ───────── موبایل کوچک (≤ 480px) — طرح Premium B2B ───────── */
