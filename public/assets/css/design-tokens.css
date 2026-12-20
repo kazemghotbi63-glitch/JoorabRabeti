@@ -305,4 +305,25 @@
   --r6-gold: var(--rbt-color-gold);
   --text-2: var(--rbt-color-text-muted);
   --dark: var(--rbt-color-brand-strong);
+
+  --rbt-font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+  --rbt-font-family-product: "IRANSansWeb", Vazirmatn, Tahoma, sans-serif;
+
+  --rbt-color-product-page-ink: #30251f;
+  --rbt-color-product-page-muted: #897b70;
+  --rbt-color-product-page-border: #e8e2db;
+  --rbt-color-product-page-cream: #faf7f1;
+  --rbt-color-product-page-brown-dark: #382013;
+  --rbt-color-product-page-success: #2f8653;
+  --rbt-color-product-page-danger: #b94a42;
+  --rbt-radius-product-page: 14px;
+
+  --rbt-color-invoice-print-ink: #1a1a1a;
+  --rbt-color-invoice-print-muted: #6b7280;
+  --rbt-color-invoice-print-line: #e5e7eb;
+  --rbt-color-invoice-print-soft: #f9fafb;
+  --rbt-color-invoice-print-accent: #2a5f78;
+  --rbt-color-invoice-print-success: #059669;
+  --rbt-color-invoice-print-warning: #d97706;
+  --rbt-color-invoice-print-danger: #dc2626;
 }
