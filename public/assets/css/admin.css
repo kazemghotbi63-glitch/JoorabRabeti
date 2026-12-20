@@ -1425,12 +1425,12 @@
   font-weight: 700;
 }
 .finc-alert.ok {
-  background: #f0e6d8;
+  background: var(--rbt-color-brand-soft);
   color: #047857;
   border: 1px solid #a7f3d0;
 }
 .finc-alert.err {
-  background: #fdeeee;
+  background: var(--rbt-color-danger-soft);
   color: #b91c1c;
   border: 1px solid #fecaca;
 }
@@ -1480,7 +1480,7 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 700;
-  color: #6b4a2f;
+  color: var(--rbt-color-brand);
   text-decoration: none;
   background: var(--rbt-admin-neutral-white);
   transition: 0.15s;
@@ -1546,11 +1546,11 @@
 .finc-cust {
   text-align: left;
   font-size: 12px;
-  color: #6b4a2f;
+  color: var(--rbt-color-brand);
 }
 .finc-cust b {
   display: block;
-  color: #4a2c1a;
+  color: var(--rbt-color-brand-strong);
   font-size: 13px;
 }
 
@@ -1561,7 +1561,7 @@
   margin-bottom: 12px;
 }
 .finc-box {
-  background: #faf6ee;
+  background: var(--rbt-color-brand-subtle);
   border-radius: 10px;
   padding: 10px 12px;
 }
@@ -1576,13 +1576,13 @@
   color: var(--admin-text);
 }
 .finc-box.ok {
-  background: #f0e6d8;
+  background: var(--rbt-color-brand-soft);
 }
 .finc-box.ok strong {
   color: #047857;
 }
 .finc-box.deb {
-  background: #fdeeee;
+  background: var(--rbt-color-danger-soft);
 }
 .finc-box.deb strong {
   color: #b91c1c;
@@ -1619,7 +1619,7 @@
   color: var(--admin-info);
 }
 .finc-badge.muted {
-  background: #f0e6d8;
+  background: var(--rbt-color-brand-soft);
   color: var(--rbt-admin-neutral-muted);
 }
 
@@ -1711,7 +1711,7 @@
 }
 .finc-hist li {
   font-size: 11.5px;
-  color: #6b4a2f;
+  color: var(--rbt-color-brand);
   padding: 6px 0;
   border-bottom: 1px dashed #eef2f7;
   list-style: none;
@@ -1781,7 +1781,7 @@
   cursor: pointer;
 }
 .finc-refund-info {
-  background: #f0e6d8;
+  background: var(--rbt-color-brand-soft);
   border: 1px solid #a7f3d0;
   border-radius: 10px;
   padding: 10px 14px;
