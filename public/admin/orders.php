@@ -387,11 +387,11 @@ ob_start();
         </div>
         <div class="filter-item">
             <label>از تاریخ (شمسی)</label>
-            <input type="text" name="from" id="filter-from" placeholder="1403/08/17" value="<?= $h($dateFrom) ?>" autocomplete="off" style="direction:ltr; text-align:right;">
+            <input class="rbt-u-e7488263" type="text" name="from" id="filter-from" placeholder="1403/08/17" value="<?= $h($dateFrom) ?>" autocomplete="off">
         </div>
         <div class="filter-item">
             <label>تا تاریخ (شمسی)</label>
-            <input type="text" name="to" id="filter-to" placeholder="1403/08/17" value="<?= $h($dateTo) ?>" autocomplete="off" style="direction:ltr; text-align:right;">
+            <input class="rbt-u-e7488263" type="text" name="to" id="filter-to" placeholder="1403/08/17" value="<?= $h($dateTo) ?>" autocomplete="off">
         </div>
         <div class="filter-item">
             <label>مرتب‌سازی</label>
@@ -439,7 +439,7 @@ ob_start();
             <div class="order-card">
                 <div class="order-card-header">
                     <div>
-                        <a href="/admin/order-detail?id=<?= $o['id'] ?>" style="font-weight:700; color:#0f172a; text-decoration:none; font-size:0.95rem;">
+                        <a class="rbt-u-c330b682" href="/admin/order-detail?id=<?= $o['id'] ?>">
                             #<?= $h($o['order_number']) ?>
                         </a>
                         <?php if (!empty($o['invoice_number'])): ?>
@@ -540,8 +540,8 @@ ob_start();
 
                             <!-- لینک مشاهده جزئیات کامل (همیشه نمایش داده شود) -->
                             <div class="order-center-note">
-                                <a href="/admin/order-detail?id=<?= $o['id'] ?>"
-                                    style="font-size:0.72rem; color:#3b82f6; text-decoration:none; font-weight:600;">
+                                <a class="rbt-u-891ebe64" href="/admin/order-detail?id=<?= $o['id'] ?>"
+                                   >
                                     مشاهده جزئیات کامل ←
                                 </a>
                             </div>
