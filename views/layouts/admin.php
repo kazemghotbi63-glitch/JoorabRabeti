@@ -363,6 +363,10 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
     <link rel="stylesheet" href="/assets/css/design-tokens.css">
     <link rel="stylesheet" href="/assets/css/admin.css?v=1018">
 
+    <?php foreach (($pageCss ?? []) as $pageCssFile): ?>
+        <link rel="stylesheet" href="<?= htmlspecialchars((string)$pageCssFile, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endforeach; ?>
+
     <?php if (!empty($pageStyles)): ?>
         <!-- استایل‌های اختصاصی صفحه -->
         <?= $pageStyles ?>
