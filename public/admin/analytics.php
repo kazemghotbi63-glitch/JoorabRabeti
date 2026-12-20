@@ -299,7 +299,7 @@ ob_start();
                     ?>
                         <div class="sa-chart-row">
                             <span class="sa-chart-date"><?= $h($formatDate($row['date'])) ?></span>
-                            <div class="sa-bar-track"><div class="sa-bar" style="width:<?= $width ?>%"></div></div>
+                            <div class="sa-bar-track"><div class="sa-bar" style="--sa-bar-width: <?= $width ?>%"></div></div>
                             <b class="sa-chart-value"><?= number_format($row['page_views']) ?></b>
                         </div>
                     <?php endforeach; ?>
@@ -313,7 +313,7 @@ ob_start();
                 <div class="sa-empty">هنوز داده‌ای برای رتبه‌بندی صفحات وجود ندارد.</div>
             <?php else: ?>
                 <div class="sa-table-wrap">
-                    <table class="sa-table" style="min-width:320px">
+                    <table class="sa-table sa-table--compact">
                         <thead><tr><th>مسیر صفحه</th><th>بازدید</th></tr></thead>
                         <tbody>
                         <?php foreach ($topPages as $page): ?>
@@ -326,7 +326,7 @@ ob_start();
         </section>
     </div>
 
-    <section class="sa-panel" style="margin:14px 0">
+    <section class="sa-panel sa-panel--spaced">
         <h2>گزارش روزانه بازدید، سفارش و مالی</h2>
         <div class="sa-table-wrap">
             <table class="sa-table">
@@ -359,13 +359,13 @@ ob_start();
         <div class="sa-sub">ارزش خرید موفق بر اساس فاکتورهایی محاسبه می‌شود که پرداخت تأییدشده آن‌ها به مبلغ کامل فاکتور رسیده باشد. دریافت تأییدشده و بازپرداخت قطعی جداگانه گزارش می‌شوند.</div>
     </section>
 
-    <section class="sa-panel" style="margin:14px 0">
+    <section class="sa-panel sa-panel--spaced">
         <h2>کالاهای پرفروش در بازه انتخابی</h2>
         <?php if (!$topProducts): ?>
             <div class="sa-empty">در این بازه کالایی برای گزارش فروش پیدا نشد.</div>
         <?php else: ?>
             <div class="sa-table-wrap">
-                <table class="sa-table" style="min-width:520px">
+                <table class="sa-table sa-table--wide">
                     <thead><tr><th>کد کالا</th><th>نام کالا</th><th>تعداد فروش</th><th>مبلغ اقلام</th></tr></thead>
                     <tbody>
                     <?php foreach ($topProducts as $product): ?>
