@@ -266,6 +266,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     ?>
 
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/design-tokens.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/interaction-states.css'), ENT_QUOTES, 'UTF-8') ?>">
 
     <?php if ($isProductDetailPage): ?>
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/product-page.css'), ENT_QUOTES, 'UTF-8') ?>">
