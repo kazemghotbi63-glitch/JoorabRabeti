@@ -316,8 +316,8 @@ if ($productDisplayName !== '' && !preg_match('/^جوراب(?:\s|$)/u', $product
 }
 
 $pageTitle = mb_substr($productDisplayName . ' | خرید عمده جوراب رابطی', 0, 75, 'UTF-8');
-$productRouteName = $makeProductRouteSlug($product['generated_name'] ?? '');
-$canonicalPath = rabeti_product_path_from_name($product['generated_name'] ?? '');
+$productRouteName = $makeProductRouteSlug($product['generated_name'] ?? $productDisplayName);
+$canonicalPath = rabeti_product_path_from_name($product['generated_name'] ?? $productDisplayName);
 $productUrl = site_url($canonicalPath);
 
 $descriptionParts = [
