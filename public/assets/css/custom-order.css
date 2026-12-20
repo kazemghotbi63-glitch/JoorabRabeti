@@ -802,3 +802,9 @@
         padding: 16px !important;
     }
 }
+
+/* Small layout modifiers extracted from the custom order form. */
+.co-section-sub--compact { margin-bottom: 8px; }
+.co-section-sub--spaced { margin-bottom: 24px; }
+.co-back-link { margin-right: 8px; }
+.co-form-row--spaced { margin-top: 20px; }
