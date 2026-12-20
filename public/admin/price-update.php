@@ -226,21 +226,21 @@ ob_start();
 </section>
 
 <?php if (isset($_GET['success'])): ?>
-    <divclass="form-alert rbt-u-c33c314d">
+    <div class="form-alert admin-price-update__alert--success">
         ✅ <?= $h($_GET['success']) ?>
     </div>
 <?php endif; ?>
 <?php if (isset($_GET['error'])): ?>
-    <divclass="form-alert error rbt-u-91557329">⚠️ <?= $h($_GET['error']) ?></div>
+    <div class="form-alert error admin-price-update__alert--error">⚠️ <?= $h($_GET['error']) ?></div>
 <?php endif; ?>
 
 <!-- ═══ فرم تنظیم تغییر ═══ -->
-<divclass="admin-card rbt-u-bb1dd619">
+<div class="admin-card admin-price-update__card">
     <form method="post">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="preview">
 
-        <div class="rbt-u-a7bdc12c">
+        <div class="admin-price-update__summary-grid">
 
             <div class="form-field">
                 <label>نوع تغییر</label>
@@ -274,17 +274,17 @@ ob_start();
             </div>
         </div>
 
-        <div class="rbt-u-c29ce6ba">
+        <div class="admin-price-update__filter-row">
             <div class="form-field">
                 <label>دامنه تغییر</label>
-                <div class="rbt-u-bbce7079">
-                    <label class="rbt-u-dca65702">
+                <div class="admin-price-update__filter-group">
+                    <label class="admin-price-update__field-label">
                         <input type="radio" name="scope" value="all" checked> همه محصولات
                     </label>
-                    <label class="rbt-u-dca65702">
+                    <label class="admin-price-update__field-label">
                         <input type="radio" name="scope" value="category"> فقط دسته:
                     </label>
-                    <select class="rbt-u-277bf5d" name="category_id">
+                    <select class="admin-price-update__select" name="category_id">
                         <option value="0">— انتخاب دسته —</option>
                         <?php foreach ($categories as $c): ?>
                             <option value="<?= (int)$c['id'] ?>"><?= $h($c['name']) ?></option>
@@ -293,7 +293,7 @@ ob_start();
                 </div>
             </div>
 
-            <button type="submit"class="btn btn-orange rbt-u-11f06159">
+            <button type="submit" class="btn btn-orange admin-price-update__preview-button">
                 👁 نمایش پیش‌نمایش
             </button>
         </div>
@@ -303,18 +303,18 @@ ob_start();
 <!-- ═══ پیش‌نمایش ═══ -->
 <?php if (is_array($preview)): ?>
     <?php if (isset($preview['error'])): ?>
-        <divclass="form-alert error rbt-u-a6f8cef3">⚠️ <?= $h($preview['error']) ?></div>
+        <div class="form-alert error admin-price-update__preview-error">⚠️ <?= $h($preview['error']) ?></div>
     <?php elseif (empty($preview['items'])): ?>
-        <divclass="form-alert rbt-u-423a26cb">
+        <div class="form-alert admin-price-update__preview-success">
             با این تنظیمات هیچ قیمتی تغییر نمی‌کند (همه گرد شده‌اند به همان مقدار قبلی).
         </div>
     <?php else: ?>
 
-        <divclass="form-alert rbt-u-6efe29c7">
+        <div class="form-alert admin-price-update__preview-note">
             ✅ <?= count($preview['items']) ?> محصول تغییر می‌کند — بررسی کنید و تأیید نهایی را بزنید
         </div>
 
-        <divclass="admin-table-wrap rbt-u-3914ce83">
+        <div class="admin-table-wrap admin-price-update__table-wrap">
             <table class="admin-table">
                 <thead>
                     <tr>
@@ -351,7 +351,7 @@ ob_start();
             <?= csrf_field() ?>
             <input type="hidden" name="do" value="apply">
             <input type="hidden" name="preview_token" value="<?= $h($_SESSION['price_update_preview']['token'] ?? '') ?>">
-            <button type="submit"class="btn btn-orange rbt-u-b3af5bef">
+            <button type="submit" class="btn btn-orange admin-price-update__apply-button">
                 ✓ تأیید و اعمال تغییرات (<?= count($preview['items']) ?> محصول)
             </button>
         </form>
@@ -361,4 +361,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-price-update.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-price-update.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
