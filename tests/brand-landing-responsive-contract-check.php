@@ -34,7 +34,7 @@ $checks = [
     'mobile brand hero still switches to a single column' =>
         isset($mobileHero[1]) && str_contains($mobileHero[1], 'grid-template-columns: 1fr'),
     'brand landing image remains conditionally rendered from the brand profile' =>
-        str_contains($page, 'if (!empty($brandProfile[\\'hero_image\\']))') &&
+        str_contains($page, 'if (!empty($brandProfile[\'hero_image\']))') &&
         str_contains($page, 'class="brand-landing-image"'),
     'brand landing stylesheet remains conditionally loaded only for brand pages' =>
         str_contains($page, 'if (!empty($brandProfile))') &&
