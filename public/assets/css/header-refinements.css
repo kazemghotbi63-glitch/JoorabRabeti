@@ -17,7 +17,7 @@
 }
 
 .r6-header-account .header-account-name:hover {
-  color: #9a6a43;
+  color: var(--rbt-color-header-account-hover);
 }
 
 .r6-header-logout {
@@ -29,10 +29,10 @@
   height: 29px;
   padding: 0 8px;
   box-sizing: border-box;
-  border: 1px solid rgba(154, 106, 67, .22);
+  border: 1px solid var(--rbt-color-header-logout-border);
   border-radius: 8px;
-  background: #f8f3ec;
-  color: #80583e;
+  background: var(--rbt-color-header-logout-bg);
+  color: var(--rbt-color-header-logout-text);
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
@@ -41,9 +41,9 @@
 }
 
 .r6-header-logout:hover {
-  background: #efe4d7;
-  border-color: rgba(154, 106, 67, .42);
-  color: #5f3d2c;
+  background: var(--rbt-color-header-logout-hover-bg);
+  border-color: var(--rbt-color-header-logout-border-hover);
+  color: var(--rbt-color-header-logout-hover-text);
 }
 
 .r6-header-logout svg {
