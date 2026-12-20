@@ -27,7 +27,7 @@ $checks = [
     'Instagram stylesheet has no generated utility hash names' =>
         preg_match('/rbt-u-[a-f0-9]+/', $css) === 0,
     'Instagram stylesheet uses centralized success token' =>
-        str_contains($css, 'var(--rbt-admin-instagram-color-success-surface)'),
+        str_contains($css, 'var(--rbt-admin-status-color-success-surface)'),
     'Instagram stylesheet contains no hardcoded color literals' =>
         preg_match('/#[0-9a-fA-F]{3,8}\\b|rgba?\\s*\\(/', $css) === 0,
     'retired Instagram utility hashes are absent from the shared layer' =>
