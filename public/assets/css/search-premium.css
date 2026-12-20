@@ -212,9 +212,8 @@
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 1px 3px 8px;
+  padding: 2px 3px 8px;
   margin: 10px 1px 0;
-  padding-top: 2px;
   flex-wrap: wrap-reverse;
   align-content: flex-end;
   justify-content: center;
