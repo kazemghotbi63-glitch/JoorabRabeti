@@ -337,7 +337,7 @@
   function hideFormError(el) {
     if (el) {
       el.textContent = "";
-      el.style.display = "none";
+      el.classList.remove("is-visible");
     }
   }
 
@@ -498,7 +498,7 @@
       document.getElementById("view-register")?.classList.remove("active");
       document.getElementById("view-forgot")?.classList.add("active");
       var tabsBox = document.getElementById("authTabsBox");
-      if (tabsBox) tabsBox.style.display = "none";
+      if (tabsBox) tabsBox.classList.add("is-hidden");
 
       forgotChannel = "sms";
       var label = document.getElementById("forgotInputLabel");
@@ -533,7 +533,7 @@
         document.getElementById("view-forgot")?.classList.remove("active");
         document.getElementById("view-login")?.classList.add("active");
         var tabsBox = document.getElementById("authTabsBox");
-        if (tabsBox) tabsBox.style.display = "";
+        if (tabsBox) tabsBox.classList.remove("is-hidden");
       }, 300);
     });
 
