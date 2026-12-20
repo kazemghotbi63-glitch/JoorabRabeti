@@ -428,7 +428,7 @@ ob_start();
                                 </button>
 
                                 <div class="cat-root-btnrow">
-                                    <button type="button" class="btn cat-edit-btn cat-edit-btn--small"
+                                    <button type="button" class="btn cat-edit-btn"
                                         data-id="<?= $rootId ?>"
                                         data-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
                                         data-meta-title="<?= htmlspecialchars($root['meta_title'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
@@ -577,7 +577,7 @@ ob_start();
                                 <?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>
                                 <span>(<?= count($childRows) ?> زیرمجموعه)</span>
                             </h4>
-                            <button type="button" class="btn btn-add-sub cat-add-sub-btn cat-add-sub-btn--compact"
+                            <button type="button" class="btn btn-add-sub cat-add-sub-btn"
                                 data-parent-id="<?= $rootId ?>"
                                 data-parent-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
                                >
