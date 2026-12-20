@@ -165,6 +165,13 @@ try {
                 continue;
             }
 
+            if (
+                $canonicalPath !== '/magazine'
+                && !str_starts_with($canonicalPath, '/magazine/')
+            ) {
+                continue;
+            }
+
             $articlePath = $canonicalPath;
             if (!empty($canonicalParts['query'])) {
                 $articlePath .= '?' . $canonicalParts['query'];
