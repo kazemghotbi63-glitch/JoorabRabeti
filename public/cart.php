@@ -2138,7 +2138,7 @@ ob_start();
                         <div class="cart-line-total">
                             <small>جمع</small>
                             <b data-line-total-display><?= $moneyFa($lineTotal) ?></b>
-                            <small data-line-discount-display style="visibility:<?= $lineDiscount > 0 ? 'visible' : 'hidden' ?>;min-height:16px;margin-top:3px;">
+                            <small data-line-discount-display style="visibility:<?= $lineDiscount > 0 ? 'visible' : 'hidden' ?>;">
                                 <?= $lineDiscount > 0 ? $moneyFa($lineDiscount) . ' صرفه‌جویی' : '۰' ?>
                             </small>
                         </div>
@@ -2310,7 +2310,7 @@ ob_start();
                             </label>
 
                             <?php if (!empty($m['days'])): ?>
-                                <div class="ship-days-box" data-method="<?= $h($mKey) ?>" class="ship-days-box__dynamic" style="display:<?= $isActive ? 'block' : 'none' ?>;">
+                                <div class="ship-days-box ship-days-box__dynamic" data-method="<?= $h($mKey) ?>" style="display:<?= $isActive ? 'block' : 'none' ?>;">
                                     <div class="days-grid">
                                         <?php foreach ($m['days'] as $dayIdx => $day): ?>
                                             <div class="day-col" data-day-idx="<?= $dayIdx ?>">
@@ -2374,7 +2374,7 @@ ob_start();
                     </span>
                 </div>
 
-                <div class="free-shipping-progress" id="free-shipping-progress" class="cart-free-shipping-progress" style="visibility:<?= $freeShippingProgress ? 'visible' : 'hidden' ?>;">
+                <div class="free-shipping-progress cart-free-shipping-progress" id="free-shipping-progress" style="visibility:<?= $freeShippingProgress ? 'visible' : 'hidden' ?>;">
                     <div class="free-shipping-progress__text" id="free-shipping-progress-text"><?php if ($freeShippingProgress): ?>فقط <strong><?= $moneyFa($freeShippingProgress['remaining']) ?></strong> تا فعال‌شدن ارسال رایگان<?php endif; ?></div>
                     <div class="free-shipping-progress__track"><span id="free-shipping-progress-bar" style="width:<?= (int)($freeShippingProgress['percent'] ?? 0) ?>%"></span></div>
                 </div>
