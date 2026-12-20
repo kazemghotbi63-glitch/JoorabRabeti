@@ -239,10 +239,10 @@ ob_start();
                                     }
                                     echo implode('<br>', $parts);
                                 } else {
-                                    echo '<span style="color:#999;">—</span>';
+                                    echo '<span class="rbt-u-37df40b9">—</span>';
                                 }
                             } else {
-                                echo '<span style="color:#999;">—</span>';
+                                echo '<span class="rbt-u-37df40b9">—</span>';
                             }
                             ?>
                         </td>
