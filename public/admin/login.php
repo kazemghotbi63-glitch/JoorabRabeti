@@ -52,13 +52,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ورود مدیریت | رابطی
     </title>
 
-    <link
-        href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
-        rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/typography.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/typography.css') ?>">
+    <link rel="stylesheet" href="/assets/css/design-tokens.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/design-tokens.css') ?>">
 
-    <link
-        rel="stylesheet"
-        href="/assets/css/core.min.css?v=1003">
+    <link rel="stylesheet" href="/assets/css/core.min.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/core.min.css') ?>">
 
     
 
