@@ -7,10 +7,10 @@ $pages = [
     'public/admin/delivery.php',
     'public/admin/fulfillment.php',
 ];
-$utilityCssPath = $root . '/public/assets/css/admin-utilities.css';
-$utilityCss = file_get_contents($utilityCssPath);
-if (!is_string($utilityCss)) {
-    throw new RuntimeException('Unable to read admin utility stylesheet.');
+$workflowCssPath = $root . '/public/assets/css/admin-shipping-workflow.css';
+$workflowCss = file_get_contents($workflowCssPath);
+if (!is_string($workflowCss)) {
+    throw new RuntimeException('Unable to read semantic shipping workflow stylesheet.');
 }
 
 $checks = [];
@@ -22,16 +22,31 @@ foreach ($pages as $relativePath) {
 
     $checks[$relativePath . ' contains no malformed divclass tags'] =
         preg_match('/<divclass\\s*=/i', $source) === 0;
-    $checks[$relativePath . ' retains success alert markup'] =
-        str_contains($source, '<div class="alert alert-success rbt-u-9def31d">');
-    $checks[$relativePath . ' retains error alert markup'] =
-        str_contains($source, '<div class="alert alert-error rbt-u-cf63362f">');
+    $checks[$relativePath . ' contains no generated utility hash classes'] =
+        preg_match('/rbt-u-[a-f0-9]+/', $source) === 0;
+    $checks[$relativePath . ' loads semantic shipping workflow stylesheet'] =
+        str_contains($source, 'admin-shipping-workflow.css');
+    $checks[$relativePath . ' retains semantic success alert markup'] =
+        str_contains($source, 'shipping-workflow__alert--success');
+    $checks[$relativePath . ' retains semantic error alert markup'] =
+        str_contains($source, 'shipping-workflow__alert--error');
 }
 
-$checks['shared success alert utility rule exists'] =
-    str_contains($utilityCss, '.admin-body .rbt-u-9def31d');
-$checks['shared error alert utility rule exists'] =
-    str_contains($utilityCss, '.admin-body .rbt-u-cf63362f');
+$checks['semantic stylesheet defines shared alert components'] =
+    str_contains($workflowCss, '.admin-body .shipping-workflow__alert--success') &&
+    str_contains($workflowCss, '.admin-body .shipping-workflow__alert--error');
+$checks['semantic stylesheet defines delivery and fulfillment components'] =
+    str_contains($workflowCss, '.admin-body .delivery-workflow__stats-grid') &&
+    str_contains($workflowCss, '.admin-body .fulfillment-workflow__stats-grid');
+$checks['semantic stylesheet defines delivery dialog components'] =
+    str_contains($workflowCss, '.admin-body .delivery-workflow__dialog') &&
+    str_contains($workflowCss, '.admin-body .delivery-workflow__dialog-submit');
+$checks['shipping workflow stylesheet consumes centralized status tokens'] =
+    str_contains($workflowCss, 'var(--rbt-admin-shipping-color-success-surface)') &&
+    str_contains($workflowCss, 'var(--rbt-admin-shipping-color-danger-surface)') &&
+    preg_match('/#[0-9a-fA-F]{3,8}\\b|rgba?\\s*\\(/', $workflowCss) === 0;
+$checks['semantic stylesheet contains no generated utility hash names'] =
+    preg_match('/rbt-u-[a-f0-9]+/', $workflowCss) === 0;
 
 $failed = [];
 foreach ($checks as $label => $passed) {

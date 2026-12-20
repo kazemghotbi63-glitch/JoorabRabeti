@@ -533,4 +533,27 @@
   --rbt-admin-report-color-warning-text: #93370d;
   --rbt-admin-report-color-action: #175cd3;
   --rbt-admin-report-color-border-strong: #e4e7ec;
+
+
+  /* Semantic colors for delivery and fulfillment workflow components. */
+  --rbt-admin-shipping-color-success-surface: #e8f5ee;
+  --rbt-admin-shipping-color-success-text: #1a7f4b;
+  --rbt-admin-shipping-color-danger-surface: #fff0f0;
+  --rbt-admin-shipping-color-danger-text: #c62828;
+  --rbt-admin-shipping-color-warning-surface: #fff7e6;
+  --rbt-admin-shipping-color-warning-border: #ffe0a3;
+  --rbt-admin-shipping-color-warning-muted: #996;
+  --rbt-admin-shipping-color-warning-strong: #c47b00;
+  --rbt-admin-shipping-color-info-surface: #e8f0ff;
+  --rbt-admin-shipping-color-info-border: #b3d1ff;
+  --rbt-admin-shipping-color-info-muted: #446;
+  --rbt-admin-shipping-color-info-text: #1a4fa0;
+  --rbt-admin-shipping-color-success-border: #b3e0c2;
+  --rbt-admin-shipping-color-success-muted: #475;
+  --rbt-admin-shipping-color-danger-border: #ffcaca;
+  --rbt-admin-shipping-color-danger-muted: #954;
+  --rbt-admin-shipping-color-text-muted: #666;
+  --rbt-admin-shipping-color-neutral-surface: #f0f0f0;
+  --rbt-admin-shipping-color-neutral-text: #333;
+  --rbt-admin-shipping-color-placeholder: #ccc;
 }

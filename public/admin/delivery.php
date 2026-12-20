@@ -282,12 +282,12 @@ ob_start();
 ?>
 
 <?php if ($flash): ?>
-    <div class="alert alert-success rbt-u-9def31d">
+    <div class="alert alert-success shipping-workflow__alert--success">
         ✓ <?= $h($flash) ?>
     </div>
 <?php endif; ?>
 <?php if ($flashErr): ?>
-    <div class="alert alert-error rbt-u-cf63362f">
+    <div class="alert alert-error shipping-workflow__alert--error">
         ✗ <?= $h($flashErr) ?>
     </div>
 <?php endif; ?>
@@ -301,55 +301,55 @@ ob_start();
 </div>
 
 <!-- ═══ شمارنده‌های بالا ═══ -->
-<div class="rbt-u-3ba41e50">
-    <div class="rbt-u-693289c7">
-        <div class="rbt-u-286cda7b">آماده ارسال</div>
-        <div class="rbt-u-9cbc523a"><?= fa_digits((string)$counts['ready']) ?></div>
+<div class="delivery-workflow__stats-grid">
+    <div class="delivery-workflow__stat-card--ready">
+        <div class="delivery-workflow__stat-label--ready">آماده ارسال</div>
+        <div class="delivery-workflow__stat-value--ready"><?= fa_digits((string)$counts['ready']) ?></div>
     </div>
-    <div class="rbt-u-e7ba8463">
-        <div class="rbt-u-e34b6ad">در مسیر</div>
-        <div class="rbt-u-5666a01b"><?= fa_digits((string)$counts['in_transit']) ?></div>
+    <div class="delivery-workflow__stat-card--transit">
+        <div class="delivery-workflow__stat-label--transit">در مسیر</div>
+        <div class="delivery-workflow__stat-value--transit"><?= fa_digits((string)$counts['in_transit']) ?></div>
     </div>
-    <div class="rbt-u-5d4ee9a3">
-        <div class="rbt-u-218b5a37">تحویل شده</div>
-        <div class="rbt-u-16a94a97"><?= fa_digits((string)$counts['delivered']) ?></div>
+    <div class="delivery-workflow__stat-card--delivered">
+        <div class="delivery-workflow__stat-label--delivered">تحویل شده</div>
+        <div class="delivery-workflow__stat-value--delivered"><?= fa_digits((string)$counts['delivered']) ?></div>
     </div>
-    <div class="rbt-u-decf63a8">
-        <div class="rbt-u-c2854ed1">شکست</div>
-        <div class="rbt-u-dd21162f"><?= fa_digits((string)$counts['failed']) ?></div>
+    <div class="delivery-workflow__stat-card--failed">
+        <div class="delivery-workflow__stat-label--failed">شکست</div>
+        <div class="delivery-workflow__stat-value--failed"><?= fa_digits((string)$counts['failed']) ?></div>
     </div>
 </div>
 
 <!-- ═══ تب‌های کانال ═══ -->
-<div class="rbt-u-5f8fa5c7">
+<div class="shipping-workflow__tabs">
     <a href="/admin/delivery?tab=all"
-       class="st-badge <?= $filterTab === 'all' ? 'st-quoted' : '' ?> rbt-u-767d0697"
+       class="st-badge <?= $filterTab === 'all' ? 'st-quoted' : '' ?> shipping-workflow__tab"
        >
         همه (<?= fa_digits((string)$tabCounts['all']) ?>)
     </a>
     <a href="/admin/delivery?tab=peyk"
-       class="st-badge <?= $filterTab === 'peyk' ? 'st-quoted' : '' ?> rbt-u-767d0697"
+       class="st-badge <?= $filterTab === 'peyk' ? 'st-quoted' : '' ?> shipping-workflow__tab"
        >
         🛵 پیک (<?= fa_digits((string)$tabCounts['peyk']) ?>)
     </a>
     <a href="/admin/delivery?tab=post"
-       class="st-badge <?= $filterTab === 'post' ? 'st-quoted' : '' ?> rbt-u-767d0697"
+       class="st-badge <?= $filterTab === 'post' ? 'st-quoted' : '' ?> shipping-workflow__tab"
        >
         📦 پست (<?= fa_digits((string)$tabCounts['post']) ?>)
     </a>
     <a href="/admin/delivery?tab=in_person"
-       class="st-badge <?= $filterTab === 'in_person' ? 'st-quoted' : '' ?> rbt-u-767d0697"
+       class="st-badge <?= $filterTab === 'in_person' ? 'st-quoted' : '' ?> shipping-workflow__tab"
        >
         🏪 حضوری (<?= fa_digits((string)$tabCounts['in_person']) ?>)
     </a>
 </div>
 
 <!-- ═══ فیلترها ═══ -->
-<form class="rbt-u-14a3b854" method="get">
+<form class="shipping-workflow__filters" method="get">
     <input type="hidden" name="tab" value="<?= $h($filterTab) ?>">
     <div>
-        <label class="rbt-u-4af42116">وضعیت ارسال:</label>
-        <select class="rbt-u-f48a2a77" name="status">
+        <label class="shipping-workflow__filter-label">وضعیت ارسال:</label>
+        <select class="shipping-workflow__filter-select" name="status">
             <option value="">همه</option>
             <option value="ready" <?= $filterStatus === 'ready' ? 'selected' : '' ?>>آماده ارسال</option>
             <option value="in_transit" <?= $filterStatus === 'in_transit' ? 'selected' : '' ?>>در مسیر</option>
@@ -358,24 +358,24 @@ ob_start();
         </select>
     </div>
     <div>
-        <label class="rbt-u-4af42116">جستجو:</label>
-        <input class="rbt-u-4841dfe0" type="text" name="q" value="<?= $h($filterQ) ?>" placeholder="شماره سفارش / نام / موبایل"
+        <label class="shipping-workflow__filter-label">جستجو:</label>
+        <input class="shipping-workflow__filter-input--wide" type="text" name="q" value="<?= $h($filterQ) ?>" placeholder="شماره سفارش / نام / موبایل"
            >
     </div>
     <div>
-        <label class="rbt-u-4af42116">از تاریخ (شمسی):</label>
-        <input class="rbt-u-6ecec798" type="text" name="from" value="<?= $h($filterFrom) ?>" placeholder="<?= jalali_today() ?>"
+        <label class="shipping-workflow__filter-label">از تاریخ (شمسی):</label>
+        <input class="shipping-workflow__filter-input--date" type="text" name="from" value="<?= $h($filterFrom) ?>" placeholder="<?= jalali_today() ?>"
            >
     </div>
     <div>
-        <label class="rbt-u-4af42116">تا تاریخ (شمسی):</label>
-        <input class="rbt-u-6ecec798" type="text" name="to" value="<?= $h($filterTo) ?>" placeholder="<?= jalali_today() ?>"
+        <label class="shipping-workflow__filter-label">تا تاریخ (شمسی):</label>
+        <input class="shipping-workflow__filter-input--date" type="text" name="to" value="<?= $h($filterTo) ?>" placeholder="<?= jalali_today() ?>"
            >
     </div>
-    <button class="rbt-u-f4c84e37" type="submit">
+    <button class="shipping-workflow__filter-submit" type="submit">
         فیلتر
     </button>
-    <a class="rbt-u-c354ef0a" href="/admin/delivery?tab=<?= $h($filterTab) ?>"
+    <a class="shipping-workflow__filter-reset" href="/admin/delivery?tab=<?= $h($filterTab) ?>"
        >
         پاک کردن
     </a>
@@ -406,7 +406,7 @@ ob_start();
         </thead>
         <tbody>
             <?php if (empty($shipments)): ?>
-                <tr><td class="rbt-u-f2827f64" colspan="9">موردی یافت نشد.</td></tr>
+                <tr><td class="shipping-workflow__empty-state" colspan="9">موردی یافت نشد.</td></tr>
             <?php else: ?>
                 <?php foreach ($shipments as $s): ?>
                     <?php
@@ -421,42 +421,42 @@ ob_start();
                     ?>
                     <tr>
                         <td>
-                            <a class="rbt-u-575d1da5" dir="ltr" href="/admin/order-detail?id=<?= (int)$s['id'] ?>">
+                            <a class="shipping-workflow__order-link" dir="ltr" href="/admin/order-detail?id=<?= (int)$s['id'] ?>">
                                 <?= $h($s['order_number']) ?>
                             </a>
                         </td>
                         <td>
                             <b><?= $h($s['customer_name'] ?? '') ?></b><br>
-                            <span class="rbt-u-28739640" dir="ltr"><?= $h($s['customer_mobile'] ?? '') ?></span>
+                            <span class="shipping-workflow__text-muted-small" dir="ltr"><?= $h($s['customer_mobile'] ?? '') ?></span>
                         </td>
                         <td>
                             <span class="st-badge st-quoted"><?= $h($mLabel) ?></span>
                             <?php if ($s['ship_city']): ?>
-                                <div class="rbt-u-741e50d1"><?= $h($s['ship_city']) ?></div>
+                                <div class="delivery-workflow__city"><?= $h($s['ship_city']) ?></div>
                             <?php endif; ?>
                         </td>
-                        <td class="rbt-u-2ed0475">
+                        <td class="delivery-workflow__table-cell--narrow">
                             <?= $h(mb_substr((string)$s['ship_address'], 0, 35)) ?>…
                         </td>
-                        <td class="rbt-u-cfab71a2">
+                        <td class="shipping-workflow__text-small">
                             <?php if ($method === 'peyk' && !empty($s['peyk_name'])): ?>
                                 <b><?= $h($s['peyk_name']) ?></b><br>
-                                <span class="rbt-u-37df40b9" dir="ltr"><?= $h($s['peyk_mobile']) ?></span>
+                                <span class="delivery-workflow__text-muted" dir="ltr"><?= $h($s['peyk_mobile']) ?></span>
                                 <?php if ($s['peyk_company']): ?>
-                                    <div class="rbt-u-f901c2dc"><?= $h($s['peyk_company']) ?></div>
+                                    <div class="delivery-workflow__meta"><?= $h($s['peyk_company']) ?></div>
                                 <?php endif; ?>
                             <?php elseif ($method === 'post' && !empty($s['tracking_code'])): ?>
-                                <span class="rbt-u-e0f18e0d" dir="ltr"><?= $h($s['tracking_code']) ?></span>
+                                <span class="delivery-workflow__text-strong" dir="ltr"><?= $h($s['tracking_code']) ?></span>
                                 <?php if ($s['courier_company']): ?>
-                                    <div class="rbt-u-f901c2dc"><?= $h($s['courier_company']) ?></div>
+                                    <div class="delivery-workflow__meta"><?= $h($s['courier_company']) ?></div>
                                 <?php endif; ?>
                             <?php elseif ($method === 'in_person' && !empty($s['store_name'])): ?>
                                 🏪 <?= $h($s['store_name']) ?>
                                 <?php if ($s['store_code']): ?>
-                                    <div class="rbt-u-f901c2dc" dir="ltr">کد: <?= $h($s['store_code']) ?></div>
+                                    <div class="delivery-workflow__meta" dir="ltr">کد: <?= $h($s['store_code']) ?></div>
                                 <?php endif; ?>
                             <?php else: ?>
-                                <span class="rbt-u-6074663b">—</span>
+                                <span class="delivery-workflow__placeholder">—</span>
                             <?php endif; ?>
                         </td>
                         <td>
@@ -467,44 +467,44 @@ ob_start();
                                 <?= $shipStat === 'failed' ? 'st-rejected' : '' ?>
                             "><?= $h($sLabel) ?></span>
                         </td>
-                        <td class="rbt-u-cfab71a2"><?= $s['shipped_at'] ? to_jalali($s['shipped_at']) : '—' ?></td>
-                        <td class="rbt-u-cfab71a2"><?= $s['delivered_at'] ? to_jalali($s['delivered_at'], true) : '—' ?></td>
+                        <td class="shipping-workflow__text-small"><?= $s['shipped_at'] ? to_jalali($s['shipped_at']) : '—' ?></td>
+                        <td class="shipping-workflow__text-small"><?= $s['delivered_at'] ? to_jalali($s['delivered_at'], true) : '—' ?></td>
                         <td>
                             <!-- ═══ عملیات بر اساس کانال و وضعیت ═══ -->
 
                             <?php if ($isReady && $method === 'peyk'): ?>
                                 <!-- تحویل به پیک -->
-                                <button class="rbt-u-743433e3" type="button"
+                                <button class="delivery-workflow__action--success" type="button"
                                     onclick="document.getElementById('peyk-modal-<?= (int)$s['id'] ?>').showModal()"
                                    >
                                     🛵 تحویل به پیک
                                 </button>
-                                <dialog class="rbt-u-e4bc4101" id="peyk-modal-<?= (int)$s['id'] ?>">
+                                <dialog class="delivery-workflow__dialog" id="peyk-modal-<?= (int)$s['id'] ?>">
                                     <form method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="ship_to_peyk">
                                         <input type="hidden" name="order_id" value="<?= (int)$s['id'] ?>">
-                                        <h3 class="rbt-u-452018ad">تحویل به پیک: <?= $h($s['order_number']) ?></h3>
+                                        <h3 class="delivery-workflow__dialog-title">تحویل به پیک: <?= $h($s['order_number']) ?></h3>
 
-                                        <label class="rbt-u-d828a823">نام پیک:</label>
-                                        <input class="rbt-u-13b3adb4" type="text" name="peyk_name" required
+                                        <label class="delivery-workflow__dialog-label">نام پیک:</label>
+                                        <input class="delivery-workflow__dialog-input" type="text" name="peyk_name" required
                                             placeholder="نام و نام خانوادگی پیک"
                                            >
 
-                                        <label class="rbt-u-d828a823">شماره موبایل پیک:</label>
-                                        <input class="rbt-u-13b3adb4" type="text" name="peyk_mobile" dir="ltr" required
+                                        <label class="delivery-workflow__dialog-label">شماره موبایل پیک:</label>
+                                        <input class="delivery-workflow__dialog-input" type="text" name="peyk_mobile" dir="ltr" required
                                             placeholder="09xxxxxxxxx"
                                            >
 
-                                        <label class="rbt-u-d828a823">شرکت/سرویس پیک (اختیاری):</label>
-                                        <input class="rbt-u-b1f4db80" type="text" name="peyk_company"
+                                        <label class="delivery-workflow__dialog-label">شرکت/سرویس پیک (اختیاری):</label>
+                                        <input class="delivery-workflow__dialog-input--spaced" type="text" name="peyk_company"
                                             placeholder="اسنپ، تپسی، آژانس شخصی، ..."
                                            >
 
-                                        <div class="rbt-u-a1cc6d86">
-                                            <button class="rbt-u-354c64ad" type="button" onclick="document.getElementById('peyk-modal-<?= (int)$s['id'] ?>').close()"
+                                        <div class="delivery-workflow__dialog-actions">
+                                            <button class="delivery-workflow__dialog-cancel" type="button" onclick="document.getElementById('peyk-modal-<?= (int)$s['id'] ?>').close()"
                                                >انصراف</button>
-                                            <button class="rbt-u-beff0a15" type="submit"
+                                            <button class="delivery-workflow__dialog-submit" type="submit"
                                                >
                                                 ثبت تحویل
                                             </button>
@@ -514,20 +514,20 @@ ob_start();
 
                             <?php elseif ($isReady && $method === 'post'): ?>
                                 <!-- تحویل به پست -->
-                                <button class="rbt-u-e09a7546" type="button"
+                                <button class="delivery-workflow__action--info" type="button"
                                     onclick="document.getElementById('post-modal-<?= (int)$s['id'] ?>').showModal()"
                                    >
                                     📦 تحویل به پست
                                 </button>
-                                <dialog class="rbt-u-e4bc4101" id="post-modal-<?= (int)$s['id'] ?>">
+                                <dialog class="delivery-workflow__dialog" id="post-modal-<?= (int)$s['id'] ?>">
                                     <form method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="ship_to_post">
                                         <input type="hidden" name="order_id" value="<?= (int)$s['id'] ?>">
-                                        <h3 class="rbt-u-452018ad">تحویل به پست: <?= $h($s['order_number']) ?></h3>
+                                        <h3 class="delivery-workflow__dialog-title">تحویل به پست: <?= $h($s['order_number']) ?></h3>
 
-                                        <label class="rbt-u-d828a823">شرکت پست:</label>
-                                        <select class="rbt-u-13b3adb4" name="courier_company"
+                                        <label class="delivery-workflow__dialog-label">شرکت پست:</label>
+                                        <select class="delivery-workflow__dialog-input" name="courier_company"
                                            >
                                             <option value="پست ایران">پست ایران</option>
                                             <option value="تیپاکس">تیپاکس</option>
@@ -536,15 +536,15 @@ ob_start();
                                             <option value="سایر">سایر</option>
                                         </select>
 
-                                        <label class="rbt-u-d828a823">کد رهگیری:</label>
-                                        <input class="rbt-u-b1f4db80" type="text" name="tracking_code" dir="ltr" required
+                                        <label class="delivery-workflow__dialog-label">کد رهگیری:</label>
+                                        <input class="delivery-workflow__dialog-input--spaced" type="text" name="tracking_code" dir="ltr" required
                                             placeholder="کد رهگیری پستی"
                                            >
 
-                                        <div class="rbt-u-a1cc6d86">
-                                            <button class="rbt-u-354c64ad" type="button" onclick="document.getElementById('post-modal-<?= (int)$s['id'] ?>').close()"
+                                        <div class="delivery-workflow__dialog-actions">
+                                            <button class="delivery-workflow__dialog-cancel" type="button" onclick="document.getElementById('post-modal-<?= (int)$s['id'] ?>').close()"
                                                >انصراف</button>
-                                            <button class="rbt-u-cc3b842f" type="submit"
+                                            <button class="delivery-workflow__dialog-submit--info" type="submit"
                                                >
                                                 ثبت تحویل
                                             </button>
@@ -554,32 +554,32 @@ ob_start();
 
                             <?php elseif ($isInPersonReady): ?>
                                 <!-- آماده تحویل حضوری -->
-                                <button class="rbt-u-24584419" type="button"
+                                <button class="delivery-workflow__action--danger" type="button"
                                     onclick="document.getElementById('pickup-modal-<?= (int)$s['id'] ?>').showModal()"
                                    >
                                     🏪 آماده تحویل حضوری
                                 </button>
-                                <dialog class="rbt-u-e4bc4101" id="pickup-modal-<?= (int)$s['id'] ?>">
+                                <dialog class="delivery-workflow__dialog" id="pickup-modal-<?= (int)$s['id'] ?>">
                                     <form method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="ready_for_pickup">
                                         <input type="hidden" name="order_id" value="<?= (int)$s['id'] ?>">
-                                        <h3 class="rbt-u-452018ad">آماده تحویل حضوری: <?= $h($s['order_number']) ?></h3>
+                                        <h3 class="delivery-workflow__dialog-title">آماده تحویل حضوری: <?= $h($s['order_number']) ?></h3>
 
-                                        <label class="rbt-u-d828a823">نام فروشگاه مقصد:</label>
-                                        <input class="rbt-u-13b3adb4" type="text" name="store_name" required
+                                        <label class="delivery-workflow__dialog-label">نام فروشگاه مقصد:</label>
+                                        <input class="delivery-workflow__dialog-input" type="text" name="store_name" required
                                             placeholder="مثلاً: فروشگاه مرکزی تهران"
                                            >
 
-                                        <label class="rbt-u-d828a823">کد تحویل (اختیاری):</label>
-                                        <input class="rbt-u-b1f4db80" type="text" name="store_code" dir="ltr"
+                                        <label class="delivery-workflow__dialog-label">کد تحویل (اختیاری):</label>
+                                        <input class="delivery-workflow__dialog-input--spaced" type="text" name="store_code" dir="ltr"
                                             placeholder="کد رهگیری داخلی"
                                            >
 
-                                        <div class="rbt-u-a1cc6d86">
-                                            <button class="rbt-u-354c64ad" type="button" onclick="document.getElementById('pickup-modal-<?= (int)$s['id'] ?>').close()"
+                                        <div class="delivery-workflow__dialog-actions">
+                                            <button class="delivery-workflow__dialog-cancel" type="button" onclick="document.getElementById('pickup-modal-<?= (int)$s['id'] ?>').close()"
                                                >انصراف</button>
-                                            <button class="rbt-u-8a6544e3" type="submit"
+                                            <button class="delivery-workflow__dialog-submit--danger" type="submit"
                                                >
                                                 ثبت آمادگی
                                             </button>
@@ -589,42 +589,42 @@ ob_start();
 
                             <?php elseif ($isTransit || $isInPersonWaiting): ?>
                                 <!-- تأیید تحویل نهایی + شکست -->
-                                <form class="rbt-u-bd2a3425" method="post">
+                                <form class="shipping-workflow__inline-form" method="post">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="do" value="confirm_delivery">
                                     <input type="hidden" name="order_id" value="<?= (int)$s['id'] ?>">
-                                    <button class="rbt-u-743433e3" type="submit"
+                                    <button class="delivery-workflow__action--success" type="submit"
                                        
                                         onclick="return confirm('تحویل به مشتری تأیید شود؟');">
                                         ✓ تأیید تحویل
                                     </button>
                                 </form>
 
-                                <button class="rbt-u-24584419" type="button"
+                                <button class="delivery-workflow__action--danger" type="button"
                                     onclick="document.getElementById('fail-modal-<?= (int)$s['id'] ?>').showModal()"
                                    >
                                     ✗ شکست
                                 </button>
-                                <dialog class="rbt-u-e4bc4101" id="fail-modal-<?= (int)$s['id'] ?>">
+                                <dialog class="delivery-workflow__dialog" id="fail-modal-<?= (int)$s['id'] ?>">
                                     <form method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="fail_shipment">
                                         <input type="hidden" name="order_id" value="<?= (int)$s['id'] ?>">
-                                        <h3 class="rbt-u-452018ad">شکست ارسال: <?= $h($s['order_number']) ?></h3>
-                                        <label class="rbt-u-d828a823">دلیل (الزامی):</label>
-                                        <textarea class="rbt-u-b1f4db80" name="reason" required rows="3"
+                                        <h3 class="delivery-workflow__dialog-title">شکست ارسال: <?= $h($s['order_number']) ?></h3>
+                                        <label class="delivery-workflow__dialog-label">دلیل (الزامی):</label>
+                                        <textarea class="delivery-workflow__dialog-input--spaced" name="reason" required rows="3"
                                             placeholder="مثلاً: گم‌شدگی محموله، رد توسط مشتری، ..."
                                            ></textarea>
-                                        <div class="rbt-u-a1cc6d86">
-                                            <button class="rbt-u-354c64ad" type="button" onclick="document.getElementById('fail-modal-<?= (int)$s['id'] ?>').close()"
+                                        <div class="delivery-workflow__dialog-actions">
+                                            <button class="delivery-workflow__dialog-cancel" type="button" onclick="document.getElementById('fail-modal-<?= (int)$s['id'] ?>').close()"
                                                >انصراف</button>
-                                            <button class="rbt-u-8a6544e3" type="submit">ثبت</button>
+                                            <button class="delivery-workflow__dialog-submit--danger" type="submit">ثبت</button>
                                         </div>
                                     </form>
                                 </dialog>
 
                             <?php else: ?>
-                                <a class="rbt-u-d236d40a" href="/admin/order-detail?id=<?= (int)$s['id'] ?>">
+                                <a class="shipping-workflow__details-link" href="/admin/order-detail?id=<?= (int)$s['id'] ?>">
                                     جزئیات ←
                                 </a>
                             <?php endif; ?>
@@ -638,4 +638,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-shipping-workflow.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-shipping-workflow.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';
