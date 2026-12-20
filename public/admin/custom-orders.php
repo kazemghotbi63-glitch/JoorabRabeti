@@ -384,7 +384,7 @@ ob_start();
     </div>
 
     <?php if ($msg): ?><div class="coa-msg">✅ <?= $h($msg) ?></div><?php endif; ?>
-    <?php if ($coDbError): ?><div class="coa-msg" style="background:#fee2e2;color:#b91c1c">⚠️ <?= $h($coDbError) ?></div><?php endif; ?>
+    <?php if ($coDbError): ?><divclass="coa-msg rbt-u-42c4dcd5">⚠️ <?= $h($coDbError) ?></div><?php endif; ?>
 
     <?php if ($order === null): ?>
 
