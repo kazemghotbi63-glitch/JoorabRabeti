@@ -169,7 +169,7 @@ if (!$invoice) {
     <head>
         <meta charset="utf-8">
         <title>فاکتور پیدا نشد | رابطی</title>
-        <link rel="stylesheet" href="/assets/css/invoice-print.css?v=1">
+        <link rel="stylesheet" href="/assets/css/invoice-print.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/invoice-print.css') ?>">
 </head>
 
     <body class="invoice-page invoice-error-page">
