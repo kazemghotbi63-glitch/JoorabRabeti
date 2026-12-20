@@ -39,9 +39,6 @@
   .header .header-action,
   .mobile-bottom-nav a,
   .rp-view-btn,
-  .pd-step,
-  .pdg-thumb,
-  .pdg-nav,
   .r6-announce-control,
   .r6-hero-prev,
   .r6-hero-next
@@ -61,9 +58,7 @@ textarea {
 /* Clear visual hierarchy and predictable product cards. */
 .prod-card,
 .r6-card,
-.rp-sub,
-.pd-price-block,
-.pd-order-block {
+.rp-sub {
   border-color: var(--rabeti-card-border);
 }
 .prod-card {
@@ -110,47 +105,6 @@ textarea {
   border-color: var(--rabeti-focus);
 }
 
-/* Product detail: readable purchase summary and thumb controls on all widths. */
-.pd-wrap {
-  align-items: start;
-}
-.pd-info-col {
-  min-width: 0;
-}
-.pd-order-block,
-.pd-price-block {
-  border-color: var(--rabeti-card-border);
-}
-.pd-step {
-  min-width: 42px;
-  min-height: 42px;
-}
-.pd-qty-input {
-  min-height: 40px;
-}
-.pdg-thumb {
-  min-width: 44px;
-  min-height: 44px;
-}
-.pd-trust-item {
-  line-height: 1.6;
-}
-
-/* Avoid tiny tap targets and overly large product imagery at intermediate widths. */
-@media (min-width: 769px) and (max-width: 1100px) {
-  .pd-wrap {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
-    gap: clamp(16px, 2.5vw, 28px);
-  }
-  .pdg-wrap {
-    grid-template-columns: minmax(0, 1fr) 60px;
-    gap: 8px;
-  }
-  .pdg-thumb {
-    width: 60px;
-    height: 60px;
-  }
-}
 @media (max-width: 760px) {
   .prod-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -171,31 +125,6 @@ textarea {
   }
   .prod-code {
     font-size: 0.72rem;
-  }
-  .pd-wrap {
-    gap: 14px;
-  }
-  .pdg-wrap {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .pdg-thumbs {
-    flex-direction: row;
-    overflow-x: auto;
-    max-width: 100%;
-    padding: 2px 1px 6px;
-  }
-  .pdg-thumb {
-    width: 58px;
-    height: 58px;
-    flex: 0 0 58px;
-  }
-  .pd-trust {
-    gap: 6px;
-  }
-  .pd-trust-item {
-    min-height: 76px;
-    padding: 9px 5px;
-    font-size: 0.68rem;
   }
 }
 @media (max-width: 380px) {
