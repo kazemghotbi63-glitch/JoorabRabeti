@@ -40,5 +40,12 @@ jobs:
             exit 0
           fi
           for file in "${PHP_FILES[@]}"; do
-            php -l "$file"
+            if [ -f "$file" ]; then
+              php -l "$file"
+            else
+              echo "Skipping deleted PHP file: $file"
+            fi
           done
+
+      - name: Run product page CSS contract checks
+        run: php tests/product-page-css-contract-check.php

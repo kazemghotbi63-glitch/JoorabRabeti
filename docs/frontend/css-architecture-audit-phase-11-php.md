@@ -89,6 +89,7 @@ revision مبنا: `9a2925666613ca75a93b7c3e66dbed38c202543f`
 
 ### فایل‌های نیازمند بررسی جداگانه
 
-- `product-premium.css` در تست قدیمی `tests/product-retail-calculator-check.php` ارجاع دارد؛ بااین‌حال markup فعلی `product.php` دیگر calculator آن تست را ندارد. فایل فعلاً حفظ شده تا قرارداد تست و صفحه محصول جداگانه بازبینی شود.
-- `product-gallery.css` و `product-gallery.js` به markup قدیمی `.pdg-*` متکی‌اند و در layout فعلی بارگذاری نمی‌شوند. به‌دلیل commit اخیر مربوط به tilt و نبود تست اجرایی، حذف آن‌ها در این مرحله انجام نشد.
+- `product-premium.css` و `product-gallery.css` به ساختار قدیمی `.pdg-*` و اجزای محصولی که در markup فعلی وجود ندارند متکی بودند؛ هیچ صفحه‌ای آن‌ها را بارگذاری نمی‌کرد. پس از جایگزینی تست stale با `product-page-css-contract-check.php`، این دو stylesheet حذف شدند.
+- `product-gallery.js` نیز فقط selectorهای قدیمی `.pdg-*` را هدف می‌گرفت و در هیچ layout یا صفحه‌ای بارگذاری نمی‌شد؛ حذف شد.
+- تست قدیمی `product-retail-calculator-check.php` به قابلیت retail calculator اشاره می‌کرد که در `product.php` فعلی وجود ندارد؛ با تست قرارداد CSS واقعی صفحه محصول جایگزین شد.
 - `core.css` همچنان در `public/register.php` استفاده می‌شود؛ حذف آن مجاز نیست.
