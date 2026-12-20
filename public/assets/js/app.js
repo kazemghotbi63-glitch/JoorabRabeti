@@ -52,10 +52,10 @@
       if (!el) return;
       el.textContent = enToFa(count);
       if (Number(count) > 0) {
-        el.style.removeProperty("display");
+        el.classList.remove("is-empty");
         el.classList.add("has-count");
       } else {
-        el.style.display = "none";
+        el.classList.remove("is-visible");
         el.classList.remove("has-count");
       }
     });
@@ -331,7 +331,7 @@
   function showFormError(el, msg) {
     if (el) {
       el.textContent = msg;
-      el.style.display = "block";
+      el.classList.add("is-visible");
     }
   }
   function hideFormError(el) {
@@ -487,7 +487,7 @@
       "forgot-step-4",
     ].forEach(function (id, i) {
       var el = document.getElementById(id);
-      if (el) el.style.display = i + 1 === n ? "block" : "none";
+      if (el) el.classList.toggle("is-active", i + 1 === n);
     });
   }
 
