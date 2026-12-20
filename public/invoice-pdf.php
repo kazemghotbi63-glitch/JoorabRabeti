@@ -176,7 +176,7 @@ $faNum = static fn($n): string => strtr((string)$n, [
 ]);
 
 $ltr = static fn(string $s): string =>
-'<span dir="ltr" style="unicode-bidi:embed;">' . $s . '</span>';
+'<span class="pdf-u-a332b8b" dir="ltr">' . $s . '</span>';
 
 $moneyFa = static function ($a) use ($faNum, $ltr): string {
     return $ltr($faNum(number_format((int)$a, 0, '.', '٬'))) . ' تومان';
@@ -232,7 +232,7 @@ try {
 
     /* ─── Logo ─── */
     $logoHtml = is_file($logoPath)
-        ? '<img src="' . $h($logoPath) . '" style="width:16mm;height:16mm;">'
+        ? '<img class="pdf-u-a043c78c" src="' . $h($logoPath) . '">'
         : '';
 
     /* ─── اقلام ─── */
@@ -247,22 +247,22 @@ try {
         $unit = htmlspecialchars(unit_label($it['unit_code'] ?? 'جفتی'));
         $imgAbs = $img !== '' ? PUBLIC_PATH . '/' . ltrim($img, '/') : '';
         $imgTag = ($imgAbs && is_file($imgAbs))
-            ? '<img src="' . $h($imgAbs) . '" style="width:14mm;height:14mm;">'
-            : '<div style="width:14mm;height:14mm;border:0.2mm solid #ddd;text-align:center;line-height:14mm;color:#999;">—</div>';
+            ? '<img class="pdf-u-fef1438" src="' . $h($imgAbs) . '">'
+            : '<div class="pdf-u-4b973c84">—</div>';
 
-        $codeHtml = $code !== '' ? '<div style="font-size:6.5pt;color:#888;">کد: ' . $h($code) . '</div>' : '';
+        $codeHtml = $code !== '' ? '<div class="pdf-u-8ccf9dd5">کد: ' . $h($code) . '</div>' : '';
 
         $itemsHtml .= '
         <tr>
-            <td style="text-align:center;padding:1.5mm;border-bottom:0.2mm solid #e5e7eb;">' . $imgTag . '</td>
-            <td style="padding:1.5mm;border-bottom:0.2mm solid #e5e7eb;"><div style="font-weight:bold;font-size:8pt;">' . $h($name) . '</div>' . $codeHtml . '</td>
-            <td style="text-align:center;padding:1.5mm;border-bottom:0.2mm solid #e5e7eb;font-size:8pt;">' . $ltr($faNum(number_format($qty))) . ' ' . $unit . '</td>
-            <td style="text-align:left;padding:1.5mm;border-bottom:0.2mm solid #e5e7eb;font-size:8pt;">' . $moneyFa($base) . '</td>
-            <td style="text-align:left;padding:1.5mm;border-bottom:0.2mm solid #e5e7eb;font-size:8pt;"><strong>' . $moneyFa($line) . '</strong></td>
+            <td class="pdf-u-276a0274">' . $imgTag . '</td>
+            <td class="pdf-u-49f2241f"><div class="pdf-u-72a04eb1">' . $h($name) . '</div>' . $codeHtml . '</td>
+            <td class="pdf-u-cb87e6f8">' . $ltr($faNum(number_format($qty))) . ' ' . $unit . '</td>
+            <td class="pdf-u-129c1d80">' . $moneyFa($base) . '</td>
+            <td class="pdf-u-129c1d80"><strong>' . $moneyFa($line) . '</strong></td>
         </tr>';
     }
     if ($itemsHtml === '') {
-        $itemsHtml = '<tr><td colspan="5" style="text-align:center;padding:4mm;color:#999;">موردی نیست</td></tr>';
+        $itemsHtml = '<tr><td class="pdf-u-24d3198e" colspan="5">موردی نیست</td></tr>';
     }
 
     /* ─── پرداخت‌ها ─── */
@@ -271,23 +271,23 @@ try {
         $rows = '';
         foreach ($payments as $p) {
             $displayAmount = $p['_verified'] !== null ? $p['_verified'] : $p['_claimed'];
-            $pendingNote   = ($p['_verified'] === null) ? ' <span style="color:#92400e;font-size:6.5pt;">(ادعا)</span>' : '';
+            $pendingNote   = ($p['_verified'] === null) ? ' <span class="pdf-u-6fd3e2a1">(ادعا)</span>' : '';
             $rows .= '
             <tr>
-                <td style="padding:1.5mm;font-size:7.5pt;border-bottom:0.2mm solid #e5e7eb;">' . $h($methodLabel((string)($p['method'] ?? ''))) . '</td>
-                <td style="padding:1.5mm;font-size:7.5pt;border-bottom:0.2mm solid #e5e7eb;">' . $moneyFa($displayAmount) . $pendingNote . '</td>
-                <td style="padding:1.5mm;font-size:7.5pt;border-bottom:0.2mm solid #e5e7eb;">' . $h($statusLabel((string)($p['status'] ?? ''))) . '</td>
-                <td style="padding:1.5mm;font-size:7.5pt;border-bottom:0.2mm solid #e5e7eb;">' . $dateFa($p['created_at'] ?? null) . '</td>
+                <td class="pdf-u-ea06e6b7">' . $h($methodLabel((string)($p['method'] ?? ''))) . '</td>
+                <td class="pdf-u-ea06e6b7">' . $moneyFa($displayAmount) . $pendingNote . '</td>
+                <td class="pdf-u-ea06e6b7">' . $h($statusLabel((string)($p['status'] ?? ''))) . '</td>
+                <td class="pdf-u-ea06e6b7">' . $dateFa($p['created_at'] ?? null) . '</td>
             </tr>';
         }
         $paymentsHtml = '
-        <div style="font-weight:bold;font-size:9pt;color:#2a5f78;border-bottom:0.3mm solid #e5e7eb;padding-bottom:1mm;margin-bottom:2mm;margin-top:3mm;">تاریخچه پرداخت</div>
-        <table style="width:100%;border-collapse:collapse;margin-bottom:3mm;">
-            <thead><tr style="background:#f8fafc;">
-                <th style="padding:1.5mm;font-size:7.5pt;text-align:right;border-bottom:0.2mm solid #e5e7eb;">روش</th>
-                <th style="padding:1.5mm;font-size:7.5pt;text-align:right;border-bottom:0.2mm solid #e5e7eb;">مبلغ</th>
-                <th style="padding:1.5mm;font-size:7.5pt;text-align:right;border-bottom:0.2mm solid #e5e7eb;">وضعیت</th>
-                <th style="padding:1.5mm;font-size:7.5pt;text-align:right;border-bottom:0.2mm solid #e5e7eb;">تاریخ</th>
+        <div class="pdf-u-38974917">تاریخچه پرداخت</div>
+        <table class="pdf-u-cf7dad72">
+            <thead><tr class="pdf-u-c54023f7">
+                <th class="pdf-u-96c9ba0d">روش</th>
+                <th class="pdf-u-96c9ba0d">مبلغ</th>
+                <th class="pdf-u-96c9ba0d">وضعیت</th>
+                <th class="pdf-u-96c9ba0d">تاریخ</th>
             </tr></thead>
             <tbody>' . $rows . '</tbody>
         </table>';
@@ -300,20 +300,20 @@ try {
         foreach ($refunds as $r) {
             $rows .= '
             <tr>
-                <td style="padding:1.5mm;font-size:7.5pt;border-bottom:0.2mm solid #e5e7eb;">' . $dateFa($r['completed_at'] ?? null) . '</td>
-                <td style="padding:1.5mm;font-size:7.5pt;border-bottom:0.2mm solid #e5e7eb;">' . $h($methodLabel((string)($r['method'] ?? ''))) . '</td>
-                <td style="padding:1.5mm;font-size:7.5pt;border-bottom:0.2mm solid #e5e7eb;">' . $h($r['document_no'] ?? $r['reference_no'] ?? '—') . '</td>
-                <td style="padding:1.5mm;font-size:7.5pt;border-bottom:0.2mm solid #e5e7eb;">' . $moneyFa((int)$r['amount']) . '</td>
+                <td class="pdf-u-ea06e6b7">' . $dateFa($r['completed_at'] ?? null) . '</td>
+                <td class="pdf-u-ea06e6b7">' . $h($methodLabel((string)($r['method'] ?? ''))) . '</td>
+                <td class="pdf-u-ea06e6b7">' . $h($r['document_no'] ?? $r['reference_no'] ?? '—') . '</td>
+                <td class="pdf-u-ea06e6b7">' . $moneyFa((int)$r['amount']) . '</td>
             </tr>';
         }
         $refundsHtml = '
-        <div style="font-weight:bold;font-size:9pt;color:#2a5f78;border-bottom:0.3mm solid #e5e7eb;padding-bottom:1mm;margin-bottom:2mm;margin-top:3mm;">بازگشت وجه</div>
-        <table style="width:100%;border-collapse:collapse;margin-bottom:3mm;">
-            <thead><tr style="background:#f8fafc;">
-                <th style="padding:1.5mm;font-size:7.5pt;text-align:right;border-bottom:0.2mm solid #e5e7eb;">تاریخ</th>
-                <th style="padding:1.5mm;font-size:7.5pt;text-align:right;border-bottom:0.2mm solid #e5e7eb;">روش</th>
-                <th style="padding:1.5mm;font-size:7.5pt;text-align:right;border-bottom:0.2mm solid #e5e7eb;">سند</th>
-                <th style="padding:1.5mm;font-size:7.5pt;text-align:right;border-bottom:0.2mm solid #e5e7eb;">مبلغ</th>
+        <div class="pdf-u-38974917">بازگشت وجه</div>
+        <table class="pdf-u-cf7dad72">
+            <thead><tr class="pdf-u-c54023f7">
+                <th class="pdf-u-96c9ba0d">تاریخ</th>
+                <th class="pdf-u-96c9ba0d">روش</th>
+                <th class="pdf-u-96c9ba0d">سند</th>
+                <th class="pdf-u-96c9ba0d">مبلغ</th>
             </tr></thead>
             <tbody>' . $rows . '</tbody>
         </table>';
@@ -321,20 +321,20 @@ try {
 
     /* ─── خلاصه مالی ─── */
     $totalsHtml = '
-    <table style="width:100%;border-collapse:collapse;">
+    <table class="pdf-u-35862ba2">
         <tr>
-            <td style="padding:1.8mm;font-size:8pt;color:#374151;">جمع اقلام:</td>
-            <td style="padding:1.8mm;font-size:8pt;text-align:left;">' . $moneyFa($subtotal) . '</td>
+            <td class="pdf-u-8db520ac">جمع اقلام:</td>
+            <td class="pdf-u-3451210b">' . $moneyFa($subtotal) . '</td>
         </tr>
         <tr>
-            <td style="padding:1.8mm;font-size:8pt;color:#374151;">تخفیف:</td>
-            <td style="padding:1.8mm;font-size:8pt;text-align:left;' . ($discount > 0 ? 'color:#059669;' : '') . '">' .
+            <td class="pdf-u-8db520ac">تخفیف:</td>
+            <td class="invoice-discount-value ' . ($discount > 0 ? 'has-discount' : '') . '">' .
         ($discount > 0 ? '- ' . $moneyFa($discount) : '۰ تومان') . '
             </td>
         </tr>
         <tr>
-            <td style="padding:1.8mm;font-size:8pt;color:#374151;">هزینه ارسال:</td>
-            <td style="padding:1.8mm;font-size:8pt;text-align:left;">' .
+            <td class="pdf-u-8db520ac">هزینه ارسال:</td>
+            <td class="pdf-u-3451210b">' .
         ($shipping > 0 ? $moneyFa($shipping) : '۰ تومان') . '
             </td>
         </tr>';
@@ -342,72 +342,71 @@ try {
     if ($tax > 0) {
         $totalsHtml .= '
         <tr>
-            <td style="padding:1.8mm;font-size:8pt;color:#374151;">مالیات:</td>
-            <td style="padding:1.8mm;font-size:8pt;text-align:left;">' . $moneyFa($tax) . '</td>
+            <td class="pdf-u-8db520ac">مالیات:</td>
+            <td class="pdf-u-3451210b">' . $moneyFa($tax) . '</td>
         </tr>';
     }
 
     $totalsHtml .= '
-        <tr style="border-top:0.5mm solid #2a5f78;border-bottom:0.5mm solid #2a5f78;background:#f8fafc;">
-            <td style="padding:2mm;font-size:10pt;font-weight:bold;color:#2a5f78;">مبلغ نهایی:</td>
-            <td style="padding:2mm;font-size:10pt;font-weight:bold;color:#2a5f78;text-align:left;">' . $moneyFa($total) . '</td>
+        <tr class="pdf-u-ed9a609b">
+            <td class="pdf-u-65e521ce">مبلغ نهایی:</td>
+            <td class="pdf-u-cc790201">' . $moneyFa($total) . '</td>
         </tr>
         <tr>
-            <td colspan="2" style="padding:2mm 1.8mm 1mm;font-size:9pt;font-weight:bold;color:#2a5f78;border-bottom:0.2mm dashed #d1d5db;">جمع پرداخت‌ها</td>
+            <td class="pdf-u-ca334a2f" colspan="2">جمع پرداخت‌ها</td>
         </tr>
         <tr>
-            <td style="padding:1.8mm;font-size:8pt;color:#059669;"> تأییدشده:</td>
-            <td style="padding:1.8mm;font-size:8pt;color:#059669;text-align:left;">' . $moneyFa($sumVerified) . '</td>
+            <td class="pdf-u-8e19712"> تأییدشده:</td>
+            <td class="pdf-u-37656ccd">' . $moneyFa($sumVerified) . '</td>
         </tr>';
 
     if ($sumPending > 0) {
         $totalsHtml .= '
         <tr>
-            <td style="padding:1.8mm;font-size:8pt;color:#d97706;">در انتظار تأیید:</td>
-            <td style="padding:1.8mm;font-size:8pt;color:#d97706;text-align:left;">' . $moneyFa($sumPending) . '</td>
+            <td class="pdf-u-5a30f920">در انتظار تأیید:</td>
+            <td class="pdf-u-54ac2227">' . $moneyFa($sumPending) . '</td>
         </tr>';
     }
 
     if ($sumRejected > 0) {
         $totalsHtml .= '
         <tr>
-            <td style="padding:1.8mm;font-size:8pt;color:#dc2626;"> ردشده:</td>
-            <td style="padding:1.8mm;font-size:8pt;color:#dc2626;text-align:left;">' . $moneyFa($sumRejected) . '</td>
+            <td class="pdf-u-d14a6d9a"> ردشده:</td>
+            <td class="pdf-u-1fe48d5">' . $moneyFa($sumRejected) . '</td>
         </tr>';
     }
 
     if ($totalRefunded > 0) {
         $totalsHtml .= '
         <tr>
-            <td style="padding:1.8mm;font-size:8pt;color:#dc2626;">بازگشت وجه:</td>
-            <td style="padding:1.8mm;font-size:8pt;color:#dc2626;text-align:left;">- ' . $moneyFa($totalRefunded) . '</td>
+            <td class="pdf-u-d14a6d9a">بازگشت وجه:</td>
+            <td class="pdf-u-1fe48d5">- ' . $moneyFa($totalRefunded) . '</td>
         </tr>';
     }
 
-    $remainingColor = $remaining > 0 ? '#dc2626' : ($remaining < 0 ? '#1d4ed8' : '#059669');
     $remainingLabel = $remaining > 0 ? 'مانده بدهی:' : ($remaining < 0 ? 'بستانکاری:' : 'مانده:');
 
     $totalsHtml .= '
-        <tr style="border-top:0.5mm solid #2a5f78;">
-            <td style="padding:2mm;font-size:9pt;font-weight:bold;color:' . $remainingColor . ';">' . $remainingLabel . '</td>
-            <td style="padding:2mm;font-size:9pt;font-weight:bold;color:' . $remainingColor . ';text-align:left;">' . $moneyFa(abs($remaining)) . '</td>
+        <tr class="pdf-u-c2226e14">
+            <td class="invoice-remaining-value ' . ($remaining > 0 ? 'is-debt' : ($remaining < 0 ? 'is-credit' : 'is-settled')) . '">' . $remainingLabel . '</td>
+            <td class="invoice-remaining-value invoice-remaining-value--left ' . ($remaining > 0 ? 'is-debt' : ($remaining < 0 ? 'is-credit' : 'is-settled')) . '">' . $moneyFa(abs($remaining)) . '</td>
         </tr>
     </table>';
 
     /* ─── نتیجه مالی ─── */
     $reconHtml = '
-    <div style="border:0.2mm solid #e5e7eb;padding:2mm;background:#f9fafb;margin-bottom:2mm;">
-        <div style="font-weight:bold;font-size:8pt;color:#6b7280;margin-bottom:1mm;">نتیجه مالی</div>
-        <div style="font-size:8pt;">وضعیت: <strong>' . $h($recType) . '</strong>' .
+    <div class="pdf-u-7bb140ba">
+        <div class="pdf-u-434ef09">نتیجه مالی</div>
+        <div class="pdf-u-c4756cd1">وضعیت: <strong>' . $h($recType) . '</strong>' .
         ($recAmount > 0 ? ' — مبلغ: <strong>' . $moneyFa($recAmount) . '</strong>' : '') . '</div>
     </div>';
 
     /* ─── توضیحات مشتری ─── */
     $noteHtml = '';
     if ($customerNote !== '') {
-        $noteHtml = '<div style="border:0.2mm solid #e5e7eb;padding:2mm;background:#f9fafb;margin-bottom:2mm;">
-            <div style="font-weight:bold;font-size:8pt;color:#6b7280;margin-bottom:1mm;">توضیحات مشتری</div>
-            <div style="font-size:8pt;">' . nl2br($h($customerNote)) . '</div>
+        $noteHtml = '<div class="pdf-u-7bb140ba">
+            <div class="pdf-u-434ef09">توضیحات مشتری</div>
+            <div class="pdf-u-c4756cd1">' . nl2br($h($customerNote)) . '</div>
         </div>';
     }
 
@@ -424,98 +423,88 @@ try {
     $receiverHtml = '';
     if ($receiverParts) {
         $receiverHtml = '
-        <div style="background:#f0f9ff;border:0.2mm dashed #7dd3fc;padding:2mm 3mm;margin-bottom:3mm;font-size:8pt;color:#075985;">
-            <strong style="color:#0369a1;">گیرنده:</strong> ' . $h(implode(' — ', $receiverParts)) . '
+        <div class="pdf-u-189462fa">
+            <strong class="pdf-u-1b83e76">گیرنده:</strong> ' . $h(implode(' — ', $receiverParts)) . '
         </div>';
+    }
+
+    $invoicePdfCssPath = __DIR__ . '/assets/css/invoice-pdf.css';
+    $invoicePdfCss = is_file($invoicePdfCssPath) ? file_get_contents($invoicePdfCssPath) : false;
+    if ($invoicePdfCss === false) {
+        throw new RuntimeException('فایل استایل فاکتور PDF در دسترس نیست.');
     }
 
     /* ═══════════════════════════════════════════════════════════
        HTML نهایی
     ═══════════════════════════════════════════════════════════ */
-    $html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>
-        * { font-family: dejavusans; }
-        body { direction: rtl; font-size: 8pt; color:#1f2937; line-height:1.5; }
-        table { border-collapse: collapse; width:100%; }
-        .title-brand { font-size:14pt; font-weight:bold; color:#2a5f78; }
-        .title-sub { font-size:8pt; color:#6b7280; }
-        .title-site { font-size:8pt; color:#2a5f78; }
-        .meta-label { font-size:7.5pt; color:#6b7280; background:#f9fafb; padding:1.8mm; border:0.2mm solid #e5e7eb; }
-        .meta-value { font-size:8pt; font-weight:bold; padding:1.8mm; border:0.2mm solid #e5e7eb; }
-        .party-title { font-size:9pt; font-weight:bold; color:#2a5f78; border-bottom:0.3mm dashed #d1d5db; padding-bottom:1mm; margin-bottom:1.5mm; }
-        .party-card { border:0.2mm solid #e5e7eb; background:#f9fafb; padding:2.5mm; vertical-align:top; }
-        .section-title { font-size:9pt; font-weight:bold; color:#2a5f78; border-bottom:0.3mm solid #e5e7eb; padding-bottom:1mm; margin-bottom:2mm; }
-        .items-head th { background:#f8fafc; padding:1.8mm 1.2mm; font-size:7.5pt; text-align:right; color:#374151; border-bottom:0.3mm solid #e5e7eb; }
-        .footer { border-top:0.2mm solid #e5e7eb; padding-top:2mm; margin-top:4mm; font-size:7pt; color:#6b7280; text-align:center; }
-        .party-line { font-size:8pt; margin-bottom:0.5mm; }
-        .party-half { padding:0; vertical-align:top; }
-    </style></head><body>';
+    $html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>' . $invoicePdfCss . '</style></head><body class="pdf-document">';
 
     /* ─── هدر ─── */
-    $html .= '<table style="border-bottom:0.6mm solid #2a5f78;padding-bottom:2mm;margin-bottom:3mm;"><tr>';
-    $html .= '<td style="width:60%;vertical-align:middle;"><table><tr>';
-    if ($logoHtml) $html .= '<td style="width:20mm;">' . $logoHtml . '</td>';
+    $html .= '<table class="pdf-u-6fbece4f"><tr>';
+    $html .= '<td class="pdf-u-97ff1127"><table><tr>';
+    if ($logoHtml) $html .= '<td class="pdf-u-973991dc">' . $logoHtml . '</td>';
     $html .= '<td>';
     $html .= '<div class="title-brand">رابطی</div>';
     $html .= '<div class="title-sub">کارگاه تولیدی جوراب رابطی</div>';
     $html .= '<div class="title-site">' . $ltr($h($siteUrl)) . '</div>';
     $html .= '</td></tr></table></td>';
-    $html .= '<td style="width:40%;vertical-align:middle;text-align:left;">';
-    $html .= '<div style="font-size:8pt;color:#6b7280;">فاکتور فروش</div>';
-    $html .= '<div style="font-size:11pt;font-weight:bold;color:#2a5f78;">' . $ltr($h($invoiceNo)) . '</div>';
-    $html .= '<div style="font-size:8pt;color:#6b7280;">تاریخ: ' . $dateFa($invoiceDate) . '</div>';
+    $html .= '<td class="pdf-u-418ab6e2">';
+    $html .= '<div class="pdf-u-68349ac7">فاکتور فروش</div>';
+    $html .= '<div class="pdf-u-243dfd69">' . $ltr($h($invoiceNo)) . '</div>';
+    $html .= '<div class="pdf-u-68349ac7">تاریخ: ' . $dateFa($invoiceDate) . '</div>';
     $html .= '</td></tr></table>';
 
     /* ─── Meta ─── */
-    $html .= '<table style="margin-bottom:3mm;"><tr>';
+    $html .= '<table class="pdf-u-789c167d"><tr>';
     $html .= '<td class="meta-label">شماره فاکتور</td><td class="meta-value">' . $ltr($h($invoiceNo)) . '</td>';
     $html .= '<td class="meta-label">شماره سفارش</td><td class="meta-value">' . $ltr($h($orderNo)) . '</td>';
     $html .= '<td class="meta-label">تاریخ صدور</td><td class="meta-value">' . $dateFa($invoiceDate) . '</td>';
     $html .= '</tr></table>';
 
     /* ═══ خریدار | فروشنده ═══ */
-    $html .= '<table style="margin-bottom:2mm;"><tr>';
+    $html .= '<table class="pdf-u-6b6a6288"><tr>';
 
     /* ─── خریدار ─── */
-    $html .= '<td class="party-card party-half" style="width:49%;">';
-    $html .= '<div class="party-title">خریدار <span style="font-size:6.5pt;color:#fff;background:#2a5f78;padding:0.5mm 1.5mm;border-radius:1mm;">' .
+    $html .= '<tdclass="party-card party-half pdf-u-be527b14">';
+    $html .= '<div class="party-title">خریدار <span class="pdf-u-47bb18f6">' .
         ($buyerType === 'legal' ? 'حقوقی' : 'حقیقی') . '</span></div>';
 
     /* نام + کد ملی */
-    $html .= '<table style="width:100%;"><tr>';
-    $html .= '<td style="width:50%;padding:0;vertical-align:top;font-size:8pt;">';
-    $html .= '<span style="color:#6b7280;">نام:</span> <strong>' . $h($buyerName) . '</strong>';
+    $html .= '<table class="pdf-u-cf2d16e2"><tr>';
+    $html .= '<td class="pdf-u-c04c74b6">';
+    $html .= '<span class="pdf-u-ce4866c3">نام:</span> <strong>' . $h($buyerName) . '</strong>';
     $html .= '</td>';
-    $html .= '<td style="width:50%;padding:0;vertical-align:top;font-size:8pt;text-align:left;">';
-    $html .= '<span style="color:#6b7280;">کد ملی:</span> <strong>' . ($buyerNational !== '' ? $ltr($h($buyerNational)) : '—') . '</strong>';
+    $html .= '<td class="pdf-u-1180b129">';
+    $html .= '<span class="pdf-u-ce4866c3">کد ملی:</span> <strong>' . ($buyerNational !== '' ? $ltr($h($buyerNational)) : '—') . '</strong>';
     $html .= '</td>';
     $html .= '</tr></table>';
 
     /* موبایل */
     if ($buyerMobile !== '') {
-        $html .= '<div class="party-line"><span style="color:#6b7280;">موبایل:</span> ' . $ltr($h($buyerMobile)) . '</div>';
+        $html .= '<div class="party-line"><span class="pdf-u-ce4866c3">موبایل:</span> ' . $ltr($h($buyerMobile)) . '</div>';
     }
 
     /* شرکت */
     if ($buyerCompany !== '') {
-        $html .= '<div class="party-line"><span style="color:#6b7280;">شرکت:</span> ' . $h($buyerCompany) . '</div>';
+        $html .= '<div class="party-line"><span class="pdf-u-ce4866c3">شرکت:</span> ' . $h($buyerCompany) . '</div>';
     }
 
     /* کد اقتصادی */
     if ($buyerEconomic !== '') {
-        $html .= '<div class="party-line"><span style="color:#6b7280;">کد اقتصادی:</span> ' . $ltr($h($buyerEconomic)) . '</div>';
+        $html .= '<div class="party-line"><span class="pdf-u-ce4866c3">کد اقتصادی:</span> ' . $ltr($h($buyerEconomic)) . '</div>';
     }
 
     $html .= '</td>';
 
     /* ─── جداکننده ─── */
-    $html .= '<td style="width:2%;"></td>';
+    $html .= '<td class="pdf-u-100ad9d7"></td>';
 
     /* ─── فروشنده ─── */
-    $html .= '<td class="party-card party-half" style="width:49%;">';
-    $html .= '<div class="party-title">فروشنده <span style="font-size:6.5pt;color:#fff;background:#6b7280;padding:0.5mm 1.5mm;border-radius:1mm;">رابطی</span></div>';
-    $html .= '<div class="party-line"><span style="color:#6b7280;">نام:</span> <strong>کارگاه تولید جوراب رابطی</strong></div>';
-    $html .= '<div class="party-line"><span style="color:#6b7280;">آدرس:</span> بازار بزرگ تهران — سرای لطفی‌پور، پلاک ۲۲</div>';
-    $html .= '<div class="party-line"><span style="color:#6b7280;">وب‌سایت:</span> ' . $ltr($h($siteUrl)) . '</div>';
+    $html .= '<tdclass="party-card party-half pdf-u-be527b14">';
+    $html .= '<div class="party-title">فروشنده <span class="pdf-u-c4c6eb5e">رابطی</span></div>';
+    $html .= '<div class="party-line"><span class="pdf-u-ce4866c3">نام:</span> <strong>کارگاه تولید جوراب رابطی</strong></div>';
+    $html .= '<div class="party-line"><span class="pdf-u-ce4866c3">آدرس:</span> بازار بزرگ تهران — سرای لطفی‌پور، پلاک ۲۲</div>';
+    $html .= '<div class="party-line"><span class="pdf-u-ce4866c3">وب‌سایت:</span> ' . $ltr($h($siteUrl)) . '</div>';
     $html .= '</td>';
 
     $html .= '</tr></table>';
@@ -526,11 +515,11 @@ try {
     /* ═══ اقلام ═══ */
     $html .= '<div class="section-title">اقلام سفارش</div>';
     $html .= '<table><thead class="items-head"><tr>';
-    $html .= '<th style="width:18mm;">تصویر</th>';
+    $html .= '<th class="pdf-u-4f522f6d">تصویر</th>';
     $html .= '<th>محصول</th>';
-    $html .= '<th style="width:15mm;">تعداد</th>';
-    $html .= '<th style="width:25mm;">قیمت واحد</th>';
-    $html .= '<th style="width:28mm;">مبلغ</th>';
+    $html .= '<th class="pdf-u-1b5d8104">تعداد</th>';
+    $html .= '<th class="pdf-u-153dc1dd">قیمت واحد</th>';
+    $html .= '<th class="pdf-u-1c33e434">مبلغ</th>';
     $html .= '</tr></thead><tbody>' . $itemsHtml . '</tbody></table>';
 
     /* ═══ پرداخت‌ها و بازگشت وجه ═══ */
@@ -538,9 +527,9 @@ try {
     $html .= $refundsHtml;
 
     /* ═══ نتیجه + خلاصه ═══ */
-    $html .= '<table style="margin-top:3mm;"><tr>';
-    $html .= '<td style="width:58%;vertical-align:top;padding-left:3mm;">' . $noteHtml . $reconHtml . '</td>';
-    $html .= '<td style="width:42%;vertical-align:top;">' . $totalsHtml . '</td>';
+    $html .= '<table class="pdf-u-ac28dfc9"><tr>';
+    $html .= '<td class="pdf-u-4ad6d1a3">' . $noteHtml . $reconHtml . '</td>';
+    $html .= '<td class="pdf-u-1650de73">' . $totalsHtml . '</td>';
     $html .= '</tr></table>';
 
     /* ═══ Footer ═══ */
@@ -574,10 +563,10 @@ try {
 
     <head>
         <meta charset="utf-8">
-        <title>خطا در PDF</title>
+        <title>خطا در PDF</title><link rel="stylesheet" href="/assets/css/invoice-pdf.css">
     </head>
 
-    <body style="font-family:Tahoma;padding:30px;line-height:2;">
+    <body class="pdf-u-f217d210">
         <h2>تولید PDF انجام نشد</h2>
         <p>خطا: <?= htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') ?></p>
         <a href="/invoice-print?inv=<?= rawurlencode($invoiceNumber) ?>">بازگشت به فاکتور</a>

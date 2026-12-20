@@ -17,7 +17,6 @@
     var linkButton = modal.querySelector('.r6-story-modal-link');
     var currentIndex = -1;
     var previousFocus = null;
-    var previousOverflow = '';
     var touchStartX = 0;
     var timer = null;
     var startedAt = 0;
@@ -93,7 +92,7 @@
 
     function updateProgress(fraction) {
       progressBars.forEach(function (bar, index) {
-        bar.style.width = index < currentIndex ? '100%' : (index === currentIndex ? (Math.max(0, Math.min(1, fraction)) * 100) + '%' : '0%');
+        bar.style.setProperty('--story-progress-width', index < currentIndex ? '100%' : (index === currentIndex ? (Math.max(0, Math.min(1, fraction)) * 100) + '%' : '0%'));
       });
     }
 
@@ -259,10 +258,9 @@
     function openStory(index) {
       if (index < 0 || index >= stories.length) return;
       previousFocus = document.activeElement;
-      previousOverflow = document.body.style.overflow;
       modal.hidden = false;
       modal.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
+      document.body.classList.add('rbt-story-modal-open');
       buildProgress();
       renderStory(index);
       if (closeButton) closeButton.focus();
@@ -282,7 +280,7 @@
       modal.hidden = true;
       modal.setAttribute('aria-hidden', 'true');
       modal.classList.remove('is-paused');
-      document.body.style.overflow = previousOverflow;
+      document.body.classList.remove('rbt-story-modal-open');
       currentIndex = -1;
       if (linkButton) {
         linkButton.hidden = true;

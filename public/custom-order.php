@@ -253,10 +253,10 @@ ob_start();
     <div class="empty-state">
         <div class="empty-icon">✅</div>
         <h2>درخواست شما ثبت شد!</h2>
-        <p class="section-sub" style="margin-bottom:8px;">
+        <p class="section-sub coi-success-track">
             شماره پیگیری شما: <b class="coi-track"><?= $h($trackCode) ?></b>
         </p>
-        <p class="section-sub" style="margin-bottom:24px;">
+        <p class="section-sub coi-success-description">
             پیشرفت مراحل را در صفحه‌ی پیگیری ببینید.
             <?php if ($uid !== null): ?>
                 این سفارش در فهرست حساب کاربری شما هم نمایش داده می‌شود.
@@ -265,7 +265,7 @@ ob_start();
             <?php endif; ?>
         </p>
         <a href="<?= $h($trackUrl) ?>" class="btn btn-orange">پیگیری مراحل سفارش ←</a>
-        <a href="/" class="btn btn-ghost" style="margin-right:8px;">بازگشت به صفحه اصلی</a>
+        <a href="/" class="btn btn-ghost coi-home-link">بازگشت به صفحه اصلی</a>
     </div>
 
 <?php else: ?>
@@ -353,7 +353,7 @@ ob_start();
         <span class="field-hint">حداقل هر ردیف ۱۰۰ جفت — حداقل مجموع سفارش ۵۰۰ جفت — حداکثر ۸ ردیف</span>
 
         <!-- ▂▂ اطلاعات تماس ▂▂ -->
-        <div class="form-row" style="margin-top:20px;">
+        <div class="form-row coi-contact-row">
             <div class="form-field">
                 <label>نام و نام خانوادگی <i>*</i></label>
                 <input type="text" name="name" value="<?= $h($old['name']) ?>">

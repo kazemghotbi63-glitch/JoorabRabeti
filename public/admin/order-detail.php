@@ -190,20 +190,20 @@ $pageTitle  = 'سفارش ' . $order['order_number'];
 ob_start();
 ?>
 
-<a href="/admin/orders" style="color:var(--teal-700);font-size:.82rem;">→ بازگشت به سفارش‌ها</a>
+<a class="od-back-link" href="/admin/orders">→ بازگشت به سفارش‌ها</a>
 
 <?php if ($flash): ?>
-    <div class="alert alert-success" style="background:#e8f5ee;color:#1a7f4b;padding:12px 16px;border-radius:8px;margin:14px 0;">
+    <div class="alert alert-success od-alert od-alert--success">
         ✓ <?= htmlspecialchars($flash) ?>
     </div>
 <?php endif; ?>
 <?php if ($flashErr): ?>
-    <div class="alert alert-error" style="background:#fff0f0;color:#c62828;padding:12px 16px;border-radius:8px;margin:14px 0;">
+    <div class="alert alert-error od-alert od-alert--error">
         ✗ <?= htmlspecialchars($flashErr) ?>
     </div>
 <?php endif; ?>
 
-<div class="stat-cards" style="margin-top:14px;">
+<div class="stat-cards od-stat-cards">
     <div class="stat-card">
         <div class="num" dir="ltr"><?= htmlspecialchars($order['order_number']) ?></div>
         <div class="lbl">شماره سفارش</div>
@@ -213,23 +213,23 @@ ob_start();
         <div class="lbl">مبلغ کل (تومان)</div>
     </div>
     <div class="stat-card">
-        <div class="num" style="font-size:1rem;"><?= $statusLabels[$order['status']] ?? $order['status'] ?></div>
+        <div class="num od-number-large"><?= $statusLabels[$order['status']] ?? $order['status'] ?></div>
         <div class="lbl">وضعیت کلی</div>
     </div>
     <div class="stat-card">
-        <div class="num" style="font-size:.82rem;">
+        <div class="num od-text-sm">
             <span class="st-badge st-new"><?= htmlspecialchars($order['payment_status'] ?? 'unpaid') ?></span>
         </div>
         <div class="lbl">پرداخت</div>
     </div>
     <div class="stat-card">
-        <div class="num" style="font-size:.82rem;">
+        <div class="num od-text-sm">
             <span class="st-badge st-quoted"><?= htmlspecialchars($order['fulfillment_status'] ?? 'pending') ?></span>
         </div>
         <div class="lbl">تأمین</div>
     </div>
     <div class="stat-card">
-        <div class="num" style="font-size:.82rem;">
+        <div class="num od-text-sm">
             <span class="st-badge st-converted"><?= htmlspecialchars($order['shipping_status'] ?? 'not_ready') ?></span>
         </div>
         <div class="lbl">ارسال</div>
@@ -237,19 +237,19 @@ ob_start();
 </div>
 
 <!-- کارت تغییر وضعیت سفارش -->
-<div class="admin-card" style="background:#fff;border:1px solid var(--card-border);border-radius:16px;padding:20px;margin-bottom:20px;">
-    <h3 style="font-size:.95rem;margin:0 0 12px;">تغییر وضعیت سفارش</h3>
+<div class="admin-card od-card">
+    <h3 class="od-section-title">تغییر وضعیت سفارش</h3>
 
-    <form method="post" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+    <form class="od-form-row" method="post">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="change_status">
         <input type="hidden" name="id" value="<?= (int)$id ?>">
 
 
         <div>
-            <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">وضعیت جدید:</label>
-            <select name="new_status" required
-                style="padding:8px 12px;border:1px solid #ddd;border-radius:6px;font-size:.82rem;min-width:200px;">
+            <label class="od-field-label">وضعیت جدید:</label>
+            <select class="od-select" name="new_status" required
+               >
                 <?php foreach ($allStatuses as $s): ?>
                     <option value="<?= $s ?>" <?= $order['status'] === $s ? 'selected' : '' ?>>
                         <?= $statusLabels[$s] ?? $s ?>
@@ -258,36 +258,36 @@ ob_start();
             </select>
         </div>
 
-        <div style="flex:1;min-width:200px;">
-            <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">دلیل لغو (در صورت لغو — الزامی):</label>
-            <input type="text" name="cancellation_reason" maxlength="500"
+        <div class="od-field-grow">
+            <label class="od-field-label">دلیل لغو (در صورت لغو — الزامی):</label>
+            <input class="od-input" type="text" name="cancellation_reason" maxlength="500"
                 placeholder="نام/شماره تماس مشتری و شرح درخواست"
-                style="padding:8px 12px;border:1px solid #ddd;border-radius:6px;width:100%;font-size:.82rem;">
+               >
         </div>
 
         <div>
-            <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">منبع درخواست:</label>
-            <label style="font-size:.78rem;display:block;margin-bottom:6px;">
+            <label class="od-field-label">منبع درخواست:</label>
+            <label class="od-field-label-compact">
                 <input type="checkbox" name="phone_request" value="1">
                 درخواست تلفنی مشتری
             </label>
         </div>
 
-        <button type="submit"
-            style="padding:8px 18px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:700;"
+        <button class="od-primary-action" type="submit"
+           
             onclick="return confirm('وضعیت سفارش تغییر کند؟');">
             اعمال
         </button>
     </form>
 
-    <p style="font-size:.7rem;color:#999;margin-top:8px;">
+    <p class="od-muted-note">
         تغییر وضعیت فقط از مسیر رسمی چرخه انجام می‌شود؛ رفتن به ارسال/تحویل وضعیت مالی را تغییر نمی‌دهد.
         لغو سفارشِ دارای دریافتِ تأییدشده، خودکار «تعهد عودت (credit note)» ثبت می‌کند و مبلغ در صف بستانکاران قابل تسویه است.
         لغو سفارش تحویل‌شده مجاز نیست (مسیر مرجوعی کالا).
     </p>
 </div>
 
-<div class="admin-table-wrap" style="margin-bottom:20px;">
+<div class="admin-table-wrap od-table-spacing">
     <table class="admin-table">
         <thead>
             <tr>
@@ -308,7 +308,7 @@ ob_start();
                     <td>
                         <?= htmlspecialchars($it['product_name']) ?>
                         <?php if (!empty($it['product_id']) && empty($it['is_active'])): ?>
-                            <span class="st-badge st-rejected" style="margin-right:6px;font-size:.65rem;">غیرفعال</span>
+                            <span class="st-badge st-rejected od-badge-spacing">غیرفعال</span>
                         <?php endif; ?>
                     </td>
                     <td><?= number_format((int)$it['qty']) ?> <?= htmlspecialchars(unit_label($it['unit_code'] ?? 'جفتی')) ?></td>
@@ -320,20 +320,20 @@ ob_start();
                         $cancelled = (int)($it['qty_cancelled'] ?? 0);
                         ?>
                         <?= $reserved ?> <?= htmlspecialchars(unit_label($it['unit_code'] ?? 'جفتی')) ?> <?php if ($toProduce > 0): ?>
-                            <br><span style="color:#a06010;font-size:.7rem;">تأمین از تولید: <?= $toProduce ?></span>
+                            <br><span class="od-text-warning">تأمین از تولید: <?= $toProduce ?></span>
                         <?php endif; ?>
                     </td>
                     <td>
                         <?php if ($toProduce > 0): ?>
-                            <span style="color:#c62828;font-weight:700;"><?= $toProduce ?> <?= htmlspecialchars(unit_label($it['unit_code'] ?? 'جفتی')) ?></span>
+                            <span class="od-text-danger"><?= $toProduce ?> <?= htmlspecialchars(unit_label($it['unit_code'] ?? 'جفتی')) ?></span>
                         <?php else: ?>
-                            <span style="color:#999;">۰</span>
+                            <span class="od-text-muted">۰</span>
                         <?php endif; ?>
                     </td>
                     <td>
                         <?= $delivered ?> <?= htmlspecialchars(unit_label($it['unit_code'] ?? 'جفتی')) ?>
                          <?php if ($cancelled > 0): ?>
-                            <br><span style="color:#c62828;font-size:.7rem;">لغو: <?= $cancelled ?></span>
+                            <br><span class="od-text-danger-small">لغو: <?= $cancelled ?></span>
                         <?php endif; ?>
                     </td>
                     <td><?= number_format((int)$it['unit_price']) ?></td>
@@ -345,8 +345,8 @@ ob_start();
                 $expectedReserved = (int)$it['qty'] - $cancelled;
                 if ($reserved < $expectedReserved):
                 ?>
-                    <tr style="background:#fff4e0;">
-                        <td colspan="8" style="font-size:.75rem;color:#a06010;padding:8px 12px;">
+                    <tr class="od-row-highlight">
+                        <td class="od-table-warning" colspan="8">
                             ⚠️ این قلم به‌طور کامل رزرو نشده است. موجودی فعلی انبار:
                             فیزیکی=<?= (int)$it['stock_physical'] ?> · رزروشده=<?= (int)$it['stock_reserved'] ?> · غیرقابل فروش=<?= (int)$it['stock_unsellable'] ?>
                         </td>
@@ -358,9 +358,9 @@ ob_start();
 </div>
 
 <!-- کارت اطلاعات مشتری و ارسال -->
-<div class="admin-card" style="background:#fff;border:1px solid var(--card-border);border-radius:16px;padding:20px;margin-bottom:20px;">
-    <h3 style="font-size:.95rem;margin:0 0 12px;">اطلاعات مشتری و ارسال</h3>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font-size:.82rem;">
+<div class="admin-card od-card">
+    <h3 class="od-section-title">اطلاعات مشتری و ارسال</h3>
+    <div class="od-info-grid">
         <div><b>مشتری:</b> <?= htmlspecialchars($order['full_name']) ?></div>
         <div><b>موبایل:</b> <span dir="ltr"><?= htmlspecialchars($order['mobile']) ?></span></div>
         <?php if ($order['company_name']): ?>
@@ -370,31 +370,31 @@ ob_start();
         <div><b>موبایل گیرنده:</b> <span dir="ltr"><?= htmlspecialchars($order['shipping_mobile']) ?></span></div>
         <div><b>استان/شهر:</b> <?= htmlspecialchars($order['shipping_province']) ?> / <?= htmlspecialchars($order['shipping_city']) ?></div>
         <?php if (!empty($order['requested_delivery_slot_key'])): ?>
-            <div style="grid-column:1/-1;background:#fff8e8;border:1px solid #f1dfb8;border-radius:10px;padding:10px;">
+            <div class="od-warning-panel">
                 <b>زمان دریافت انتخابی مشتری:</b>
                 <?= htmlspecialchars(to_jalali($order['requested_delivery_date'] ?? null), ENT_QUOTES, 'UTF-8') ?>
                 · <?= htmlspecialchars($order['requested_delivery_slot'] ?? '', ENT_QUOTES, 'UTF-8') ?>
             </div>
         <?php elseif (!empty($order['requested_delivery_slot'])): ?>
-            <div style="grid-column:1/-1;"><b>برآورد ارسال:</b> <?= htmlspecialchars($order['requested_delivery_slot'], ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="od-full-row"><b>برآورد ارسال:</b> <?= htmlspecialchars($order['requested_delivery_slot'], ENT_QUOTES, 'UTF-8') ?></div>
         <?php else: ?>
-            <div style="grid-column:1/-1;color:#667085;"><b>زمان دریافت:</b> برای این روش بازه زمانی مشخصی ثبت نشده است.</div>
+            <div class="od-full-row od-full-row--muted"><b>زمان دریافت:</b> برای این روش بازه زمانی مشخصی ثبت نشده است.</div>
         <?php endif; ?>
-        <div style="grid-column:1/-1;"><b>آدرس:</b> <?= htmlspecialchars($order['shipping_address']) ?></div>
+        <div class="od-full-row"><b>آدرس:</b> <?= htmlspecialchars($order['shipping_address']) ?></div>
         <?php if ($order['shipping_postal']): ?>
             <div><b>کد پستی:</b> <span dir="ltr"><?= htmlspecialchars($order['shipping_postal']) ?></span></div>
         <?php endif; ?>
         <?php if ($order['customer_note']): ?>
-            <div style="grid-column:1/-1;"><b>توضیحات مشتری:</b> <?= htmlspecialchars($order['customer_note']) ?></div>
+            <div class="od-full-row"><b>توضیحات مشتری:</b> <?= htmlspecialchars($order['customer_note']) ?></div>
         <?php endif; ?>
     </div>
 </div>
 
 <!-- کارت فاکتور و پرداخت‌ها -->
 <?php if ($invoice): ?>
-    <div class="admin-card" style="background:#fff;border:1px solid var(--card-border);border-radius:16px;padding:20px;margin-bottom:20px;">
-        <h3 style="font-size:.95rem;margin:0 0 12px;">فاکتور و پرداخت‌ها</h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;font-size:.82rem;margin-bottom:16px;">
+    <div class="admin-card od-card">
+        <h3 class="od-section-title">فاکتور و پرداخت‌ها</h3>
+        <div class="od-history-grid">
             <div><b>شماره فاکتور:</b> <span dir="ltr"><?= htmlspecialchars($invoice['invoice_number']) ?></span></div>
             <div><b>مبلغ فاکتور:</b> <?= number_format((int)$invoice['total']) ?> ت</div>
             <div><b>پرداخت‌شده:</b> <?= number_format((int)$invoice['paid_total']) ?> ت</div>
@@ -405,21 +405,21 @@ ob_start();
                 </span>
             </div>
             <div>
-                <a href="/admin/payments?invoice_id=<?= (int)$invoice['id'] ?>"
-                    style="color:var(--teal-700);font-size:.82rem;">
+                <a class="rbt-u-8fb2285" href="/admin/payments?invoice_id=<?= (int)$invoice['id'] ?>"
+                   >
                     → مدیریت پرداخت‌ها
                 </a>
             </div>
             <div>
-                <a href="/invoice-pdf.php?order=<?= (int)$order['id'] ?>" target="_blank"
-                    style="color:var(--teal-700);font-size:.82rem;">
+                <a class="rbt-u-8fb2285" href="/invoice-pdf.php?order=<?= (int)$order['id'] ?>" target="_blank"
+                   >
                     📄 دانلود فاکتور PDF
                 </a>
             </div>
         </div>
 
         <?php if ($payments): ?>
-            <table class="admin-table" style="font-size:.78rem;">
+            <table class="admin-table od-text-xs">
                 <thead>
                     <tr>
                         <th>روش</th>
@@ -439,7 +439,7 @@ ob_start();
                                 <?php if ($p['verified_amount'] !== null): ?>
                                     <?= number_format((int)$p['verified_amount']) ?>
                                 <?php else: ?>
-                                    <span style="color:#999;">—</span>
+                                    <span class="od-text-muted">—</span>
                                 <?php endif; ?>
                             </td>
                             <td>
@@ -454,33 +454,33 @@ ob_start();
                 </tbody>
             </table>
         <?php else: ?>
-            <p style="font-size:.82rem;color:#999;">هنوز پرداختی برای این سفارش ثبت نشده است.</p>
+            <p class="od-muted-copy">هنوز پرداختی برای این سفارش ثبت نشده است.</p>
         <?php endif; ?>
     </div>
 <?php endif; ?>
 
 <!-- کارت افزودن یادداشت داخلی -->
-<div class="admin-card" style="background:#fff;border:1px solid var(--card-border);border-radius:16px;padding:20px;margin-bottom:20px;">
-    <h3 style="font-size:.95rem;margin:0 0 12px;">افزودن یادداشت داخلی</h3>
-    <form method="post" style="display:flex;gap:10px;align-items:flex-end;">
+<div class="admin-card od-card">
+    <h3 class="od-section-title">افزودن یادداشت داخلی</h3>
+    <form class="od-note-form" method="post">
         <?= csrf_field() ?>
         <input type="hidden" name="do" value="add_note">
         <input type="hidden" name="id" value="<?= (int)$id ?>">
-        <textarea name="note" rows="2" required
+        <textarea class="od-note-input" name="note" rows="2" required
             placeholder="یادداشت (فقط برای ادمین‌ها در تاریخچه رویدادها ذخیره می‌شود)"
-            style="flex:1;padding:8px;border:1px solid #ddd;border-radius:6px;font-size:.82rem;"></textarea>
-        <button type="submit"
-            style="padding:8px 18px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer;">
+           ></textarea>
+        <button class="od-primary-action" type="submit"
+           >
             افزودن
         </button>
     </form>
 </div>
 
 <!-- کارت تاریخچه رویدادها -->
-<div class="admin-card" style="background:#fff;border:1px solid var(--card-border);border-radius:16px;padding:20px;">
-    <h3 style="font-size:.95rem;margin:0 0 12px;">تاریخچه رویدادها</h3>
+<div class="admin-card od-card">
+    <h3 class="od-section-title">تاریخچه رویدادها</h3>
     <?php if ($audit): ?>
-        <table class="admin-table" style="font-size:.78rem;">
+        <table class="admin-table od-text-xs">
             <thead>
                 <tr>
                     <th>زمان</th>
@@ -494,17 +494,18 @@ ob_start();
                     <tr>
                         <td class="td-muted td-nowrap"><?= jdate_fa($a['created_at'], true) ?></td>
                         <td><?= htmlspecialchars($a['admin_name'] ?? 'سیستم') ?></td>
-                        <td dir="ltr" style="text-align:right;"><?= htmlspecialchars($a['action']) ?></td>
-                        <td dir="ltr" style="text-align:right;"><?= htmlspecialchars($a['ip'] ?? '') ?></td>
+                        <td class="od-text-right" dir="ltr"><?= htmlspecialchars($a['action']) ?></td>
+                        <td class="od-text-right" dir="ltr"><?= htmlspecialchars($a['ip'] ?? '') ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
         </table>
     <?php else: ?>
-        <p style="font-size:.82rem;color:#999;">هیچ رویدادی برای این سفارش ثبت نشده است.</p>
+        <p class="od-muted-copy">هیچ رویدادی برای این سفارش ثبت نشده است.</p>
     <?php endif; ?>
 </div>
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-order-detail.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-order-detail.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';

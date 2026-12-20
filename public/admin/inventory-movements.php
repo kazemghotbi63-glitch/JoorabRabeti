@@ -122,10 +122,10 @@ ob_start();
     </a>
 </div>
 
-<form method="get" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;align-items:flex-end;">
+<form class="rbt-u-14a3b854" method="get">
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">محصول:</label>
-        <select name="product_id" style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <label class="rbt-u-4af42116">محصول:</label>
+        <select class="rbt-u-f48a2a77" name="product_id">
             <option value="">همه</option>
             <?php foreach ($products as $p): ?>
                 <option value="<?= (int)$p['id'] ?>" <?= $filterProduct === (int)$p['id'] ? 'selected' : '' ?>>
@@ -136,8 +136,8 @@ ob_start();
     </div>
 
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">نوع گردش:</label>
-        <select name="type" style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <label class="rbt-u-4af42116">نوع گردش:</label>
+        <select class="rbt-u-f48a2a77" name="type">
             <option value="">همه</option>
             <option value="stock_in" <?= $filterType === 'stock_in' ? 'selected' : '' ?>>ورود کالا</option>
             <option value="stock_out" <?= $filterType === 'stock_out' ? 'selected' : '' ?>>خروج کالا</option>
@@ -153,18 +153,18 @@ ob_start();
     </div>
 
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">از تاریخ:</label>
-        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <label class="rbt-u-4af42116">از تاریخ:</label>
+        <input class="rbt-u-f48a2a77" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۰۱" name="from" value="<?= htmlspecialchars(jalali_input_value($filterFrom)) ?>"
+           >
     </div>
 
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">تا تاریخ:</label>
-        <input type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;">
+        <label class="rbt-u-4af42116">تا تاریخ:</label>
+        <input class="rbt-u-f48a2a77" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۳۰" name="to" value="<?= htmlspecialchars(jalali_input_value($filterTo)) ?>"
+           >
     </div>
 
-    <button type="submit" style="padding:6px 14px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer;">
+    <button class="rbt-u-f4c84e37" type="submit">
         فیلتر
     </button>
 </form>
@@ -187,40 +187,40 @@ ob_start();
         </thead>
         <tbody>
             <?php if (empty($movements)): ?>
-                <tr><td colspan="10" style="text-align:center;padding:32px;color:#999;">هیچ گردشی یافت نشد.</td></tr>
+                <tr><td class="rbt-u-e7bcbb2f" colspan="10">هیچ گردشی یافت نشد.</td></tr>
             <?php else: ?>
                 <?php foreach ($movements as $m): ?>
                     <tr>
                         <td class="td-muted td-nowrap"><?= jdate_fa($m['created_at'], true) ?></td>
                         <td>
                             <b><?= htmlspecialchars($m['product_code'] ?? '—') ?></b><br>
-                            <span style="font-size:.7rem;color:#999;"><?= htmlspecialchars($m['product_name'] ?? '') ?></span>
+                            <span class="rbt-u-28739640"><?= htmlspecialchars($m['product_name'] ?? '') ?></span>
                         </td>
                         <td>
                             <span class="st-badge <?= in_array($m['movement_type'], ['reserve','ship','stock_out','allocate']) ? 'st-rejected' : 'st-converted' ?>">
                                 <?= htmlspecialchars($m['movement_type']) ?>
                             </span>
                         </td>
-                        <td dir="ltr" style="text-align:right;<?= $m['quantity'] < 0 ? 'color:#c62828;' : '' ?>">
+                        <td dir="ltr" class="admin-movement-quantity <?= $m['quantity'] < 0 ? 'is-negative' : '' ?>">
                             <?= $m['quantity'] >= 0 ? '+' : '' ?><?= (int)$m['quantity'] ?>
                         </td>
-                        <td dir="ltr" style="text-align:right;">
+                        <td class="rbt-u-12e6e5d3" dir="ltr">
                             فیزیکی: <?= (int)$m['balance_physical'] ?>
-                            <br><span style="font-size:.7rem;color:#999;">رزرو: <?= (int)$m['balance_reserved'] ?></span>
+                            <br><span class="rbt-u-28739640">رزرو: <?= (int)$m['balance_reserved'] ?></span>
                         </td>
-                        <td dir="ltr" style="text-align:right;font-size:.72rem;">
+                        <td class="rbt-u-88db3a30" dir="ltr">
                             <?= htmlspecialchars($m['reference_type'] ?? '—') ?>:<?= htmlspecialchars($m['reference_id'] ?? '') ?>
                         </td>
-                        <td dir="ltr" style="text-align:right;">
+                        <td class="rbt-u-12e6e5d3" dir="ltr">
                             <?php if ($m['order_id']): ?>
-                                <a href="/admin/order-detail?id=<?= (int)$m['order_id'] ?>" style="color:var(--teal-700);">
+                                <a class="rbt-u-7fa4b80d" href="/admin/order-detail?id=<?= (int)$m['order_id'] ?>">
                                     #<?= (int)$m['order_id'] ?>
                                 </a>
                             <?php else: ?>—<?php endif; ?>
                         </td>
-                        <td style="font-size:.72rem;"><?= htmlspecialchars($m['reason'] ?? '') ?></td>
-                        <td style="font-size:.72rem;"><?= htmlspecialchars($m['creator_name'] ?? 'سیستم') ?></td>
-                        <td dir="ltr" style="text-align:right;font-size:.7rem;color:#999;"><?= htmlspecialchars($m['ip'] ?? '') ?></td>
+                        <td class="rbt-u-cfab71a2"><?= htmlspecialchars($m['reason'] ?? '') ?></td>
+                        <td class="rbt-u-cfab71a2"><?= htmlspecialchars($m['creator_name'] ?? 'سیستم') ?></td>
+                        <td class="rbt-u-a7d340c6" dir="ltr"><?= htmlspecialchars($m['ip'] ?? '') ?></td>
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>
@@ -229,7 +229,7 @@ ob_start();
 </div>
 
 <?php if (count($movements) === $perPage): ?>
-    <div style="text-align:center;margin-top:16px;">
+    <div class="rbt-u-6eeeb108">
         <a href="?<?= http_build_query(array_merge($_GET, ['page' => $page + 1])) ?>" class="btn">
             صفحهٔ بعد ←
         </a>

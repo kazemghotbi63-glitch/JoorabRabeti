@@ -239,42 +239,7 @@ $activeMenu = 'analytics';
 
 ob_start();
 ?>
-<style>
-.sa-wrap{max-width:1440px;margin:0 auto;color:#182230}
-.sa-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
-.sa-head h1{font-size:1.35rem;margin:0 0 6px}
-.sa-head p{margin:0;color:#667085;font-size:.84rem;line-height:1.8}
-.sa-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sa-filter select,.sa-filter button{min-height:40px;border:1px solid #d0d5dd;border-radius:9px;padding:7px 12px;font:inherit;background:#fff}
-.sa-filter button{background:#344054;color:#fff;border-color:#344054;font-weight:700;cursor:pointer}
-.sa-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
-.sa-kpi{background:#fff;border:1px solid #eaecf0;border-radius:14px;padding:15px;box-shadow:0 2px 8px rgba(16,24,40,.035);min-width:0}
-.sa-kpi small{display:block;color:#667085;font-size:.75rem;line-height:1.7}
-.sa-kpi strong{display:block;color:#101828;font-size:1.35rem;margin:7px 0 3px;overflow-wrap:anywhere}
-.sa-kpi span{color:#98a2b3;font-size:.68rem}
-.sa-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:14px;margin:14px 0}
-.sa-panel{background:#fff;border:1px solid #eaecf0;border-radius:14px;padding:16px;min-width:0}
-.sa-panel h2{font-size:.98rem;margin:0 0 12px}
-.sa-note{border:1px solid #fecdca;background:#fff6f5;color:#912018;padding:12px 14px;border-radius:11px;line-height:1.8;font-size:.82rem;margin:12px 0}
-.sa-info{border:1px solid #b2ddff;background:#eff8ff;color:#1849a9;padding:12px 14px;border-radius:11px;line-height:1.8;font-size:.78rem;margin:12px 0}
-.sa-chart{display:grid;gap:8px}
-.sa-chart-row{display:grid;grid-template-columns:78px minmax(50px,1fr) 54px;gap:9px;align-items:center;font-size:.7rem}
-.sa-chart-date{color:#667085;white-space:nowrap}
-.sa-bar-track{height:11px;background:#f2f4f7;border-radius:99px;overflow:hidden}
-.sa-bar{height:100%;background:linear-gradient(90deg,#d9bd7a,#8b6a3f);border-radius:99px;min-width:0}
-.sa-chart-value{text-align:left;color:#475467;font-variant-numeric:tabular-nums}
-.sa-table-wrap{overflow-x:auto}
-.sa-table{width:100%;border-collapse:collapse;min-width:780px;font-size:.76rem}
-.sa-table th,.sa-table td{padding:10px 9px;border-bottom:1px solid #f0f1f3;text-align:right;white-space:nowrap}
-.sa-table th{color:#667085;background:#f9fafb;font-weight:800}
-.sa-table td{color:#344054}
-.sa-table tr:last-child td{border-bottom:0}
-.sa-path{direction:ltr;text-align:left!important;font-family:ui-monospace,monospace;font-size:.72rem}
-.sa-empty{padding:20px;text-align:center;color:#98a2b3;border:1px dashed #d0d5dd;border-radius:10px;font-size:.8rem}
-.sa-sub{color:#98a2b3;font-size:.7rem;margin-top:8px;line-height:1.8}
-@media(max-width:900px){.sa-grid{grid-template-columns:1fr}}
-@media(max-width:560px){.sa-head h1{font-size:1.12rem}.sa-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sa-kpi{padding:11px}.sa-kpi strong{font-size:1.1rem}.sa-panel{padding:12px}.sa-chart-row{grid-template-columns:65px minmax(40px,1fr) 44px;gap:6px}}
-</style>
+
 
 <main class="sa-wrap">
     <div class="sa-head">
@@ -334,7 +299,7 @@ ob_start();
                     ?>
                         <div class="sa-chart-row">
                             <span class="sa-chart-date"><?= $h($formatDate($row['date'])) ?></span>
-                            <div class="sa-bar-track"><div class="sa-bar" style="width:<?= $width ?>%"></div></div>
+                            <div class="sa-bar-track"><div class="sa-bar" style="--sa-bar-width: <?= $width ?>%"></div></div>
                             <b class="sa-chart-value"><?= number_format($row['page_views']) ?></b>
                         </div>
                     <?php endforeach; ?>
@@ -348,7 +313,7 @@ ob_start();
                 <div class="sa-empty">هنوز داده‌ای برای رتبه‌بندی صفحات وجود ندارد.</div>
             <?php else: ?>
                 <div class="sa-table-wrap">
-                    <table class="sa-table" style="min-width:320px">
+                    <table class="sa-table sa-table--compact">
                         <thead><tr><th>مسیر صفحه</th><th>بازدید</th></tr></thead>
                         <tbody>
                         <?php foreach ($topPages as $page): ?>
@@ -361,7 +326,7 @@ ob_start();
         </section>
     </div>
 
-    <section class="sa-panel" style="margin:14px 0">
+    <section class="sa-panel sa-panel--spaced">
         <h2>گزارش روزانه بازدید، سفارش و مالی</h2>
         <div class="sa-table-wrap">
             <table class="sa-table">
@@ -394,13 +359,13 @@ ob_start();
         <div class="sa-sub">ارزش خرید موفق بر اساس فاکتورهایی محاسبه می‌شود که پرداخت تأییدشده آن‌ها به مبلغ کامل فاکتور رسیده باشد. دریافت تأییدشده و بازپرداخت قطعی جداگانه گزارش می‌شوند.</div>
     </section>
 
-    <section class="sa-panel" style="margin:14px 0">
+    <section class="sa-panel sa-panel--spaced">
         <h2>کالاهای پرفروش در بازه انتخابی</h2>
         <?php if (!$topProducts): ?>
             <div class="sa-empty">در این بازه کالایی برای گزارش فروش پیدا نشد.</div>
         <?php else: ?>
             <div class="sa-table-wrap">
-                <table class="sa-table" style="min-width:520px">
+                <table class="sa-table sa-table--wide">
                     <thead><tr><th>کد کالا</th><th>نام کالا</th><th>تعداد فروش</th><th>مبلغ اقلام</th></tr></thead>
                     <tbody>
                     <?php foreach ($topProducts as $product): ?>
@@ -419,4 +384,5 @@ ob_start();
 </main>
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-analytics.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-analytics.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';

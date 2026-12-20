@@ -1,0 +1,106 @@
+/* RABETI Design Tokens
+ * Canonical storefront design values. Legacy CSS variables below are aliases
+ * so existing page modules can migrate incrementally without visual regressions.
+ */
+:root {
+  /* Brand */
+  --rbt-color-brand: #6b4a2f;
+  --rbt-color-brand-strong: #4a2c1a;
+  --rbt-color-brand-soft: #f0e6d8;
+  --rbt-color-brand-subtle: #faf6ee;
+  --rbt-color-gold: #c9a961;
+  --rbt-color-gold-strong: #a88a45;
+  --rbt-color-gold-soft: #f5ead1;
+  --rbt-color-gold-subtle: #faf3e0;
+  --rbt-color-action: #e58a24;
+  --rbt-color-action-hover: #c96f12;
+  --rbt-color-action-soft: #fff4e5;
+
+  /* Surfaces and text */
+  --rbt-color-page: #f5efe4;
+  --rbt-color-page-alt: #faf6ee;
+  --rbt-color-surface: #ffffff;
+  --rbt-color-surface-soft: #f8f2e8;
+  --rbt-color-text: #3a2418;
+  --rbt-color-text-soft: #6b4a2f;
+  --rbt-color-text-muted: #7d6446;
+  --rbt-color-border: #e7e7e7;
+  --rbt-color-border-soft: rgba(107, 74, 47, 0.06);
+  --rbt-color-border-strong: rgba(107, 74, 47, 0.2);
+  --rbt-color-border-gold: rgba(201, 169, 97, 0.4);
+
+  /* Feedback */
+  --rbt-color-success: #2e8b57;
+  --rbt-color-warning: #c98a25;
+  --rbt-color-danger: #c53d3d;
+  --rbt-color-danger-soft: #fdeeee;
+  --rbt-color-on-dark: #ffffff;
+
+  /* Typography */
+  --rbt-font-size-xs: 0.75rem;
+  --rbt-font-size-sm: 0.875rem;
+  --rbt-font-size-md: 1rem;
+  --rbt-font-size-lg: 1.125rem;
+  --rbt-font-size-xl: 1.25rem;
+  --rbt-line-height: 1.7;
+
+  /* Shape, elevation and motion */
+  --rbt-radius-sm: 8px;
+  --rbt-radius-md: 12px;
+  --rbt-radius-lg: 18px;
+  --rbt-radius-xl: 24px;
+  --rbt-shadow-sm: 0 4px 16px rgba(74, 44, 26, 0.08);
+  --rbt-shadow-md: 0 12px 32px rgba(74, 44, 26, 0.12);
+  --rbt-shadow-lg: 0 22px 55px rgba(74, 44, 26, 0.16);
+  --rbt-ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* Layout scale: 4px base */
+  --rbt-space-1: 4px;
+  --rbt-space-2: 8px;
+  --rbt-space-3: 12px;
+  --rbt-space-4: 16px;
+  --rbt-space-5: 20px;
+  --rbt-space-6: 24px;
+  --rbt-space-8: 32px;
+  --rbt-space-10: 40px;
+}
+
+/* Shared legacy aliases: migrate consumers without changing their selectors. */
+:root {
+  --brand: var(--rbt-color-brand);
+  --brand-dark: var(--rbt-color-brand-strong);
+  --brand-light: var(--rbt-color-brand-soft);
+  --brand-xlight: var(--rbt-color-brand-subtle);
+  --gold: var(--rbt-color-gold);
+  --gold-dark: var(--rbt-color-gold-strong);
+  --gold-light: var(--rbt-color-gold-soft);
+  --gold-xlight: var(--rbt-color-gold-subtle);
+  --cta: var(--rbt-color-action);
+  --cta-dark: var(--rbt-color-action-hover);
+  --cta-soft: var(--rbt-color-action-soft);
+  --bg: var(--rbt-color-page);
+  --bg-alt: var(--rbt-color-page-alt);
+  --surface: var(--rbt-color-surface);
+  --surface-soft: var(--rbt-color-surface-soft);
+  --text: var(--rbt-color-text);
+  --text-soft: var(--rbt-color-text-soft);
+  --text-muted: var(--rbt-color-text-muted);
+  --line: var(--rbt-color-border);
+  --line-soft: var(--rbt-color-border-soft);
+  --line-strong: var(--rbt-color-border-strong);
+  --line-gold: var(--rbt-color-border-gold);
+  --ok: var(--rbt-color-success);
+  --warn: var(--rbt-color-warning);
+  --error: var(--rbt-color-danger);
+  --error-soft: var(--rbt-color-danger-soft);
+  --on-dark: var(--rbt-color-on-dark);
+  --shadow-sm: var(--rbt-shadow-sm);
+  --shadow-md: var(--rbt-shadow-md);
+  --shadow-lg: var(--rbt-shadow-lg);
+  --ease: var(--rbt-ease-standard);
+  --ease-out: var(--rbt-ease-standard);
+  --radius-sm: var(--rbt-radius-sm);
+  --radius-md: var(--rbt-radius-md);
+  --radius-lg: var(--rbt-radius-lg);
+  --radius-xl: var(--rbt-radius-xl);
+}

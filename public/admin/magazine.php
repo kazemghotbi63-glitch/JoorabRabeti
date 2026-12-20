@@ -189,9 +189,7 @@ $articles = $db->query("SELECT a.id,a.title,a.slug,a.status,a.published_at,a.vie
 
 $activeMenu = 'magazine';
 $pageTitle = 'مجله رابطی';
-$pageStyles = '<style>
-.mag-admin{max-width:1450px;margin:auto}.mag-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}.mag-admin h1{font-size:22px;margin:0}.mag-admin p,.mag-muted{color:#71808a;font-size:12px;line-height:1.9}.mag-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.6fr);gap:16px}.mag-card{background:#fff;border:1px solid #e6eaed;border-radius:14px;padding:17px;margin-bottom:16px}.mag-card h2{font-size:15px;margin:0 0 14px}.mag-field{margin-bottom:12px}.mag-field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}.mag-field input,.mag-field textarea,.mag-field select{box-sizing:border-box;width:100%;border:1px solid #dfe5e8;border-radius:8px;padding:10px;font:inherit;font-size:12px}.mag-field textarea{min-height:80px;line-height:1.9}.mag-field textarea[name=body_html]{min-height:330px;direction:rtl}.mag-btn{border:0;border-radius:8px;padding:9px 13px;background:#155b5c;color:#fff;font:inherit;font-size:12px;cursor:pointer;text-decoration:none;display:inline-block}.mag-alert{padding:11px;border-radius:8px;background:#eff8f5;color:#165c49;margin:10px 0}.mag-error{background:#fff0f0;color:#9a3030}.mag-table{width:100%;border-collapse:collapse;font-size:11px}.mag-table th,.mag-table td{padding:9px;border-bottom:1px solid #edf0f1;text-align:right}.mag-row{display:flex;gap:7px;align-items:center}.mag-row form{margin:0}.mag-category{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eee;font-size:11px}.mag-check{display:flex;align-items:center;gap:7px;font-size:12px}.mag-seo{background:#f7faf8;padding:10px;border-radius:8px}.mag-seo strong{display:block;color:#1a633b}.mag-seo span{color:#54765d;font-size:10px}@media(max-width:850px){.mag-grid{grid-template-columns:1fr}.mag-head{align-items:flex-start;flex-direction:column}}
-</style>';
+$pageStyles = '';
 
 ob_start();
 ?>
@@ -219,7 +217,7 @@ ob_start();
                     <div class="mag-field"><label>وضعیت</label><select name="status"><option value="draft" <?=$article['status']==='draft'?'selected':''?>>پیش‌نویس</option><option value="published" <?=$article['status']==='published'?'selected':''?>>منتشرشده</option><option value="scheduled" <?=$article['status']==='scheduled'?'selected':''?>>زمان‌بندی‌شده</option></select></div>
                     <div class="mag-field"><label>زمان انتشار (شمسی)</label><input type="text" name="published_at" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۰ ۱۲:۰۰" value="<?=$h(jalali_input_value((string)($article['published_at'] ?? ''), true))?>"><small>فرمت: سال/ماه/روز ساعت:دقیقه. برای انتشار فوری، وضعیت منتشرشده و زمان را خالی بگذارید.</small></div>
                     <div class="mag-field"><label>نویسنده</label><input name="author_name" maxlength="120" value="<?=$h($article['author_name'])?>"></div>
-                    <div class="mag-field"><label>تصویر شاخص (حداکثر ۴ مگابایت)</label><input type="file" name="cover_image" accept=".jpg,.jpeg,.png,.webp"><?php if ($article['cover_image']): ?><p><img src="<?=$h($article['cover_image'])?>" alt="" style="max-width:160px;max-height:90px;object-fit:cover"></p><?php endif; ?></div>
+                    <div class="mag-field"><label>تصویر شاخص (حداکثر ۴ مگابایت)</label><input type="file" name="cover_image" accept=".jpg,.jpeg,.png,.webp"><?php if ($article['cover_image']): ?><p><img class="rbt-u-14d33a02" src="<?=$h($article['cover_image'])?>" alt=""></p><?php endif; ?></div>
                     <div class="mag-field"><label>متن جایگزین تصویر</label><input name="cover_alt" maxlength="220" value="<?=$h($article['cover_alt'])?>"></div>
                     <div class="mag-field"><label>عنوان سئو</label><input name="meta_title" maxlength="255" value="<?=$h($article['meta_title'])?>"></div>
                     <div class="mag-field"><label>توضیحات متا</label><textarea name="meta_description" maxlength="320"><?=$h($article['meta_description'])?></textarea></div>
@@ -227,12 +225,12 @@ ob_start();
                     <label class="mag-check"><input type="checkbox" name="allow_index" value="1" <?=!empty($article['allow_index'])?'checked':''?>> اجازه ایندکس در موتورهای جست‌وجو</label>
                 </aside>
             </div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="mag-btn">ذخیره مقاله</button><a class="mag-btn" style="background:#718087" href="/admin/magazine">مقاله جدید</a></div>
+            <div class="rbt-u-8c4fcb7"><button class="mag-btn">ذخیره مقاله</button><aclass="mag-btn rbt-u-c0af180b" href="/admin/magazine">مقاله جدید</a></div>
         </form>
     </section>
 
     <div class="mag-grid">
-        <section class="mag-card"><h2>مقاله‌های ثبت‌شده</h2><div style="overflow:auto"><table class="mag-table"><thead><tr><th>عنوان</th><th>دسته</th><th>وضعیت</th><th>بازدید</th><th>عملیات</th></tr></thead><tbody>
+        <section class="mag-card"><h2>مقاله‌های ثبت‌شده</h2><div class="rbt-u-7e00de38"><table class="mag-table"><thead><tr><th>عنوان</th><th>دسته</th><th>وضعیت</th><th>بازدید</th><th>عملیات</th></tr></thead><tbody>
             <?php foreach ($articles as $item): ?><tr><td><?=$h($item['title'])?><div class="mag-muted">/magazine/<?=$h($item['slug'])?></div></td><td><?=$h($item['category_name'] ?? '—')?></td><td><?=['draft'=>'پیش‌نویس','scheduled'=>'زمان‌بندی‌شده','published'=>'منتشرشده'][$item['status']]?></td><td><?=number_format((int)$item['view_count'])?></td><td><div class="mag-row"><a href="/admin/magazine?edit=<?=(int)$item['id']?>">ویرایش</a><?php if ($item['status']==='published'): ?><a target="_blank" rel="noopener" href="/magazine/<?=$h($item['slug'])?>">مشاهده</a><?php endif; ?><form method="post" onsubmit="return confirm('مقاله حذف شود؟')"><?=csrf_field()?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=(int)$item['id']?>"><button type="submit">حذف</button></form></div></td></tr><?php endforeach; ?>
             <?php if (!$articles): ?><tr><td colspan="5">هنوز مقاله‌ای ثبت نشده است.</td></tr><?php endif; ?>
         </tbody></table></div></section>
@@ -244,4 +242,5 @@ ob_start();
 </section>
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-magazine.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-magazine.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';

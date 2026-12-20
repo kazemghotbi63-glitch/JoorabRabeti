@@ -190,53 +190,7 @@ $pageTitle = 'منتخب مدیر و اولویت خرید هوشمند';
 $activeMenu = 'product-featured';
 ob_start();
 ?>
-<style>
-.featured-admin{--fa-ink:#263840;--fa-muted:#718188;--fa-line:#e4eaec;--fa-soft:#f6f9fa;color:var(--fa-ink)}
-.featured-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:2px 0 18px}
-.featured-head h2{margin:0;color:#173e4a;font-size:1.12rem;font-weight:900}
-.featured-head p{margin:6px 0 0;color:var(--fa-muted);font-size:.77rem;line-height:1.9}
-.featured-kicker{display:block;margin-bottom:5px;color:#8b9a9f;font-size:.65rem;font-weight:900;letter-spacing:.04em}
-.featured-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
-.featured-stat{padding:15px 16px;border:1px solid var(--fa-line);border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(25,55,65,.035)}
-.featured-stat span{display:block;color:var(--fa-muted);font-size:.7rem;font-weight:700}
-.featured-stat strong{display:block;margin-top:7px;color:#173e4a;font-size:1.45rem;font-weight:950}
-.featured-stat small{display:block;margin-top:3px;color:#9aa6aa;font-size:.62rem}
-.featured-info{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;margin:0 0 15px;border:1px solid #dce8f4;border-radius:12px;background:#f4f8fc;color:#426078;font-size:.72rem;line-height:1.9}
-.featured-info b{color:#244b70}
-.featured-alert{padding:12px 14px;margin:0 0 14px;border-radius:11px;font-size:.76rem;font-weight:750}
-.featured-alert.success{background:#edf8f1;border:1px solid #cfe9d8;color:#277449}
-.featured-alert.error{background:#fff1f0;border:1px solid #f3d0cc;color:#a33d35}
-.featured-toolbar{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px;margin-bottom:14px;border:1px solid var(--fa-line);border-radius:14px;background:#fff}
-.featured-filter{display:flex;align-items:end;gap:9px;flex-wrap:wrap}
-.featured-field{display:flex;flex-direction:column;gap:5px;min-width:190px}
-.featured-field label{font-size:.67rem;font-weight:800;color:#65767d}
-.featured-field input,.featured-field select{height:40px;padding:0 11px;border:1px solid #dfe7e9;border-radius:9px;background:#fff;color:#263840;font:inherit;font-size:.75rem;min-width:0}
-.featured-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 14px;border:1px solid #173e4a;border-radius:9px;background:#173e4a;color:#fff;font:inherit;font-size:.72rem;font-weight:850;text-decoration:none;cursor:pointer}
-.featured-btn:hover{background:#102f38}
-.featured-btn.is-off{border-color:#e2e8ea;background:#fff;color:#5d6e74}
-.featured-btn.is-off:hover{background:#f4f7f8}
-.featured-table-wrap{overflow:hidden;border:1px solid var(--fa-line);border-radius:14px;background:#fff}
-.featured-table{width:100%;border-collapse:collapse;table-layout:fixed}
-.featured-table th{padding:12px 10px;background:#f7f9fa;color:#77878d;font-size:.66rem;text-align:right;font-weight:850}
-.featured-table td{padding:11px 10px;border-top:1px solid #edf0f1;vertical-align:middle;font-size:.71rem}
-.featured-product{display:flex;align-items:center;gap:10px;min-width:0}
-.featured-image{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#f6f7f7;border:1px solid #edf0f1}
-.featured-image img{width:100%;height:100%;object-fit:contain}
-.featured-product strong{display:block;overflow:hidden;color:#263840;font-size:.73rem;line-height:1.7;text-overflow:ellipsis}
-.featured-product small{display:block;margin-top:2px;color:#859399;font-size:.62rem}
-.featured-pill{display:inline-flex;padding:4px 8px;border-radius:30px;font-size:.62rem;font-weight:850;white-space:nowrap}
-.featured-pill.yes{background:#eaf6ef;color:#28734d}
-.featured-pill.no{background:#f0f3f4;color:#728188}
-.featured-pill.inactive{background:#fff3e6;color:#9b6b27}
-.featured-sales{color:#52646b;font-weight:800}
-.featured-action form{margin:0}
-.featured-pagination{display:flex;justify-content:center;align-items:center;gap:7px;margin:16px 0}
-.featured-pagination a,.featured-pagination span{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 9px;border:1px solid var(--fa-line);border-radius:9px;color:#52646b;text-decoration:none;font-size:.7rem}
-.featured-pagination .current{background:#173e4a;border-color:#173e4a;color:#fff}
-.featured-empty{padding:32px;text-align:center;color:#718188}
-@media(max-width:900px){.featured-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.featured-table th:nth-child(3),.featured-table td:nth-child(3){display:none}}
-@media(max-width:620px){.featured-head{display:block}.featured-stats{gap:8px}.featured-stat{padding:12px}.featured-stat strong{font-size:1.2rem}.featured-table th:nth-child(2),.featured-table td:nth-child(2){display:none}.featured-table th,.featured-table td{padding:9px 6px}.featured-image{width:44px;height:44px;flex-basis:44px}.featured-btn{padding:0 9px;font-size:.65rem}}
-</style>
+
 
 <div class="featured-admin">
     <header class="featured-head">
@@ -274,7 +228,7 @@ ob_start();
                     <label for="featuredSearch">جستجوی محصول، کد یا برند</label>
                     <input id="featuredSearch" type="search" name="q" value="<?= $h($search) ?>" placeholder="نام محصول یا کد…">
                 </div>
-                <div class="featured-field" style="min-width:160px">
+                <divclass="featured-field rbt-u-440f269d">
                     <label for="featuredState">وضعیت انتخاب</label>
                     <select id="featuredState" name="state">
                         <option value="all" <?= $state === 'all' ? 'selected' : '' ?>>همه محصولات</option>
@@ -285,17 +239,17 @@ ob_start();
                 <button class="featured-btn" type="submit">اعمال فیلتر</button>
                 <a class="featured-btn is-off" href="/admin/product-featured">پاک‌کردن</a>
             </div>
-            <span style="color:#819096;font-size:.68rem"><?= $fa($totalRows) ?> محصول در این فهرست</span>
+            <span class="rbt-u-8550b1da"><?= $fa($totalRows) ?> محصول در این فهرست</span>
         </form>
 
         <div class="featured-table-wrap">
             <table class="featured-table">
                 <thead><tr>
-                    <th style="width:42%">محصول</th>
-                    <th style="width:20%">دسته‌بندی</th>
-                    <th style="width:12%">فروش واقعی</th>
-                    <th style="width:10%">موجودی</th>
-                    <th style="width:16%">وضعیت و اقدام</th>
+                    <th class="rbt-u-c8c5d2b4">محصول</th>
+                    <th class="rbt-u-71ef9da0">دسته‌بندی</th>
+                    <th class="rbt-u-6fbeee77">فروش واقعی</th>
+                    <th class="rbt-u-f3c43b71">موجودی</th>
+                    <th class="rbt-u-ffc8cb83">وضعیت و اقدام</th>
                 </tr></thead>
                 <tbody>
                 <?php if (!$products): ?>
@@ -312,19 +266,19 @@ ob_start();
                                     <span class="featured-image">
                                         <?php if (!empty($product['image_path'])): ?><img src="<?= $h($product['image_path']) ?>" alt="" loading="lazy"><?php else: ?><span>□</span><?php endif; ?>
                                     </span>
-                                    <span style="min-width:0">
+                                    <span class="rbt-u-1382e2e0">
                                         <strong><?= $h($product['name']) ?></strong>
                                         <small>کد <?= $h($product['code']) ?><?= !empty($product['brand']) ? ' · ' . $h($product['brand']) : '' ?></small>
                                     </span>
                                 </div>
                             </td>
                             <td><?= $h($product['category_path'] ?: 'بدون دسته') ?></td>
-                            <td><span class="featured-sales"><?= $fa($product['real_sales_qty']) ?></span> <small style="color:#98a3a7">واحد</small></td>
+                            <td><span class="featured-sales"><?= $fa($product['real_sales_qty']) ?></span> <small class="rbt-u-8dcaa522">واحد</small></td>
                             <td><?= $fa($product['qty_available']) ?></td>
                             <td>
                                 <?php if (!$isActive): ?><span class="featured-pill inactive">غیرفعال</span><?php endif; ?>
                                 <?php if ($isFeatured): ?><span class="featured-pill yes">منتخب مدیر</span><?php else: ?><span class="featured-pill no">عادی</span><?php endif; ?>
-                                <div class="featured-action" style="margin-top:7px">
+                                <divclass="featured-action rbt-u-507d6ba6">
                                     <form method="post" action="/admin/product-featured?q=<?= rawurlencode($search) ?>&state=<?= rawurlencode($state) ?>&page=<?= (int)$page ?>">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="toggle-featured">
@@ -355,4 +309,5 @@ ob_start();
 </div>
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-product-featured.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-product-featured.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';

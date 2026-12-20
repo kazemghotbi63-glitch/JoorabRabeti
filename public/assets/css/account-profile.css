@@ -34,3 +34,5 @@
 a.rbt-profile-btn.secondary { text-decoration: none; }
 .rbt-profile-inline--spaced { margin-top: 14px; }
 .rbt-profile-grid--spaced { margin-top: 15px; }
+
+.rbt-profile-completion-fill { width:var(--profile-completion,0%); }

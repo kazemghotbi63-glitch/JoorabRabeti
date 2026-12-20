@@ -125,21 +125,21 @@ ob_start();
 <?php fin_rangeForm('/admin/report-inventory', ['cat' => $catId, 'q' => $q]); ?>
 
 <!-- دکمه خروجی CSV -->
-<div style="text-align:left;margin:8px 0 14px;">
-    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>&cat=<?= (int)$catId ?>&q=<?= $h($q) ?>" class="btn btn-orange" style="padding:7px 16px;font-size:.78rem;">
+<div class="rbt-u-85b5cc00">
+    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>&cat=<?= (int)$catId ?>&q=<?= $h($q) ?>"class="btn btn-orange rbt-u-9b0b50c4">
         ⬇ خروجی CSV
     </a>
 </div>
 
 <!-- ═══ فیلتر دسته + جستجو ═══ -->
-<div class="admin-card" style="padding:14px;margin-bottom:16px;">
-    <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
+<divclass="admin-card rbt-u-2b0ae71e">
+    <form class="rbt-u-6f101a06" method="get">
         <input type="hidden" name="from" value="<?= $h($from) ?>">
         <input type="hidden" name="to" value="<?= $h($to) ?>">
 
-        <div style="flex:1;min-width:200px;">
-            <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">دسته‌بندی</label>
-            <select name="cat" style="width:100%;padding:8px 10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit;">
+        <div class="rbt-u-bdf8c1da">
+            <label class="rbt-u-d09581e0">دسته‌بندی</label>
+            <select class="rbt-u-69a43b23" name="cat">
                 <option value="0">همه دسته‌ها</option>
                 <?php foreach ($categories as $c): ?>
                     <option value="<?= (int)$c['id'] ?>" <?= $catId === (int)$c['id'] ? 'selected' : '' ?>>
@@ -149,18 +149,18 @@ ob_start();
             </select>
         </div>
 
-        <div style="flex:1;min-width:200px;">
-            <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">جستجوی نام یا کد</label>
-            <input type="text" name="q" value="<?= $h($q) ?>"
-                style="width:100%;padding:8px 10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit;">
+        <div class="rbt-u-bdf8c1da">
+            <label class="rbt-u-d09581e0">جستجوی نام یا کد</label>
+            <input class="rbt-u-69a43b23" type="text" name="q" value="<?= $h($q) ?>"
+               >
         </div>
 
-        <button type="submit" class="btn btn-orange" style="padding:9px 20px;font-size:.78rem;">اعمال</button>
+        <button type="submit"class="btn btn-orange rbt-u-d89a738b">اعمال</button>
     </form>
 </div>
 
 <!-- ═══ آمار کلی ═══ -->
-<div class="stat-cards" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+<divclass="stat-cards rbt-u-80d5a1c0">
     <div class="stat-card stat-card-accent">
         <div class="stat-card-top"><span class="stat-card-label">موجودی کل انبار</span><span class="stat-card-icon">📦</span></div>
         <div class="num"><?= number_format($totalStock) ?></div>
@@ -202,7 +202,7 @@ ob_start();
                     <td><?= $h($r['cat_name']) ?></td>
                     <td><?= $h($r['name']) ?></td>
                     <td>
-                        <b style="color:<?= (int)$r['stock'] > 0 ? 'var(--admin-success)' : 'var(--admin-danger)' ?>;">
+                        <b class="admin-inventory-stock <?= (int)$r['stock'] > 0 ? 'is-positive' : 'is-negative' ?>">
                             <?= number_format((int)$r['stock']) ?>
                         </b>
                         <?= htmlspecialchars(unit_label($r['unit_code'] ?? 'جفتی')) ?>
@@ -212,8 +212,8 @@ ob_start();
                     <td><?= $money((int)$r['sold_amount']) ?></td>
                 </tr>
             <?php endforeach; ?>
-            <tr style="background:#f8fafc;font-weight:800;">
-                <td colspan="4" style="text-align:left;">جمع کل</td>
+            <tr class="rbt-u-2499ef8c">
+                <td class="rbt-u-a1cc6d86" colspan="4">جمع کل</td>
                 <td><?= number_format($totalStock) ?> واحد</td>
                 <td><?= number_format($totalSold) ?> واحد</td>
                 <td><?= $money($totalAmount) ?></td>

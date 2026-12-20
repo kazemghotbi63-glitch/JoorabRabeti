@@ -265,6 +265,11 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     $assetVersion = '1021';
     ?>
 
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/typography.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/design-tokens.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/interaction-states.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/product-cart-controls.css'), ENT_QUOTES, 'UTF-8') ?>">
+
     <?php if ($isProductDetailPage): ?>
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/product-page.css'), ENT_QUOTES, 'UTF-8') ?>">
     <?php else: ?>
@@ -273,6 +278,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/header-search.css'), ENT_QUOTES, 'UTF-8') ?>">
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/search-autocomplete.css'), ENT_QUOTES, 'UTF-8') ?>">
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/storefront-elite.css'), ENT_QUOTES, 'UTF-8') ?>">
+        <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/footer-contact.css'), ENT_QUOTES, 'UTF-8') ?>">
         <?php if ($showDesktopCart): ?>
             <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/desktop-cart-float.css'), ENT_QUOTES, 'UTF-8') ?>">
             <script src="/assets/js/desktop-cart-float.js?v=<?= $assetVersion ?>" defer></script>
@@ -334,7 +340,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                             <circle cx="9" cy="20" r="1.4"></circle>
                             <circle cx="18" cy="20" r="1.4"></circle>
                         </svg>
-                        <span class="pd-cart-count" id="cartBadge" <?= $cartCount ? '' : 'style="display:none;"' ?>><?= $cartCount ?></span>
+                        <span class="pd-cart-count" id="cartBadge" <?= $cartCount ? '' : 'hidden' ?>><?= $cartCount ?></span>
                     </a>
                     <?php if ($isAdmin): ?>
                         <a href="/admin" class="pd-account-link">پنل مدیریت</a>
@@ -905,60 +911,60 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 
                         </div>
                         <!-- ═══ نسخه فشرده و لاکچری فوتر ═══ -->
-                        <div class="r6-footer-contact" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 20px;">
+                        <div class="r6-footer-contact rbt-footer-contact-grid">
 
 
                             <!-- دفتر فروش -->
-                            <div style="background: #fff; border-radius: 14px; padding: 16px 5px; border: 1px solid #eee; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
-                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                                    <span style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #e3f2fd, #bbdefb); color: #1565c0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <div class="rbt-footer-contact-card">
+                                <div class="rbt-footer-contact-head">
+                                    <span class="rbt-footer-contact-icon rbt-footer-contact-icon--sales">
                                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01" />
                                         </svg>
                                     </span>
-                                    <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #1a1a1a;">دفتر فروش (خرید حضوری)</h3>
+                                    <h3 class="rbt-footer-contact-title">دفتر فروش (خرید حضوری)</h3>
                                 </div>
-                                <p style="margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: #555;">
+                                <p class="rbt-footer-contact-address">
                                     بازار حاج قاسم، کوچه چراغ برق، کوچه حلم‌زاده، پلاک ۱۶، واحد ۱
                                 </p>
-                                <a href="tel:09120380974" style="font-size: 13.5px; color: #1565c0; text-decoration: none; font-weight: 600; direction: ltr; display: inline-block;">
+                                <a href="tel:09120380974" class="rbt-footer-contact-phone rbt-footer-contact-phone--sales">
                                     ۰۹۱۲-۰۳۸-۰۹۷۴
                                 </a>
                             </div>
 
                             <!-- فروشگاه -->
-                            <div style="background: #fff; border-radius: 14px; padding: 16px 5px; border: 1px solid #eee; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
-                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                                    <span style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #fff3e0, #ffe0b2); color: #b83a00; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <div class="rbt-footer-contact-card">
+                                <div class="rbt-footer-contact-head">
+                                    <span class="rbt-footer-contact-icon rbt-footer-contact-icon--showroom">
                                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 22V12h6v10" />
                                         </svg>
                                     </span>
-                                    <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #1a1a1a;">نمایشگاه(Showroom)</h3>
+                                    <h3 class="rbt-footer-contact-title">نمایشگاه(Showroom)</h3>
                                 </div>
-                                <p style="margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: #555;">
+                                <p class="rbt-footer-contact-address">
                                     بازار بزرگ تهران — بازار عباس‌آباد، سرای لطفی‌پور، پلاک ۲۲
                                 </p>
-                                <a href="tel:09197693149" style="font-size: 13.5px; color: #9e3300; text-decoration: none; font-weight: 600; direction: ltr; display: inline-block;">
+                                <a href="tel:09197693149" class="rbt-footer-contact-phone rbt-footer-contact-phone--showroom">
                                     ۰۹۱۹-۷۶۹-۳۱۴۹
                                 </a>
                             </div>
                             <!-- کارخانه -->
-                            <div style="background: #fff; border-radius: 14px; padding: 16px 5px; border: 1px solid #eee; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
-                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                                    <span style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #e8f5e9, #c8e6c9); color: #2e7d32; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <div class="rbt-footer-contact-card">
+                                <div class="rbt-footer-contact-head">
+                                    <span class="rbt-footer-contact-icon rbt-footer-contact-icon--factory">
                                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M2 20h20M4 20V8l6 4V8l6 4V4h4v16" />
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 20v-4h2v4M15 20v-4h2v4" />
                                         </svg>
                                     </span>
-                                    <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #1a1a1a;">کارخانه</h3>
+                                    <h3 class="rbt-footer-contact-title">کارخانه</h3>
                                 </div>
-                                <p style="margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: #555;">
+                                <p class="rbt-footer-contact-address">
                                     بازار حاج قاسم، کوچه علیرضا زمان، پلاک ۱۸
                                 </p>
-                                <a href="tel:02155890915" style="font-size: 13.5px; color: #2e7d32; text-decoration: none; font-weight: 600; direction: ltr; display: inline-block;">
+                                <a href="tel:02155890915" class="rbt-footer-contact-phone rbt-footer-contact-phone--factory">
                                     ۰۲۱-۵۵۸۹۰۹۱۵
                                 </a>
                             </div>
@@ -1008,7 +1014,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     <form class="auth-pane active" id="pane-login" method="post">
                         <h3 class="auth-pane-title">ورود به حساب</h3>
 
-                        <div class="form-error" id="loginError" style="display:none;"></div>
+                        <div class="form-error" id="loginError" ></div>
                         <div class="form-field">
                             <label for="loginMobile">شماره موبایل یا نام کاربری</label>
                             <input
@@ -1047,7 +1053,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
 
                     <form class="auth-pane active" id="pane-register" method="post" novalidate>
 
-                        <div class="form-error" id="registerError" style="display:none;"></div>
+                        <div class="form-error" id="registerError" ></div>
 
                         <div class="form-field">
                             <label>نام و نام خانوادگی <i>*</i></label>
@@ -1112,7 +1118,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                         <h3 class="auth-pane-title">بازیابی رمز عبور</h3>
                         <p class="auth-pane-note">روش دریافت کد بازیابی را انتخاب کنید.</p>
 
-                        <div class="form-error" id="forgotError" style="display:none;"></div>
+                        <div class="form-error" id="forgotError" ></div>
 
                         <div class="forgot-channel-grid">
                             <button type="button" class="forgot-channel" data-channel="sms">
@@ -1125,7 +1131,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     </div>
 
                     <!-- مرحله ۲: ورود شماره/ایمیل -->
-                    <div id="forgot-step-2" style="display:none;">
+                    <div id="forgot-step-2" >
                         <button type="button" class="auth-back" id="forgotBack1">→</button>
                         <h3 class="auth-pane-title" id="forgotTargetTitle">ارسال کد بازیابی</h3>
 
@@ -1140,11 +1146,11 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     </div>
 
                     <!-- مرحله ۳: کد + رمز جدید -->
-                    <div id="forgot-step-3" style="display:none;">
+                    <div id="forgot-step-3" >
                         <button type="button" class="auth-back" id="forgotBack2">→</button>
                         <h3 class="auth-pane-title">ثبت کد و رمز جدید</h3>
 
-                        <div class="form-error" id="forgotError2" style="display:none;"></div>
+                        <div class="form-error" id="forgotError2" ></div>
 
                         <div class="form-field">
                             <label>کد ۶ رقمی ارسال‌شده</label>
@@ -1167,7 +1173,7 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
                     </div>
 
                     <!-- مرحله ۴: موفقیت -->
-                    <div id="forgot-step-4" style="display:none;">
+                    <div id="forgot-step-4" >
                         <div class="payment-result payment-result-success">
                             <div class="payment-result-icon">✓</div>
                             <div>

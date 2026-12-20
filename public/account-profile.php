@@ -575,7 +575,7 @@ ob_start();
         <h2>میزان تکمیل مشخصات</h2>
         <p class="rbt-profile-help">تکمیل اطلاعات اجباری نیست؛ هر زمان بخواهید می‌توانید آن را کامل کنید.</p>
         <strong><?= $completionPercent ?>٪</strong>
-        <div class="rbt-profile-progress"><span style="width:<?= $completionPercent ?>%"></span></div>
+        <div class="rbt-profile-progress"><span class="rbt-profile-completion-fill" style="--profile-completion: <?= (int)$completionPercent ?>%"></span></div>
     </section>
 
     <form method="post" class="rbt-profile-card">

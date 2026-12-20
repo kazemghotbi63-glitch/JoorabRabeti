@@ -51,13 +51,9 @@
       var el = document.getElementById(id);
       if (!el) return;
       el.textContent = enToFa(count);
-      if (Number(count) > 0) {
-        el.style.removeProperty("display");
-        el.classList.add("has-count");
-      } else {
-        el.style.display = "none";
-        el.classList.remove("has-count");
-      }
+      const hasCount = Number(count) > 0;
+      el.hidden = !hasCount;
+      el.classList.toggle("has-count", hasCount);
     });
     // داده قطعی پاسخ API مستقیماً به خلاصه سبد شناور می‌رسد.
     window.dispatchEvent(new CustomEvent("rabeti:cart-updated", {
@@ -74,13 +70,11 @@
   function openDrawer() {
     if (appDrawer) appDrawer.classList.add("open");
     if (appOverlay) appOverlay.classList.add("show");
-    document.body.style.overflow = "hidden";
     document.body.classList.add("drawer-open");
   }
   function closeDrawer() {
     if (appDrawer) appDrawer.classList.remove("open");
     if (appOverlay) appOverlay.classList.remove("show");
-    document.body.style.overflow = "";
     document.body.classList.remove("drawer-open");
   }
 
@@ -251,7 +245,7 @@
       if (res.status === 401) {
         showToast("🔒 برای خرید ابتدا وارد شوید");
         document.getElementById("authModalOverlay")?.classList.add("show");
-        document.body.style.overflow = "hidden";
+        document.body.classList.add("auth-modal-open");
         return;
       }
       if (!data.ok) {
@@ -285,7 +279,7 @@
 
     var tabsBox = document.getElementById("authTabsBox");
     if (tabsBox) {
-      tabsBox.style.display = "";
+      tabsBox.classList.remove("rbt-auth-tabs-hidden");
       tabsBox.classList.toggle("register-mode", isRegister);
     }
     authTabs.forEach(function (b) {
@@ -296,13 +290,13 @@
   window.openAuthModal = function (tab) {
     tab = tab || "login";
     if (authOverlay) authOverlay.classList.add("show");
-    document.body.style.overflow = "hidden";
+    document.body.classList.add("auth-modal-open");
     switchAuthTab(tab);
   };
 
   window.closeAuthModal = function () {
     if (authOverlay) authOverlay.classList.remove("show");
-    document.body.style.overflow = "";
+    document.body.classList.remove("auth-modal-open");
   };
 
   document.querySelectorAll("[data-auth-open]").forEach(function (b) {
@@ -331,13 +325,13 @@
   function showFormError(el, msg) {
     if (el) {
       el.textContent = msg;
-      el.style.display = "block";
+      el.classList.add("is-visible");
     }
   }
   function hideFormError(el) {
     if (el) {
       el.textContent = "";
-      el.style.display = "none";
+      el.classList.remove("is-visible");
     }
   }
 
@@ -487,7 +481,7 @@
       "forgot-step-4",
     ].forEach(function (id, i) {
       var el = document.getElementById(id);
-      if (el) el.style.display = i + 1 === n ? "block" : "none";
+      if (el) el.classList.toggle("is-active", i + 1 === n);
     });
   }
 
@@ -498,7 +492,7 @@
       document.getElementById("view-register")?.classList.remove("active");
       document.getElementById("view-forgot")?.classList.add("active");
       var tabsBox = document.getElementById("authTabsBox");
-      if (tabsBox) tabsBox.style.display = "none";
+      if (tabsBox) tabsBox.classList.add("rbt-auth-tabs-hidden");
 
       forgotChannel = "sms";
       var label = document.getElementById("forgotInputLabel");
@@ -510,7 +504,7 @@
       }
       showForgotStep(2);
       if (authOverlay) authOverlay.classList.add("show");
-      document.body.style.overflow = "hidden";
+      document.body.classList.add("auth-modal-open");
     });
   }
 
@@ -533,7 +527,7 @@
         document.getElementById("view-forgot")?.classList.remove("active");
         document.getElementById("view-login")?.classList.add("active");
         var tabsBox = document.getElementById("authTabsBox");
-        if (tabsBox) tabsBox.style.display = "";
+        if (tabsBox) tabsBox.classList.remove("rbt-auth-tabs-hidden");
       }, 300);
     });
 

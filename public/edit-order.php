@@ -587,8 +587,7 @@ ob_start();
                 if (input) {
                     if (confirm('این قلم حذف شود؟')) {
                         input.value = 0;
-                        article.style.opacity = '0.4';
-                        article.style.pointerEvents = 'none';
+                        article.classList.add('is-removed');
                         /* فرم‌های مخفی برای حذف */
                         const hidden = document.createElement('input');
                         hidden.type = 'hidden';

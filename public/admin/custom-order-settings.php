@@ -172,38 +172,7 @@ $pageTitle  = 'تنظیمات سفارش‌های اختصاصی';
 /* استایل اختصاصی این صفحه — همهٔ انتخابگرها زیر .co-settings نام‌گذاری شده‌اند
    تا با admin.css (که کلاس‌هایی مثل .btn دارد) تداخل نکنند. */
 $pageStyles = <<<'STYLE'
-<style>
-.co-settings { font-family: inherit; direction: rtl; font-size: 13px; color: var(--admin-text); }
-.co-settings .container { max-width: 1100px; margin: 0 auto; }
-.co-settings .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px; }
-.co-settings .header h1 { color: var(--admin-primary); font-size: 22px; }
-.co-settings .header a { color: var(--admin-primary); text-decoration:none; font-size:13px; font-weight:600; padding:10px 16px; background:#fff; border:1px solid var(--admin-border); border-radius:8px; }
-.co-settings .header a:hover { background: var(--admin-primary-soft); }
-.co-settings .tabs { display:flex; gap:6px; margin-bottom:20px; flex-wrap:wrap; }
-.co-settings .tab { padding:10px 18px; background:#fff; border:1px solid var(--admin-border); border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; color: var(--admin-text-muted); transition: all .15s; }
-.co-settings .tab:hover { background: var(--admin-surface-soft); }
-.co-settings .tab.active { background: var(--admin-primary); color:#fff; border-color: var(--admin-primary); }
-.co-settings .panel { display:none; background: var(--admin-surface); padding:24px; border-radius: var(--admin-radius-md); box-shadow: var(--admin-shadow-sm); border:1px solid var(--admin-border); }
-.co-settings .panel.active { display:block; }
-.co-settings .form-group { margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid #f3f4f6; }
-.co-settings .form-group:last-child { border-bottom:none; padding-bottom:0; }
-.co-settings .form-group label { display:block; font-size:13px; font-weight:700; margin-bottom:8px; color: var(--admin-text); }
-.co-settings .form-group input[type="text"],
-.co-settings .form-group input[type="number"],
-.co-settings .form-group textarea { width:100%; padding:10px 12px; border:1px solid var(--admin-border-strong); border-radius:8px; font-family:inherit; font-size:13px; background:#fff; }
-.co-settings .form-group input:focus,
-.co-settings .form-group textarea:focus { outline:none; border-color: var(--admin-primary); box-shadow: 0 0 0 3px rgba(23,62,74,.1); }
-.co-settings .form-group textarea { min-height:100px; resize:vertical; }
-.co-settings .form-group .hint { font-size:11px; color: var(--admin-text-muted); margin-top:6px; }
-.co-settings .checkbox-wrap { display:flex; align-items:center; gap:10px; padding:12px; background: var(--admin-surface-soft); border-radius:8px; }
-.co-settings .checkbox-wrap input[type="checkbox"] { width:20px; height:20px; cursor:pointer; }
-.co-settings .checkbox-wrap span { font-size:13px; color: var(--admin-text); }
-.co-settings .co-btn { padding:12px 32px; background: var(--admin-primary); color:#fff; border:0; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; }
-.co-settings .co-btn:hover { background: var(--admin-primary-dark); }
-.co-settings .msg { padding:12px 16px; background: var(--admin-success-soft); color: var(--admin-success); border:1px solid #86efac; border-radius:8px; margin-bottom:18px; font-weight:600; }
-.co-settings .msg.err { background: var(--admin-danger-soft); color: var(--admin-danger); border-color: #fca5a5; }
-.co-settings .save-bar { position:sticky; bottom:0; background: var(--admin-surface); padding:16px 24px; border-top:2px solid var(--admin-border); margin-top:20px; text-align:left; box-shadow: 0 -4px 12px rgba(0,0,0,.05); border-radius: var(--admin-radius-md); }
-</style>
+
 STYLE;
 
 ob_start();
@@ -221,7 +190,7 @@ ob_start();
 
 <div class="co-settings">
     <div class="container">
-        <div class="header" style="display:none">
+        <divclass="header rbt-u-6f9051e3">
             <h1>⚙️ تنظیمات سفارشات اختصاصی</h1>
             <a href="custom-orders.php">← بازگشت به لیست سفارشات</a>
         </div>
@@ -264,7 +233,7 @@ ob_start();
                                     <?php if ($s['setting_hint']): ?><p class="hint"><?= $h($s['setting_hint']) ?></p><?php endif; ?>
 
                                 <?php elseif ($s['setting_type'] === 'json'): ?>
-                                    <textarea name="settings[<?= $h($s['setting_key']) ?>]" dir="ltr" style="font-family:monospace;font-size:12px;"><?= $h($s['setting_value']) ?></textarea>
+                                    <textarea class="rbt-u-4fb6ca2a" name="settings[<?= $h($s['setting_key']) ?>]" dir="ltr"><?= $h($s['setting_value']) ?></textarea>
                                     <?php if ($s['setting_hint']): ?><p class="hint"><?= $h($s['setting_hint']) ?> — فرمت JSON</p><?php endif; ?>
 
                                 <?php elseif ($s['setting_type'] === 'int'): ?>
@@ -282,7 +251,7 @@ ob_start();
                             </div>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <p style="color:#9ca3af;text-align:center;padding:30px;">تنظیماتی در این گروه وجود ندارد.</p>
+                        <p class="rbt-u-869adeb5">تنظیماتی در این گروه وجود ندارد.</p>
                     <?php endif; ?>
                 </div>
             <?php endforeach; ?>
@@ -309,4 +278,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-custom-order-settings.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-custom-order-settings.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';

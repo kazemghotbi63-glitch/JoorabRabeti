@@ -1285,3 +1285,10 @@
     background: #eaf1f5;
     color: #2c5d78;
 }
+
+
+.rbt-iban-status.is-muted { color:#64748b; }
+.rbt-iban-status.is-warning { color:#a16207; }
+.rbt-iban-status.is-success { color:#15803d; }
+.rbt-iban-status.is-error { color:#b91c1c; }
+.rbt-refund-fields--cash.is-visible { display:block; }

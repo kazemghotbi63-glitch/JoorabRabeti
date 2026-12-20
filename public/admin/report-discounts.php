@@ -145,13 +145,13 @@ ob_start();
 
 <?php fin_rangeForm('/admin/report-discounts'); ?>
 
-<div style="text-align:left;margin:8px 0 14px;">
-    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>" class="btn btn-orange" style="padding:7px 16px;font-size:.78rem;">
+<div class="rbt-u-85b5cc00">
+    <a href="?export=csv&from=<?= $h($from) ?>&to=<?= $h($to) ?>" class="btn btn-orange" class="admin-report-submit">
         ⬇ خروجی CSV
     </a>
 </div>
 
-<div class="stat-cards" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+<divclass="stat-cards rbt-u-80d5a1c0">
     <div class="stat-card stat-card-accent">
         <div class="stat-card-top"><span class="stat-card-label">تخفیف سطح مشتری</span><span class="stat-card-icon">🏷</span></div>
         <div class="num"><?= $money($totalGroupDisc) ?></div>
@@ -217,20 +217,18 @@ ob_start();
                         <?= $d['company_name'] ? ' — ' . $h($d['company_name']) : '' ?>
                     </td>
                     <td>
-                        <span style="background:<?= $groupBadges[$bg] ?? '#e0e0e0' ?>30;
-                            border:1px solid <?= $groupBadges[$bg] ?? '#e0e0e0' ?>;
-                            padding:2px 8px;border-radius:4px;font-size:.72rem;font-weight:700;">
+                        <span class="admin-discount-group-badge" style="--group-badge-bg: <?= $groupBadges[$bg] ?? '#e0e0e0' ?>30; --group-badge-border: <?= $groupBadges[$bg] ?? '#e0e0e0' ?>">
                             <?= $groupLabels[$bg] ?? 'عادی' ?>
                         </span>
                     </td>
                     <td><?= $groupDisc > 0 ? $money($groupDisc) : '—' ?></td>
                     <td><?= $tierDisc > 0 ? $money($tierDisc) : '—' ?></td>
                     <td><?= $orderDisc > 0 ? $money($orderDisc) : '—' ?></td>
-                    <td style="font-weight:800;"><?= $total > 0 ? $money($total) : '—' ?></td>
+                    <td class="rbt-u-30dc9bce"><?= $total > 0 ? $money($total) : '—' ?></td>
                 </tr>
             <?php endforeach; ?>
-            <tr style="background:#f8fafc;font-weight:800;">
-                <td colspan="6" style="text-align:left;">جمع کل تخفیف‌ها</td>
+            <tr class="rbt-u-2499ef8c">
+                <td class="rbt-u-a1cc6d86" colspan="6">جمع کل تخفیف‌ها</td>
                 <td><?= $money($totalGroupDisc) ?></td>
                 <td><?= $money($totalTierDisc) ?></td>
                 <td><?= $money($totalOrderDisc) ?></td>

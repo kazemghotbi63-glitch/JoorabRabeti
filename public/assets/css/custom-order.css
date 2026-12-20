@@ -802,3 +802,18 @@
         padding: 16px !important;
     }
 }
+
+
+/* Success state and contact section spacing. */
+.coi-success-track { margin-bottom: 8px; }
+.coi-success-description { margin-bottom: 24px; }
+.coi-home-link { margin-inline-start: 8px; }
+.coi-contact-row { margin-top: 20px; }
+
+.coi-track-hint { display:block; margin-top:12px; color:#6b7280; }
+
+
+.coi-action-box--spaced { margin-top:14px; }
+.coi-action-description { margin-top:12px; }
+.coi-action-form { margin-top:16px; }
+.coi-action-success { background:#f0fdf4; border-color:#86efac; color:#166534; }

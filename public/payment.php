@@ -406,12 +406,12 @@ ob_start();
     </header>
 
     <?php if ($isGuestOrderOwner): ?>
-        <div class="payment-order-locked-note" role="note" style="margin:14px 0;padding:13px 15px;border:1px solid #dcebe7;border-radius:12px;background:#f4faf8;color:#315b52;line-height:2;font-size:12px;">
+        <div class="payment-order-locked-note payment-order-locked-note--confirmed" role="note">
             شماره موبایل شما به سوابق این خرید متصل شده است. برای مشاهده سفارش‌ها و پرداخت‌ها در مراجعات بعدی، از بخش «سفارش‌های من» وارد شوید؛ ورود با دریافت کد یکبارمصرف انجام می‌شود و نیازی به رمز ثابت یا ثبت‌نام مجدد ندارید.
         </div>
     <?php endif; ?>
     <?php if ($isFreightCollect): ?>
-        <div class="payment-order-locked-note" role="note" style="margin:10px 0 14px;padding:12px 15px;border:1px solid #e8e2d4;border-radius:12px;background:#fbfaf6;color:#62543b;line-height:2;font-size:12px;">
+        <div class="payment-order-locked-note payment-order-locked-note--pending" role="note">
             هزینه حمل این سفارش «پس‌کرایه» است و جداگانه هنگام دریافت مرسوله به شرکت حمل پرداخت می‌شود؛ این هزینه در مبلغ پرداخت آنلاین کالا محاسبه نشده است.
             <?php if ($carrierFeeEstimate > 0): ?> برآورد فعلی هزینه حمل: <b><?= $moneyFa($carrierFeeEstimate) ?></b>؛ مبلغ نهایی را شرکت حمل اعلام می‌کند.<?php endif; ?>
         </div>

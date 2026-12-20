@@ -1,0 +1,877 @@
+/* Shared admin utility layer.
+ * Classes are generated from stable hashes of extracted legacy declarations.
+ * The declaration is retained verbatim in the comment beside each rule.
+ */
+
+/* Extracted declaration: padding:10px;border-top:1px solid #eaecf0 */
+.admin-body .rbt-u-14739375 { padding:10px;border-top:1px solid #eaecf0; }
+
+/* Extracted declaration: padding:10px;text-align:right */
+.admin-body .rbt-u-b7a154c1 { padding:10px;text-align:right; }
+
+/* Extracted declaration: background:#f9fafb */
+.admin-body .rbt-u-bd96c14e { background:#f9fafb; }
+
+/* Extracted declaration: width:100%;border-collapse:collapse */
+.admin-body .rbt-u-2c8b732d { width:100%;border-collapse:collapse; }
+
+/* Extracted declaration: overflow:auto;border:1px solid #eaecf0;border-radius:12px */
+.admin-body .rbt-u-92efbe85 { overflow:auto;border:1px solid #eaecf0;border-radius:12px; }
+
+/* Extracted declaration: padding:13px;border:1px solid #b2ddff;background:#eff8ff;border-radius:12px;line-height:1.9;margin:14px 0 */
+.admin-body .rbt-u-6c7028f3 { padding:13px;border:1px solid #b2ddff;background:#eff8ff;border-radius:12px;line-height:1.9;margin:14px 0; }
+
+/* Extracted declaration: color:#667085;line-height:1.9 */
+.admin-body .rbt-u-302e44de { color:#667085;line-height:1.9; }
+
+/* Extracted declaration: font-size:1.4rem */
+.admin-body .rbt-u-fcb07a6f { font-size:1.4rem; }
+
+/* Extracted declaration: max-width:1100px;margin:auto;color:#182230 */
+.admin-body .rbt-u-5882a2bd { max-width:1100px;margin:auto;color:#182230; }
+
+/* Extracted declaration: text-align:center;margin-top:16px; */
+.admin-body .rbt-u-6eeeb108 { text-align:center;margin-top:16px; }
+
+/* Extracted declaration: text-align:right;font-size:.7rem;color:#999; */
+.admin-body .rbt-u-a7d340c6 { text-align:right;font-size:.7rem;color:#999; }
+
+/* Extracted declaration: font-size:.7rem;color:#666; */
+.admin-body .rbt-u-cab2fa01 { font-size:.7rem;color:#666; }
+
+/* Extracted declaration: text-align:right; */
+.admin-body .rbt-u-12e6e5d3 { text-align:right; }
+
+/* Extracted declaration: color:#999; */
+.admin-body .rbt-u-37df40b9 { color:#999; }
+
+/* Extracted declaration: font-size:.75rem; */
+.admin-body .rbt-u-df84ea67 { font-size:.75rem; }
+
+/* Extracted declaration: text-align:right;font-size:.75rem; */
+.admin-body .rbt-u-4300b449 { text-align:right;font-size:.75rem; }
+
+/* Extracted declaration: text-align:center;padding:24px;color:#999; */
+.admin-body .rbt-u-f2827f64 { text-align:center;padding:24px;color:#999; }
+
+/* Extracted declaration: font-size:.72rem;color:#666;display:block;margin-bottom:4px; */
+.admin-body .rbt-u-4af42116 { font-size:.72rem;color:#666;display:block;margin-bottom:4px; }
+
+/* Extracted declaration: padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem; */
+.admin-body .rbt-u-f48a2a77 { padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem; }
+
+/* Extracted declaration: display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;align-items:flex-end; */
+.admin-body .rbt-u-14a3b854 { display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;align-items:flex-end; }
+
+/* Extracted declaration: font-size:.72rem;color:#999;margin-top:8px; */
+.admin-body .rbt-u-71a8ca7b { font-size:.72rem;color:#999;margin-top:8px; }
+
+/* Extracted declaration: display:inline; */
+.admin-body .rbt-u-bd2a3425 { display:inline; }
+
+/* Extracted declaration: font-size:.82rem;color:#999; */
+.admin-body .rbt-u-ac0ff671 { font-size:.82rem;color:#999; }
+
+/* Extracted declaration: font-size:.95rem;margin:0 0 12px; */
+.admin-body .rbt-u-987b20e5 { font-size:.95rem;margin:0 0 12px; }
+
+/* Extracted declaration: background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px; */
+.admin-body .rbt-u-e8333565 { background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px; }
+
+/* Extracted declaration: font-size:.82rem;color:#666;margin-bottom:12px; */
+.admin-body .rbt-u-4a35a214 { font-size:.82rem;color:#666;margin-bottom:12px; }
+
+/* Extracted declaration: background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px;margin-bottom:20px; */
+.admin-body .rbt-u-29bfa180 { background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px;margin-bottom:20px; }
+
+/* Extracted declaration: background:#fff0f0;color:#c62828;padding:12px 16px;border-radius:8px;margin-bottom:16px; */
+.admin-body .rbt-u-cf63362f { background:#fff0f0;color:#c62828;padding:12px 16px;border-radius:8px;margin-bottom:16px; }
+
+/* Extracted declaration: background:#e8f5ee;color:#1a7f4b;padding:12px 16px;border-radius:8px;margin-bottom:16px; */
+.admin-body .rbt-u-9def31d { background:#e8f5ee;color:#1a7f4b;padding:12px 16px;border-radius:8px;margin-bottom:16px; }
+
+/* Extracted declaration: background:#fee2e2;color:#b91c1c */
+.admin-body .rbt-u-42c4dcd5 { background:#fee2e2;color:#b91c1c; }
+
+/* Extracted declaration: padding:6px 14px;background:#c62828;color:#fff;border:none;border-radius:4px;cursor:pointer; */
+.admin-body .rbt-u-8a6544e3 { padding:6px 14px;background:#c62828;color:#fff;border:none;border-radius:4px;cursor:pointer; }
+
+/* Extracted declaration: text-align:left; */
+.admin-body .rbt-u-a1cc6d86 { text-align:left; }
+
+/* Extracted declaration: width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:14px; */
+.admin-body .rbt-u-b1f4db80 { width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:14px; }
+
+/* Extracted declaration: font-size:.78rem;display:block;margin-bottom:4px; */
+.admin-body .rbt-u-d828a823 { font-size:.78rem;display:block;margin-bottom:4px; }
+
+/* Extracted declaration: margin:0 0 12px; */
+.admin-body .rbt-u-452018ad { margin:0 0 12px; }
+
+/* Extracted declaration: padding:5px 10px;font-size:.72rem;background:#e8f5ee;color:#1a7f4b;border:none;border-radius:4px;cursor:pointer; */
+.admin-body .rbt-u-743433e3 { padding:5px 10px;font-size:.72rem;background:#e8f5ee;color:#1a7f4b;border:none;border-radius:4px;cursor:pointer; }
+
+/* Extracted declaration: width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:10px; */
+.admin-body .rbt-u-13b3adb4 { width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-bottom:10px; }
+
+/* Extracted declaration: padding:6px 14px;background:#1a4fa0;color:#fff;border:none;border-radius:4px;cursor:pointer; */
+.admin-body .rbt-u-cc3b842f { padding:6px 14px;background:#1a4fa0;color:#fff;border:none;border-radius:4px;cursor:pointer; }
+
+/* Extracted declaration: padding:6px 14px;background:var(--teal-700);color:#fff;border:none;border-radius:4px;cursor:pointer; */
+.admin-body .rbt-u-beff0a15 { padding:6px 14px;background:var(--teal-700);color:#fff;border:none;border-radius:4px;cursor:pointer; }
+
+/* Extracted declaration: font-size:.72rem; */
+.admin-body .rbt-u-cfab71a2 { font-size:.72rem; }
+
+/* Extracted declaration: color:#ccc; */
+.admin-body .rbt-u-6074663b { color:#ccc; }
+
+/* Extracted declaration: font-size:.65rem;color:#999; */
+.admin-body .rbt-u-f901c2dc { font-size:.65rem;color:#999; }
+
+/* Extracted declaration: font-weight:700; */
+.admin-body .rbt-u-e0f18e0d { font-weight:700; }
+
+/* Extracted declaration: font-size:.72rem;max-width:180px; */
+.admin-body .rbt-u-2ed0475 { font-size:.72rem;max-width:180px; }
+
+/* Extracted declaration: font-size:.65rem;color:#999;margin-top:2px; */
+.admin-body .rbt-u-741e50d1 { font-size:.65rem;color:#999;margin-top:2px; }
+
+/* Extracted declaration: font-size:.7rem;color:#999; */
+.admin-body .rbt-u-28739640 { font-size:.7rem;color:#999; }
+
+/* Extracted declaration: padding:6px 14px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer; */
+.admin-body .rbt-u-f4c84e37 { padding:6px 14px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer; }
+
+/* Extracted declaration: display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap; */
+.admin-body .rbt-u-5f8fa5c7 { display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap; }
+
+/* Extracted declaration: font-size:1.6rem;font-weight:800;color:#c62828; */
+.admin-body .rbt-u-dd21162f { font-size:1.6rem;font-weight:800;color:#c62828; }
+
+/* Extracted declaration: font-size:.7rem;color:#954; */
+.admin-body .rbt-u-c2854ed1 { font-size:.7rem;color:#954; }
+
+/* Extracted declaration: background:#fff0f0;border:1px solid #ffcaca;border-radius:10px;padding:14px;text-align:center; */
+.admin-body .rbt-u-decf63a8 { background:#fff0f0;border:1px solid #ffcaca;border-radius:10px;padding:14px;text-align:center; }
+
+/* Extracted declaration: font-size:1.6rem;font-weight:800;color:#1a7f4b; */
+.admin-body .rbt-u-16a94a97 { font-size:1.6rem;font-weight:800;color:#1a7f4b; }
+
+/* Extracted declaration: font-size:.7rem;color:#475; */
+.admin-body .rbt-u-218b5a37 { font-size:.7rem;color:#475; }
+
+/* Extracted declaration: background:#e8f5ee;border:1px solid #b3e0c2;border-radius:10px;padding:14px;text-align:center; */
+.admin-body .rbt-u-5d4ee9a3 { background:#e8f5ee;border:1px solid #b3e0c2;border-radius:10px;padding:14px;text-align:center; }
+
+/* Extracted declaration: font-size:1.6rem;font-weight:800;color:#1a4fa0; */
+.admin-body .rbt-u-5666a01b { font-size:1.6rem;font-weight:800;color:#1a4fa0; }
+
+/* Extracted declaration: font-size:.7rem;color:#446; */
+.admin-body .rbt-u-e34b6ad { font-size:.7rem;color:#446; }
+
+/* Extracted declaration: background:#e8f0ff;border:1px solid #b3d1ff;border-radius:10px;padding:14px;text-align:center; */
+.admin-body .rbt-u-e7ba8463 { background:#e8f0ff;border:1px solid #b3d1ff;border-radius:10px;padding:14px;text-align:center; }
+
+/* Extracted declaration: font-size:1.6rem;font-weight:800;color:#c47b00; */
+.admin-body .rbt-u-9cbc523a { font-size:1.6rem;font-weight:800;color:#c47b00; }
+
+/* Extracted declaration: font-size:.7rem;color:#996; */
+.admin-body .rbt-u-286cda7b { font-size:.7rem;color:#996; }
+
+/* Extracted declaration: background:#fff7e6;border:1px solid #ffe0a3;border-radius:10px;padding:14px;text-align:center; */
+.admin-body .rbt-u-693289c7 { background:#fff7e6;border:1px solid #ffe0a3;border-radius:10px;padding:14px;text-align:center; }
+
+/* Extracted declaration: display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px; */
+.admin-body .rbt-u-3ba41e50 { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px; }
+
+/* Extracted declaration: color:var(--teal-700);font-size:.72rem; */
+.admin-body .rbt-u-d236d40a { color:var(--teal-700);font-size:.72rem; }
+
+/* Extracted declaration: padding:5px 12px;font-size:.72rem;background:#e8f5ee;color:#1a7f4b;border:none;border-radius:4px;cursor:pointer; */
+.admin-body .rbt-u-74c99ae9 { padding:5px 12px;font-size:.72rem;background:#e8f5ee;color:#1a7f4b;border:none;border-radius:4px;cursor:pointer; }
+
+/* Extracted declaration: font-size:.72rem;max-width:200px; */
+.admin-body .rbt-u-d2be9362 { font-size:.72rem;max-width:200px; }
+
+/* Extracted declaration: font-size:1.8rem;font-weight:800;color:#1a7f4b; */
+.admin-body .rbt-u-149fea3d { font-size:1.8rem;font-weight:800;color:#1a7f4b; }
+
+/* Extracted declaration: font-size:.7rem;color:var(--muted); */
+.admin-body .rbt-u-f05e0d4b { font-size:.7rem;color:var(--muted); }
+
+/* Extracted declaration: background:#fff;border:1px solid var(--card-border);border-radius:10px;padding:14px; */
+.admin-body .rbt-u-414ef23d { background:#fff;border:1px solid var(--card-border);border-radius:10px;padding:14px; }
+
+/* Extracted declaration: font-size:1.8rem;font-weight:800;color:#c62828; */
+.admin-body .rbt-u-172e551 { font-size:1.8rem;font-weight:800;color:#c62828; }
+
+/* Extracted declaration: display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px; */
+.admin-body .rbt-u-c33a4337 { display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px; }
+
+/* Extracted declaration: display:none; */
+.admin-body .rbt-u-7830d708 { display:none; }
+
+/* Extracted declaration: background:var(--admin-danger-soft);color:var(--admin-danger);border-color:transparent; */
+.admin-body .rbt-u-88a89720 { background:var(--admin-danger-soft);color:var(--admin-danger);border-color:transparent; }
+
+/* Extracted declaration: display:flex;gap:6px;flex-wrap:wrap;align-items:center; */
+.admin-body .rbt-u-3de0c329 { display:flex;gap:6px;flex-wrap:wrap;align-items:center; }
+
+/* Extracted declaration: text-align:center; */
+.admin-body .rbt-u-872272de { text-align:center; }
+
+/* Extracted declaration: color:var(--admin-text-muted); */
+.admin-body .rbt-u-3688ae24 { color:var(--admin-text-muted); }
+
+/* Extracted declaration: text-align:center;padding:30px;color:var(--admin-text-muted); */
+.admin-body .rbt-u-c03ab9ec { text-align:center;padding:30px;color:var(--admin-text-muted); }
+
+/* Extracted declaration: width:220px; */
+.admin-body .rbt-u-5e04ab52 { width:220px; }
+
+/* Extracted declaration: width:100px; */
+.admin-body .rbt-u-554d0f0b { width:100px; }
+
+/* Extracted declaration: width:80px; */
+.admin-body .rbt-u-5aa949bc { width:80px; }
+
+/* Extracted declaration: padding:11px 22px;font-size:.82rem; */
+.admin-body .rbt-u-b239157f { padding:11px 22px;font-size:.82rem; }
+
+/* Extracted declaration: width:100%;padding:10px;border:1.5px solid var(--admin-border);border-radius:10px;text-align:center;font-family:inherit;font-size:.86rem; */
+.admin-body .rbt-u-384f055f { width:100%;padding:10px;border:1.5px solid var(--admin-border);border-radius:10px;text-align:center;font-family:inherit;font-size:.86rem; }
+
+/* Extracted declaration: display:block;font-size:.72rem;font-weight:700;color:var(--admin-text);margin-bottom:6px; */
+.admin-body .rbt-u-41f4ee68 { display:block;font-size:.72rem;font-weight:700;color:var(--admin-text);margin-bottom:6px; }
+
+/* Extracted declaration: width:100%;padding:10px 14px;border:1.5px solid var(--admin-border);border-radius:10px;font-family:inherit;font-size:.86rem; */
+.admin-body .rbt-u-ec03af6f { width:100%;padding:10px 14px;border:1.5px solid var(--admin-border);border-radius:10px;font-family:inherit;font-size:.86rem; }
+
+/* Extracted declaration: font-size:.7rem; */
+.admin-body .rbt-u-fcccc302 { font-size:.7rem; }
+
+/* Extracted declaration: padding:6px 12px;font-size:.72rem; */
+.admin-body .rbt-u-18f21ddf { padding:6px 12px;font-size:.72rem; }
+
+/* Extracted declaration: padding:6px 10px;min-height:42px; */
+.admin-body .rbt-u-a137ad01 { padding:6px 10px;min-height:42px; }
+
+/* Extracted declaration: color:var(--admin-danger); */
+.admin-body .rbt-u-feba261a { color:var(--admin-danger); }
+
+/* Extracted declaration: display:grid;grid-template-columns:1.2fr 1fr 1fr 100px auto;gap:14px;align-items:end; */
+.admin-body .rbt-u-8481e7d5 { display:grid;grid-template-columns:1.2fr 1fr 1fr 100px auto;gap:14px;align-items:end; }
+
+/* Extracted declaration: margin:0;font-size:1rem;font-weight:800;color:var(--admin-text); */
+.admin-body .rbt-u-e189a073 { margin:0;font-size:1rem;font-weight:800;color:var(--admin-text); }
+
+/* Extracted declaration: width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--admin-primary-soft);color:var(--admin-primary); */
+.admin-body .rbt-u-e655f2c4 { width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--admin-primary-soft);color:var(--admin-primary); }
+
+/* Extracted declaration: display:flex;align-items:center;gap:10px;margin-bottom:18px; */
+.admin-body .rbt-u-334dba3b { display:flex;align-items:center;gap:10px;margin-bottom:18px; }
+
+/* Extracted declaration: padding:22px;margin-bottom:22px; */
+.admin-body .rbt-u-6f21a462 { padding:22px;margin-bottom:22px; }
+
+/* Extracted declaration: display:block;margin-bottom:18px;background:#e8f7f3;color:var(--teal-800); */
+.admin-body .rbt-u-a09da5f3 { display:block;margin-bottom:18px;background:#e8f7f3;color:var(--teal-800); }
+
+/* Extracted declaration: display:block;margin-bottom:18px; */
+.admin-body .rbt-u-3eab38ab { display:block;margin-bottom:18px; }
+
+/* Extracted declaration: font-size:.78rem;color:#667085;line-height:1.8;margin-top:18px */
+.admin-body .rbt-u-2b5c5bde { font-size:.78rem;color:#667085;line-height:1.8;margin-top:18px; }
+
+/* Extracted declaration: padding:8px;border-bottom:1px solid #f2f4f7;white-space:nowrap */
+.admin-body .rbt-u-1a3a7443 { padding:8px;border-bottom:1px solid #f2f4f7;white-space:nowrap; }
+
+/* Extracted declaration: text-align:right;padding:8px;border-bottom:1px solid #e4e7ec;background:#f9fafb */
+.admin-body .rbt-u-f397c0b5 { text-align:right;padding:8px;border-bottom:1px solid #e4e7ec;background:#f9fafb; }
+
+/* Extracted declaration: width:100%;border-collapse:collapse;font-size:.78rem */
+.admin-body .rbt-u-dd179e5c { width:100%;border-collapse:collapse;font-size:.78rem; }
+
+/* Extracted declaration: overflow:auto;margin-top:8px */
+.admin-body .rbt-u-c2d33573 { overflow:auto;margin-top:8px; }
+
+/* Extracted declaration: cursor:pointer;color:#175cd3;font-size:.84rem */
+.admin-body .rbt-u-ba022d00 { cursor:pointer;color:#175cd3;font-size:.84rem; }
+
+/* Extracted declaration: margin-top:10px */
+.admin-body .rbt-u-67563604 { margin-top:10px; }
+
+/* Extracted declaration: margin:10px 0 0;line-height:1.85;color:#475467;font-size:.88rem */
+.admin-body .rbt-u-608c2c8f { margin:10px 0 0;line-height:1.85;color:#475467;font-size:.88rem; }
+
+/* Extracted declaration: font-size:.75rem;color:#98a2b3;direction:ltr;text-align:right */
+.admin-body .rbt-u-4276b228 { font-size:.75rem;color:#98a2b3;direction:ltr;text-align:right; }
+
+/* Extracted declaration: font-size:1rem;margin:0 0 6px */
+.admin-body .rbt-u-df260880 { font-size:1rem;margin:0 0 6px; }
+
+/* Extracted declaration: display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap */
+.admin-body .rbt-u-4b9f6148 { display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap; }
+
+/* Extracted declaration: border:1px solid #e4e7ec;border-radius:14px;background:#fff;padding:15px;margin:12px 0 */
+.admin-body .rbt-u-ba1fd05e { border:1px solid #e4e7ec;border-radius:14px;background:#fff;padding:15px;margin:12px 0; }
+
+/* Extracted declaration: padding:13px 15px;border:1px solid #b2ddff;background:#eff8ff;color:#1849a9;border-radius:12px;line-height:1.8;margin-bottom:18px */
+.admin-body .rbt-u-e72bd173 { padding:13px 15px;border:1px solid #b2ddff;background:#eff8ff;color:#1849a9;border-radius:12px;line-height:1.8;margin-bottom:18px; }
+
+/* Extracted declaration: font-size:.8rem;color:#667085 */
+.admin-body .rbt-u-43e86f61 { font-size:.8rem;color:#667085; }
+
+/* Extracted declaration: border:1px solid #e4e7ec;border-radius:12px;padding:14px;background:#fff */
+.admin-body .rbt-u-35b75def { border:1px solid #e4e7ec;border-radius:12px;padding:14px;background:#fff; }
+
+/* Extracted declaration: display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px */
+.admin-body .rbt-u-7711ae5a { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px; }
+
+/* Extracted declaration: color:#667085;line-height:1.9;margin:0 0 18px */
+.admin-body .rbt-u-582d5818 { color:#667085;line-height:1.9;margin:0 0 18px; }
+
+/* Extracted declaration: font-size:1.45rem;margin:0 0 8px */
+.admin-body .rbt-u-ec129079 { font-size:1.45rem;margin:0 0 8px; }
+
+/* Extracted declaration: max-width:1180px;margin:0 auto;padding:10px 0;color:#172033 */
+.admin-body .rbt-u-cdb07922 { max-width:1180px;margin:0 auto;padding:10px 0;color:#172033; }
+
+/* Extracted declaration: text-align:right;font-size:.72rem; */
+.admin-body .rbt-u-88db3a30 { text-align:right;font-size:.72rem; }
+
+/* Extracted declaration: text-align:center;padding:32px;color:#999; */
+.admin-body .rbt-u-e7bcbb2f { text-align:center;padding:32px;color:#999; }
+
+/* Extracted declaration: background:#2563eb; */
+.admin-body .rbt-u-113cac { background:#2563eb; }
+
+/* Extracted declaration: font-size:11px;font-weight:700; */
+.admin-body .rbt-u-754c3f93 { font-size:11px;font-weight:700; }
+
+/* Extracted declaration: font-size:11px;line-height:1.8;color:#667085;padding:8px 10px;background:#f8fafc;border-radius:8px; */
+.admin-body .rbt-u-96d98b5d { font-size:11px;line-height:1.8;color:#667085;padding:8px 10px;background:#f8fafc;border-radius:8px; }
+
+/* Extracted declaration: margin:0; */
+.admin-body .rbt-u-94dbcec6 { margin:0; }
+
+/* Extracted declaration: background:#2563eb;min-height:38px;white-space:nowrap; */
+.admin-body .rbt-u-2aa5cbda { background:#2563eb;min-height:38px;white-space:nowrap; }
+
+/* Extracted declaration: font-size:11px;font-weight:700;display:block;margin-bottom:5px; */
+.admin-body .rbt-u-d36c98a5 { font-size:11px;font-weight:700;display:block;margin-bottom:5px; }
+
+/* Extracted declaration: width:100%;min-height:38px; */
+.admin-body .rbt-u-e5cc2184 { width:100%;min-height:38px; }
+
+/* Extracted declaration: display:grid;grid-template-columns:minmax(150px,1fr) minmax(150px,1fr) minmax(150px,1fr) minmax(180px,1.2fr) auto;gap:8px;align-items:end; */
+.admin-body .rbt-u-2438bc3 { display:grid;grid-template-columns:minmax(150px,1fr) minmax(150px,1fr) minmax(150px,1fr) minmax(180px,1.2fr) auto;gap:8px;align-items:end; }
+
+/* Extracted declaration: font-size:16px;font-weight:800;color:#1d4ed8; */
+.admin-body .rbt-u-6dfafff8 { font-size:16px;font-weight:800;color:#1d4ed8; }
+
+/* Extracted declaration: display:block;margin-top:4px;font-size:12px;color:#475569; */
+.admin-body .rbt-u-22b8f87e { display:block;margin-top:4px;font-size:12px;color:#475569; }
+
+/* Extracted declaration: display:block;font-size:14px; */
+.admin-body .rbt-u-522cec64 { display:block;font-size:14px; }
+
+/* Extracted declaration: display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px; */
+.admin-body .rbt-u-9491b8d8 { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px; }
+
+/* Extracted declaration: margin:0 0 16px;padding:14px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff; */
+.admin-body .rbt-u-269732b3 { margin:0 0 16px;padding:14px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff; }
+
+/* Extracted declaration: margin-bottom:12px; */
+.admin-body .rbt-u-69d147ff { margin-bottom:12px; }
+
+/* Extracted declaration: padding:12px 28px;font-size:.85rem; */
+.admin-body .rbt-u-b3af5bef { padding:12px 28px;font-size:.85rem; }
+
+/* Extracted declaration: margin-bottom:16px; */
+.admin-body .rbt-u-3914ce83 { margin-bottom:16px; }
+
+/* Extracted declaration: display:block;background:#e8f7f3;color:var(--teal-800);margin-bottom:14px; */
+.admin-body .rbt-u-6efe29c7 { display:block;background:#e8f7f3;color:var(--teal-800);margin-bottom:14px; }
+
+/* Extracted declaration: display:block;background:#e8f7f3;color:var(--teal-800); */
+.admin-body .rbt-u-423a26cb { display:block;background:#e8f7f3;color:var(--teal-800); }
+
+/* Extracted declaration: display:block; */
+.admin-body .rbt-u-a6f8cef3 { display:block; }
+
+/* Extracted declaration: padding:11px 24px;font-size:.82rem; */
+.admin-body .rbt-u-11f06159 { padding:11px 24px;font-size:.82rem; }
+
+/* Extracted declaration: min-width:180px;padding:8px 10px;
+                        border:1px solid #dbe2ea;border-radius:9px;font-family:inherit; */
+.admin-body .rbt-u-277bf5d { min-width:180px;padding:8px 10px;
+                        border:1px solid #dbe2ea;border-radius:9px;font-family:inherit; }
+
+/* Extracted declaration: display:flex;align-items:center;gap:6px;font-size:.82rem; */
+.admin-body .rbt-u-dca65702 { display:flex;align-items:center;gap:6px;font-size:.82rem; }
+
+/* Extracted declaration: display:flex;gap:14px; */
+.admin-body .rbt-u-bbce7079 { display:flex;gap:14px; }
+
+/* Extracted declaration: display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end; */
+.admin-body .rbt-u-c29ce6ba { display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end; }
+
+/* Extracted declaration: display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin-bottom:14px; */
+.admin-body .rbt-u-a7bdc12c { display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin-bottom:14px; }
+
+/* Extracted declaration: padding:18px;margin-bottom:20px; */
+.admin-body .rbt-u-bb1dd619 { padding:18px;margin-bottom:20px; }
+
+/* Extracted declaration: display:block;margin-bottom:16px; */
+.admin-body .rbt-u-91557329 { display:block;margin-bottom:16px; }
+
+/* Extracted declaration: display:block;margin-bottom:16px;background:#e8f7f3;color:var(--teal-800); */
+.admin-body .rbt-u-c33c314d { display:block;margin-bottom:16px;background:#e8f7f3;color:var(--teal-800); }
+
+/* Extracted declaration: margin-top:20px;text-align:left; */
+.admin-body .rbt-u-97398913 { margin-top:20px;text-align:left; }
+
+/* Extracted declaration: padding:8px 18px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer; */
+.admin-body .rbt-u-22280f99 { padding:8px 18px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer; }
+
+/* Extracted declaration: width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px; */
+.admin-body .rbt-u-ea555823 { width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px; }
+
+/* Extracted declaration: font-size:.82rem;font-weight:700;display:block;margin-bottom:6px; */
+.admin-body .rbt-u-1ac218c { font-size:.82rem;font-weight:700;display:block;margin-bottom:6px; }
+
+/* Extracted declaration: display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end;margin-top:14px; */
+.admin-body .rbt-u-d3168e1f { display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end;margin-top:14px; }
+
+/* Extracted declaration: display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end; */
+.admin-body .rbt-u-d01e5a1b { display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end; }
+
+/* Extracted declaration: font-size:.78rem;color:#667085;line-height:1.9;margin:0 0 14px; */
+.admin-body .rbt-u-5dc6bb38 { font-size:.78rem;color:#667085;line-height:1.9;margin:0 0 14px; }
+
+/* Extracted declaration: font-size:.95rem;margin:0 0 8px; */
+.admin-body .rbt-u-3fabcb66 { font-size:.95rem;margin:0 0 8px; }
+
+/* Extracted declaration: background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px;margin-top:16px; */
+.admin-body .rbt-u-e461830f { background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px;margin-top:16px; }
+
+/* Extracted declaration: margin-bottom:14px; */
+.admin-body .rbt-u-a42dc5bd { margin-bottom:14px; }
+
+/* Extracted declaration: margin-bottom:14px;font-size:.72rem;color:#999; */
+.admin-body .rbt-u-89581fa8 { margin-bottom:14px;font-size:.72rem;color:#999; }
+
+/* Extracted declaration: color:#667085; */
+.admin-body .rbt-u-a26eda54 { color:#667085; }
+
+/* Extracted declaration: display:grid;grid-template-columns:1fr 1fr;gap:16px; */
+.admin-body .rbt-u-6bb03402 { display:grid;grid-template-columns:1fr 1fr;gap:16px; }
+
+/* Extracted declaration: margin-bottom:32px; */
+.admin-body .rbt-u-e136cd5d { margin-bottom:32px; }
+
+/* Extracted declaration: margin-top:24px; */
+.admin-body .rbt-u-5073bd0 { margin-top:24px; }
+
+/* Extracted declaration: display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 18px;align-items:flex-end; */
+.admin-body .rbt-u-ee28d2e6 { display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 18px;align-items:flex-end; }
+
+/* Extracted declaration: background:#f8fafc;font-weight:800; */
+.admin-body .rbt-u-2499ef8c { background:#f8fafc;font-weight:800; }
+
+/* Extracted declaration: font-weight:800; */
+.admin-body .rbt-u-30dc9bce { font-weight:800; }
+
+/* Extracted declaration: grid-template-columns:repeat(3,minmax(0,1fr)); */
+.admin-body .rbt-u-80d5a1c0 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+
+/* Extracted declaration: text-align:left;margin:8px 0 14px; */
+.admin-body .rbt-u-85b5cc00 { text-align:left;margin:8px 0 14px; }
+
+/* Extracted declaration: padding:9px 20px;font-size:.78rem; */
+.admin-body .rbt-u-d89a738b { padding:9px 20px;font-size:.78rem; }
+
+/* Extracted declaration: display:block;font-size:11px;font-weight:700;margin-bottom:4px; */
+.admin-body .rbt-u-d09581e0 { display:block;font-size:11px;font-weight:700;margin-bottom:4px; }
+
+/* Extracted declaration: flex:1;min-width:200px; */
+.admin-body .rbt-u-bdf8c1da { flex:1;min-width:200px; }
+
+/* Extracted declaration: width:100%;padding:8px 10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit; */
+.admin-body .rbt-u-69a43b23 { width:100%;padding:8px 10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit; }
+
+/* Extracted declaration: display:flex;gap:10px;flex-wrap:wrap;align-items:end; */
+.admin-body .rbt-u-6f101a06 { display:flex;gap:10px;flex-wrap:wrap;align-items:end; }
+
+/* Extracted declaration: padding:14px;margin-bottom:16px; */
+.admin-body .rbt-u-2b0ae71e { padding:14px;margin-bottom:16px; }
+
+/* Extracted declaration: color:var(--admin-success); */
+.admin-body .rbt-u-9261d80 { color:var(--admin-success); }
+
+/* Extracted declaration: background:#fefce8;font-weight:700; */
+.admin-body .rbt-u-33ad9e { background:#fefce8;font-weight:700; }
+
+/* Extracted declaration: grid-template-columns:repeat(4,minmax(0,1fr)); */
+.admin-body .rbt-u-1093f919 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+
+/* Extracted declaration: margin-bottom:20px; */
+.admin-body .rbt-u-bd7d9c60 { margin-bottom:20px; }
+
+/* Extracted declaration: margin-top:20px */
+.admin-body .rbt-u-368c61d7 { margin-top:20px; }
+
+/* Extracted declaration: display:grid;gap:5px;min-width:180px */
+.admin-body .rbt-u-8fca1b70 { display:grid;gap:5px;min-width:180px; }
+
+/* Extracted declaration: display:flex;gap:6px;flex-wrap:wrap */
+.admin-body .rbt-u-9ff16892 { display:flex;gap:6px;flex-wrap:wrap; }
+
+/* Extracted declaration: margin-top:12px */
+.admin-body .rbt-u-46af871a { margin-top:12px; }
+
+/* Extracted declaration: display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px */
+.admin-body .rbt-u-5bc1d63b { display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px; }
+
+/* Extracted declaration: margin-top:14px */
+.admin-body .rbt-u-acf76f18 { margin-top:14px; }
+
+/* Extracted declaration: cursor:pointer;font-weight:800 */
+.admin-body .rbt-u-d681c441 { cursor:pointer;font-weight:800; }
+
+/* Extracted declaration: color:#94a3b8; font-size:0.75rem; */
+.admin-body .rbt-u-4aeeb8b9 { color:#94a3b8; font-size:0.75rem; }
+
+/* Extracted declaration: padding:4px 10px; background:#10b981; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:0.75rem; */
+.admin-body .rbt-u-ed5e6f1 { padding:4px 10px; background:#10b981; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:0.75rem; }
+
+/* Extracted declaration: padding:4px; border:1px solid #cbd5e1; border-radius:4px; */
+.admin-body .rbt-u-4e71056b { padding:4px; border:1px solid #cbd5e1; border-radius:4px; }
+
+/* Extracted declaration: width:60px; padding:4px; border:1px solid #cbd5e1; border-radius:4px; */
+.admin-body .rbt-u-4758a5a { width:60px; padding:4px; border:1px solid #cbd5e1; border-radius:4px; }
+
+/* Extracted declaration: overflow-x:auto; */
+.admin-body .rbt-u-42ba8060 { overflow-x:auto; }
+
+/* Extracted declaration: font-size:1.1rem; margin:32px 0 12px; */
+.admin-body .rbt-u-7c02a19a { font-size:1.1rem; margin:32px 0 12px; }
+
+/* Extracted declaration: font-size:0.75rem; color:#64748b; */
+.admin-body .rbt-u-b8703d9 { font-size:0.75rem; color:#64748b; }
+
+/* Extracted declaration: font-size:0.7rem; color:#94a3b8; */
+.admin-body .rbt-u-2ac1a22a { font-size:0.7rem; color:#94a3b8; }
+
+/* Extracted declaration: text-align:center; padding:40px; color:#94a3b8; */
+.admin-body .rbt-u-c579793c { text-align:center; padding:40px; color:#94a3b8; }
+
+/* Extracted declaration: font-size:1.1rem; margin:24px 0 12px; */
+.admin-body .rbt-u-91fc9b45 { font-size:1.1rem; margin:24px 0 12px; }
+
+/* Extracted declaration: display:flex; align-items:flex-end; */
+.admin-body .rbt-u-5f52472d { display:flex; align-items:flex-end; }
+
+/* Extracted declaration: margin:4px 0 0; color:#64748b; font-size:0.9rem; */
+.admin-body .rbt-u-c36273d { margin:4px 0 0; color:#64748b; font-size:0.9rem; }
+
+/* Extracted declaration: margin:0; font-size:1.4rem; */
+.admin-body .rbt-u-52298c51 { margin:0; font-size:1.4rem; }
+
+/* Extracted declaration: margin-bottom: 20px; */
+.admin-body .rbt-u-86a8b26 { margin-bottom: 20px; }
+
+/* Extracted declaration: display:block; margin-bottom:16px; */
+.admin-body .rbt-u-9e3eae0f { display:block; margin-bottom:16px; }
+
+/* Extracted declaration: padding:12px 30px;font-size:.85rem; */
+.admin-body .rbt-u-5e53ed06 { padding:12px 30px;font-size:.85rem; }
+
+/* Extracted declaration: width:100%;box-sizing:border-box;padding:10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit;font-size:12px; */
+.admin-body .rbt-u-530baf27 { width:100%;box-sizing:border-box;padding:10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit;font-size:12px; }
+
+/* Extracted declaration: margin:0 0 10px;font-size:12px;color:#64748b; */
+.admin-body .rbt-u-98b5431a { margin:0 0 10px;font-size:12px;color:#64748b; }
+
+/* Extracted declaration: margin:0 0 12px;font-size:12px;color:#64748b; */
+.admin-body .rbt-u-fdb6430 { margin:0 0 12px;font-size:12px;color:#64748b; }
+
+/* Extracted declaration: display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700; */
+.admin-body .rbt-u-d4682860 { display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700; }
+
+/* Extracted declaration: display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:12px; */
+.admin-body .rbt-u-36415544 { display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:12px; }
+
+/* Extracted declaration: margin-top:10px;background:#e0f2fe;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;color:#0369a1;font-weight:700 */
+.admin-body .rbt-u-10308ab5 { margin-top:10px;background:#e0f2fe;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;color:#0369a1;font-weight:700; }
+
+/* Extracted declaration: background:#fee2e2;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;color:#b91c1c */
+.admin-body .rbt-u-22392363 { background:#fee2e2;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;color:#b91c1c; }
+
+/* Extracted declaration: width:6% */
+.admin-body .rbt-u-4a69240a { width:6%; }
+
+/* Extracted declaration: text-align:center */
+.admin-body .rbt-u-eda68451 { text-align:center; }
+
+/* Extracted declaration: display:inline-block;font-size:11px;margin-left:6px; */
+.admin-body .rbt-u-6d09dc02 { display:inline-block;font-size:11px;margin-left:6px; }
+
+/* Extracted declaration: width:8% */
+.admin-body .rbt-u-36648760 { width:8%; }
+
+/* Extracted declaration: width:15% */
+.admin-body .rbt-u-6fd03798 { width:15%; }
+
+/* Extracted declaration: width:18% */
+.admin-body .rbt-u-83b00369 { width:18%; }
+
+/* Extracted declaration: padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:0.82rem; */
+.admin-body .rbt-u-6cbee382 { padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:0.82rem; }
+
+/* Extracted declaration: display:flex; flex-direction:column; gap:8px; */
+.admin-body .rbt-u-2e78b2c2 { display:flex; flex-direction:column; gap:8px; }
+
+/* Extracted declaration: margin-top:auto; padding-top:12px; border-top:1px dashed #e2e8f0; */
+.admin-body .rbt-u-b45a3ae { margin-top:auto; padding-top:12px; border-top:1px dashed #e2e8f0; }
+
+/* Extracted declaration: font-size:0.7rem; color:#64748b; text-align:center; padding-top:4px; */
+.admin-body .rbt-u-393563d5 { font-size:0.7rem; color:#64748b; text-align:center; padding-top:4px; }
+
+/* Extracted declaration: flex:1; */
+.admin-body .rbt-u-39f132d0 { flex:1; }
+
+/* Extracted declaration: font-size:0.75rem; color:#94a3b8; */
+.admin-body .rbt-u-2b75adc5 { font-size:0.75rem; color:#94a3b8; }
+
+/* Extracted declaration: font-size:0.7rem; color:#64748b; margin-bottom:4px; font-weight:600; */
+.admin-body .rbt-u-c792f88c { font-size:0.7rem; color:#64748b; margin-bottom:4px; font-weight:600; }
+
+/* Extracted declaration: color:#10b981; */
+.admin-body .rbt-u-3376c0fd { color:#10b981; }
+
+/* Extracted declaration: max-width:65%; text-align:left; font-size:0.75rem; */
+.admin-body .rbt-u-c3b58488 { max-width:65%; text-align:left; font-size:0.75rem; }
+
+/* Extracted declaration: color:#805b20;font-weight:800; */
+.admin-body .rbt-u-3a13e96c { color:#805b20;font-weight:800; }
+
+/* Extracted declaration: background:#fff8e8;border:1px solid #f1dfb8;border-radius:8px;padding:8px;margin:6px 0; */
+.admin-body .rbt-u-26e57c54 { background:#fff8e8;border:1px solid #f1dfb8;border-radius:8px;padding:8px;margin:6px 0; }
+
+/* Extracted declaration: font-size:0.68rem; color:#64748b; margin-top:2px; */
+.admin-body .rbt-u-c129adc6 { font-size:0.68rem; color:#64748b; margin-top:2px; }
+
+/* Extracted declaration: color:#64748b; */
+.admin-body .rbt-u-de098e01 { color:#64748b; }
+
+/* Extracted declaration: grid-column: 1/-1; text-align:center; padding:60px; background:#f8fafc; border-radius:16px; border:2px dashed #e2e8f0; */
+.admin-body .rbt-u-b7de25c2 { grid-column: 1/-1; text-align:center; padding:60px; background:#f8fafc; border-radius:16px; border:2px dashed #e2e8f0; }
+
+/* Extracted declaration: font-size: 0.78rem; color: #64748b; margin-right: auto; */
+.admin-body .rbt-u-66fc3517 { font-size: 0.78rem; color: #64748b; margin-right: auto; }
+
+/* Extracted declaration: margin-bottom: 16px; */
+.admin-body .rbt-u-50fbb219 { margin-bottom: 16px; }
+
+/* Extracted declaration: font-size:12px;word-break:break-all;color:#17666b */
+.admin-body .rbt-u-4fbeea2 { font-size:12px;word-break:break-all;color:#17666b; }
+
+/* Extracted declaration: min-height:180px */
+.admin-body .rbt-u-f7f6acd4 { min-height:180px; }
+
+/* Extracted declaration: color:#9ca3af;text-align:center;padding:30px; */
+.admin-body .rbt-u-869adeb5 { color:#9ca3af;text-align:center;padding:30px; }
+
+/* Extracted declaration: display:none */
+.admin-body .rbt-u-6f9051e3 { display:none; }
+
+/* Extracted declaration: margin-top:7px */
+.admin-body .rbt-u-507d6ba6 { margin-top:7px; }
+
+/* Extracted declaration: color:#98a3a7 */
+.admin-body .rbt-u-8dcaa522 { color:#98a3a7; }
+
+/* Extracted declaration: min-width:0 */
+.admin-body .rbt-u-1382e2e0 { min-width:0; }
+
+/* Extracted declaration: width:16% */
+.admin-body .rbt-u-ffc8cb83 { width:16%; }
+
+/* Extracted declaration: width:10% */
+.admin-body .rbt-u-f3c43b71 { width:10%; }
+
+/* Extracted declaration: width:12% */
+.admin-body .rbt-u-6fbeee77 { width:12%; }
+
+/* Extracted declaration: width:20% */
+.admin-body .rbt-u-71ef9da0 { width:20%; }
+
+/* Extracted declaration: width:42% */
+.admin-body .rbt-u-c8c5d2b4 { width:42%; }
+
+/* Extracted declaration: color:#819096;font-size:.68rem */
+.admin-body .rbt-u-8550b1da { color:#819096;font-size:.68rem; }
+
+/* Extracted declaration: min-width:160px */
+.admin-body .rbt-u-440f269d { min-width:160px; }
+
+/* Extracted declaration: max-width:220px */
+.admin-body .rbt-u-3f536d76 { max-width:220px; }
+
+/* Extracted declaration: align-self:center */
+.admin-body .rbt-u-42b20b3e { align-self:center; }
+
+
+.admin-body [hidden] { display:none !important; }
+.admin-body #editIgModal.is-open { display:flex; }
+.admin-body .admin-unit-select-muted { opacity:.5; }
+
+/* Extracted declaration: padding:8px 10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit; */
+.admin-body .rbt-u-d2e210a0 { padding:8px 10px;border:1px solid #dbe2ea;border-radius:9px;font-family:inherit; }
+
+/* Extracted declaration: display:block;margin-top:3px;color:#94a3b8;font-size:10px; */
+.admin-body .rbt-u-6c443176 { display:block;margin-top:3px;color:#94a3b8;font-size:10px; }
+
+/* Extracted declaration: overflow:auto */
+.admin-body .rbt-u-7e00de38 { overflow:auto; }
+
+/* Extracted declaration: background:#718087 */
+.admin-body .rbt-u-c0af180b { background:#718087; }
+
+/* Extracted declaration: display:flex;justify-content:flex-end;gap:8px;margin-top:14px */
+.admin-body .rbt-u-8c4fcb7 { display:flex;justify-content:flex-end;gap:8px;margin-top:14px; }
+
+/* Extracted declaration: width:100% */
+.admin-body .rbt-u-2618e2ed { width:100%; }
+
+
+.admin-body .admin-audit-metric { display:block; font-size:1.55rem; color:var(--audit-metric-color); }
+.admin-body .admin-audit-severity { display:inline-block; padding:5px 9px; border-radius:20px; background:#f2f4f7; color:var(--audit-severity-color); font-size:.78rem; font-weight:700; }
+.admin-body .admin-movement-quantity { text-align:right; }
+.admin-body .admin-movement-quantity.is-negative { color:#c62828; }
+.admin-body .admin-price-diff-value { font-weight:800; }
+.admin-body .admin-price-diff-value.is-positive, .admin-body .admin-price-diff-amount.is-positive, .admin-body .admin-inventory-stock.is-positive { color:var(--admin-success); }
+.admin-body .admin-price-diff-value.is-negative, .admin-body .admin-price-diff-amount.is-negative, .admin-body .admin-inventory-stock.is-negative { color:var(--admin-danger); }
+.admin-body .receivable-customer-row.has-overdue { background:#fff8f8; }
+.admin-body .receivable-balance.is-overdue { color:#c62828; font-weight:700; }
+.admin-body .receivable-invoice-row.is-overdue { background:#fff0f0; }
+.admin-body .receivable-invoice-row.is-due-today { background:#fffbea; }
+.admin-body .receivable-invoice-amount { font-weight:700; }
+.admin-body .receivable-invoice-amount.is-overdue { color:#c62828; }
+.admin-body .receivable-invoice-amount.is-upcoming { color:#a06010; }
+.admin-body .admin-discount-group-badge { background:var(--group-badge-bg); border:1px solid var(--group-badge-border); padding:2px 8px; border-radius:4px; font-size:.72rem; font-weight:700; }
+.admin-body .admin-ledger-status { color:var(--ledger-status-color); font-weight:600; }
+
+
+.admin-body .receivable-date-filter { padding:6px 10px; border:1px solid #ddd; border-radius:6px; font-size:.78rem; }
+.admin-body .receivable-invoice-link { color:var(--teal-700); }
+.admin-body .admin-report-submit { padding:7px 16px; font-size:.78rem; }
+
+/* Extracted declaration: display:block;width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px; */
+.admin-body .rbt-u-98d8e34c { display:block;width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px; }
+
+/* Extracted declaration: background:#047857;color:#fff;border:0;border-radius:8px;padding:9px;font-weight:700; */
+.admin-body .rbt-u-3d7cd481 { background:#047857;color:#fff;border:0;border-radius:8px;padding:9px;font-weight:700; }
+
+/* Extracted declaration: padding:8px;border:1px solid #cbd5e1;border-radius:8px; */
+.admin-body .rbt-u-a4135bb3 { padding:8px;border:1px solid #cbd5e1;border-radius:8px; }
+
+/* Extracted declaration: padding:6px 14px;font-size:.75rem; */
+.admin-body .rbt-u-18e3ff2c { padding:6px 14px;font-size:.75rem; }
+
+/* Extracted declaration: background:var(--admin-info-soft);color:var(--admin-info);padding:0 8px;height:28px;font-size:.72rem; */
+.admin-body .rbt-u-809ebd94 { background:var(--admin-info-soft);color:var(--admin-info);padding:0 8px;height:28px;font-size:.72rem; }
+
+/* Extracted declaration: padding:8px 12px;font-size:.78rem; */
+.admin-body .rbt-u-518cb893 { padding:8px 12px;font-size:.78rem; }
+
+/* Extracted declaration: font-family:monospace;font-size:12px; */
+.admin-body .rbt-u-4fb6ca2a { font-family:monospace;font-size:12px; }
+
+/* Extracted declaration: width:100%;padding:8px;border:1px solid #ddd;border-radius:6px; */
+.admin-body .rbt-u-fab854ae { width:100%;padding:8px;border:1px solid #ddd;border-radius:6px; }
+
+/* Extracted declaration: padding:6px 12px;background:#f0f0f0;border:none;border-radius:4px;cursor:pointer; */
+.admin-body .rbt-u-354c64ad { padding:6px 12px;background:#f0f0f0;border:none;border-radius:4px;cursor:pointer; }
+
+/* Extracted declaration: max-width:480px;border-radius:10px;border:1px solid #ccc;padding:20px; */
+.admin-body .rbt-u-e4bc4101 { max-width:480px;border-radius:10px;border:1px solid #ccc;padding:20px; }
+
+/* Extracted declaration: padding:5px 10px;font-size:.72rem;background:#fff0f0;color:#c62828;border:none;border-radius:4px;cursor:pointer; */
+.admin-body .rbt-u-24584419 { padding:5px 10px;font-size:.72rem;background:#fff0f0;color:#c62828;border:none;border-radius:4px;cursor:pointer; }
+
+/* Extracted declaration: padding:5px 10px;font-size:.72rem;background:#e8f0ff;color:#1a4fa0;border:none;border-radius:4px;cursor:pointer; */
+.admin-body .rbt-u-e09a7546 { padding:5px 10px;font-size:.72rem;background:#e8f0ff;color:#1a4fa0;border:none;border-radius:4px;cursor:pointer; }
+
+/* Extracted declaration: color:var(--teal-700);font-weight:700; */
+.admin-body .rbt-u-575d1da5 { color:var(--teal-700);font-weight:700; }
+
+/* Extracted declaration: padding:6px 14px;background:#f0f0f0;border-radius:6px;font-size:.78rem;text-decoration:none;color:#333; */
+.admin-body .rbt-u-c354ef0a { padding:6px 14px;background:#f0f0f0;border-radius:6px;font-size:.78rem;text-decoration:none;color:#333; }
+
+/* Extracted declaration: padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:130px; */
+.admin-body .rbt-u-6ecec798 { padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:130px; }
+
+/* Extracted declaration: padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:220px; */
+.admin-body .rbt-u-4841dfe0 { padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:220px; }
+
+/* Extracted declaration: margin-bottom:18px; */
+.admin-body .rbt-u-d9fcbe51 { margin-bottom:18px; }
+
+/* Extracted declaration: text-decoration:none;padding:8px 18px; */
+.admin-body .rbt-u-767d0697 { text-decoration:none;padding:8px 18px; }
+
+/* Extracted declaration: background:var(--admin-primary-soft);color:var(--admin-primary);border-color:transparent; */
+.admin-body .rbt-u-f3cacd38 { background:var(--admin-primary-soft);color:var(--admin-primary);border-color:transparent; }
+
+/* Extracted declaration: color:var(--admin-primary);font-size:.75rem;font-weight:600; */
+.admin-body .rbt-u-da1894ca { color:var(--admin-primary);font-size:.75rem;font-weight:600; }
+
+/* Extracted declaration: width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--admin-border); */
+.admin-body .rbt-u-4e08c835 { width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--admin-border); }
+
+/* Extracted declaration: color:var(--teal-700); */
+.admin-body .rbt-u-7fa4b80d { color:var(--teal-700); }
+
+/* Extracted declaration: max-width:160px;max-height:90px;object-fit:cover */
+.admin-body .rbt-u-14d33a02 { max-width:160px;max-height:90px;object-fit:cover; }
+
+/* Extracted declaration: color:var(--teal-700);font-size:.82rem; */
+.admin-body .rbt-u-8fb2285 { color:var(--teal-700);font-size:.82rem; }
+
+/* Extracted declaration: font-size:0.72rem; color:#3b82f6; text-decoration:none; font-weight:600; */
+.admin-body .rbt-u-891ebe64 { font-size:0.72rem; color:#3b82f6; text-decoration:none; font-weight:600; }
+
+/* Extracted declaration: font-weight:700; color:#0f172a; text-decoration:none; font-size:0.95rem; */
+.admin-body .rbt-u-c330b682 { font-weight:700; color:#0f172a; text-decoration:none; font-size:0.95rem; }
+
+/* Extracted declaration: direction:ltr; text-align:right; */
+.admin-body .rbt-u-e7488263 { direction:ltr; text-align:right; }
+
+/* Extracted declaration: background:#f5f7f8;cursor:not-allowed; */
+.admin-body .rbt-u-3b2ff308 { background:#f5f7f8;cursor:not-allowed; }
+
+/* Extracted declaration: padding:6px 14px;font-size:.72rem;background:var(--teal-100);color:var(--teal-800); */
+.admin-body .rbt-u-4f558afd { padding:6px 14px;font-size:.72rem;background:var(--teal-100);color:var(--teal-800); }
+
+/* Extracted declaration: background:#fff0f0;color:#c62828;text-decoration:none;padding:8px 18px;border-radius:6px;display:inline-block; */
+.admin-body .rbt-u-af994f4b { background:#fff0f0;color:#c62828;text-decoration:none;padding:8px 18px;border-radius:6px;display:inline-block; }
+
+/* Extracted declaration: width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;background:#f8fafc; */
+.admin-body .rbt-u-150738e9 { width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;background:#f8fafc; }
+
+/* Extracted declaration: padding:7px 16px;font-size:.78rem; */
+.admin-body .rbt-u-9b0b50c4 { padding:7px 16px;font-size:.78rem; }
+
+/* Extracted declaration: color:#0f172a; font-weight:600; */
+.admin-body .rbt-u-86acbb96 { color:#0f172a; font-weight:600; }
+
+/* Extracted declaration: border-radius:10px;border:1px solid #ccc;padding:20px; */
+.admin-body .rbt-u-ca6e8d8b { border-radius:10px;border:1px solid #ccc;padding:20px; }
+
+/* Extracted declaration: padding:5px 12px;font-size:.72rem;background:#eef;color:#33475b;border:none;border-radius:4px;cursor:pointer; */
+.admin-body .rbt-u-801b8318 { padding:5px 12px;font-size:.72rem;background:#eef;color:#33475b;border:none;border-radius:4px;cursor:pointer; }

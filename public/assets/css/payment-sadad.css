@@ -165,3 +165,26 @@
         margin-right: auto;
     }
 }
+
+
+/* Payment status notes. */
+.payment-order-locked-note {
+  margin: 14px 0;
+  padding: 13px 15px;
+  border: 1px solid #dcebe7;
+  border-radius: 12px;
+  line-height: 2;
+  font-size: 12px;
+}
+.payment-order-locked-note--confirmed {
+  border-color: #dcebe7;
+  background: #f4faf8;
+  color: #315b52;
+}
+.payment-order-locked-note--pending {
+  margin: 10px 0 14px;
+  padding: 12px 15px;
+  border-color: #e8e2d4;
+  background: #fbfaf6;
+  color: #62543b;
+}

@@ -20,7 +20,7 @@ $finish = static function (string $message, bool $ok = false): void {
     http_response_code($ok ? 200 : 400);
     header('Content-Type: text/html; charset=utf-8');
     $safe = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
-    echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>نتیجه پرداخت</title><body style="font-family:tahoma;max-width:640px;margin:50px auto;padding:24px;text-align:center"><h2>' . $safe . '</h2><p><a href="/account-orders">بازگشت به سفارش‌های من</a></p></body></html>';
+    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>نتیجه پرداخت</title><link rel="stylesheet" href="/assets/css/payment-callback.css?v=' . (int) @filemtime(__DIR__ . '/assets/css/payment-callback.css') . '"></head><body class="payment-callback-page"><h2>' . $safe . '</h2><p><a href="/account-orders">بازگشت به سفارش‌های من</a></p></body></html>';
     exit;
 };
 

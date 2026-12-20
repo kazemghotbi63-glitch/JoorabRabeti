@@ -162,12 +162,12 @@ ob_start();
 ?>
 
 <?php if ($flash): ?>
-    <div class="alert alert-success" style="background:#e8f5ee;color:#1a7f4b;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <divclass="alert alert-success rbt-u-9def31d">
         ✓ <?= $h($flash) ?>
     </div>
 <?php endif; ?>
 <?php if ($flashErr): ?>
-    <div class="alert alert-error" style="background:#fff0f0;color:#c62828;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <divclass="alert alert-error rbt-u-cf63362f">
         ✗ <?= $h($flashErr) ?>
     </div>
 <?php endif; ?>
@@ -181,54 +181,54 @@ ob_start();
 </div>
 
 <!-- ═══ شمارنده‌های بالا ═══ -->
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px;">
-    <div style="background:#fff;border:1px solid var(--card-border);border-radius:10px;padding:14px;">
-        <div style="font-size:.7rem;color:var(--muted);">در انتظار بسته‌بندی</div>
-        <div style="font-size:1.8rem;font-weight:800;color:#c62828;"><?= fa_digits((string)$countQueue) ?></div>
+<div class="rbt-u-c33a4337">
+    <div class="rbt-u-414ef23d">
+        <div class="rbt-u-f05e0d4b">در انتظار بسته‌بندی</div>
+        <div class="rbt-u-172e551"><?= fa_digits((string)$countQueue) ?></div>
     </div>
-    <div style="background:#fff;border:1px solid var(--card-border);border-radius:10px;padding:14px;">
-        <div style="font-size:.7rem;color:var(--muted);">بسته‌بندی شده (آماده تحویل)</div>
-        <div style="font-size:1.8rem;font-weight:800;color:#1a7f4b;"><?= fa_digits((string)$countPacked) ?></div>
+    <div class="rbt-u-414ef23d">
+        <div class="rbt-u-f05e0d4b">بسته‌بندی شده (آماده تحویل)</div>
+        <div class="rbt-u-149fea3d"><?= fa_digits((string)$countPacked) ?></div>
     </div>
 </div>
 
 <!-- ═══ تب‌ها ═══ -->
-<div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+<div class="rbt-u-5f8fa5c7">
     <a href="/admin/fulfillment?tab=queue"
-        class="st-badge <?= $filterTab === 'queue' ? 'st-new' : '' ?>"
-        style="text-decoration:none;padding:8px 18px;">
+       class="st-badge <?= $filterTab === 'queue' ? 'st-new' : '' ?> rbt-u-767d0697"
+       >
         در صف بسته‌بندی (<?= fa_digits((string)$countQueue) ?>)
     </a>
     <a href="/admin/fulfillment?tab=packed"
-        class="st-badge <?= $filterTab === 'packed' ? 'st-converted' : '' ?>"
-        style="text-decoration:none;padding:8px 18px;">
+       class="st-badge <?= $filterTab === 'packed' ? 'st-converted' : '' ?> rbt-u-767d0697"
+       >
         بسته‌بندی شده (<?= fa_digits((string)$countPacked) ?>)
     </a>
 </div>
 
 <!-- ═══ فیلترها ═══ -->
-<form method="get" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;align-items:flex-end;">
+<form class="rbt-u-14a3b854" method="get">
     <input type="hidden" name="tab" value="<?= $h($filterTab) ?>">
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">جستجو:</label>
-        <input type="text" name="q" value="<?= $h($filterQ) ?>" placeholder="شماره سفارش / نام / موبایل"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:220px;">
+        <label class="rbt-u-4af42116">جستجو:</label>
+        <input class="rbt-u-4841dfe0" type="text" name="q" value="<?= $h($filterQ) ?>" placeholder="شماره سفارش / نام / موبایل"
+           >
     </div>
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">از تاریخ (شمسی):</label>
-        <input type="text" name="from" value="<?= $h($filterFrom) ?>" placeholder="<?= jalali_today() ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:130px;">
+        <label class="rbt-u-4af42116">از تاریخ (شمسی):</label>
+        <input class="rbt-u-6ecec798" type="text" name="from" value="<?= $h($filterFrom) ?>" placeholder="<?= jalali_today() ?>"
+           >
     </div>
     <div>
-        <label style="font-size:.72rem;color:#666;display:block;margin-bottom:4px;">تا تاریخ (شمسی):</label>
-        <input type="text" name="to" value="<?= $h($filterTo) ?>" placeholder="<?= jalali_today() ?>"
-            style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.78rem;width:130px;">
+        <label class="rbt-u-4af42116">تا تاریخ (شمسی):</label>
+        <input class="rbt-u-6ecec798" type="text" name="to" value="<?= $h($filterTo) ?>" placeholder="<?= jalali_today() ?>"
+           >
     </div>
-    <button type="submit" style="padding:6px 14px;background:var(--teal-700);color:#fff;border:none;border-radius:6px;cursor:pointer;">
+    <button class="rbt-u-f4c84e37" type="submit">
         فیلتر
     </button>
-    <a href="/admin/fulfillment?tab=<?= $h($filterTab) ?>"
-        style="padding:6px 14px;background:#f0f0f0;border-radius:6px;font-size:.78rem;text-decoration:none;color:#333;">
+    <a class="rbt-u-c354ef0a" href="/admin/fulfillment?tab=<?= $h($filterTab) ?>"
+       >
         پاک کردن
     </a>
 </form>
@@ -258,7 +258,7 @@ ob_start();
         </thead>
         <tbody>
             <?php if (empty($orders)): ?>
-                <tr><td colspan="9" style="text-align:center;padding:24px;color:#999;">موردی یافت نشد.</td></tr>
+                <tr><td class="rbt-u-f2827f64" colspan="9">موردی یافت نشد.</td></tr>
             <?php else: ?>
                 <?php foreach ($orders as $o): ?>
                     <?php
@@ -269,27 +269,27 @@ ob_start();
                     ?>
                     <tr>
                         <td>
-                            <a dir="ltr" href="/admin/order-detail?id=<?= (int)$o['id'] ?>" style="color:var(--teal-700);font-weight:700;">
+                            <a class="rbt-u-575d1da5" dir="ltr" href="/admin/order-detail?id=<?= (int)$o['id'] ?>">
                                 <?= $h($o['order_number']) ?>
                             </a>
                         </td>
                         <td>
                             <b><?= $h($o['customer_name'] ?? '') ?></b><br>
-                            <span dir="ltr" style="font-size:.7rem;color:#999;"><?= $h($o['mobile'] ?? '') ?></span>
+                            <span class="rbt-u-28739640" dir="ltr"><?= $h($o['mobile'] ?? '') ?></span>
                         </td>
                         <td><?= fa_digits(number_format((int)$o['total_qty'])) ?> واحد</td>
                         <td>
                             <b><?= fa_digits(number_format((float)$o['total'])) ?></b>
-                            <span style="font-size:.7rem;color:#999;">ت</span>
+                            <span class="rbt-u-28739640">ت</span>
                         </td>
                         <td>
                             <span class="st-badge st-quoted"><?= $h($methodLabel) ?></span>
                         </td>
-                        <td style="font-size:.72rem;max-width:200px;">
+                        <td class="rbt-u-d2be9362">
                             <?= $h($o['ship_city'] ?? '') ?> —
                             <?= $h(mb_substr((string)$o['ship_address'], 0, 40)) ?>…
                         </td>
-                        <td style="font-size:.72rem;">
+                        <td class="rbt-u-cfab71a2">
                             <?= to_jalali($o['created_at']) ?>
                         </td>
                         <td>
@@ -301,18 +301,18 @@ ob_start();
                         </td>
                         <td>
                             <?php if (!$isPacked): ?>
-                                <form method="post" style="display:inline;"
+                                <form class="rbt-u-bd2a3425" method="post"
                                     onsubmit="return confirm('سفارش بسته‌بندی شد؟ به واحد تحویل ارجاع داده می‌شود.');">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="do" value="pack_order">
                                     <input type="hidden" name="order_id" value="<?= (int)$o['id'] ?>">
-                                    <button type="submit"
-                                        style="padding:5px 12px;font-size:.72rem;background:#e8f5ee;color:#1a7f4b;border:none;border-radius:4px;cursor:pointer;">
+                                    <button class="rbt-u-74c99ae9" type="submit"
+                                       >
                                         📦 بسته‌بندی
                                     </button>
                                 </form>
                             <?php else: ?>
-                                <a href="/admin/delivery" style="color:var(--teal-700);font-size:.72rem;">
+                                <a class="rbt-u-d236d40a" href="/admin/delivery">
                                     به واحد تحویل ←
                                 </a>
                             <?php endif; ?>

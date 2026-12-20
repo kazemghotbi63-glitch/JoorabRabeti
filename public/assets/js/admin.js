@@ -28,12 +28,12 @@
   function lockBodyScroll() {
     savedScrollY = window.scrollY || window.pageYOffset;
     body.classList.add("admin-menu-open", "admin-menu-fixed");
-    body.style.top = -savedScrollY + "px";
+    body.style.setProperty("--admin-scroll-lock-top", -savedScrollY + "px");
   }
 
   function unlockBodyScroll() {
     body.classList.remove("admin-menu-open", "admin-menu-fixed");
-    body.style.top = "";
+    body.style.removeProperty("--admin-scroll-lock-top");
     if (savedScrollY) {
       window.scrollTo(0, savedScrollY);
       savedScrollY = 0;

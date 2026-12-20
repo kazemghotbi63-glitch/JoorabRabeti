@@ -119,14 +119,10 @@
 
       track.style.setProperty("--r6-brand-card-width", cardWidth + "px");
 
-      viewport.style.direction = "ltr";
-      viewport.style.scrollBehavior = "auto";
-
-      track.style.direction = "ltr";
-      track.style.flexDirection = "row";
-
+      viewport.classList.add("is-carousel-ltr");
+      track.classList.add("is-carousel-ltr");
       originals.forEach(function (card) {
-        card.style.direction = "rtl";
+        card.classList.add("is-carousel-content");
       });
     }
 

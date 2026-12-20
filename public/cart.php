@@ -1926,19 +1926,19 @@ ob_start();
 ?>
 
 <?php if (isset($_GET['expired_order']) && $_GET['expired_order'] === '1'): ?>
-    <div class="form-alert success" style="display:block; margin:16px; background:#ecfdf5; padding:12px; border-radius:8px; color:#065f46;">
+    <div class="form-alert success cart-page-notice cart-page-notice--success">
         مهلت پرداخت سفارش قبلی تمام شده است؛ اقلام فعال آن به سبد خرید بازگردانده شده‌اند. موجودی باید دوباره بررسی شود.
     </div>
 <?php endif; ?>
 
 <?php if (isset($_GET['order_cancelled']) && $_GET['order_cancelled'] === '1'): ?>
-    <div class="form-alert success" style="display:block; margin:16px; background:#ecfdf5; padding:12px; border-radius:8px; color:#065f46;">
+    <div class="form-alert success cart-page-notice cart-page-notice--success">
         سفارش لغو شد و رزرو موجودی آزاد گردید. اقلام سفارش به سبد خرید بازنگشته‌اند.
     </div>
 <?php endif; ?>
 
 <?php if ($error): ?>
-    <div class="form-alert error" style="display:block; margin:16px; background:#fee2e2; padding:12px; border-radius:8px; color:#991b1b;">
+    <div class="form-alert error cart-page-notice cart-page-notice--error">
         ⚠️ <?= $h($error) ?>
     </div>
 <?php endif; ?>
@@ -1965,16 +1965,16 @@ ob_start();
 <?php endif; ?>
 
 <?php if (!$items): ?>
-    <div class="empty-state" style="text-align:center; padding:80px 20px;">
-        <div style="font-size:56px;">🛒</div>
+    <div class="empty-state cart-empty-state">
+        <div class="cart-empty-icon">🛒</div>
         <?php if ($editOrderId > 0): ?>
             <h2>اقلام این سفارش حذف شده‌اند</h2>
-            <p class="muted" style="color:#6b7280;">برای حفظ سفارش و فاکتور قبلی، از این صفحه سفارش جدید ساخته نمی‌شود.</p>
-            <a href="/account-orders" class="btn btn-primary" style="margin-top:16px;">بازگشت به سفارش‌ها</a>
+            <p class="muted cart-empty-copy">برای حفظ سفارش و فاکتور قبلی، از این صفحه سفارش جدید ساخته نمی‌شود.</p>
+            <a href="/account-orders" class="btn btn-primary cart-empty-action">بازگشت به سفارش‌ها</a>
         <?php else: ?>
             <h2>سبد سفارش شما خالی است</h2>
-            <p class="muted" style="color:#6b7280;">از محصولات ما دیدن کنید.</p>
-            <a href="/products" class="btn btn-primary" style="margin-top:16px;">مشاهده محصولات</a>
+            <p class="muted cart-empty-copy">از محصولات ما دیدن کنید.</p>
+            <a href="/products" class="btn btn-primary cart-empty-action">مشاهده محصولات</a>
         <?php endif; ?>
     </div>
 <?php else: ?>
@@ -2068,7 +2068,7 @@ ob_start();
                             <?php if ($unitPrice > 0): ?>
                                 <b data-unit-price-display><?= $moneyFa((float)$unitPrice) ?></b>
                                 <?php if ($it['discount_percent'] > 0): ?>
-                                    <small style="display:block;margin-top:4px;color:#27ae60;">
+                                    <small class="cart-discount-note">
                                         <?= $numFa((float)$it['discount_percent']) ?>٪
                                         <?= $it['discount_source'] === 'group' ? 'تخفیف سطح' : 'تخفیف پلکانی' ?>
                                         اعمال شد
@@ -2082,8 +2082,8 @@ ob_start();
                         </div>
 
                         <?php if ($basePrice > 0 && $unitPrice > 0 && $unitPrice < $basePrice): ?>
-                            <div style="font-size:.78rem;margin-top:4px;opacity:.75;">
-                                قیمت پایه: <span style="text-decoration:line-through;"><?= $moneyFa((float)$basePrice) ?></span>
+                            <div class="cart-price-base-line">
+                                قیمت پایه: <span class="cart-original-price"><?= $moneyFa((float)$basePrice) ?></span>
                             </div>
                         <?php endif; ?>
 
@@ -2092,19 +2092,19 @@ ob_start();
                         </span>
 
                         <?php if ($hasNextTier && $remainingToNext > 0 && $it['discount_source'] !== 'group'): ?>
-                            <div class="cart-tier-hint" style="margin-top:8px;font-size:.78rem;line-height:1.8;">
+                            <div class="cart-tier-hint cart-tier-hint--next">
                                 فقط <strong><?= $numFa($remainingToNext) ?></strong> <?= $h($unit) ?> دیگر اضافه کنید تا
                                 قیمت هر <?= $h($unit) ?> به <strong><?= $moneyFa((float)$nextTier['price']) ?></strong> برسد.
                             </div>
                         <?php elseif ($it['discount_percent'] > 0): ?>
-                            <div class="cart-tier-hint" style="margin-top:8px;font-size:.78rem;">
+                            <div class="cart-tier-hint cart-tier-hint--active">
                                 🎉 تخفیف <strong><?= $numFa((float)$it['discount_percent']) ?>٪</strong>
                                 برای این تعداد فعال است.
                             </div>
                         <?php endif; ?>
 
                         <?php if ($it['issue']): ?>
-                            <div class="cart-item-warn" style="display:block;">⚠️ <?= $h($it['issue']) ?></div>
+                            <div class="cart-item-warn cart-item-warning-visible">⚠️ <?= $h($it['issue']) ?></div>
                         <?php endif; ?>
                     </div>
 
@@ -2138,7 +2138,7 @@ ob_start();
                         <div class="cart-line-total">
                             <small>جمع</small>
                             <b data-line-total-display><?= $moneyFa($lineTotal) ?></b>
-                            <small data-line-discount-display style="display:block;visibility:<?= $lineDiscount > 0 ? 'visible' : 'hidden' ?>;min-height:16px;margin-top:3px;">
+                            <small data-line-discount-display class="cart-line-discount <?= $lineDiscount > 0 ? 'is-visible' : '' ?>">
                                 <?= $lineDiscount > 0 ? $moneyFa($lineDiscount) . ' صرفه‌جویی' : '۰' ?>
                             </small>
                         </div>
@@ -2204,7 +2204,7 @@ ob_start();
 
                 <details id="new-address" <?= (!$addressReady) ? 'open' : '' ?> class="addr-new-details">
                     <summary><?= $selectedAddress ? ($isGuestCheckout ? 'ویرایش اطلاعات ارسال' : '+ افزودن آدرس جدید') : 'ثبت اطلاعات ارسال' ?></summary>
-                    <form method="post" class="co-form" id="addrForm" style="margin-top:12px;">
+                    <form method="post" class="co-form cart-address-form" id="addrForm">
                         <?= csrf_field() ?>
                         <input type="hidden" name="do" value="add_address">
                         <?php if ($editOrderId > 0): ?><input type="hidden" name="edit_order_id" value="<?= $editOrderId ?>"><?php endif; ?>
@@ -2255,14 +2255,14 @@ ob_start();
                             </div>
                             <div class="form-field">
                                 <label>پلاک / واحد</label>
-                                <div style="display:flex; gap:6px;">
+                                <div class="cart-address-number-fields">
                                     <input type="text" name="plate_no" dir="ltr" placeholder="پلاک" value="<?= $h($_POST['plate_no'] ?? ($selectedAddress['plate_no'] ?? '')) ?>">
                                     <input type="text" name="unit_no" dir="ltr" placeholder="واحد" value="<?= $h($_POST['unit_no'] ?? ($selectedAddress['unit_no'] ?? '')) ?>">
                                 </div>
                             </div>
                         </div>
 
-                        <div class="address-form-actions" style="display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;">
+                        <div class="address-form-actions cart-address-form-actions">
                             <label class="address-default-option"><input type="checkbox" name="is_default" <?= (!$addressFormFailed || isset($_POST['is_default'])) ? 'checked' : '' ?>> پیش‌فرض</label>
                             <button type="submit" class="btn btn-primary"><?= $isGuestCheckout ? 'ثبت اطلاعات ارسال' : 'ذخیره آدرس' ?></button>
                         </div>
@@ -2293,9 +2293,9 @@ ob_start();
                                         <?= $h($m['label']) ?>
                                         <span data-fee-label>
                                             <?php if ($isFreeReal): ?>
-                                                <span style="color:#166534;">— رایگان 🎁</span>
+                                                <span class="cart-text-success">— رایگان 🎁</span>
                                             <?php elseif ($isPickup): ?>
-                                                <span style="color:#64748b;">— بدون هزینه حمل</span>
+                                                <span class="cart-text-muted">— بدون هزینه حمل</span>
                                             <?php elseif ($isPost): ?>
                                                 <span>— <?= $moneyFa($feeAmount) ?> · پرداخت آنلاین</span>
                                             <?php elseif ($feeAmount > 0): ?>
@@ -2310,7 +2310,7 @@ ob_start();
                             </label>
 
                             <?php if (!empty($m['days'])): ?>
-                                <div class="ship-days-box" data-method="<?= $h($mKey) ?>" style="display:<?= $isActive ? 'block' : 'none' ?>; margin:12px 0 16px;">
+                                <div class="ship-days-box <?= $isActive ? 'is-visible' : 'is-hidden' ?>" data-method="<?= $h($mKey) ?>">
                                     <div class="days-grid">
                                         <?php foreach ($m['days'] as $dayIdx => $day): ?>
                                             <div class="day-col" data-day-idx="<?= $dayIdx ?>">
@@ -2347,8 +2347,7 @@ ob_start();
                     <span id="summary-total-items"><?= $moneyFa($totalFinal) ?></span>
                 </div>
 
-                <div class="summary-row" id="summary-discount-row"
-                    style="color:#16a34a;display:flex;visibility:<?= $totalDiscount > 0 ? 'visible' : 'hidden' ?>;min-height:24px;">
+                <div class="summary-row cart-summary-discount <?= $totalDiscount > 0 ? 'is-visible' : '' ?>" id="summary-discount-row">
                     <span>تخفیف شما</span>
                     <span id="summary-total-discount"><?= $moneyFa($totalDiscount) ?></span>
                 </div>
@@ -2361,7 +2360,7 @@ ob_start();
                         <?php elseif ($selectedMethod === ''): ?>
                             روش دریافت را انتخاب کنید
                         <?php elseif (strtolower((string)($selectedShippingOption['calc']['calc_mode'] ?? '')) === 'free'): ?>
-                            <span style="color:#166534;">رایگان</span>
+                            <span class="cart-text-success">رایگان</span>
                         <?php elseif ($selectedMethod === 'in_person'): ?>
                             بدون هزینه حمل
                         <?php elseif ($selectedMethod === 'post'): ?>
@@ -2374,9 +2373,9 @@ ob_start();
                     </span>
                 </div>
 
-                <div class="free-shipping-progress" id="free-shipping-progress" style="display:block;visibility:<?= $freeShippingProgress ? 'visible' : 'hidden' ?>;min-height:32px;">
+                <div class="free-shipping-progress <?= $freeShippingProgress ? 'is-visible' : '' ?>" id="free-shipping-progress">
                     <div class="free-shipping-progress__text" id="free-shipping-progress-text"><?php if ($freeShippingProgress): ?>فقط <strong><?= $moneyFa($freeShippingProgress['remaining']) ?></strong> تا فعال‌شدن ارسال رایگان<?php endif; ?></div>
-                    <div class="free-shipping-progress__track"><span id="free-shipping-progress-bar" style="width:<?= (int)($freeShippingProgress['percent'] ?? 0) ?>%"></span></div>
+                    <div class="free-shipping-progress__track"><span id="free-shipping-progress-bar" style="--free-shipping-progress: <?= (int)($freeShippingProgress['percent'] ?? 0) ?>%"></span></div>
                 </div>
 
                 <div class="summary-divider"></div>
@@ -2412,11 +2411,11 @@ ob_start();
 
                 <div class="form-alert error" id="cart-issue-alert"
                     data-has-non-pair-issue="<?= $hasNonPairIssue ? '1' : '0' ?>"
-                    style="display:<?= $alertIsError ? 'block' : 'none' ?>; font-size:12px; margin-top:8px;">
+                    class="cart-issue-alert <?= $alertIsError ? 'is-visible' : 'is-hidden' ?>">
                     ⚠️ <?= $h($alertMessage) ?>
                 </div>
 
-                <p id="address-checkout-warning" role="status" style="color:#991b1b;display:<?= $addressReady ? 'none' : 'block' ?>;">ابتدا اطلاعات ارسال را کامل، اصلاح و ذخیره کنید.</p>
+                <p class="cart-address-checkout-warning <?= $addressReady ? 'is-ready' : 'is-blocked' ?>" id="address-checkout-warning" role="status">ابتدا اطلاعات ارسال را کامل، اصلاح و ذخیره کنید.</p>
                 <form method="post" id="placeOrderForm" data-address-ready="<?= $addressReady ? '1' : '0' ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="do" value="<?= $editOrderId > 0 ? 'save_edit_order' : 'place_order' ?>">
@@ -2517,10 +2516,10 @@ ob_start();
 
             function syncAddressGate() {
                 const ready = window.checkoutAddressReady();
-                if (addressWarning) addressWarning.style.display = ready ? 'none' : 'block';
+                if (addressWarning) addressWarning.classList.toggle('is-visible', !ready); addressWarning.classList.toggle('is-hidden', ready);
                 if (checkoutButton) {
                     const issue = document.getElementById('cart-issue-alert');
-                    checkoutButton.disabled = !ready || !document.querySelector('input[name="shipping_method_ui"]:checked') || (issue && issue.style.display !== 'none') || checkoutButton.dataset.shippingInvalid === '1';
+                    checkoutButton.disabled = !ready || !document.querySelector('input[name="shipping_method_ui"]:checked') || (issue && !issue.classList.contains('is-hidden')) || checkoutButton.dataset.shippingInvalid === '1';
                 }
             }
             if (addrForm) {
@@ -2582,7 +2581,7 @@ ob_start();
             function updateFeeUI(method, fee, hasDays) {
                 // روزها
                 document.querySelectorAll('.ship-days-box').forEach(box => {
-                    box.style.display = box.dataset.method === method ? 'block' : 'none';
+                    box.classList.toggle('is-visible', box.dataset.method === method); box.classList.toggle('is-hidden', box.dataset.method !== method);
                 });
                 // نمایش هزینه
                 const selectedMethodRadio = document.querySelector('input[name="shipping_method_ui"]:checked');
@@ -2798,18 +2797,18 @@ ob_start();
                 const bar = document.getElementById('free-shipping-progress-bar');
                 if (!wrap || !text || !bar || !shipping) return;
                 if (shipping.free) {
-                    wrap.style.visibility = 'visible';
+                    wrap.classList.add('is-visible'); wrap.classList.remove('is-hidden');
                     text.textContent = '🎉 ارسال این روش برای سفارش شما رایگان شد.';
-                    bar.style.width = '100%';
+                    bar.style.setProperty('--free-shipping-progress', '100%');
                     return;
                 }
                 if (shipping.free_remaining !== null && Number(shipping.free_remaining) > 0) {
                     const remaining = Number(shipping.free_remaining),
                         threshold = Number(shipping.free_threshold) || (baseTotal + remaining);
                     text.textContent = 'فقط ' + window.toFa(remaining) + ' تومان تا فعال‌شدن ارسال رایگان';
-                    bar.style.width = (threshold > 0 ? Math.min(100, Math.floor((baseTotal / threshold) * 100)) : 0) + '%';
-                    wrap.style.visibility = 'visible';
-                } else wrap.style.visibility = 'hidden';
+                    bar.style.setProperty('--free-shipping-progress', (threshold > 0 ? Math.min(100, Math.floor((baseTotal / threshold) * 100)) : 0) + '%');
+                    wrap.classList.add('is-visible'); wrap.classList.remove('is-hidden');
+                } else wrap.classList.add('is-hidden'); wrap.classList.remove('is-visible');
             }
 
             function applyShippingUpdate(shipping) {
@@ -2822,7 +2821,7 @@ ob_start();
                     radio.dataset.calcMode = option.calc_mode || '';
                     const label = radio.closest('.payment-card')?.querySelector('[data-fee-label]');
                     if (!label) return;
-                    if (option.free) label.innerHTML = '<span style="color:#166534;">— رایگان 🎁</span>';
+                    if (option.free) label.innerHTML = '<span class="cart-text-success">— رایگان 🎁</span>';
                     else if (radio.value === 'in_person' || option.calc_mode === 'pickup') label.textContent = '— بدون هزینه حمل';
                     else if (radio.value === 'post') label.textContent = '— ' + window.toFa(option.fee) + ' تومان · پرداخت آنلاین';
                     else if (option.fee > 0) label.innerHTML = '<span class="pay-on-delivery-badge">پس‌کرایه · برآورد ' + window.toFa(option.fee) + ' تومان</span>';
@@ -3041,9 +3040,9 @@ ob_start();
             if (ltdEl) {
                 if (lineDiscount > 0) {
                     ltdEl.textContent = window.toFa(lineDiscount) + ' صرفه‌جویی';
-                    ltdEl.style.visibility = 'visible';
+                    ltdEl.classList.add('is-visible'); ltdEl.classList.remove('is-hidden');
                 } else {
-                    ltdEl.style.visibility = 'hidden';
+                    ltdEl.classList.add('is-hidden'); ltdEl.classList.remove('is-visible');
                 }
             }
 
@@ -3069,9 +3068,9 @@ ob_start();
             if (discountRow && sumDiscount) {
                 if (totalDiscount > 0) {
                     sumDiscount.textContent = window.toFa(totalDiscount) + ' تومان';
-                    discountRow.style.visibility = 'visible';
+                    discountRow.classList.add('is-visible'); discountRow.classList.remove('is-hidden');
                 } else {
-                    discountRow.style.visibility = 'hidden';
+                    discountRow.classList.add('is-hidden'); discountRow.classList.remove('is-visible');
                 }
             }
 
@@ -3136,10 +3135,10 @@ ob_start();
             if (violated) {
                 alertBox.innerHTML = '⚠️ حداقل خرید محصولات جفتی ' + window.toFa(pairMin) +
                     ' جفت است. فقط ' + window.toFa(needed) + ' جفت دیگر اضافه کنید.';
-                alertBox.style.display = 'block';
+                alertBox.classList.add('is-visible'); alertBox.classList.remove('is-hidden');
                 btn.disabled = true;
             } else if (!hasNonPairIssue) {
-                alertBox.style.display = 'none';
+                alertBox.classList.add('is-hidden'); alertBox.classList.remove('is-visible');
                 btn.disabled = !window.checkoutAddressReady?.() || !document.querySelector('input[name="shipping_method_ui"]:checked') || btn.dataset.shippingInvalid === '1';
             }
             /* اگر hasNonPairIssue=true و pair violated نیست → هشدار غیر-جفت باقی می‌ماند */

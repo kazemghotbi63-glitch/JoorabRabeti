@@ -442,7 +442,7 @@ ob_start();
             </details>
         <?php endforeach; ?>
 
-        <small style="display:block;margin-top:12px;color:#6b7280">
+        <small class="coi-track-hint">
             روی هر سفارش کلیک کنید تا جزئیات کامل و اقدامات همان مرحله باز شود — موبایل لازم نیست
         </small>
     </div>

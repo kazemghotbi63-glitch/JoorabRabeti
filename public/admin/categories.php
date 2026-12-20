@@ -320,663 +320,7 @@ $lastForm = [
 ob_start();
 ?>
 
-<style>
-    /* ═══════════════════════════════════════════════════════════
-       استایل اختصاصی صفحهٔ دسته‌بندی‌ها
-       ═══════════════════════════════════════════════════════════ */
 
-    .cat-page {
-        display: flex;
-        flex-direction: column;
-        gap: 22px;
-    }
-
-    /* ─── کارت‌های بخش ─── */
-    .cat-section {
-        background: var(--admin-surface);
-        border: 1px solid var(--admin-border);
-        border-radius: var(--admin-radius-lg);
-        box-shadow: var(--admin-shadow-sm);
-        overflow: hidden;
-    }
-
-    .cat-section-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 16px 22px;
-        background: var(--admin-primary-soft);
-        border-bottom: 1px solid var(--admin-border);
-        flex-wrap: wrap;
-    }
-
-    .cat-section-head h2 {
-        font-size: 1rem;
-        font-weight: 700;
-        color: var(--admin-primary-dark);
-        margin: 0;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .cat-section-head .cat-section-count {
-        font-size: .75rem;
-        color: var(--admin-text-muted);
-        background: var(--admin-surface);
-        padding: 3px 10px;
-        border-radius: 999px;
-        border: 1px solid var(--admin-border);
-    }
-
-    .cat-section-body {
-        padding: 20px 22px 24px;
-    }
-
-    /* ─── کارت‌های دستهٔ اصلی ─── */
-    .cat-root-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-        gap: 16px;
-    }
-
-    .cat-root-card {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        background: var(--admin-surface);
-        border: 1.5px solid var(--admin-border);
-        border-radius: var(--admin-radius-md);
-        padding: 16px 14px 14px;
-        transition: border-color var(--admin-transition), box-shadow var(--admin-transition);
-    }
-
-    .cat-root-card:hover {
-        border-color: var(--admin-primary);
-        box-shadow: var(--admin-shadow-md);
-    }
-
-    .cat-root-card.is-inactive {
-        opacity: .55;
-    }
-
-    .cat-root-thumb {
-        width: 64px;
-        height: 64px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--admin-surface-soft);
-        border: 1px solid var(--admin-border);
-        border-radius: var(--admin-radius-md);
-        margin-bottom: 12px;
-        overflow: hidden;
-    }
-
-    .cat-root-thumb img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .cat-root-thumb .emoji {
-        font-size: 2rem;
-        line-height: 1;
-    }
-
-    .cat-root-name {
-        font-weight: 700;
-        font-size: 1rem;
-        color: var(--admin-text);
-        margin-bottom: 6px;
-        word-break: break-word;
-    }
-
-    .cat-root-meta {
-        font-size: .75rem;
-        color: var(--admin-text-muted);
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px 12px;
-        margin-bottom: 16px;
-    }
-
-    .cat-root-meta span {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-    }
-
-    .cat-root-actions {
-        margin-top: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .cat-root-btnrow {
-        display: flex;
-        gap: 4px;
-        flex-wrap: wrap;
-        align-items: center;
-    }
-
-    .cat-badge-status {
-        position: absolute;
-        top: 12px;
-        left: 12px;
-        font-size: .65rem;
-        padding: 3px 9px;
-        border-radius: 999px;
-        line-height: 1.6;
-        font-weight: 600;
-    }
-
-    .cat-badge-status.on {
-        background: var(--admin-success-soft);
-        color: var(--admin-success);
-    }
-
-    .cat-badge-status.off {
-        background: var(--admin-danger-soft);
-        color: var(--admin-danger);
-    }
-
-    /* ─── زیرمجموعه‌های هر والد ─── */
-    .cat-sub-wrap {
-        margin-top: 18px;
-        padding: 16px;
-        background: var(--admin-surface-soft);
-        border: 1px dashed var(--admin-border-strong);
-        border-radius: var(--admin-radius-md);
-    }
-
-    .cat-sub-wrap.is-empty {
-        padding: 18px;
-        text-align: center;
-        color: var(--admin-text-muted);
-        font-size: .85rem;
-    }
-
-    .cat-sub-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 16px;
-        flex-wrap: wrap;
-        padding-bottom: 12px;
-        border-bottom: 1px solid var(--admin-border);
-    }
-
-    .cat-sub-head h4 {
-        margin: 0;
-        font-size: .9rem;
-        font-weight: 700;
-        color: var(--admin-text);
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .cat-sub-head h4 span {
-        color: var(--admin-text-muted);
-        font-weight: 400;
-        font-size: .75rem;
-    }
-
-    /* لیست زیرمجموعه‌ها */
-    .cat-sub-list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    /* آیتم زیرمجموعه */
-    .cat-sub-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        background: var(--admin-surface);
-        border: 1px solid var(--admin-border);
-        border-radius: 12px;
-        padding: 10px 14px;
-        transition: all var(--admin-transition);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
-    }
-
-    .cat-sub-item:hover {
-        border-color: var(--admin-primary);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        transform: translateY(-1px);
-    }
-
-    .cat-sub-item.is-inactive {
-        opacity: .6;
-        background: var(--admin-surface-soft);
-    }
-
-    /* تصویر */
-    .cat-sub-thumb {
-        width: 44px;
-        height: 44px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--admin-surface-soft);
-        border: 1px solid var(--admin-border);
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    .cat-sub-thumb img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .cat-sub-thumb .emoji {
-        font-size: 1.4rem;
-        line-height: 1;
-    }
-
-    /* اطلاعات */
-    .cat-sub-info {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .cat-sub-name {
-        font-weight: 700;
-        font-size: .85rem;
-        color: var(--admin-text);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        margin-bottom: 4px;
-    }
-
-    .cat-sub-meta {
-        font-size: .7rem;
-        color: var(--admin-text-muted);
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
-    /* ─── دکمه‌های عملیات زیرمجموعه (لاکچری) ─── */
-    .cat-sub-actions {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        flex-shrink: 0;
-        background: var(--admin-surface-soft);
-        padding: 4px;
-        border-radius: 10px;
-    }
-
-    .cat-sub-actions .btn {
-        padding: 0 !important;
-        width: 30px !important;
-        height: 30px !important;
-        min-width: 30px !important;
-        font-size: .8rem !important;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px;
-        border: 1px solid transparent;
-        background: transparent;
-        color: var(--admin-text-soft);
-        transition: all 0.2s;
-        cursor: pointer;
-    }
-
-    .cat-sub-actions .btn:hover {
-        background: var(--admin-surface);
-        border-color: var(--admin-border);
-        color: var(--admin-text);
-    }
-
-    .cat-sub-actions .btn[title="حذف"]:hover {
-        background: var(--admin-danger-soft);
-        border-color: var(--admin-danger);
-        color: var(--admin-danger);
-    }
-
-    .cat-sub-actions .btn.cat-edit-btn {
-        background: var(--admin-info-soft) !important;
-        color: var(--admin-info) !important;
-        border-color: transparent !important;
-    }
-
-    .cat-sub-actions .btn.cat-edit-btn:hover {
-        background: var(--admin-info) !important;
-        color: #fff !important;
-    }
-
-    /* ─── فرم افزودن (inline زیر کارت اصلی) ─── */
-    .cat-add-form {
-        display: grid;
-        grid-template-columns: 1.6fr 70px 1fr 80px auto;
-        gap: 12px;
-        align-items: end;
-    }
-
-    .cat-add-form .pf-field-label {
-        display: block;
-        font-size: .7rem;
-        color: var(--admin-text-muted);
-        margin-bottom: 5px;
-        font-weight: 500;
-    }
-
-    .cat-add-form input[type="text"],
-    .cat-add-form input[type="number"],
-    .cat-add-form input[type="file"] {
-        width: 100%;
-        padding: 9px 12px;
-        border: 1px solid var(--admin-border);
-        border-radius: var(--admin-radius-md);
-        font-family: inherit;
-        font-size: .82rem;
-        background: var(--admin-surface);
-        height: 40px;
-    }
-
-    .cat-add-form input[type="file"] {
-        padding: 6px 8px;
-        font-size: .72rem;
-    }
-
-    .cat-add-form input:focus {
-        outline: none;
-        border-color: var(--admin-info);
-        box-shadow: 0 0 0 3px var(--admin-info-soft);
-    }
-
-    /* ─── هشدارها ─── */
-    .cat-alert {
-        padding: 12px 18px;
-        border-radius: var(--admin-radius-md);
-        font-size: .85rem;
-        margin-bottom: 18px;
-        border: 1px solid transparent;
-    }
-
-    .cat-alert.error {
-        background: var(--admin-danger-soft);
-        color: var(--admin-danger);
-        border-color: var(--admin-danger);
-    }
-
-    .cat-alert.success {
-        background: var(--admin-success-soft);
-        color: var(--admin-success);
-        border-color: var(--admin-success);
-    }
-
-    /* ─── دکمهٔ افزودن زیرمجموعه ─── */
-    .btn-add-sub {
-        background: var(--admin-info-soft);
-        color: var(--admin-info);
-        border: 1px solid var(--admin-info);
-        transition: all 0.2s;
-    }
-
-    .btn-add-sub:hover {
-        background: var(--admin-info);
-        color: #fff;
-    }
-
-    /* ─── مودال افزودن زیرمجموعه ─── */
-    .cat-modal-overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(18, 30, 35, .55);
-        display: none;
-        align-items: center;
-        justify-content: center;
-        z-index: 1000;
-        padding: 20px;
-    }
-
-    .cat-modal-overlay.is-open {
-        display: flex;
-    }
-
-    .cat-modal {
-        background: var(--admin-surface);
-        border-radius: var(--admin-radius-lg);
-        width: 100%;
-        max-width: 540px;
-        max-height: 90vh;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        box-shadow: var(--admin-shadow-md);
-    }
-
-    .cat-modal-head {
-        padding: 16px 22px;
-        background: var(--admin-primary-soft);
-        border-bottom: 1px solid var(--admin-border);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .cat-modal-head h3 {
-        margin: 0;
-        font-size: 1rem;
-        font-weight: 700;
-        color: var(--admin-primary-dark);
-    }
-
-    .cat-modal-close {
-        border: none;
-        background: transparent;
-        cursor: pointer;
-        color: var(--admin-text-muted);
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: background var(--admin-transition);
-    }
-
-    .cat-modal-close:hover {
-        background: var(--admin-border);
-        color: var(--admin-text);
-    }
-
-    .cat-modal-body {
-        padding: 22px;
-        overflow-y: auto;
-    }
-
-    .cat-modal-field {
-        margin-bottom: 16px;
-    }
-
-    .cat-modal-field label {
-        display: block;
-        font-size: .78rem;
-        color: var(--admin-text-soft);
-        margin-bottom: 6px;
-        font-weight: 500;
-    }
-
-    .cat-modal-field input[type="text"],
-    .cat-modal-field input[type="number"],
-    .cat-modal-field select {
-        width: 100%;
-        padding: 10px 14px;
-        border: 1px solid var(--admin-border);
-        border-radius: var(--admin-radius-md);
-        font-family: inherit;
-        font-size: .9rem;
-        background: var(--admin-surface);
-    }
-
-    .cat-modal-field input:focus,
-    .cat-modal-field select:focus {
-        outline: none;
-        border-color: var(--admin-info);
-        box-shadow: 0 0 0 3px var(--admin-info-soft);
-    }
-
-    .cat-modal-file {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .cat-modal-file .cat-file-btn {
-        padding: 9px 14px;
-        background: var(--admin-surface-soft);
-        border: 1px solid var(--admin-border);
-        border-radius: var(--admin-radius-md);
-        font-size: .8rem;
-        cursor: pointer;
-        color: var(--admin-text-soft);
-    }
-
-    .cat-modal-file .cat-file-name {
-        font-size: .78rem;
-        color: var(--admin-text-muted);
-        flex: 1;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .cat-modal-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
-    }
-
-    .cat-modal-actions {
-        display: flex;
-        gap: 10px;
-        justify-content: flex-end;
-        padding-top: 16px;
-        border-top: 1px solid var(--admin-border);
-        margin-top: 6px;
-    }
-
-    /* ─── لیست زیرمجموعه‌های موجود در داخل مودال ─── */
-    .cat-modal-existing {
-        margin-top: 18px;
-        padding: 12px;
-        background: var(--admin-surface-soft);
-        border-radius: var(--admin-radius-md);
-        border: 1px solid var(--admin-border);
-    }
-
-    .cat-modal-existing h4 {
-        margin: 0 0 10px;
-        font-size: .8rem;
-        color: var(--admin-text-soft);
-        font-weight: 600;
-    }
-
-    .cat-modal-existing-list {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .cat-modal-existing-item {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 7px 10px;
-        background: var(--admin-surface);
-        border: 1px solid var(--admin-border);
-        border-radius: 8px;
-        font-size: .8rem;
-    }
-
-    .cat-modal-existing-item.is-inactive {
-        opacity: .55;
-    }
-
-    .cat-modal-existing-item .emoji {
-        font-size: 1rem;
-    }
-
-    .cat-modal-existing-empty {
-        font-size: .78rem;
-        color: var(--admin-text-muted);
-        text-align: center;
-        padding: 8px;
-    }
-
-    /* ─── Responsive ─── */
-    @media (max-width: 860px) {
-        .cat-add-form {
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .cat-add-form .cat-add-submit {
-            grid-column: 1 / -1;
-        }
-    }
-
-    @media (max-width: 768px) {
-        .cat-sub-item {
-            flex-wrap: wrap;
-            padding: 12px;
-            gap: 10px;
-        }
-
-        .cat-sub-thumb {
-            width: 40px;
-            height: 40px;
-        }
-
-        .cat-sub-info {
-            width: calc(100% - 55px);
-        }
-
-        .cat-sub-actions {
-            width: 100%;
-            justify-content: flex-end;
-            margin-top: 6px;
-            padding: 6px;
-            background: var(--admin-surface-soft);
-            border-radius: 8px;
-        }
-
-        .cat-sub-actions .btn {
-            width: 36px !important;
-            height: 36px !important;
-            min-width: 36px !important;
-            font-size: .9rem !important;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .cat-section-head {
-            padding: 12px 14px;
-        }
-
-        .cat-section-body {
-            padding: 14px 14px 18px;
-        }
-
-        .cat-root-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
 
 <div class="cat-page">
 
@@ -1006,7 +350,7 @@ ob_start();
         <div class="cat-section-body">
 
             <?php if (empty($rootCategories)): ?>
-                <div style="text-align:center;padding:30px 20px;color:var(--admin-text-muted);font-size:.88rem;">
+                <div class="cat-empty-state">
                     هنوز هیچ دستهٔ اصلی ثبت نشده است.<br>
                     از فرم زیر اولین دستهٔ اصلی (مثلاً «مردانه»، «زنانه»، «بچگانه») را اضافه کنید.
                 </div>
@@ -1052,54 +396,54 @@ ob_start();
                             <div class="cat-root-actions">
 
                                 <button type="button"
-                                    class="btn btn-add-sub cat-add-sub-btn"
+                                   class="btn btn-add-sub cat-add-sub-btn rbt-u-518cb893"
                                     data-parent-id="<?= $rootId ?>"
                                     data-parent-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
-                                    style="padding:8px 12px;font-size:.78rem;">
+                                   >
                                     + افزودن زیرمجموعه
                                 </button>
 
                                 <div class="cat-root-btnrow">
-                                    <button type="button" class="btn cat-edit-btn"
+                                    <button type="button"class="btn cat-edit-btn rbt-u-809ebd94"
                                         data-id="<?= $rootId ?>"
                                         data-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
                                         data-icon="<?= htmlspecialchars($iconVal, ENT_QUOTES, 'UTF-8') ?>"
                                         data-sort="<?= $sortOrder ?>"
                                         data-parent="0"
-                                        style="background:var(--admin-info-soft);color:var(--admin-info);padding:0 8px;height:28px;font-size:.72rem;">
+                                       >
                                         ✏️ ویرایش
                                     </button>
 
-                                    <form method="post" style="display:inline; margin:0;">
+                                    <form class="cat-inline-form" method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="move">
                                         <input type="hidden" name="id" value="<?= $rootId ?>">
                                         <input type="hidden" name="dir" value="up">
-                                        <button type="submit" title="بالا" class="btn" style="padding:0;width:28px;height:28px;font-size:.7rem;">▲</button>
+                                        <button type="submit" title="بالا" class="btn cat-sort-button">▲</button>
                                     </form>
 
-                                    <form method="post" style="display:inline; margin:0;">
+                                    <form class="cat-inline-form" method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="move">
                                         <input type="hidden" name="id" value="<?= $rootId ?>">
                                         <input type="hidden" name="dir" value="down">
-                                        <button type="submit" title="پایین" class="btn" style="padding:0;width:28px;height:28px;font-size:.7rem;">▼</button>
+                                        <button type="submit" title="پایین" class="btn cat-sort-button">▼</button>
                                     </form>
 
-                                    <form method="post" style="display:inline; margin:0;">
+                                    <form class="cat-inline-form" method="post">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="toggle">
                                         <input type="hidden" name="id" value="<?= $rootId ?>">
-                                        <button class="btn" style="padding:0 8px;height:28px;font-size:.7rem;">
+                                        <button class="btn cat-toggle-button">
                                             <?= $isActive ? 'غیرفعال' : 'فعال' ?>
                                         </button>
                                     </form>
 
-                                    <form method="post" style="display:inline; margin:0;" onsubmit="return confirm('حذف «<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>»؟');">
+                                    <form class="cat-inline-form" method="post" onsubmit="return confirm('حذف «<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>»؟');">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="do" value="delete">
                                         <input type="hidden" name="id" value="<?= $rootId ?>">
-                                        <button class="btn" style="padding:0;width:28px;height:28px;font-size:.75rem;background:var(--admin-danger-soft);color:var(--admin-danger);">🗑</button>
+                                        <button class="btn cat-delete-button">🗑</button>
                                     </form>
                                 </div>
                             </div>
@@ -1112,8 +456,8 @@ ob_start();
             <?php endif; ?>
 
             <!-- فرم افزودن دستهٔ اصلی (بدون فیلد والد) -->
-            <div style="margin-top:22px;padding:16px 18px;background:var(--admin-surface-soft);border:1px solid var(--admin-border);border-radius:var(--admin-radius-md);">
-                <h3 style="font-size:.85rem;color:var(--admin-primary-dark);margin:0 0 12px;font-weight:700;">
+            <div class="cat-import-panel">
+                <h3 class="cat-panel-title">
                     ➕ افزودن دستهٔ اصلی جدید
                 </h3>
 
@@ -1130,20 +474,20 @@ ob_start();
 
                     <div>
                         <label class="pf-field-label">ایموجی</label>
-                        <input type="text" name="icon" placeholder="🧦" style="text-align:center;font-size:1.1rem;">
+                        <input class="cat-icon-input" type="text" name="icon" placeholder="🧦">
                     </div>
 
                     <div>
                         <label class="pf-field-label">عکس (اختیاری)</label>
-                        <input type="file" name="icon_img" accept="image/jpeg,image/png,image/webp" style="font-size:.72rem;">
+                        <input class="cat-file-input" type="file" name="icon_img" accept="image/jpeg,image/png,image/webp">
                     </div>
 
                     <div>
                         <label class="pf-field-label">ترتیب</label>
-                        <input type="number" name="sort_order" value="99" min="0" style="text-align:center;">
+                        <input class="cat-order-input" type="number" name="sort_order" value="99" min="0">
                     </div>
 
-                    <button type="submit" class="btn btn-orange cat-add-submit" style="padding:11px 22px;font-size:.82rem;height:40px;">
+                    <button type="submit" class="btn btn-orange cat-add-submit cat-submit-button">
                         + افزودن دسته
                     </button>
                 </form>
@@ -1174,7 +518,7 @@ ob_start();
         <div class="cat-section-body">
 
             <?php if (empty($rootCategories)): ?>
-                <div style="text-align:center;padding:20px;color:var(--admin-text-muted);font-size:.85rem;">
+                <div class="cat-empty-state--compact">
                     ابتدا یک دستهٔ اصلی بسازید تا بتوانید زیرمجموعه اضافه کنید.
                 </div>
             <?php else: ?>
@@ -1182,24 +526,24 @@ ob_start();
                     $rootId = (int)$root['id'];
                     $childRows = $childrenByParent[$rootId] ?? [];
                 ?>
-                    <div class="cat-sub-wrap <?= empty($childRows) ? 'is-empty' : '' ?>"
-                        style="margin-bottom:18px;">
+                    <divclass="cat-sub-wrap <?= empty($childRows) ? 'is-empty' : '' ?> rbt-u-d9fcbe51"
+                       >
 
                         <div class="cat-sub-head">
                             <h4>
                                 <?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>
                                 <span>(<?= count($childRows) ?> زیرمجموعه)</span>
                             </h4>
-                            <button type="button" class="btn btn-add-sub cat-add-sub-btn"
+                            <button type="button"class="btn btn-add-sub cat-add-sub-btn rbt-u-18e3ff2c"
                                 data-parent-id="<?= $rootId ?>"
                                 data-parent-name="<?= htmlspecialchars($root['name'], ENT_QUOTES, 'UTF-8') ?>"
-                                style="padding:6px 14px;font-size:.75rem;">
+                               >
                                 + افزودن زیرمجموعه
                             </button>
                         </div>
 
                         <?php if (empty($childRows)): ?>
-                            <div style="padding:10px 0 14px;font-size:.85rem;color:var(--admin-text-muted);">
+                            <div class="cat-help-text">
                                 هنوز زیرمجموعه‌ای برای این دسته ثبت نشده است.
                             </div>
                         <?php else: ?>
@@ -1237,7 +581,7 @@ ob_start();
                                                 data-parent="<?= $rootId ?>"
                                                 title="ویرایش">✏️</button>
 
-                                            <form method="post" style="display:inline; margin:0;">
+                                            <form class="cat-inline-form" method="post">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="do" value="move">
                                                 <input type="hidden" name="id" value="<?= (int)$ch['id'] ?>">
@@ -1245,7 +589,7 @@ ob_start();
                                                 <button type="submit" title="انتقال به بالا" class="btn">▲</button>
                                             </form>
 
-                                            <form method="post" style="display:inline; margin:0;">
+                                            <form class="cat-inline-form" method="post">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="do" value="move">
                                                 <input type="hidden" name="id" value="<?= (int)$ch['id'] ?>">
@@ -1253,7 +597,7 @@ ob_start();
                                                 <button type="submit" title="انتقال به پایین" class="btn">▼</button>
                                             </form>
 
-                                            <form method="post" style="display:inline; margin:0;">
+                                            <form class="cat-inline-form" method="post">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="do" value="toggle">
                                                 <input type="hidden" name="id" value="<?= (int)$ch['id'] ?>">
@@ -1262,7 +606,7 @@ ob_start();
                                                 </button>
                                             </form>
 
-                                            <form method="post" style="display:inline; margin:0;"
+                                            <form class="cat-inline-form" method="post"
                                                 onsubmit="return confirm('حذف «<?= htmlspecialchars($ch['name'], ENT_QUOTES, 'UTF-8') ?>»؟');">
                                                 <?= csrf_field() ?>
                                                 <input type="hidden" name="do" value="delete">
@@ -1306,18 +650,18 @@ ob_start();
                 <input type="hidden" name="parent_id" id="addSubParentId" value="0">
 
                 <div class="cat-modal-field">
-                    <label>نام زیرمجموعه <span style="color:var(--admin-danger);">*</span></label>
+                    <label>نام زیرمجموعه <span class="cat-danger-text">*</span></label>
                     <input type="text" name="name" required placeholder="مثلاً: جوراب ساق‌بلند">
                 </div>
 
                 <div class="cat-modal-row">
                     <div class="cat-modal-field">
                         <label>ایموجی</label>
-                        <input type="text" name="icon" placeholder="🧦" style="text-align:center;font-size:1.1rem;">
+                        <input class="cat-icon-input" type="text" name="icon" placeholder="🧦">
                     </div>
                     <div class="cat-modal-field">
                         <label>ترتیب</label>
-                        <input type="number" name="sort_order" value="99" min="0" style="text-align:center;">
+                        <input class="cat-order-input" type="number" name="sort_order" value="99" min="0">
                     </div>
                 </div>
 
@@ -1326,7 +670,7 @@ ob_start();
                     <div class="cat-modal-file">
                         <label class="cat-file-btn" for="addSubImg">انتخاب تصویر</label>
                         <input type="file" name="icon_img" id="addSubImg"
-                            accept="image/jpeg,image/png,image/webp" style="display:none;">
+                            accept="image/jpeg,image/png,image/webp" hidden>
                         <span class="cat-file-name" id="addSubImgName">تصویری انتخاب نشده</span>
                     </div>
                 </div>
@@ -1368,7 +712,7 @@ ob_start();
                 <input type="hidden" name="id" id="edit_category_id">
 
                 <div class="cat-modal-field">
-                    <label>نام دسته‌بندی <span style="color:var(--admin-danger);">*</span></label>
+                    <label>نام دسته‌بندی <span class="cat-danger-text">*</span></label>
                     <input type="text" name="name" id="edit_category_name" required>
                 </div>
 
@@ -1382,7 +726,7 @@ ob_start();
                             </option>
                         <?php endforeach; ?>
                     </select>
-                    <small style="display:block;font-size:.72rem;color:var(--admin-text-muted);margin-top:5px;">
+                    <small class="cat-field-hint">
                         اگر این دسته خودش «دستهٔ اصلی» است، این گزینه را روی «مستقل» بگذارید.
                     </small>
                 </div>
@@ -1390,11 +734,11 @@ ob_start();
                 <div class="cat-modal-row">
                     <div class="cat-modal-field">
                         <label>ایموجی</label>
-                        <input type="text" name="icon" id="edit_category_icon" placeholder="🧦" style="text-align:center;font-size:1.1rem;">
+                        <input class="cat-icon-input" type="text" name="icon" id="edit_category_icon" placeholder="🧦">
                     </div>
                     <div class="cat-modal-field">
                         <label>ترتیب</label>
-                        <input type="number" name="sort_order" id="edit_category_sort" min="0" style="text-align:center;">
+                        <input class="cat-order-input" type="number" name="sort_order" id="edit_category_sort" min="0">
                     </div>
                 </div>
 
@@ -1403,10 +747,10 @@ ob_start();
                     <div class="cat-modal-file">
                         <label class="cat-file-btn" for="edit_category_img">انتخاب تصویر</label>
                         <input type="file" name="icon_img" id="edit_category_img"
-                            accept="image/jpeg,image/png,image/webp" style="display:none;">
+                            accept="image/jpeg,image/png,image/webp" hidden>
                         <span class="cat-file-name" id="edit_category_img_name">تصویری انتخاب نشده</span>
                     </div>
-                    <small style="display:block;font-size:.72rem;color:var(--admin-text-muted);margin-top:5px;">
+                    <small class="cat-field-hint">
                         اگر تصویر جدید انتخاب کنید، جایگزین تصویر فعلی می‌شود.
                     </small>
                 </div>
@@ -1479,12 +823,12 @@ ob_start();
                 } else {
                     list.innerHTML = kids.map(function(k) {
                         var thumb = k.image ?
-                            '<img src="' + k.image + '" alt="" style="width:24px;height:24px;object-fit:cover;border-radius:6px;border:1px solid var(--admin-border);">' :
+                            '<img class="cat-option-thumb" src="' + k.image + '" alt="">' :
                             '<span class="emoji">' + (k.icon || '🧦') + '</span>';
                         return '<div class="cat-modal-existing-item ' + (k.active ? '' : 'is-inactive') + '">' +
                             thumb +
-                            '<b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + k.name + '</b>' +
-                            '<span style="color:var(--admin-text-muted);font-size:.72rem;">' + k.count + ' محصول</span>' +
+                            '<b class="cat-option-name">' + k.name + '</b>' +
+                            '<span class="cat-muted-meta">' + k.count + ' محصول</span>' +
                             '</div>';
                     }).join('');
                 }
@@ -1530,7 +874,7 @@ ob_start();
 
                 /* اگر والد = 0 یعنی این یک دستهٔ اصلی است → فیلد والد را مخفی کن */
                 var parentField = document.getElementById('edit_parent_field');
-                parentField.style.display = (parseInt(parent, 10) === 0) ? 'none' : 'block';
+                parentField.hidden = parseInt(parent, 10) === 0;
 
                 /* پاک کردن انتخاب فایل قبلی */
                 document.getElementById('edit_category_img_name').textContent = 'تصویری انتخاب نشده';
@@ -1570,4 +914,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-categories.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-categories.css') . '">';
 require ROOT_PATH . '/views/layouts/admin.php';

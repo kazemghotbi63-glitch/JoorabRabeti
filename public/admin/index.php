@@ -231,7 +231,7 @@ ob_start();
          KPI - فروش و عملیات (۱۲ شاخص هدف)
     ====================================================== -->
 
-    <div class="admin-section-head" style="margin-top:24px;">
+    <div class="admin-section-head admin-section-head--spaced">
         <div>
             <span class="admin-kicker">سفارش‌ها و عملیات</span>
             <h2>سفارش‌های جاری</h2>
@@ -240,7 +240,7 @@ ob_start();
 
     <div class="stat-cards">
 
-        <a href="/admin/orders?status=pending_review" class="stat-card" style="text-decoration:none;color:inherit;">
+        <a href="/admin/orders?status=pending_review" class="stat-card admin-stat-card-link">
             <div class="stat-card-top">
                 <span class="stat-card-label">در انتظار تأیید</span>
                 <span class="stat-card-icon">⏳</span>
@@ -249,7 +249,7 @@ ob_start();
             <div class="stat-card-note">نیازمند بررسی</div>
         </a>
 
-        <a href="/admin/orders?status=processing" class="stat-card" style="text-decoration:none;color:inherit;">
+        <a href="/admin/orders?status=processing" class="stat-card admin-stat-card-link">
             <div class="stat-card-top">
                 <span class="stat-card-label">در حال تأمین</span>
                 <span class="stat-card-icon">⚙</span>
@@ -258,7 +258,7 @@ ob_start();
             <div class="stat-card-note">در حال آماده‌سازی</div>
         </a>
 
-        <a href="/admin/orders?status=packed" class="stat-card" style="text-decoration:none;color:inherit;">
+        <a href="/admin/orders?status=packed" class="stat-card admin-stat-card-link">
             <div class="stat-card-top">
                 <span class="stat-card-label">آماده ارسال</span>
                 <span class="stat-card-icon">📦</span>
@@ -267,7 +267,7 @@ ob_start();
             <div class="stat-card-note">بسته‌بندی‌شده</div>
         </a>
 
-        <a href="/admin/orders?status=shipped" class="stat-card" style="text-decoration:none;color:inherit;">
+        <a href="/admin/orders?status=shipped" class="stat-card admin-stat-card-link">
             <div class="stat-card-top">
                 <span class="stat-card-label">ارسال‌شده</span>
                 <span class="stat-card-icon">🚚</span>
@@ -285,7 +285,7 @@ ob_start();
             <div class="stat-card-note">کسری موجودی</div>
         </div>
 
-        <a href="/admin/orders?status=cancelled" class="stat-card" style="text-decoration:none;color:inherit;">
+        <a href="/admin/orders?status=cancelled" class="stat-card admin-stat-card-link">
             <div class="stat-card-top">
                 <span class="stat-card-label">لغو شده</span>
                 <span class="stat-card-icon">✗</span>
@@ -300,7 +300,7 @@ ob_start();
          KPI - مالی
     ====================================================== -->
 
-    <div class="admin-section-head" style="margin-top:24px;">
+    <div class="admin-section-head admin-section-head--spaced">
         <div>
             <span class="admin-kicker">مالی</span>
             <h2>پرداخت‌ها و مطالبات</h2>
@@ -309,7 +309,7 @@ ob_start();
 
     <div class="stat-cards">
 
-        <a href="/admin/payments?status=pending" class="stat-card stat-card-accent" style="text-decoration:none;color:inherit;">
+        <a href="/admin/payments?status=pending" class="stat-card stat-card-accent admin-stat-card-link">
             <div class="stat-card-top">
                 <span class="stat-card-label">پرداخت‌های در انتظار</span>
                 <span class="stat-card-icon">💳</span>
@@ -318,7 +318,7 @@ ob_start();
             <div class="stat-card-note">نیازمند تأیید</div>
         </a>
 
-        <a href="/admin/refund-workflow" class="stat-card stat-card-accent" style="text-decoration:none;color:inherit;">
+        <a href="/admin/refund-workflow" class="stat-card stat-card-accent admin-stat-card-link">
             <div class="stat-card-top">
                 <span class="stat-card-label">درخواست‌های جدید بازگشت وجه</span>
                 <span class="stat-card-icon">↩</span>
@@ -367,15 +367,15 @@ ob_start();
     <!-- =====================================================
          آمار بازدید و عملکرد سایت
     ====================================================== -->
-    <div class="admin-section-head" style="margin-top:24px;">
+    <div class="admin-section-head admin-section-head--spaced">
         <div>
             <span class="admin-kicker">تحلیل عملکرد</span>
             <h2>بازدید و رفتار مشتریان</h2>
         </div>
-        <a href="/admin/analytics" style="font-size:.82rem;font-weight:700;text-decoration:none;">مشاهده گزارش کامل ←</a>
+        <a href="/admin/analytics" class="admin-dashboard-link">مشاهده گزارش کامل ←</a>
     </div>
     <div class="stat-cards">
-        <a href="/admin/analytics" class="stat-card" style="text-decoration:none;color:inherit;">
+        <a href="/admin/analytics" class="stat-card admin-stat-card-link">
             <div class="stat-card-top">
                 <span class="stat-card-label">بازدید صفحات امروز</span>
                 <span class="stat-card-icon">👁</span>
@@ -383,7 +383,7 @@ ob_start();
             <div class="num"><?= number_format($analyticsViewsToday) ?></div>
             <div class="stat-card-note"><?= $analyticsTablesReady ? 'ثبت‌شده در آمارگیر سایت' : 'پس از اجرای Migration 075 فعال می‌شود' ?></div>
         </a>
-        <a href="/admin/analytics" class="stat-card" style="text-decoration:none;color:inherit;">
+        <a href="/admin/analytics" class="stat-card admin-stat-card-link">
             <div class="stat-card-top">
                 <span class="stat-card-label">بازدیدکنندگان یکتای امروز</span>
                 <span class="stat-card-icon">◉</span>
@@ -439,7 +439,7 @@ ob_start();
          KPI - انبار و کاتالوگ
     ====================================================== -->
 
-    <div class="admin-section-head" style="margin-top:24px;">
+    <div class="admin-section-head admin-section-head--spaced">
         <div>
             <span class="admin-kicker">انبار و کاتالوگ</span>
             <h2>موجودی و محصولات</h2>
@@ -475,7 +475,7 @@ ob_start();
             <div class="stat-card-note">زیر ۲۰</div>
         </div>
 
-        <a href="/admin/customers?status=pending" class="stat-card" style="text-decoration:none;color:inherit;">
+        <a href="/admin/customers?status=pending" class="stat-card admin-stat-card-link">
             <div class="stat-card-top">
                 <span class="stat-card-label">مشتریان در انتظار</span>
                 <span class="stat-card-icon">+</span>
@@ -638,7 +638,7 @@ ob_start();
          ارتباطات
     ====================================================== -->
 
-    <div class="admin-section-head" style="margin-top:24px;">
+    <div class="admin-section-head admin-section-head--spaced">
         <div>
             <span class="admin-kicker">ارتباطات</span>
             <h2>صندوق پیام‌ها</h2>
@@ -646,7 +646,7 @@ ob_start();
     </div>
 
     <div class="stat-cards">
-        <a href="/admin/messages" class="stat-card" style="text-decoration:none;color:inherit;">
+        <a href="/admin/messages" class="stat-card admin-stat-card-link">
             <div class="stat-card-top">
                 <span class="stat-card-label">پیام‌های جدید</span>
                 <span class="stat-card-icon">✉</span>
@@ -655,7 +655,7 @@ ob_start();
             <div class="stat-card-note">منتظر پاسخ</div>
         </a>
 
-        <a href="/admin/custom-orders" class="stat-card" style="text-decoration:none;color:inherit;">
+        <a href="/admin/custom-orders" class="stat-card admin-stat-card-link">
             <div class="stat-card-top">
                 <span class="stat-card-label">سفارش‌های اختصاصی</span>
                 <span class="stat-card-icon">↗</span>

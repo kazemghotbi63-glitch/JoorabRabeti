@@ -783,14 +783,14 @@ ob_start();
     $subCats = $stmt->fetchAll();
     ?>
     <?php if ($subCats): ?>
-        <div class="prod-subcats-row" style="display:flex;gap:10px;overflow-x:auto;padding:4px 2px 16px;margin:0 0 18px;scrollbar-width:thin;">
+        <div class="prod-subcats-row">
             <?php foreach ($subCats as $sub): ?>
-                <a href="/products?cat=<?= $h($sub['slug']) ?>" data-scroll-preserve class="prod-subcat-chip" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:#fff;border:1px solid rgba(168,138,69,.24);border-radius:999px;color:var(--teal-800, #4a2c1a);text-decoration:none;font-size:.82rem;font-weight:600;white-space:nowrap;transition:all .25s ease;">
+                <a href="/products?cat=<?= $h($sub['slug']) ?>" data-scroll-preserve class="prod-subcat-chip" class="rbt-category-chip-link">
                     <?php if (!empty($sub['image_path'])): ?>
-                        <img src="<?= $h($sub['image_path']) ?>" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+                        <img src="<?= $h($sub['image_path']) ?>" alt="" class="rbt-category-chip-image">
                     <?php endif; ?>
                     <span><?= $h($sub['name']) ?></span>
-                    <span style="background:rgba(201,169,97,.16);color:var(--teal-700, #6b4a2f);padding:1px 8px;border-radius:999px;font-size:.7rem;"><?= $numFa((int)$sub['product_count']) ?> محصول</span>
+                    <span class="prod-subcat-count"><?= $numFa((int)$sub['product_count']) ?> محصول</span>
                 </a>
             <?php endforeach; ?>
         </div>
@@ -947,7 +947,7 @@ $chipCats = db()->query("
                     ?>
                         <label class="catalog-facet-option <?= ((int)$colorOption['count'] === 0 && !$colorChecked) ? 'is-unavailable' : '' ?>">
                             <input class="catalog-facet-input" type="checkbox" name="color[]" value="<?= $h($colorOption['value']) ?>" <?= $colorChecked ? 'checked' : '' ?> <?= ((int)$colorOption['count'] === 0 && !$colorChecked) ? 'disabled' : '' ?>>
-                            <span class="catalog-color-dot" style="background:<?= $h($swatch) ?>"></span>
+                            <span class="catalog-color-dot" style="--catalog-swatch-color: <?= $h($swatch) ?>"></span>
                             <span class="catalog-facet-option-label"><?= $h($colorOption['label']) ?></span>
                             <small class="catalog-facet-option-count"><?= $numFa((int)$colorOption['count']) ?></small>
                         </label>
@@ -1012,12 +1012,11 @@ $chipCats = db()->query("
 
             requestAnimationFrame(function() {
                 var root = document.documentElement;
-                var previousScrollBehavior = root.style.scrollBehavior;
-                root.style.scrollBehavior = 'auto';
+                root.classList.add('rbt-scroll-behavior-auto');
                 window.scrollTo(0, targetY);
                 requestAnimationFrame(function() {
                     window.scrollTo(0, targetY);
-                    root.style.scrollBehavior = previousScrollBehavior;
+                    root.classList.remove('rbt-scroll-behavior-auto');
                     if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
                 });
             });
@@ -1241,19 +1240,19 @@ $chipCats = db()->query("
                             <?php if ($showGroupDiscount): ?>
                                 <span class="prod-price-now" data-price-final><?= $moneyFa($finalUnitPrice) ?></span>
                                 <small class="prod-price-base">
-                                    قیمت پایه: <span data-price-base style="text-decoration: line-through;"><?= $moneyFa($baseUnitPrice) ?></span>
+                                    قیمت پایه: <span data-price-base><?= $moneyFa($baseUnitPrice) ?></span>
                                 </small>
                                 <div class="prod-price-badge">
                                     <?= $numFa($discountPercent, 0) ?>٪ تخفیف سطح <?= $h($userGroupName) ?>
                                 </div>
                             <?php else: ?>
-                                <span class="prod-price-now" data-price-final style="font-size:1.15rem;font-weight:900;color:#4a2c1a;">
+                                <span class="prod-price-now" data-price-final>
                                     <?= $moneyFa($finalUnitPrice) ?>
                                 </span>
                             <?php endif; ?>
                         <?php else: ?>
-                            <span class="prod-price-now" style="font-size:1.05rem;font-weight:800;color:#936b08;">استعلام قیمت</span>
-                            <small style="display:block;margin-top:4px;font-size:0.7rem;color:#7d6446;">برای قیمت تماس بگیرید</small>
+                            <span class="prod-price-now prod-price-now--quote">استعلام قیمت</span>
+                            <small class="prod-price-contact-note">برای قیمت تماس بگیرید</small>
                         <?php endif; ?>
                     </div>
 
@@ -1332,5 +1331,6 @@ if (!empty($brandProfile)) {
     $pageCss[] = '/assets/css/brand-landing.css';
 }
 $pageCss[] = '/assets/css/catalog-filters.css';
+$pageCss[] = '/assets/css/product-listing.css';
 $pageCss[] = '/assets/css/product-card.css';
 require ROOT_PATH . '/views/layouts/main.php';

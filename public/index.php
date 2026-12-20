@@ -713,7 +713,7 @@ $pageCss = [
 
                     <?php else: ?>
 
-                        <div style="text-align:center;padding:24px;color:var(--rp-muted);font-size:.85rem;">
+                        <div class="rp-empty-subcategories">
                             هنوز زیرمجموعه‌ای برای این دسته تعریف نشده.
                         </div>
 
@@ -1053,19 +1053,19 @@ $renderHomeProducts = static function (array $homeProducts) use ($h, $numFa, $mo
                             <?php if ($showGroupDiscount): ?>
                                 <span class="prod-price-now" data-price-final><?= $moneyFa($finalUnitPrice) ?></span>
                                 <small class="prod-price-base">
-                                    قیمت پایه: <span data-price-base style="text-decoration: line-through;"><?= $moneyFa($baseUnitPrice) ?></span>
+                                    قیمت پایه: <span data-price-base><?= $moneyFa($baseUnitPrice) ?></span>
                                 </small>
                                 <div class="prod-price-badge">
                                     <?= $numFa($discountPercent, 0) ?>٪ تخفیف سطح <?= $h($userGroupName) ?>
                                 </div>
                             <?php else: ?>
-                                <span class="prod-price-now" data-price-final style="font-size:1.15rem;font-weight:900;color:#4a2c1a;">
+                                <span class="prod-price-now" data-price-final>
                                     <?= $moneyFa($finalUnitPrice) ?>
                                 </span>
                             <?php endif; ?>
                         <?php else: ?>
-                            <span class="prod-price-now" style="font-size:1.05rem;font-weight:800;color:#936b08;">استعلام قیمت</span>
-                            <small style="display:block;margin-top:4px;font-size:0.7rem;color:#7d6446;">برای قیمت تماس بگیرید</small>
+                            <span class="prod-price-now prod-price-now--quote">استعلام قیمت</span>
+                            <small class="prod-price-contact-note">برای قیمت تماس بگیرید</small>
                         <?php endif; ?>
                     </div>
 
@@ -1265,7 +1265,7 @@ $renderHomeProducts = static function (array $homeProducts) use ($h, $numFa, $mo
             </button>
             <div class="r6-ig-lb-stage">
                 <img id="r6IgLbImg" src="" alt="">
-                <video id="r6IgLbVid" src="" controls playsinline style="display:none;"></video>
+                <video id="r6IgLbVid" src="" controls playsinline hidden></video>
             </div>
             <div class="r6-ig-lb-caption" id="r6IgLbCaption"></div>
         </div>
@@ -1302,10 +1302,7 @@ $renderHomeProducts = static function (array $homeProducts) use ($h, $numFa, $mo
                 slides.forEach(function(slide, i) {
                     var active = (i === current);
                     slide.classList.toggle('is-active', active);
-                    slide.style.opacity = active ? '1' : '0';
-                    slide.style.visibility = active ? 'visible' : 'hidden';
-                    slide.style.pointerEvents = active ? 'auto' : 'none';
-                    slide.style.zIndex = active ? '1' : '0';
+
                 });
 
                 dots.forEach(function(dot, i) {

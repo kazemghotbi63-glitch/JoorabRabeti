@@ -1467,7 +1467,7 @@ ob_start();
 
             </div>
 
-            <div style="margin-bottom:12px;">
+            <div class="rbt-u-69d147ff">
 
                 <span
                     class="finc-badge <?= $recClasses[$recKey] ?? 'muted' ?>">
@@ -1500,28 +1500,28 @@ ob_start();
                 <!-- ═══ تسویه بستانکاری — مسیر مستقل از اصلاح پرداخت ═══ -->
 
                 <div
-                    class="finc-creditor-settlement"
-                    style="margin:0 0 16px;padding:14px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff;">
+                   class="finc-creditor-settlement rbt-u-269732b3"
+                   >
 
-                    <div
-                        style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+                    <div class="rbt-u-9491b8d8"
+                       >
 
                         <div>
 
-                            <strong
-                                style="display:block;font-size:14px;">
+                            <strong class="rbt-u-522cec64"
+                               >
                                 تسویه بستانکاری مشتری
                             </strong>
 
-                            <span
-                                style="display:block;margin-top:4px;font-size:12px;color:#475569;">
+                            <span class="rbt-u-22b8f87e"
+                               >
                                 این مبلغ اضافه‌پرداخت مشتری است و باید به حساب او برگشت داده شود.
                             </span>
 
                         </div>
 
-                        <div
-                            style="font-size:16px;font-weight:800;color:#1d4ed8;">
+                        <div class="rbt-u-6dfafff8"
+                           >
                             مبلغ قابل تسویه:
                             <?= $money($creditorAmount) ?>
                         </div>
@@ -1530,8 +1530,8 @@ ob_start();
 
                     <form
                         method="post"
-                        class="finc-verify"
-                        style="display:grid;grid-template-columns:minmax(150px,1fr) minmax(150px,1fr) minmax(150px,1fr) minmax(180px,1.2fr) auto;gap:8px;align-items:end;">
+                       class="finc-verify rbt-u-2438bc3"
+                       >
 
                         <input
                             type="hidden"
@@ -1550,8 +1550,8 @@ ob_start();
 
                         <div>
 
-                            <label
-                                style="font-size:11px;font-weight:700;display:block;margin-bottom:5px;">
+                            <label class="rbt-u-d36c98a5"
+                               >
                                 مبلغ بازگشت
                             </label>
 
@@ -1568,15 +1568,15 @@ ob_start();
 
                         <div>
 
-                            <label
-                                style="font-size:11px;font-weight:700;display:block;margin-bottom:5px;">
+                            <label class="rbt-u-d36c98a5"
+                               >
                                 روش تسویه
                             </label>
 
-                            <select
+                            <select class="rbt-u-e5cc2184"
                                 name="method"
                                 required
-                                style="width:100%;min-height:38px;">
+                               >
 
                                 <option value="">
                                     انتخاب روش
@@ -1600,8 +1600,8 @@ ob_start();
 
                         <div>
 
-                            <label
-                                style="font-size:11px;font-weight:700;display:block;margin-bottom:5px;">
+                            <label class="rbt-u-d36c98a5"
+                               >
                                 شماره سند
                             </label>
 
@@ -1614,8 +1614,8 @@ ob_start();
 
                         <div>
 
-                            <label
-                                style="font-size:11px;font-weight:700;display:block;margin-bottom:5px;">
+                            <label class="rbt-u-d36c98a5"
+                               >
                                 شماره پیگیری / تراکنش
                             </label>
 
@@ -1628,8 +1628,8 @@ ob_start();
 
                         <button
                             type="submit"
-                            class="go"
-                            style="background:#2563eb;min-height:38px;white-space:nowrap;"
+                           class="go rbt-u-2aa5cbda"
+                           
                             onclick="return confirm('آیا مبلغ <?= $h($money($creditorAmount)) ?> به مشتری تسویه شده است؟');">
                             ثبت تسویه بستانکاری
                         </button>
@@ -1651,8 +1651,8 @@ ob_start();
                     <div class="finc-sub-head">
 
                         <div
-                            class="finc-meta"
-                            style="margin:0;">
+                           class="finc-meta rbt-u-94dbcec6"
+                           >
 
                             <b>
                                 <?= $h(
@@ -1758,7 +1758,7 @@ ob_start();
                         $s['status'] === 'pending'
                     ): ?>
                         <?php if (($s['method'] ?? '') === 'online'): ?>
-                            <div role="status" style="font-size:11px;line-height:1.8;color:#667085;padding:8px 10px;background:#f8fafc;border-radius:8px;">پرداخت آنلاین در انتظار تأیید خودکار سداد است؛ بررسی دستی مجاز نیست.</div>
+                            <div class="rbt-u-96d98b5d" role="status">پرداخت آنلاین در انتظار تأیید خودکار سداد است؛ بررسی دستی مجاز نیست.</div>
                         <?php else: ?>
 
                         <form
@@ -1780,8 +1780,8 @@ ob_start();
                                 name="submission_id"
                                 value="<?= (int)$s['id'] ?>">
 
-                            <label
-                                style="font-size:11px;font-weight:700;">
+                            <label class="rbt-u-754c3f93"
+                               >
                                 مبلغ واقعی بانک:
                             </label>
 
@@ -1881,8 +1881,8 @@ ob_start();
                                 name="submission_id"
                                 value="<?= (int)$s['id'] ?>">
 
-                            <label
-                                style="font-size:11px;font-weight:700;">
+                            <label class="rbt-u-754c3f93"
+                               >
                                 اصلاح مبلغ تأییدشده:
                             </label>
 
@@ -1901,8 +1901,8 @@ ob_start();
 
                             <button
                                 type="submit"
-                                class="go"
-                                style="background:#2563eb;">
+                               class="go rbt-u-113cac"
+                               >
                                 ثبت اصلاح
                             </button>
 

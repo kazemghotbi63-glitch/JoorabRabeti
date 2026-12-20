@@ -126,7 +126,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ثبت‌نام | رابطی</title>
 
-    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/typography.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/typography.css') ?>">
+    <link rel="stylesheet" href="/assets/css/design-tokens.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/design-tokens.css') ?>">
     <!-- core.css جایگزین app.css شد (تفکیک CSS — فقط قوانین سراسری لازم برای صفحه ثبت‌نام) -->
     <link rel="stylesheet" href="/assets/css/core.css?v=20001">
     <link rel="stylesheet" href="/assets/css/register.css?v=<?= filemtime(__DIR__ . '/assets/css/register.css') ?>">

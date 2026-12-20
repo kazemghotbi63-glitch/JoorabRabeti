@@ -30,7 +30,8 @@ try {
     ob_start();
     echo '<div class="admin-card">جداول برندها در دیتابیس پیدا نشدند. ابتدا Migration شماره 080 را اجرا کنید.</div>';
     $content = ob_get_clean();
-    require ROOT_PATH . '/views/layouts/admin.php';
+    $pageStyles = '<link rel="stylesheet" href="/assets/css/admin-product-brands.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-product-brands.css') . '">';
+require ROOT_PATH . '/views/layouts/admin.php';
     exit;
 }
 
@@ -197,24 +198,7 @@ $activeMenu = 'product-brands';
 $pageTitle = 'مدیریت برندهای محصولات';
 ob_start();
 ?>
-<style>
-.pb-page{width:100%;max-width:100%;margin:0;padding:10px 0 28px;color:var(--admin-text);box-sizing:border-box}
-.pb-head{margin-bottom:16px}.pb-head h1{font-size:21px;margin:0 0 7px}.pb-head p{font-size:13px;color:var(--admin-text-muted);margin:0;line-height:1.9}
-.pb-grid{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.35fr);gap:14px;align-items:start}
-.pb-card{min-width:0;background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:var(--admin-radius-lg);padding:16px;box-shadow:var(--admin-shadow-sm)}
-.pb-card h2{font-size:15px;margin:0 0 16px}.pb-field{margin-bottom:13px}.pb-field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
-.pb-field input,.pb-field select,.pb-field textarea{width:100%;box-sizing:border-box;border:1px solid var(--admin-border);border-radius:9px;padding:10px 12px;background:var(--admin-surface);color:var(--admin-text);font:inherit;font-size:13px}
-.pb-field textarea{min-height:90px;line-height:1.8}.pb-hint{display:block;color:var(--admin-text-muted);font-size:11px;line-height:1.7;margin-top:5px}
-.pb-check{display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0}
-.pb-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
-.pb-btn{border:0;border-radius:9px;padding:10px 15px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-.pb-primary{background:var(--admin-primary);color:#fff}.pb-light{background:var(--admin-surface-soft);color:var(--admin-text);border:1px solid var(--admin-border)}
-.pb-alert{padding:12px 14px;border-radius:10px;margin:12px 0;font-size:12px;line-height:1.8}.pb-ok{background:var(--admin-success-soft);color:var(--admin-success)}.pb-err{background:var(--admin-danger-soft);color:var(--admin-danger)}
-.pb-table-wrap{width:100%;overflow:visible}.pb-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:11px}.pb-table th,.pb-table td{padding:8px 5px;border-bottom:1px solid var(--admin-border);text-align:right;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}.pb-table th{color:var(--admin-text-muted);font-weight:700}.pb-table th:nth-child(1){width:20%}.pb-table th:nth-child(2){width:15%}.pb-table th:nth-child(3){width:16%}.pb-table th:nth-child(4){width:9%}.pb-table th:nth-child(5){width:11%}.pb-table th:nth-child(6){width:29%}.pb-status{font-size:10px;padding:4px 8px;border-radius:999px;background:var(--admin-success-soft);color:var(--admin-success)}.pb-status.off{background:var(--admin-surface-soft);color:var(--admin-text-muted)}
-.pb-row-actions{display:flex;gap:4px;align-items:center;justify-content:flex-start;flex-wrap:wrap}.pb-row-actions .pb-btn{padding:6px 8px;font-size:10px;white-space:nowrap}.pb-inline{display:inline-flex;margin:0}
-@media(max-width:1100px){.pb-grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:620px){.pb-page{padding:8px 0}.pb-card{padding:12px}.pb-table th,.pb-table td{font-size:10px;padding:6px 3px}.pb-row-actions .pb-btn{padding:5px 6px;font-size:9px}}
-</style>
+
 <section class="pb-page">
 <header class="pb-head"><h1>مدیریت برندهای محصولات</h1><p>برندهای قابل انتخاب در فرم افزودن و ویرایش محصول را مدیریت کنید. این اطلاعات مستقیماً از جدول brand_profiles خوانده می‌شود.</p></header>
 <?php if($success): ?><div class="pb-alert pb-ok"><?= $h($success) ?></div><?php endif; ?>

@@ -104,19 +104,19 @@ ob_start();
 </div>
 
 <?php if ($flash): ?>
-    <div class="alert alert-success" style="background:#e8f5ee;color:#1a7f4b;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <divclass="alert alert-success rbt-u-9def31d">
         ✓ <?= $flash ?>
     </div>
 <?php endif; ?>
 <?php if ($flashErr): ?>
-    <div class="alert alert-error" style="background:#fff0f0;color:#c62828;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+    <divclass="alert alert-error rbt-u-cf63362f">
         ✗ <?= $flashErr ?>
     </div>
 <?php endif; ?>
 
-<div class="admin-card" style="background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px;margin-bottom:20px;">
-    <h3 style="font-size:.95rem;margin:0 0 12px;">ساخت پشتیبان جدید</h3>
-    <p style="font-size:.82rem;color:#666;margin-bottom:12px;">
+<divclass="admin-card rbt-u-29bfa180">
+    <h3 class="rbt-u-987b20e5">ساخت پشتیبان جدید</h3>
+    <p class="rbt-u-4a35a214">
         این عملیات اسکریپت <code>scripts/backup.sh</code> را اجرا می‌کند که با
         <code>mysqldump --single-transaction</code> یک پشتیبان gzip از پایگاه داده می‌سازد.
     </p>
@@ -129,10 +129,10 @@ ob_start();
     </form>
 </div>
 
-<div class="admin-card" style="background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:18px;">
-    <h3 style="font-size:.95rem;margin:0 0 12px;">پشتیبان‌های موجود (<?= count($backups) ?> فایل)</h3>
+<divclass="admin-card rbt-u-e8333565">
+    <h3 class="rbt-u-987b20e5">پشتیبان‌های موجود (<?= count($backups) ?> فایل)</h3>
     <?php if (empty($backups)): ?>
-        <p style="font-size:.82rem;color:#999;">هنوز پشتیبانی ساخته نشده است.</p>
+        <p class="rbt-u-ac0ff671">هنوز پشتیبانی ساخته نشده است.</p>
     <?php else: ?>
         <table class="admin-table">
             <thead>
@@ -146,11 +146,11 @@ ob_start();
             <tbody>
                 <?php foreach ($backups as $b): ?>
                     <tr>
-                        <td dir="ltr" style="text-align:right;"><?= htmlspecialchars($b['filename']) ?></td>
+                        <td class="rbt-u-12e6e5d3" dir="ltr"><?= htmlspecialchars($b['filename']) ?></td>
                         <td><?= number_format(round($b['size'] / 1024)) ?> KB</td>
                         <td class="td-muted td-nowrap"><?= jdate_fa(date('Y-m-d H:i:s', (int)$b['mtime']), true) ?></td>
                         <td>
-                            <form method="post" style="display:inline;"
+                            <form class="rbt-u-bd2a3425" method="post"
                                 onsubmit="return confirm('بازگردانی از این فایل؟ این عملیات روی دیتابیس زنده است — نیاز به تأیید از SSH دارد.');">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="do" value="restore">
@@ -164,7 +164,7 @@ ob_start();
                 <?php endforeach; ?>
             </tbody>
         </table>
-        <p style="font-size:.72rem;color:#999;margin-top:8px;">
+        <p class="rbt-u-71a8ca7b">
             ⚠ برای بازگردانی واقعی، دستور SQL از طریق SSH اجرا شود. پشتیبان‌گیری خودکار از طریق cron قابل‌تنظیم است.
         </p>
     <?php endif; ?>

@@ -95,9 +95,7 @@ if(count($unreferencedRefunds))$success[]='برخی عودت‌های تکمیل
 $pageTitle='تطبیق حسابداری و مالیاتی';
 $activeMenu='';
 $pageStyles=<<<'CSS'
-<style>
-.taxr{max-width:1200px;margin:auto;color:#182230}.taxr *{box-sizing:border-box}.taxr h1{font-size:1.45rem;margin:0 0 8px}.taxr .lead{color:#667085;line-height:1.8}.taxr .note{padding:14px;border:1px solid #b2ddff;background:#eff8ff;border-radius:12px;line-height:1.9;margin:15px 0}.taxr .filters{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:15px 0}.taxr label{display:block;font-size:.8rem;font-weight:700;margin-bottom:5px}.taxr input{min-height:40px;border:1px solid #d0d5dd;border-radius:8px;padding:8px;font:inherit}.taxr button{min-height:40px;border:0;border-radius:8px;padding:8px 15px;background:#175cd3;color:white;font:inherit;font-weight:700}.taxr .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:16px 0}.taxr .metric{border:1px solid #e4e7ec;border-radius:13px;padding:14px;background:white}.taxr .metric small{display:block;color:#667085}.taxr .metric b{display:block;font-size:1.1rem;margin-top:8px}.taxr section{margin:24px 0}.taxr h2{font-size:1.05rem;margin:0 0 10px}.taxr .warn{padding:11px 14px;border-radius:10px;background:#fffaeb;color:#93370d;margin:8px 0;line-height:1.8}.taxr .ok{padding:11px 14px;border-radius:10px;background:#ecfdf3;color:#067647;margin:8px 0}.taxr .tablewrap{overflow:auto;border:1px solid #eaecf0;border-radius:12px;background:white}.taxr table{border-collapse:collapse;width:100%;font-size:.82rem;white-space:nowrap}.taxr th,.taxr td{padding:9px 11px;text-align:right;border-bottom:1px solid #eaecf0}.taxr th{background:#f9fafb;color:#475467}.taxr .muted{color:#667085;font-size:.8rem;line-height:1.8}
-</style>
+
 CSS;
 ob_start();
 ?>
@@ -109,7 +107,7 @@ ob_start();
  <div><label for="from">از تاریخ (شمسی یا میلادی)</label><input id="from" name="from" value="<?= $h($_GET['from']??'') ?>" placeholder="1405/09/01"></div>
  <div><label for="to">تا تاریخ (شمسی یا میلادی)</label><input id="to" name="to" value="<?= $h($_GET['to']??'') ?>" placeholder="1405/09/30"></div>
  <button type="submit">اعمال بازه</button>
- <a href="/admin/tax-reconciliation" style="align-self:center">ماه جاری</a>
+ <a class="rbt-u-42b20b3e" href="/admin/tax-reconciliation">ماه جاری</a>
 </form>
 <p class="muted">بازه میلادی محاسبه‌شده: <bdi dir="ltr"><?= $h($from) ?></bdi> تا <bdi dir="ltr"><?= $h($to) ?></bdi></p>
 <div class="grid">
@@ -152,4 +150,5 @@ ob_start();
 </main>
 <?php
 $content=ob_get_clean();
+$pageStyles = '<link rel="stylesheet" href="/assets/css/admin-tax-reconciliation.css?v=' . (int) @filemtime(ROOT_PATH . '/public/assets/css/admin-tax-reconciliation.css') . '">';
 require ROOT_PATH.'/views/layouts/admin.php';

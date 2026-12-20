@@ -1,0 +1,46 @@
+/* Interaction states shared by storefront overlays and forms.
+ * JavaScript owns state classes; CSS owns presentation.
+ */
+body.drawer-open,
+body.auth-modal-open,
+body.rbt-scroll-locked {
+  overflow: hidden;
+}
+
+.rbt-auth-tabs-hidden {
+  display: none;
+}
+
+.form-error:not(.is-visible) {
+  display: none;
+}
+.form-error.is-visible {
+  display: block;
+}
+
+#forgot-step-1,
+#forgot-step-2,
+#forgot-step-3,
+#forgot-step-4 {
+  display: none;
+}
+#forgot-step-1.is-active,
+#forgot-step-2.is-active,
+#forgot-step-3.is-active,
+#forgot-step-4.is-active {
+  display: block;
+}
+
+#cartBadge[hidden],
+#cartBadgeBottom[hidden],
+#cartBadgeFloat[hidden],
+.pd-cart-count[hidden] {
+  display: none;
+}
+
+
+.utype-legal-on .utype-legal { display:block; }
+.utype-legal-on .utype-real { display:none; }
+#utypeSlider.is-legal { transform:translateX(-100%); }
+
+html.rbt-scroll-behavior-auto, body.rbt-scroll-behavior-auto { scroll-behavior:auto !important; }

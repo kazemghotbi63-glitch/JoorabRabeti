@@ -151,7 +151,7 @@ if ($debug) {
     }
 
     header('Content-Type: text/html; charset=utf-8');
-    echo '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>Rabeti thumbnail diagnostics</title><body><pre>';
+    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>Rabeti thumbnail diagnostics</title><link rel="stylesheet" href="/assets/css/thumb-debug.css?v=' . (int) @filemtime(__DIR__ . '/assets/css/thumb-debug.css') . '"></head><body><pre>';
     echo "RABETI thumb.php v4 — diagnosis\n";
     echo str_repeat('=', 56) . "\n";
     echo "PHP version        : " . PHP_VERSION . "\n";
@@ -218,7 +218,7 @@ if ($debug) {
         echo "  (no image found under uploads/products|categories|brand|banners)\n";
     }
     echo "</pre>\n";
-    echo '<form method="post" action="/thumb.php?debug=1" style="padding:12px 0">';
+    echo '<form method="post" action="/thumb.php?debug=1" class="thumb-debug-actions">';
     echo csrf_field();
     echo '<button type="submit" name="purge" value="1">پاک‌سازی کش تصاویر</button>';
     echo '</form></body></html>';

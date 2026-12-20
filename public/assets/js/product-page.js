@@ -67,14 +67,14 @@
       return;
     }
     authOverlay.hidden = false;
-    document.body.style.overflow = 'hidden';
+    document.body.classList.add('rbt-scroll-locked');
     setAuthTab(tab || 'login');
   }
 
   function closeAuth() {
     if (!authOverlay) return;
     authOverlay.hidden = true;
-    document.body.style.overflow = '';
+    document.body.classList.remove('rbt-scroll-locked');
   }
 
   authOpeners.forEach(function (button) {
@@ -214,13 +214,13 @@
     if (!lightbox || !imageData.length) return;
     setImage(currentImage);
     lightbox.hidden = false;
-    document.body.style.overflow = 'hidden';
+    document.body.classList.add('rbt-scroll-locked');
   }
 
   function closeLightbox() {
     if (!lightbox || lightbox.hidden) return;
     lightbox.hidden = true;
-    if (!authOverlay || authOverlay.hidden) document.body.style.overflow = '';
+    if (!authOverlay || authOverlay.hidden) document.body.classList.remove('rbt-scroll-locked');
   }
 
   var expandButton = $('[data-pd-expand]');
@@ -346,7 +346,7 @@
     if (!cartBadge || count === undefined || count === null) return;
     var value = Math.max(0, parseInt(count, 10) || 0);
     cartBadge.textContent = enToFa(value);
-    cartBadge.style.display = value > 0 ? 'grid' : 'none';
+    cartBadge.hidden = value <= 0;
   }
 
   function cartRequest(action, qty, button, onSuccess) {

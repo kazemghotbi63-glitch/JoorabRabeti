@@ -1,70 +1,42 @@
-@font-face {
-  font-family: Vazirmatn;
-  src: url("/assets/fonts/Vazirmatn-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: Vazirmatn;
-  src: url("/assets/fonts/Vazirmatn-Light.woff2") format("woff2");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: Vazirmatn;
-  src: url("/assets/fonts/Vazirmatn-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: Vazirmatn;
-  src: url("/assets/fonts/Vazirmatn-Bold.woff2") format("woff2");
-  font-weight: 700 900;
-  font-style: normal;
-  font-display: swap;
-}
 :root {
   /* ═══ پالت متغیرها — یکپارچه‌شده (یک نام به ازای هر رنگ) ═══ */
-  --brand: #6b4a2f;
-  --brand-dark: #4a2c1a;
-  --brand-light: #f0e6d8;
-  --brand-xlight: #faf6ee;
-  --gold: #c9a961;
-  --gold-dark: #a88a45;
-  --gold-light: #f5ead1;
-  --gold-xlight: #faf3e0;
-  --cta: #e58a24;
-  --cta-dark: #c96f12;
-  --cta-soft: #fff4e5;
-  --bg: #f5efe4;
-  --bg-alt: #faf6ee;
-  --surface: #ffffff;
-  --surface-soft: #f8f2e8;
+  --brand: var(--rbt-color-brand);
+  --brand-dark: var(--rbt-color-brand-strong);
+  --brand-light: var(--rbt-color-brand-soft);
+  --brand-xlight: var(--rbt-color-brand-subtle);
+  --gold: var(--rbt-color-gold);
+  --gold-dark: var(--rbt-color-gold-strong);
+  --gold-light: var(--rbt-color-gold-soft);
+  --gold-xlight: var(--rbt-color-gold-subtle);
+  --cta: var(--rbt-color-action);
+  --cta-dark: var(--rbt-color-action-hover);
+  --cta-soft: var(--rbt-color-action-soft);
+  --bg: var(--rbt-color-page);
+  --bg-alt: var(--rbt-color-page-alt);
+  --surface: var(--rbt-color-surface);
+  --surface-soft: var(--rbt-color-surface-soft);
   --cream: #f7f7f3;
-  --text: #3a2418;
-  --text-soft: #6b4a2f;
-  --text-muted: #7d6446;
-  --line: #e7e7e7;
-  --line-soft: rgba(107, 74, 47, 0.06);
-  --line-strong: rgba(107, 74, 47, 0.2);
-  --line-gold: rgba(201, 169, 97, 0.4);
-  --ok: #2e8b57;
-  --warn: #c98a25;
-  --error: #c53d3d;
-  --error-soft: #fdeeee;
-  --on-dark: #ffffff;
-  --shadow-sm: 0 4px 16px rgba(74, 44, 26, 0.08);
-  --shadow-md: 0 12px 32px rgba(74, 44, 26, 0.12);
-  --shadow-lg: 0 22px 55px rgba(74, 44, 26, 0.16);
-  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
+  --text: var(--rbt-color-text);
+  --text-soft: var(--rbt-color-text-soft);
+  --text-muted: var(--rbt-color-text-muted);
+  --line: var(--rbt-color-border);
+  --line-soft: var(--rbt-color-border-soft);
+  --line-strong: var(--rbt-color-border-strong);
+  --line-gold: var(--rbt-color-border-gold);
+  --ok: var(--rbt-color-success);
+  --warn: var(--rbt-color-warning);
+  --error: var(--rbt-color-danger);
+  --error-soft: var(--rbt-color-danger-soft);
+  --on-dark: var(--rbt-color-on-dark);
+  --shadow-sm: var(--rbt-shadow-sm);
+  --shadow-md: var(--rbt-shadow-md);
+  --shadow-lg: var(--rbt-shadow-lg);
+  --ease: var(--rbt-ease-standard);
+  --ease-out: var(--rbt-ease-standard);
+  --radius-sm: var(--rbt-radius-sm);
+  --radius-md: var(--rbt-radius-md);
+  --radius-lg: var(--rbt-radius-lg);
+  --radius-xl: var(--rbt-radius-xl);
   --footer-bg: #4a2c1a;
   --r5-brand: #6b4a2f;
   --r5-dark: #4a2c1a;
@@ -158,7 +130,7 @@ html {
 body,
 body.app-body,
 body.admin-body {
-  font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+  font-family: var(--rbt-font-family, Vazirmatn, Tahoma, Arial, sans-serif);
 }
 
 body.app-body {

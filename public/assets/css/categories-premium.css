@@ -765,3 +765,12 @@
     flex: 1;
   }
 }
+
+
+/* Empty subcategory state. */
+.rp-empty-subcategories {
+  padding: 24px;
+  color: var(--rp-muted);
+  font-size: .85rem;
+  text-align: center;
+}

@@ -319,7 +319,7 @@
 }
 .r6-story-progress-fill {
   display: block;
-  width: 0;
+  width: var(--story-progress-width, 0%);
   height: 100%;
   border-radius: inherit;
   background: #fff;
@@ -638,3 +638,5 @@
 }
 .r6-story-video-play { cursor: pointer; }
 .r6-story-video-error { border-radius: 12px; background: rgba(127,29,29,.9); }
+
+body.rbt-story-modal-open { overflow:hidden; }

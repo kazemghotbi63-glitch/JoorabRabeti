@@ -151,49 +151,49 @@ ob_start();
 ?>
 
 <?php if ($error): ?>
-    <div class="form-alert error" style="display:block;margin-bottom:18px;">
+    <divclass="form-alert error rbt-u-3eab38ab">
         <?= htmlspecialchars($error) ?>
     </div>
 <?php endif; ?>
 
 <?php if ($success): ?>
-    <div class="form-alert" style="display:block;margin-bottom:18px;background:#e8f7f3;color:var(--teal-800);">
+    <divclass="form-alert rbt-u-a09da5f3">
         <?= htmlspecialchars($success) ?>
     </div>
 <?php endif; ?>
 
 
 <!-- ═══ افزودن پست جدید ═══ -->
-<div class="admin-card" style="padding:22px;margin-bottom:22px;">
+<divclass="admin-card rbt-u-6f21a462">
 
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
-        <div style="width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--admin-primary-soft);color:var(--admin-primary);">
+    <div class="rbt-u-334dba3b">
+        <div class="rbt-u-e655f2c4">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
                 <rect x="3" y="3" width="18" height="18" rx="5" />
                 <circle cx="12" cy="12" r="4" />
                 <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" />
             </svg>
         </div>
-        <h2 style="margin:0;font-size:1rem;font-weight:800;color:var(--admin-text);">
+        <h2 class="rbt-u-e189a073">
             افزودن پست جدید
         </h2>
     </div>
 
-    <form method="post" enctype="multipart/form-data"
-        style="display:grid;grid-template-columns:1.2fr 1fr 1fr 100px auto;gap:14px;align-items:end;">
+    <form class="rbt-u-8481e7d5" method="post" enctype="multipart/form-data"
+       >
         <?= csrf_field() ?>
 
         <input type="hidden" name="do" value="add">
 
         <div>
-            <label style="display:block;font-size:.72rem;font-weight:700;color:var(--admin-text);margin-bottom:6px;">
-                تصویر <span style="color:var(--admin-danger);">*</span>
+            <label class="rbt-u-41f4ee68">
+                تصویر <span class="rbt-u-feba261a">*</span>
             </label>
-            <label class="admin-file" style="padding:6px 10px;min-height:42px;">
+            <labelclass="admin-file rbt-u-a137ad01">
                 <input type="file" name="image" required
                     accept="image/jpeg,image/png,image/webp"
                     onchange="updateFileName(this)">
-                <span class="admin-file-btn" style="padding:6px 12px;font-size:.72rem;">
+                <spanclass="admin-file-btn rbt-u-18f21ddf">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
                         <polyline points="17 8 12 3 7 8" />
@@ -201,37 +201,37 @@ ob_start();
                     </svg>
                     انتخاب
                 </span>
-                <span class="admin-file-name" data-placeholder="—" style="font-size:.7rem;">—</span>
+                <spanclass="admin-file-name rbt-u-fcccc302" data-placeholder="—">—</span>
             </label>
         </div>
 
         <div>
-            <label style="display:block;font-size:.72rem;font-weight:700;color:var(--admin-text);margin-bottom:6px;">
+            <label class="rbt-u-41f4ee68">
                 متن (کپشن)
             </label>
-            <input type="text" name="caption"
+            <input class="rbt-u-ec03af6f" type="text" name="caption"
                 placeholder="مثلاً: جدیدترین طرح"
-                style="width:100%;padding:10px 14px;border:1.5px solid var(--admin-border);border-radius:10px;font-family:inherit;font-size:.86rem;">
+               >
         </div>
 
         <div>
-            <label style="display:block;font-size:.72rem;font-weight:700;color:var(--admin-text);margin-bottom:6px;">
+            <label class="rbt-u-41f4ee68">
                 لینک پست
             </label>
-            <input type="url" name="link" dir="ltr"
+            <input class="rbt-u-ec03af6f" type="url" name="link" dir="ltr"
                 placeholder="https://instagram.com/p/..."
-                style="width:100%;padding:10px 14px;border:1.5px solid var(--admin-border);border-radius:10px;font-family:inherit;font-size:.86rem;">
+               >
         </div>
 
         <div>
-            <label style="display:block;font-size:.72rem;font-weight:700;color:var(--admin-text);margin-bottom:6px;">
+            <label class="rbt-u-41f4ee68">
                 ترتیب
             </label>
-            <input type="number" name="sort_order" value="99" min="0"
-                style="width:100%;padding:10px;border:1.5px solid var(--admin-border);border-radius:10px;text-align:center;font-family:inherit;font-size:.86rem;">
+            <input class="rbt-u-384f055f" type="number" name="sort_order" value="99" min="0"
+               >
         </div>
 
-        <button type="submit" class="btn btn-orange" style="padding:11px 22px;font-size:.82rem;">
+        <button type="submit"class="btn btn-orange rbt-u-b239157f">
             + افزودن
         </button>
     </form>
@@ -243,19 +243,19 @@ ob_start();
     <table class="admin-table">
         <thead>
             <tr>
-                <th style="width:100px;">تصویر</th>
+                <th class="rbt-u-554d0f0b">تصویر</th>
                 <th>متن</th>
                 <th>لینک</th>
-                <th style="width:80px;">ترتیب</th>
-                <th style="width:100px;">وضعیت</th>
-                <th style="width:220px;">عملیات</th>
+                <th class="rbt-u-5aa949bc">ترتیب</th>
+                <th class="rbt-u-554d0f0b">وضعیت</th>
+                <th class="rbt-u-5e04ab52">عملیات</th>
             </tr>
         </thead>
         <tbody>
 
             <?php if (!$posts): ?>
                 <tr>
-                    <td colspan="6" style="text-align:center;padding:30px;color:var(--admin-text-muted);">
+                    <td class="rbt-u-c03ab9ec" colspan="6">
                         هنوز پستی اضافه نشده.
                     </td>
                 </tr>
@@ -264,8 +264,8 @@ ob_start();
             <?php foreach ($posts as $post): ?>
                 <tr>
                     <td>
-                        <img src="<?= htmlspecialchars($post['image_path']) ?>" alt=""
-                            style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--admin-border);">
+                        <img class="rbt-u-4e08c835" src="<?= htmlspecialchars($post['image_path']) ?>" alt=""
+                           >
                     </td>
 
                     <td>
@@ -274,18 +274,18 @@ ob_start();
 
                     <td>
                         <?php if (!empty($post['link'])): ?>
-                            <a href="<?= htmlspecialchars($post['link']) ?>"
+                            <a class="rbt-u-da1894ca" href="<?= htmlspecialchars($post['link']) ?>"
                                 target="_blank" rel="noopener"
                                 dir="ltr"
-                                style="color:var(--admin-primary);font-size:.75rem;font-weight:600;">
+                               >
                                 مشاهده ↗
                             </a>
                         <?php else: ?>
-                            <span style="color:var(--admin-text-muted);">—</span>
+                            <span class="rbt-u-3688ae24">—</span>
                         <?php endif; ?>
                     </td>
 
-                    <td style="text-align:center;">
+                    <td class="rbt-u-872272de">
                         <?= (int)$post['sort_order'] ?>
                     </td>
 
@@ -296,20 +296,20 @@ ob_start();
                     </td>
 
                     <td>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                        <div class="rbt-u-3de0c329">
 
-                            <button type="button" class="btn btn-sm"
+                            <button type="button"class="btn btn-sm rbt-u-f3cacd38"
                                 onclick='openEditIg(
                                     <?= (int)$post["id"] ?>,
                                     <?= htmlspecialchars(json_encode($post["caption"] ?? "", JSON_UNESCAPED_UNICODE), ENT_QUOTES, "UTF-8") ?>,
                                     <?= htmlspecialchars(json_encode($post["link"] ?? "", JSON_UNESCAPED_UNICODE), ENT_QUOTES, "UTF-8") ?>,
                                     <?= (int)$post["sort_order"] ?>
                                 )'
-                                style="background:var(--admin-primary-soft);color:var(--admin-primary);border-color:transparent;">
+                               >
                                 ✏️ ویرایش
                             </button>
 
-                            <form method="post" style="display:inline;">
+                            <form class="rbt-u-bd2a3425" method="post">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="do" value="toggle">
                                 <input type="hidden" name="id" value="<?= (int)$post['id'] ?>">
@@ -318,13 +318,13 @@ ob_start();
                                 </button>
                             </form>
 
-                            <form method="post" style="display:inline;"
+                            <form class="rbt-u-bd2a3425" method="post"
                                 onsubmit="return confirm('حذف شود؟');">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="do" value="delete">
                                 <input type="hidden" name="id" value="<?= (int)$post['id'] ?>">
-                                <button class="btn btn-sm"
-                                    style="background:var(--admin-danger-soft);color:var(--admin-danger);border-color:transparent;">
+                                <buttonclass="btn btn-sm rbt-u-88a89720"
+                                   >
                                     🗑
                                 </button>
                             </form>
@@ -340,7 +340,7 @@ ob_start();
 
 
 <!-- ═══ Modal ویرایش ═══ -->
-<div id="editIgModal" class="admin-modal-overlay" style="display:none;">
+<div id="editIgModal"class="admin-modal-overlay rbt-u-7830d708">
     <div class="admin-modal">
 
         <div class="admin-modal-head">
@@ -415,11 +415,11 @@ ob_start();
         document.getElementById('edit_ig_caption').value = caption || '';
         document.getElementById('edit_ig_link').value = link || '';
         document.getElementById('edit_ig_sort').value = sortOrder ?? 99;
-        document.getElementById('editIgModal').style.display = 'flex';
+        document.getElementById('editIgModal').classList.add('is-open');
     }
 
     function closeEditIg() {
-        document.getElementById('editIgModal').style.display = 'none';
+        document.getElementById('editIgModal').classList.remove('is-open');
     }
 
     document.getElementById('editIgModal').addEventListener('click', function(e) {

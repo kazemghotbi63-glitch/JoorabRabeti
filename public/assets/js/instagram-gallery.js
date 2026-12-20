@@ -14,26 +14,26 @@
 
   function openLb(type, src, caption) {
     if (type === "video") {
-      lbImg.style.display = "none";
+      lbImg.hidden = true;
       lbImg.removeAttribute("src");
-      lbVid.style.display = "block";
+      lbVid.hidden = false;
       lbVid.src = src;
       try {
         lbVid.play();
       } catch (e) {}
     } else {
-      lbVid.style.display = "none";
+      lbVid.hidden = true;
       try {
         lbVid.pause();
       } catch (e) {}
       lbVid.removeAttribute("src");
-      lbImg.style.display = "block";
+      lbImg.hidden = false;
       lbImg.src = src;
     }
     lbCap.textContent = caption || "";
     lb.classList.add("is-open");
     lb.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
+    document.body.classList.add('rbt-scroll-locked');
   }
 
   function closeLb() {
@@ -44,7 +44,7 @@
       lbVid.pause();
     } catch (e) {}
     lbVid.removeAttribute("src");
-    document.body.style.overflow = "";
+    document.body.classList.remove('rbt-scroll-locked');
   }
 
   document.addEventListener(
@@ -108,10 +108,10 @@
     var pages = getPageCount();
     dotsEl.innerHTML = "";
     if (pages <= 1) {
-      dotsEl.style.display = "none";
+      dotsEl.hidden = true;
       return;
     }
-    dotsEl.style.display = "flex";
+    dotsEl.hidden = false;
     for (var i = 0; i < pages; i++) {
       var dot = document.createElement("button");
       dot.type = "button";

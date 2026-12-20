@@ -1,0 +1,73 @@
+/* Rabeti storefront footer contact cards */
+.rbt-footer-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--rbt-space-3);
+  margin-top: var(--rbt-space-5);
+}
+.rbt-footer-contact-card {
+  min-width: 0;
+  padding: var(--rbt-space-4) 5px;
+  border: 1px solid var(--rbt-color-border);
+  border-radius: 14px;
+  background: var(--rbt-color-surface);
+  box-shadow: var(--rbt-shadow-sm);
+}
+.rbt-footer-contact-head {
+  display: flex;
+  align-items: center;
+  gap: var(--rbt-space-3);
+  margin-bottom: var(--rbt-space-3);
+}
+.rbt-footer-contact-icon {
+  display: flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.rbt-footer-contact-icon--sales {
+  color: #1565c0;
+  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+}
+.rbt-footer-contact-icon--showroom {
+  color: #b83a00;
+  background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+}
+.rbt-footer-contact-icon--factory {
+  color: #2e7d32;
+  background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+}
+.rbt-footer-contact-title {
+  margin: 0;
+  color: var(--rbt-color-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.rbt-footer-contact-address {
+  margin: 0 0 6px;
+  color: var(--rbt-color-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.rbt-footer-contact-phone {
+  display: inline-block;
+  direction: ltr;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.rbt-footer-contact-phone--sales { color: #1565c0; }
+.rbt-footer-contact-phone--showroom { color: #9e3300; }
+.rbt-footer-contact-phone--factory { color: #2e7d32; }
+
+@media (max-width: 575px) {
+  .rbt-footer-contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rbt-footer-contact-card {
+    padding: var(--rbt-space-4);
+  }
+}
