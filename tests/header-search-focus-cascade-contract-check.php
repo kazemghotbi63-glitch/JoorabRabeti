@@ -47,8 +47,8 @@ $checks = [
     'header search reset remains more specific than generic shared form styles' =>
         str_contains($coreCss, '.form-field label') &&
         str_contains($headerCss, '.r6-header-search input[type="search"]'),
-    'remaining important declarations are limited to the separately scoped responsive and desktop rules' =>
-        substr_count($headerCss, '!important') === 8,
+    'header search cascade no longer relies on important declarations' =>
+        substr_count($headerCss, '!important') === 0,
 ];
 
 $failed = [];

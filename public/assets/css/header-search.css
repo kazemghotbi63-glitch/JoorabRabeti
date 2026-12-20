@@ -136,15 +136,15 @@
 }
 @media (max-width: 760px) {
   .header-inner {
-    display: grid !important;
+    display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "brand actions" "search search";
     align-items: center;
     gap: 9px 10px;
     width: 100%;
-    height: auto !important;
+    height: auto;
     min-height: 0;
-    padding: 9px 12px 10px !important;
+    padding: 9px 12px 10px;
     box-sizing: border-box;
   }
   .header-right {
@@ -197,7 +197,7 @@
 }
 @media (max-width: 380px) {
   .header-inner {
-    padding-inline: 9px !important;
+    padding-inline: 9px;
     gap: 8px;
   }
   .r6-header-search-field {
@@ -217,7 +217,7 @@
 @media (prefers-reduced-motion: reduce) {
   .r6-header-search-field,
   .r6-header-search-submit {
-    transition: none !important;
+    transition: none;
   }
 }
 /* ═══════════════════════════════════════════════════════════════
@@ -225,12 +225,12 @@
    ═══════════════════════════════════════════════════════════════ */
 
 body.is-products-page .r6-header-search {
-  display: none !important;
+  display: none;
 }
 
 @media (max-width: 760px) {
   body.is-products-page .header-inner {
-    grid-template-areas: "brand actions" !important;
+    grid-template-areas: "brand actions";
   }
 }
 
@@ -238,7 +238,7 @@ body.is-products-page .r6-header-search {
 /* Desktop storefront navigation lives in the header; the drawer remains for touch/tablet. */
 .r6-desktop-nav{display:none}
 @media(min-width:1200px){
-  .header .hamburger{display:none!important}
+  .header .hamburger{display:none}
   .r6-desktop-nav{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1vw,16px);flex:0 0 auto;white-space:nowrap;direction:rtl}
   .r6-desktop-nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 8px;border-radius:9px;color:#60452f;text-decoration:none;font-size:.76rem;font-weight:850;transition:background .16s ease,color .16s ease}
   .r6-desktop-nav a:hover,.r6-desktop-nav a:focus-visible{background:#f5eee2;color:#3f2819}
