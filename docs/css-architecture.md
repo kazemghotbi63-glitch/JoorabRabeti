@@ -69,6 +69,10 @@ JavaScript نباید رنگ، فونت، حاشیه، فاصله یا طراح�
 
 این مقادیر با `style.setProperty('--token', value)` منتقل می‌شوند و ظاهر آن‌ها در CSS تعریف می‌شود.
 
+## ایمیل و فاکتور PDF
+
+قالب‌های ایمیل از `email-templates.css` تغذیه می‌شوند. `EmailTemplateStyle::get()` فایل را می‌خواند و سرویس‌های ارسال آن را در تگ `<style>` سند ایمیل قرار می‌دهند؛ CSS خارجی و style attribute پراکنده در PHP استفاده نمی‌شود.
+
 ## فاکتور PDF
 
 فاکتورهای PDF با TCPDF تولید می‌شوند. در مسیر `PdfService`، `PdfStyle::get()` فایل `public/assets/css/pdf-service-invoice.css` را از دیسک می‌خواند و CSS را در تگ `<style>` سند HTML ساخته‌شده تزریق می‌کند؛ این تگ برای رندر TCPDF لازم است، اما منبع استایل دیگر PHP نیست. مسیر PDF مستقل در `public/invoice-pdf.php` نیز CSS را از فایل `invoice-pdf.css` می‌خواند و برای رندر تزریق می‌کند.

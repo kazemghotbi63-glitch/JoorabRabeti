@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+
+$read = static function (string $relativePath) use ($root): string {
+    $content = file_get_contents($root . '/' . ltrim($relativePath, '/'));
+    if (!is_string($content)) {
+        throw new RuntimeException('Unable to read required asset: ' . $relativePath);
+    }
+    return $content;
+};
+
+$emailLoader = $read('app/services/EmailTemplateStyle.php');
+$mailService = $read('app/services/MailService.php');
+$notifyService = $read('app/services/NotifyService.php');
+$emailCss = $read('public/assets/css/email-templates.css');
+
+$pdfLoader = $read('app/services/PdfStyle.php');
+$pdfService = $read('app/services/PdfService.php');
+$pdfCss = $read('public/assets/css/pdf-service-invoice.css');
+$invoicePdfPage = $read('public/invoice-pdf.php');
+$invoicePdfCss = $read('public/assets/css/invoice-pdf.css');
+
+$hasInlineStyleAttribute = static function (string $source): bool {
+    return preg_match('/\\sstyle\\s*=/i', $source) === 1;
+};
+
+$checks = [
+    'email CSS is loaded from one local stylesheet' =>
+        str_contains($emailLoader, '/public/assets/css/email-templates.css') &&
+        str_contains($emailLoader, 'file_get_contents'),
+    'mail and notification services embed the shared email stylesheet' =>
+        str_contains($mailService, 'EmailTemplateStyle::get()') &&
+        str_contains($mailService, '<style>') &&
+        str_contains($notifyService, 'EmailTemplateStyle::get()') &&
+        str_contains($notifyService, '<style>'),
+    'email service PHP contains no inline style attributes' =>
+        !$hasInlineStyleAttribute($mailService) &&
+        !$hasInlineStyleAttribute($notifyService),
+    'email stylesheet exists and is not empty' => trim($emailCss) !== '',
+    'PDF service loads CSS from its dedicated local stylesheet' =>
+        str_contains($pdfLoader, '/public/assets/css/pdf-service-invoice.css') &&
+        str_contains($pdfLoader, 'file_get_contents') &&
+        str_contains($pdfService, 'PdfStyle::get()') &&
+        str_contains($pdfService, '<style>'),
+    'PDF service PHP contains no inline style attributes' =>
+        !$hasInlineStyleAttribute($pdfService),
+    'PDF logo dimensions are owned by the PDF stylesheet' =>
+        str_contains($pdfCss, '.logo-cell img'),
+    'standalone invoice PDF route loads its dedicated stylesheet' =>
+        str_contains($invoicePdfPage, '/assets/css/invoice-pdf.css') &&
+        str_contains($invoicePdfPage, 'file_get_contents') &&
+        str_contains($invoicePdfPage, '<style>') &&
+        trim($invoicePdfCss) !== '',
+];
+
+$failed = [];
+foreach ($checks as $label => $passed) {
+    echo ($passed ? "PASS: " : "FAIL: ") . $label . PHP_EOL;
+    if (!$passed) {
+        $failed[] = $label;
+    }
+}
+
+if ($failed !== []) {
+    fwrite(STDERR, count($failed) . " extracted CSS asset checks failed." . PHP_EOL);
+    exit(1);
+}
+
+echo "Extracted CSS asset contract checks passed." . PHP_EOL;

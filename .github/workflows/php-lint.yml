@@ -52,3 +52,6 @@ jobs:
 
       - name: Run storefront design-token contract checks
         run: php tests/css-design-token-contract-check.php
+
+      - name: Run extracted CSS asset contract checks
+        run: php tests/css-extracted-asset-contract-check.php
