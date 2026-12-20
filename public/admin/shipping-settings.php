@@ -634,10 +634,10 @@ ob_start();
             const unitSelect = row.querySelector('.free-unit-select');
             if (e.target.value === 'amount') {
                 unitSelect.disabled = true;
-                unitSelect.style.opacity = '0.5';
+                unitSelect.classList.add('admin-unit-select-muted');
             } else {
                 unitSelect.disabled = false;
-                unitSelect.style.opacity = '1';
+                unitSelect.classList.remove('admin-unit-select-muted');
             }
         }
     });
@@ -648,7 +648,7 @@ ob_start();
         const unitSelect = row.querySelector('.free-unit-select');
         if (select.value === 'amount') {
             unitSelect.disabled = true;
-            unitSelect.style.opacity = '0.5';
+            unitSelect.classList.add('admin-unit-select-muted');
         }
     });
 </script>
