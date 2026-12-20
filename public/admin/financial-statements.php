@@ -75,14 +75,10 @@ $unposted = $db->query("SELECT 'invoice' source_type,CAST(i.id AS CHAR) source_i
  ORDER BY event_at DESC LIMIT 200")->fetchAll(PDO::FETCH_ASSOC);
 $pageTitle = 'گزارش‌های مالی و مالیاتی';
 $activeMenu = '';
-$pageStyles = <<<'CSS'
-
-CSS;
 ob_start();
 ?>
 <main class="r680">
 
-</style>
     <h1>گزارش‌های دفتر کل، عملکرد و کنترل مالیاتی</h1>
     <p class="muted">فازهای ۰۶۸ و ۰۶۹ — گزارش بر مبنای اسناد posted و فیلدهای مالیاتی موجود در فاکتورها.</p>
     <div class="note"><b>محدودیت گزارش:</b> سود و زیان و تراز آزمایشی فقط بر اساس اسناد ثبت‌شده در دفتر کل محاسبه می‌شوند. تا وقتی افتتاحیه و اتصال همه رویدادهای قدیمی تکمیل و تطبیق نشده، این گزارش تصویر کامل و قطعی شرکت نیست. این صفحه هیچ صورتحسابی به سامانه مؤدیان ارسال نمی‌کند.</div>
