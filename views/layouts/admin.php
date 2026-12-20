@@ -358,12 +358,7 @@ usort($menuGroups, static function (array $a, array $b) use ($menuOrder): int {
         | پنل مدیریت
     </title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/typography.css?v=<?= (int) @filemtime(ROOT_PATH . '/public/assets/css/typography.css') ?>">
 
     <link rel="stylesheet" href="/assets/css/admin.css?v=1018">
 
