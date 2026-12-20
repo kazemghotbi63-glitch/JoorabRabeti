@@ -104,3 +104,45 @@
   --radius-lg: var(--rbt-radius-lg);
   --radius-xl: var(--rbt-radius-xl);
 }
+
+/* Canonical administration palette and component tokens.
+ * Keep the existing --admin-* names as compatibility aliases in admin.css.
+ */
+:root {
+  --rbt-admin-color-page: #f5f7f8;
+  --rbt-admin-color-surface: #ffffff;
+  --rbt-admin-color-surface-soft: #f8fafb;
+
+  --rbt-admin-color-primary: #173e4a;
+  --rbt-admin-color-primary-strong: #123640;
+  --rbt-admin-color-primary-soft: #eaf1f3;
+
+  --rbt-admin-color-accent: #e28a43;
+  --rbt-admin-color-accent-soft: #fff2e7;
+
+  --rbt-admin-color-text: #263840;
+  --rbt-admin-color-text-soft: #61727a;
+  --rbt-admin-color-text-muted: #8a989e;
+
+  --rbt-admin-color-border: #e4e9eb;
+  --rbt-admin-color-border-strong: #d7dfe2;
+
+  --rbt-admin-color-success: #2f8f68;
+  --rbt-admin-color-success-soft: #e8f6ef;
+  --rbt-admin-color-warning: #c98a25;
+  --rbt-admin-color-warning-soft: #fff5df;
+  --rbt-admin-color-danger: #c65353;
+  --rbt-admin-color-danger-soft: #fcecec;
+  --rbt-admin-color-info: #3f7fa1;
+  --rbt-admin-color-info-soft: #eaf4f9;
+
+  --rbt-admin-sidebar-width: 270px;
+  --rbt-admin-topbar-height: 76px;
+  --rbt-admin-radius-sm: 8px;
+  --rbt-admin-radius-md: 12px;
+  --rbt-admin-radius-lg: 16px;
+  --rbt-admin-shadow-sm: 0 2px 10px rgba(107, 74, 47, 0.05);
+  --rbt-admin-shadow-md: 0 8px 30px rgba(107, 74, 47, 0.08);
+  --rbt-admin-transition: 180ms ease;
+}
+
