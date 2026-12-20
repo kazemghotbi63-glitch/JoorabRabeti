@@ -41,16 +41,10 @@
           const cardCenterFromRight =
             panelRect.right - (cardRect.left + cardRect.width / 2);
 
-          const old = document.getElementById("rp-pointer-style");
-          if (old) old.remove();
-
-          const style = document.createElement("style");
-          style.id = "rp-pointer-style";
-          style.textContent =
-            ".rp-panel-wrap::before{right:" +
-            (cardCenterFromRight - 10) +
-            "px !important;left:auto !important;}";
-          document.head.appendChild(style);
+          panelWrap.style.setProperty(
+            "--rp-pointer-right",
+            (cardCenterFromRight - 10) + "px",
+          );
         }
       }
 
