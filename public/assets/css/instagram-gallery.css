@@ -479,3 +479,10 @@
 .r6-ig::after {
   display: none !important;
 }
+
+/* Explicit hidden states for media and carousel controls. */
+.r6-ig-lb-stage img[hidden],
+.r6-ig-lb-stage video[hidden],
+.r6-ig-dots[hidden] {
+  display: none;
+}
