@@ -279,24 +279,6 @@
     0 8px 20px rgba(107, 74, 47, 0.16);
 }
 
-.rp-chip.is-active .rp-chip-count {
-  background: rgba(255, 255, 255, 0.22);
-  color: #fff;
-}
-
-.rp-chip-count {
-  display: inline-block;
-  padding: 1px 8px;
-  background: rgba(107, 74, 47, 0.08);
-  color: var(--rbt-color-brand);
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  min-width: 22px;
-  text-align: center;
-  transition: all 0.3s ease;
-}
-
 /* ═══════════ RESULTS INFO ═══════════ */
 
 .rp-search-info {
@@ -473,8 +455,7 @@
 
 /* چیپ‌ها و گرید محصولات پایین‌تر */
 .rp-search-cats,
-.prod-grid,
-.rp-subcats-row {
+.prod-grid {
   position: relative;
   z-index: 1;
 }
