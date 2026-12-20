@@ -108,7 +108,7 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: linear-gradient(135deg, #f0e6d8 0%, #faf6ee 100%);
+  background: linear-gradient(135deg, var(--rbt-color-brand-soft) 0%, var(--rbt-color-brand-subtle) 100%);
 }
 
 .rp-parent-img img {
@@ -127,7 +127,7 @@
 .rp-parent-img .rp-fallback {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #f0e6d8 0%, #faf6ee 100%);
+  background: linear-gradient(135deg, var(--rbt-color-brand-soft) 0%, var(--rbt-color-brand-subtle) 100%);
 }
 
 /* گرادیان پایین برای خوانایی متن */
@@ -193,7 +193,7 @@
 }
 
 .rp-parent-all:hover {
-  background: linear-gradient(135deg, #f5ead1 0%, #f0e0c0 100%);
+  background: linear-gradient(135deg, var(--rbt-color-gold-soft) 0%, #f0e0c0 100%);
   border-style: solid;
   transform: translateY(-4px);
 }
@@ -436,7 +436,7 @@
   border-radius: 50%;
   overflow: hidden;
   margin-bottom: 10px;
-  background: linear-gradient(135deg, #f0e6d8 0%, #faf6ee 100%);
+  background: linear-gradient(135deg, var(--rbt-color-brand-soft) 0%, var(--rbt-color-brand-subtle) 100%);
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   flex-shrink: 0;
 }

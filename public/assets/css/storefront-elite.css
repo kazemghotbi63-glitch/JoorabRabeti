@@ -24,7 +24,7 @@
   border-color: var(--rabeti-focus);
 }
 :where(button, input, select, textarea) {
-  accent-color: var(--brand, #6b4a2f);
+  accent-color: var(--brand, var(--rbt-color-brand));
 }
 :where(input, select, textarea) {
   scroll-margin-block: 120px;
@@ -253,11 +253,11 @@ textarea {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  color: var(--text-muted, #7d6446);
+  color: var(--text-muted, var(--rbt-color-text-muted));
   font-size: 0.82rem;
 }
 .catalog-toolbar-summary strong {
-  color: var(--brand-dark, #4a2c1a);
+  color: var(--brand-dark, var(--rbt-color-brand-strong));
   font-size: 1.08rem;
 }
 .catalog-toolbar-controls {
@@ -270,7 +270,7 @@ textarea {
 }
 .catalog-sort-label,
 .catalog-stock-filter {
-  color: var(--text, #3a2418);
+  color: var(--text, var(--rbt-color-text));
   font-size: 0.8rem;
   font-weight: 650;
 }
@@ -281,7 +281,7 @@ textarea {
   border: 1px solid var(--line-strong, #d8cbb8);
   border-radius: 9px;
   background: #fff;
-  color: var(--text, #3a2418);
+  color: var(--text, var(--rbt-color-text));
 }
 .catalog-stock-filter {
   display: inline-flex;
@@ -298,14 +298,14 @@ textarea {
 .catalog-apply {
   min-height: 42px;
   padding: 8px 18px;
-  border: 1px solid var(--brand-dark, #4a2c1a);
+  border: 1px solid var(--brand-dark, var(--rbt-color-brand-strong));
   border-radius: 9px;
-  background: var(--brand-dark, #4a2c1a);
+  background: var(--brand-dark, var(--rbt-color-brand-strong));
   color: #fff;
   font-weight: 750;
 }
 .catalog-apply:hover {
-  background: var(--brand, #6b4a2f);
+  background: var(--brand, var(--rbt-color-brand));
 }
 .catalog-pagination {
   display: flex;
@@ -331,18 +331,18 @@ textarea {
   border: 1px solid var(--rabeti-card-border);
   border-radius: 10px;
   background: #fff;
-  color: var(--brand-dark, #4a2c1a);
+  color: var(--brand-dark, var(--rbt-color-brand-strong));
   font-size: 0.84rem;
   font-weight: 750;
 }
 .catalog-page-link:hover,
 .catalog-page-link.is-current {
-  border-color: var(--brand-dark, #4a2c1a);
-  background: var(--brand-dark, #4a2c1a);
+  border-color: var(--brand-dark, var(--rbt-color-brand-strong));
+  background: var(--brand-dark, var(--rbt-color-brand-strong));
   color: #fff;
 }
 .catalog-page-status {
-  color: var(--text-muted, #7d6446);
+  color: var(--text-muted, var(--rbt-color-text-muted));
   font-size: 0.78rem;
 }
 @media (max-width: 680px) {

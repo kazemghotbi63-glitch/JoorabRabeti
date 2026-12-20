@@ -1,29 +1,29 @@
 .fc-page-title { margin:10px 0 16px; font-size:1.3rem; }
-.fc-page-description { color:#64748b; font-size:.85rem; margin-bottom:16px; line-height:1.7; }
-.fc-card { margin-bottom:14px; padding:16px; border:1px solid #e2e8f0; border-radius:12px; background:#fff; }
+.fc-page-description { color:var(--rbt-admin-neutral-muted); font-size:.85rem; margin-bottom:16px; line-height:1.7; }
+.fc-card { margin-bottom:14px; padding:16px; border:1px solid var(--rbt-admin-neutral-border); border-radius:12px; background:var(--rbt-admin-neutral-white); }
 .fc-card-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
 .fc-badge-spacing { margin-inline-start:6px; }
 .fc-summary-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
 .fc-warning-note { margin-bottom:8px; padding:8px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; color:#92400e; font-size:12px; }
 .fc-stack { display:grid; gap:12px; margin:12px 0; }
-.fc-payment-card { border:1px solid #e2e8f0; border-radius:12px; padding:12px; background:#fbfdff; }
+.fc-payment-card { border:1px solid var(--rbt-admin-neutral-border); border-radius:12px; padding:12px; background:#fbfdff; }
 .fc-flex-between { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
 .fc-text { color:#475569; font-size:12px; }
 .fc-text-description { margin:7px 0; color:#475569; font-size:12px; line-height:1.9; }
 .fc-option-list { display:grid; gap:8px; margin:10px 0; }
-.fc-option-card { border:1px solid #e5e7eb; border-radius:9px; padding:10px; background:#fff; }
+.fc-option-card { border:1px solid #e5e7eb; border-radius:9px; padding:10px; background:var(--rbt-admin-neutral-white); }
 .fc-flex-between-small { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12px; }
-.fc-meta { margin-top:5px; color:#64748b; font-size:11px; }
+.fc-meta { margin-top:5px; color:var(--rbt-admin-neutral-muted); font-size:11px; }
 .fc-cancel-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin-top:10px; }
 .fc-action-row { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
-.fc-reason-input { flex:1; min-width:180px; padding:8px; border:1px solid #cbd5e1; border-radius:8px; }
-.fc-cancel-button { padding:8px; background:#fff; color:#b91c1c; border:1px solid #fecaca; border-radius:8px; }
-.fc-hint { display:block; margin-top:6px; color:#64748b; }
-.fc-issue-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; padding:10px; background:#f1f5f9; border-radius:9px; }
+.fc-reason-input { flex:1; min-width:180px; padding:8px; border:1px solid var(--rbt-admin-neutral-border-strong); border-radius:8px; }
+.fc-cancel-button { padding:8px; background:var(--rbt-admin-neutral-white); color:#b91c1c; border:1px solid #fecaca; border-radius:8px; }
+.fc-hint { display:block; margin-top:6px; color:var(--rbt-admin-neutral-muted); }
+.fc-issue-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; padding:10px; background:var(--rbt-admin-neutral-surface-soft); border-radius:9px; }
 .fc-label { font-size:12px; }
-.fc-select { display:block; width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; }
-.fc-primary-action { align-self:end; padding:10px; background:#1d4ed8; color:#fff; border:0; border-radius:8px; font-weight:700; }
+.fc-select { display:block; width:100%; padding:8px; border:1px solid var(--rbt-admin-neutral-border-strong); border-radius:8px; }
+.fc-primary-action { align-self:end; padding:10px; background:#1d4ed8; color:var(--rbt-admin-neutral-white); border:0; border-radius:8px; font-weight:700; }
 .fc-warning-text { color:#a16207; }
 .fc-success-note { padding:8px; background:#ecfdf5; border-radius:8px; color:#065f46; font-size:12px; }
-.fc-footnote { margin-top:10px; color:#64748b; font-size:11px; }
+.fc-footnote { margin-top:10px; color:var(--rbt-admin-neutral-muted); font-size:11px; }
 @media (max-width:760px) { .fc-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }

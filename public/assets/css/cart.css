@@ -133,7 +133,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--no);
-  background: #fdeeee;
+  background: var(--rbt-color-danger-soft);
   border-radius: 8px;
   padding: 6px 10px;
   margin-top: 6px;

@@ -1,5 +1,5 @@
 .ship-set-group {
-        background: #fff;
+        background: var(--rbt-admin-neutral-white);
         border: 1px solid #e5e7eb;
         border-radius: 14px;
         padding: 18px;
@@ -11,7 +11,7 @@
         font-size: 15px;
         font-weight: 800;
         color: #173e4a;
-        border-bottom: 2px solid #f1f5f9;
+        border-bottom: 2px solid var(--rbt-admin-neutral-surface-soft);
         padding-bottom: 8px;
     }
 
@@ -33,7 +33,7 @@
         width: 100%;
         box-sizing: border-box;
         padding: 9px 11px;
-        border: 1px solid #dbe2ea;
+        border: 1px solid var(--rbt-admin-neutral-border-subtle);
         border-radius: 9px;
         font-family: inherit;
         font-size: 13px;
@@ -42,7 +42,7 @@
     .ship-set-field small {
         display: block;
         margin-top: 4px;
-        color: #94a3b8;
+        color: var(--rbt-admin-neutral-muted-soft);
         font-size: 10px;
     }
 
@@ -60,7 +60,7 @@
     }
 
     .zone-table th {
-        background: #f8fafc;
+        background: var(--rbt-admin-neutral-page);
         font-weight: 800;
         color: #173e4a;
         font-size: 11px;
@@ -70,7 +70,7 @@
     .zone-table input[type=number],
     .zone-table input[type=text] {
         padding: 5px 8px;
-        border: 1px solid #dbe2ea;
+        border: 1px solid var(--rbt-admin-neutral-border-subtle);
         border-radius: 6px;
         font-family: inherit;
         font-size: 12px;
