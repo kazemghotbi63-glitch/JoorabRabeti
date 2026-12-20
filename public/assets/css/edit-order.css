@@ -267,3 +267,5 @@
         flex-direction: column;
     }
 }
+
+.eo-item.is-removed { opacity:.4; pointer-events:none; }
