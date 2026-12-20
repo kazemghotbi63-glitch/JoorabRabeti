@@ -119,7 +119,7 @@ html {
 body,
 body.app-body,
 body.admin-body {
-  font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+  font-family: var(--rbt-font-family, Vazirmatn, Tahoma, Arial, sans-serif);
 }
 body.app-body {
   margin: 0;
