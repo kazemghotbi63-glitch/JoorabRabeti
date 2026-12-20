@@ -51,12 +51,18 @@ function inspectPhp(file, source) {
   for (const match of source.matchAll(styleTagPattern)) {
     counts.styleTags += 1;
     const line = lineAt(source, match.index);
-    const isPdfBridge =
-      rel === 'public/invoice-pdf.php' &&
-      source.includes('$invoicePdfCss') &&
-      source.includes('invoice-pdf.css');
-    if (!isPdfBridge) {
-      errors.push(`${rel}:${line}: inline <style> block; move presentation to a dedicated CSS asset.`);
+    const stylesheetBridges = {
+      'public/invoice-pdf.php': ['$invoicePdfCss', 'invoice-pdf.css'],
+      'app/services/MailService.php': ['EmailTemplateStyle::get()', 'EmailTemplateStyle.php'],
+      'app/services/NotifyService.php': ['EmailTemplateStyle::get()', 'EmailTemplateStyle.php'],
+      'app/services/PdfService.php': ['PdfStyle::get()', 'PdfStyle.php'],
+    };
+    const bridgeMarkers = stylesheetBridges[rel] || [];
+    const isExternalStylesheetBridge =
+      bridgeMarkers.length > 0 &&
+      bridgeMarkers.every(marker => source.includes(marker));
+    if (!isExternalStylesheetBridge) {
+      errors.push(rel + ':' + line + ': inline <style> block without a dedicated stylesheet loader; move presentation to an external CSS asset.');
     }
   }
 
