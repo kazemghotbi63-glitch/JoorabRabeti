@@ -12,3 +12,78 @@
 .jalali-date-input::placeholder {
   opacity: 0.65;
 }
+
+/* Footer contact cards — extracted from the shared PHP layout. */
+.r6-footer-contact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.r6-footer-contact__card {
+  padding: 16px 5px;
+  border: 1px solid var(--rabeti-color-border, #eee);
+  border-radius: 14px;
+  background: var(--rabeti-color-surface, #fff);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.r6-footer-contact__heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.r6-footer-contact__icon {
+  display: inline-flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.r6-footer-contact__icon--sales {
+  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+  color: #1565c0;
+}
+
+.r6-footer-contact__icon--showroom {
+  background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+  color: #b83a00;
+}
+
+.r6-footer-contact__icon--factory {
+  background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+  color: #2e7d32;
+}
+
+.r6-footer-contact__title {
+  margin: 0;
+  color: #1a1a1a;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.r6-footer-contact__address {
+  margin: 0 0 6px;
+  color: #555;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.r6-footer-contact__phone {
+  display: inline-block;
+  direction: ltr;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.r6-footer-contact__phone--sales { color: #1565c0; }
+.r6-footer-contact__phone--showroom { color: #9e3300; }
+.r6-footer-contact__phone--factory { color: #2e7d32; }
+
