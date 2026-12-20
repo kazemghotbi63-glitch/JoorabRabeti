@@ -60,4 +60,4 @@ ob_start();
 </section>
 <p class="muted">این دفتر گزارش مدیریتی است؛ برای استفاده رسمی، نگاشت حساب‌ها، افتتاحیه، اسناد معکوس و اتصال اتوماتیک رویدادها باید در فازهای بعدی تست و تأیید شود.</p>
 </main>
-<?php $content=ob_get_clean();$pageStyles='<link rel="stylesheet" href="/assets/css/admin-accounting-journals.css?v=1">';require ROOT_PATH.'/views/layouts/admin.php';
+<?php $content=ob_get_clean();$pageStyles='<link rel="stylesheet" href="/assets/css/admin-accounting-journals.css?v='.(int)@filemtime(ROOT_PATH.'/public/assets/css/admin-accounting-journals.css').'">';require ROOT_PATH.'/views/layouts/admin.php';
