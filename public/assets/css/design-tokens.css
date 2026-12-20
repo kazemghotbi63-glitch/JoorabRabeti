@@ -380,6 +380,9 @@
   --cart-danger: var(--rbt-cart-color-danger);
 
 
+  /* Brand landing module semantic border color. */
+  --rbt-brand-landing-color-border: rgba(168, 138, 69, .22);
+
   /* Product catalog filter palette; values extracted without visual changes. */
   --rbt-catalog-color-ink-muted: #70513a;
   --rbt-catalog-color-control-border: #e6ddcf;
