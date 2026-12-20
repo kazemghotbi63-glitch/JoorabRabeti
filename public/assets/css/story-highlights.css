@@ -638,3 +638,5 @@
 }
 .r6-story-video-play { cursor: pointer; }
 .r6-story-video-error { border-radius: 12px; background: rgba(127,29,29,.9); }
+
+body.rbt-story-modal-open { overflow:hidden; }
