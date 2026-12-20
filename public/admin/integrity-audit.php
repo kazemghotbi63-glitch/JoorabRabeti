@@ -52,7 +52,7 @@ ob_start();
         ] as [$label,$key,$color]): ?>
             <div class="rbt-u-35b75def">
                 <div class="rbt-u-43e86f61"><?= $h($label) ?></div>
-                <strong style="display:block;font-size:1.55rem;color:<?= $h($color) ?>"><?= (int)$report['summary'][$key] ?></strong>
+                <strong class="admin-audit-metric" style="--audit-metric-color: <?= $h($color) ?>"><?= (int)$report['summary'][$key] ?></strong>
             </div>
         <?php endforeach; ?>
     </div>
@@ -69,7 +69,7 @@ ob_start();
                     <h2 class="rbt-u-df260880"><?= $h($check['title']) ?></h2>
                     <div class="rbt-u-4276b228"><?= $h($check['code']) ?></div>
                 </div>
-                <span style="display:inline-block;padding:5px 9px;border-radius:20px;background:#f2f4f7;color:<?= $h($colors[$check['severity']] ?? '#344054') ?>;font-size:.78rem;font-weight:700">
+                <span class="admin-audit-severity" style="--audit-severity-color: <?= $h($colors[$check['severity']] ?? '#344054') ?>">
                     <?= $h($labels[$check['severity']] ?? $check['severity']) ?> · <?= (int)$check['count'] ?>
                 </span>
             </div>
