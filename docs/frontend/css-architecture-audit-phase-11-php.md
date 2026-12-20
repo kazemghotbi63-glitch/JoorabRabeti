@@ -67,7 +67,7 @@ revision مبنا: `9a2925666613ca75a93b7c3e66dbed38c202543f`
 1. تبدیل تدریجی custom propertyهای inline به قرارداد helper یا data attribute فقط در صورتی انجام شود که خوانایی و امنیت بهبود یابد؛ خود مقدار runtime باید باقی بماند.
 2. پیمایش نهایی تمام CSSها با parser استاندارد برای duplicate selector، specificity و تعارض declarationها هنوز لازم است.
 3. فایل `admin-stories.css` در ۵۲ فایل PHP مسیر مدیریت، layout مدیریت و ۱۷ فایل JavaScript ارجاعی نداشت؛ `public/admin/stories.php` به‌جای آن `admin-stories-page.css` را بارگذاری می‌کند. حذف فایل تا بررسی کامل importها و سایر entry pointها به تعویق افتاده است.
-4. `core.css` در لینک‌های `views/layouts/main.php` استفاده نمی‌شود و layout صفحات عمومی `core.min.css` را بارگذاری می‌کند؛ بااین‌حال حذف فایل تا پایان بررسی تمام ارجاع‌ها و تعیین وضعیت فرایند build انجام نمی‌شود.
+4. `core.css` در `public/register.php` به‌صورت مستقیم استفاده می‌شود، درحالی‌که layout عمومی برای صفحات عادی `core.min.css` را بارگذاری می‌کند. هر دو فایل فعلاً لازم‌اند و تا بازطراحی مسیر ثبت‌نام و تعیین منبع تولید CSS نباید حذف شوند.
 
 ## محدودیت
 
