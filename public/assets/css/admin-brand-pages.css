@@ -34,7 +34,7 @@
     border-radius: 999px;
     text-decoration: none;
     color: #40515b;
-    background: #fff;
+    background: var(--rbt-admin-neutral-white);
     font-size: 13px
   }
 
@@ -69,7 +69,7 @@
   }
 
   .bp-card {
-    background: #fff;
+    background: var(--rbt-admin-neutral-white);
     border: 1px solid #e6eaed;
     border-radius: 15px;
     padding: 19px;
@@ -102,7 +102,7 @@
     font: inherit;
     font-size: 13px;
     box-sizing: border-box;
-    background: #fff
+    background: var(--rbt-admin-neutral-white)
   }
 
   .bp-field textarea {
@@ -143,7 +143,7 @@
     font-weight: 700;
     cursor: pointer;
     background: #155e63;
-    color: #fff
+    color: var(--rbt-admin-neutral-white)
   }
 
   .bp-link {

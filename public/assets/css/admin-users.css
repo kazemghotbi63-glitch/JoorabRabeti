@@ -2,15 +2,15 @@
 .admin-user-alert { padding:12px 16px; border-radius:8px; margin-bottom:16px; }
 .admin-user-alert--success { background:#e8f5ee; color:#1a7f4b; }
 .admin-user-alert--error { background:#fff0f0; color:#c62828; }
-.admin-user-create-card { max-width:600px; margin-bottom:20px; padding:18px; border-radius:14px; border:1px solid var(--card-border); background:#fff; }
+.admin-user-create-card { max-width:600px; margin-bottom:20px; padding:18px; border-radius:14px; border:1px solid var(--card-border); background:var(--rbt-admin-neutral-white); }
 .admin-user-section-title { margin:0 0 12px; font-size:.92rem; }
 .admin-user-create-form { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .admin-user-form-full { grid-column:1/-1; }
 .admin-user-field-label { display:block; margin-bottom:4px; color:#666; font-size:.72rem; }
-.admin-user-input { width:100%; padding:8px 10px; border:1px solid #ddd; border-radius:6px; }
+.admin-user-input { width:100%; padding:8px 10px; border:1px solid var(--rbt-admin-neutral-border-muted); border-radius:6px; }
 .admin-user-password-input { margin-bottom:12px; }
 .admin-user-form-submit { grid-column:1/-1; text-align:left; }
-.admin-user-primary-action { padding:8px 18px; background:var(--teal-700); color:#fff; border:0; border-radius:6px; cursor:pointer; }
+.admin-user-primary-action { padding:8px 18px; background:var(--teal-700); color:var(--rbt-admin-neutral-white); border:0; border-radius:6px; cursor:pointer; }
 .admin-user-primary-action--compact { padding:6px 12px; border-radius:4px; }
 .admin-user-converted-badge { margin-inline-start:6px; font-size:.65rem; }
 .admin-user-mobile-cell { text-align:right; }
@@ -18,5 +18,5 @@
 .admin-user-toggle { padding:5px 12px; font-size:.72rem; border:0; border-radius:4px; cursor:pointer; }
 .admin-user-toggle.is-active { background:#fff0f0; color:#c62828; }
 .admin-user-toggle.is-inactive { background:#e8f5ee; color:#1a7f4b; }
-.admin-user-muted-note { color:#999; font-size:.72rem; }
+.admin-user-muted-note { color:var(--rbt-admin-neutral-placeholder); font-size:.72rem; }
 @media (max-width:600px) { .admin-user-create-form { grid-template-columns:1fr; } }

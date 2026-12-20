@@ -53,7 +53,7 @@
     }
 
     .bs-card {
-        background: #fff;
+        background: var(--rbt-admin-neutral-white);
         border: 1px solid #e5e7eb;
         border-radius: 14px;
         padding: 18px;
@@ -194,7 +194,7 @@
 
     .bs-btn-primary {
         background: #2a5f78;
-        color: #fff;
+        color: var(--rbt-admin-neutral-white);
     }
 
     .bs-btn-primary:hover {

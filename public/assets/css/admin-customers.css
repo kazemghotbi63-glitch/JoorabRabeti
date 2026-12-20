@@ -28,13 +28,13 @@
 .cu-inline-form { display:inline; }
 .cu-muted-meta { color:var(--muted); font-size:.72rem; }
 .cu-count-badge { display:inline-flex; margin-inline-start:5px; background:var(--admin-accent-soft); color:var(--admin-primary); }
-.cu-group-select { padding:6px; border:1px solid #ddd; border-radius:6px; font-size:.75rem; }
+.cu-group-select { padding:6px; border:1px solid var(--rbt-admin-neutral-border-muted); border-radius:6px; font-size:.75rem; }
 .cu-small-action { padding:6px 10px; font-size:.7rem; }
 .cu-tiny-action { padding:5px 8px; font-size:.68rem; }
 .cu-status-badge { padding:4px 8px; border-radius:8px; }
 .cu-status-badge.is-active { background:#e8f5ee; color:#1a7f4b; }
 .cu-status-badge.is-inactive { background:#fff0f0; color:#a32020; }
-.cu-filter-panel { margin-top:20px; padding:14px; background:#f8fafc; border:1px solid var(--card-border); border-radius:12px; }
+.cu-filter-panel { margin-top:20px; padding:14px; background:var(--rbt-admin-neutral-page); border:1px solid var(--card-border); border-radius:12px; }
 .cu-filter-summary { cursor:pointer; font-weight:700; font-size:.82rem; }
 .cu-filter-form-spacing { margin-top:12px; }
 .cu-filter-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; align-items:end; }

@@ -28,7 +28,7 @@
 
     .banner-card,
     .banner-create {
-        background: #fff;
+        background: var(--rbt-admin-neutral-white);
         border: 1px solid #e7ebee;
         border-radius: 18px;
         box-shadow: 0 8px 28px rgba(20, 35, 45, .05);
@@ -126,7 +126,7 @@
     .banner-form-grid select:focus,
     .banner-form-grid textarea:focus {
         border-color: #76a8b6;
-        background: #fff;
+        background: var(--rbt-admin-neutral-white);
         box-shadow: 0 0 0 3px rgba(118, 168, 182, .10);
     }
 
@@ -219,7 +219,7 @@
         border-radius: 9px;
         padding: 7px 10px;
         margin-left: 8px;
-        background: #fff;
+        background: var(--rbt-admin-neutral-white);
         color: #354650;
         font-family: inherit;
         font-size: 11px;
@@ -248,7 +248,7 @@
         border-radius: 10px;
         padding: 10px 16px;
         background: #d87932;
-        color: #fff;
+        color: var(--rbt-admin-neutral-white);
         font-family: inherit;
         font-size: 12px;
         font-weight: 800;
@@ -265,7 +265,7 @@
         border: 1px solid #e6b4b0;
         border-radius: 10px;
         padding: 9px 14px;
-        background: #fff;
+        background: var(--rbt-admin-neutral-white);
         color: #bd4b42;
         font-family: inherit;
         font-size: 12px;
