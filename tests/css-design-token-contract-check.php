@@ -5,6 +5,9 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $paths = [
     'public/assets/css/design-tokens.css',
+    'public/assets/css/typography.css',
+    'public/assets/css/core.css',
+    'public/assets/css/core.min.css',
     'public/assets/css/footer-contact.css',
     'public/assets/css/header-refinements.css',
     'public/assets/css/home.css',
@@ -40,6 +43,11 @@ $missing = array_values(array_diff(array_keys($references), array_keys($definiti
 
 $checks = [
     'all component custom properties resolve to a declared token or local alias' => $missing === [],
+    'design tokens have one canonical root block' =>
+        preg_match_all('/:root\\s*\\{/', $contents['public/assets/css/design-tokens.css']) === 1,
+    'core stylesheets consume tokens without redefining root variables' =>
+        preg_match_all('/:root\\s*\\{/', $contents['public/assets/css/core.css']) === 0 &&
+        preg_match_all('/:root\\s*\\{/', $contents['public/assets/css/core.min.css']) === 0,
 ];
 
 foreach ([
