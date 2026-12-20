@@ -107,19 +107,19 @@ try {
  */
 try {
     $products = db()->query("
-        SELECT p.generated_name, p.updated_at
+        SELECT COALESCE(NULLIF(TRIM(p.generated_name), ''), NULLIF(TRIM(p.name), '')) AS route_name,
+               p.updated_at
         FROM products p
         INNER JOIN categories c ON c.id = p.category_id
         WHERE p.is_active = 1
           AND c.is_active = 1
-          AND p.generated_name IS NOT NULL
-          AND TRIM(p.generated_name) <> ''
+          AND COALESCE(NULLIF(TRIM(p.generated_name), ''), NULLIF(TRIM(p.name), '')) IS NOT NULL
         ORDER BY p.id ASC
     ")->fetchAll(PDO::FETCH_ASSOC);
 
     foreach ($products as $product) {
         $path = function_exists('rabeti_product_path_from_name')
-            ? rabeti_product_path_from_name((string)$product['generated_name'])
+            ? rabeti_product_path_from_name((string)$product['route_name'])
             : '';
         if ($path !== '') {
             $addUrl($path, '0.8', 'weekly', $formatLastmod($product['updated_at'] ?? null));
