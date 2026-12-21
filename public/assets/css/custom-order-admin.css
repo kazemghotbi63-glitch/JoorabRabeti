@@ -6,10 +6,10 @@
    ============================================================ */
 
 .coa-admin-page {
-    --coa-text: #182230;
-    --coa-muted: #64748b;
-    --coa-border: #e2e8f0;
-    --coa-primary: #2563eb;
+    --coa-text: var(--rbt-admin-color-ink-strong);
+    --coa-muted: var(--rbt-neutral-slate-500);
+    --coa-border: var(--rbt-neutral-line-soft);
+    --coa-primary: var(--rbt-info-strong);
 
     width: 100%;
     max-width: 100%;
@@ -32,18 +32,18 @@
     display: block;
     margin: 0 0 16px;
     padding: 12px 16px;
-    border: 1px solid #bbf7d0;
+    border: 1px solid var(--rbt-success-line);
     border-radius: 11px;
-    background: #f0fdf4;
-    color: #166534;
+    background: var(--rbt-success-surface-mint);
+    color: var(--rbt-success-deep);
     font-size: 13px;
     line-height: 1.9;
     overflow-wrap: anywhere;
 }
 
 .coa-admin-page .coa-msg--error {
-    background: #fee2e2;
-    color: #b91c1c;
+    background: var(--rbt-danger-soft);
+    color: var(--rbt-danger-strong);
 }
 
 
@@ -56,8 +56,8 @@
     flex-wrap: wrap;
     padding: 18px 20px;
     margin: 0 0 18px;
-    background: #fff;
-    border: 1px solid #e5e7eb;
+    background: var(--rbt-color-surface);
+    border: 1px solid var(--rbt-neutral-200);
     border-radius: 14px;
 }
 
@@ -71,7 +71,7 @@
 
 .coa-admin-page .admin-page-intro p {
     margin: 5px 0 0;
-    color: #64748b;
+    color: var(--rbt-neutral-slate-500);
     font-size: 13px;
     line-height: 1.8;
 }
@@ -79,7 +79,7 @@
 .coa-admin-page .admin-kicker {
     display: block;
     margin-bottom: 4px;
-    color: #0f766e;
+    color: var(--rbt-teal-strong);
     font-size: 11px;
     font-weight: 800;
 }
@@ -90,10 +90,10 @@
     justify-content: center;
     min-height: 40px;
     padding: 8px 14px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--rbt-neutral-slate-300);
     border-radius: 9px;
-    background: #f8fafc;
-    color: #334155;
+    background: var(--rbt-neutral-slate-50);
+    color: var(--rbt-neutral-slate-700);
     text-decoration: none;
     font-size: 13px;
     font-weight: 700;
@@ -107,7 +107,7 @@
     flex-wrap: wrap;
     margin: 0 0 16px;
     padding: 14px;
-    background: #fff;
+    background: var(--rbt-color-surface);
     border: 1px solid var(--coa-border);
     border-radius: 13px;
 }
@@ -117,11 +117,11 @@
     min-width: 170px;
     min-height: 42px;
     padding: 8px 12px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--rbt-neutral-slate-300);
     border-radius: 9px;
     outline: none;
-    background: #fff;
-    color: #1f2937;
+    background: var(--rbt-color-surface);
+    color: var(--rbt-neutral-800);
     font: inherit;
     font-size: 13px;
 }
@@ -146,10 +146,10 @@
     gap: 6px;
     min-height: 39px;
     padding: 8px 13px;
-    border: 1px solid #2563eb;
+    border: 1px solid var(--rbt-info-strong);
     border-radius: 9px;
-    background: #2563eb;
-    color: #fff;
+    background: var(--rbt-info-strong);
+    color: var(--rbt-color-on-dark);
     font-family: inherit;
     font-size: 12.5px;
     font-weight: 700;
@@ -163,8 +163,8 @@
 }
 
 .coa-admin-page .coa-btn:hover:not(:disabled) {
-    background: #1d4ed8;
-    border-color: #1d4ed8;
+    background: var(--rbt-info-deep);
+    border-color: var(--rbt-info-deep);
     box-shadow: 0 3px 10px rgba(37, 99, 235, 0.16);
 }
 
@@ -173,45 +173,45 @@
 }
 
 .coa-admin-page .coa-btn.ghost {
-    background: #fff;
-    color: #334155;
-    border-color: #cbd5e1;
+    background: var(--rbt-color-surface);
+    color: var(--rbt-neutral-slate-700);
+    border-color: var(--rbt-neutral-slate-300);
 }
 
 .coa-admin-page .coa-btn.ghost:hover:not(:disabled) {
-    background: #f8fafc;
-    border-color: #94a3b8;
-    color: #0f172a;
+    background: var(--rbt-neutral-slate-50);
+    border-color: var(--rbt-neutral-slate-400);
+    color: var(--rbt-admin-neutral-ink);
 }
 
 .coa-admin-page .coa-btn.ok {
-    background: #15803d;
-    border-color: #15803d;
+    background: var(--rbt-color-invoice-success);
+    border-color: var(--rbt-color-invoice-success);
 }
 
 .coa-admin-page .coa-btn.ok:hover:not(:disabled) {
-    background: #166534;
-    border-color: #166534;
+    background: var(--rbt-success-deep);
+    border-color: var(--rbt-success-deep);
 }
 
 .coa-admin-page .coa-btn.warn {
-    background: #d97706;
-    border-color: #d97706;
+    background: var(--rbt-warn-strong);
+    border-color: var(--rbt-warn-strong);
 }
 
 .coa-admin-page .coa-btn.warn:hover:not(:disabled) {
-    background: #b45309;
-    border-color: #b45309;
+    background: var(--rbt-warn-ink);
+    border-color: var(--rbt-warn-ink);
 }
 
 .coa-admin-page .coa-btn.bad {
-    background: #dc2626;
-    border-color: #dc2626;
+    background: var(--rbt-custom-order-color-danger);
+    border-color: var(--rbt-custom-order-color-danger);
 }
 
 .coa-admin-page .coa-btn.bad:hover:not(:disabled) {
-    background: #b91c1c;
-    border-color: #b91c1c;
+    background: var(--rbt-danger-strong);
+    border-color: var(--rbt-danger-strong);
 }
 
 .coa-admin-page .coa-btn:disabled {
@@ -227,7 +227,7 @@
     overflow-x: auto;
     border: 1px solid var(--coa-border);
     border-radius: 13px;
-    background: #fff;
+    background: var(--rbt-color-surface);
     -webkit-overflow-scrolling: touch;
 }
 
@@ -237,8 +237,8 @@
     margin: 0;
     border-collapse: separate;
     border-spacing: 0;
-    background: #fff;
-    color: #334155;
+    background: var(--rbt-color-surface);
+    color: var(--rbt-neutral-slate-700);
     font-size: 12.5px;
     text-align: right;
 }
@@ -254,8 +254,8 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    background: #f8fafc;
-    color: #475569;
+    background: var(--rbt-neutral-slate-50);
+    color: var(--rbt-neutral-slate-600);
     font-size: 12px;
     font-weight: 800;
     white-space: nowrap;
@@ -303,8 +303,8 @@
     padding: 4px 9px;
     border: 1px solid #dbe3ee;
     border-radius: 999px;
-    background: #f1f5f9;
-    color: #475569;
+    background: var(--rbt-admin-neutral-surface-soft);
+    color: var(--rbt-neutral-slate-600);
     font-size: 11px;
     font-weight: 800;
     line-height: 1.6;
@@ -313,17 +313,17 @@
 
 .coa-admin-page .coa-chip.s-submitted,
 .coa-admin-page .coa-chip.s-admin_review {
-    background: #eff6ff;
-    border-color: #bfdbfe;
-    color: #1d4ed8;
+    background: var(--rbt-color-invoice-creditor-soft);
+    border-color: var(--rbt-admin-payments-color-info-border);
+    color: var(--rbt-info-deep);
 }
 
 .coa-admin-page .coa-chip.s-down_payment,
 .coa-admin-page .coa-chip.s-settlement,
 .coa-admin-page .coa-chip.s-documents {
-    background: #fffbeb;
-    border-color: #fde68a;
-    color: #92400e;
+    background: var(--rbt-warn-soft);
+    border-color: var(--rbt-warn-line);
+    color: var(--rbt-warn-deep);
 }
 
 .coa-admin-page .coa-chip.s-sample_production,
@@ -344,20 +344,20 @@
 .coa-admin-page .coa-chip.s-shipped {
     background: #f0f9ff;
     border-color: #bae6fd;
-    color: #0369a1;
+    color: var(--rbt-admin-shipping-add-ink);
 }
 
 .coa-admin-page .coa-chip.s-delivered {
-    background: #f0fdf4;
-    border-color: #bbf7d0;
-    color: #166534;
+    background: var(--rbt-success-surface-mint);
+    border-color: var(--rbt-success-line);
+    color: var(--rbt-success-deep);
 }
 
 .coa-admin-page .coa-chip.s-rejected,
 .coa-admin-page .coa-chip.s-cancelled {
-    background: #fef2f2;
-    border-color: #fecaca;
-    color: #b91c1c;
+    background: var(--rbt-custom-order-color-danger-soft);
+    border-color: var(--rbt-danger-line);
+    color: var(--rbt-danger-strong);
 }
 
 /* ==================== صفحه جزئیات ==================== */
@@ -376,7 +376,7 @@
     padding: 14px 16px;
     border: 1px solid var(--coa-border);
     border-radius: 12px;
-    background: #fff;
+    background: var(--rbt-color-surface);
     color: #172b4d;
     font-size: 17px;
     font-weight: 800;
@@ -404,7 +404,7 @@
     padding: 16px;
     border: 1px solid var(--coa-border);
     border-radius: 13px;
-    background: #fff;
+    background: var(--rbt-color-surface);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
     overflow-wrap: anywhere;
 }
@@ -425,24 +425,24 @@
 
 .coa-admin-page .coa-card p {
     margin: 7px 0;
-    color: #475569;
+    color: var(--rbt-neutral-slate-600);
     font-size: 12.5px;
     line-height: 1.9;
 }
 
 .coa-admin-page .coa-card p b {
-    color: #1e293b;
+    color: var(--rbt-admin-neutral-text);
     font-weight: 800;
 }
 
 .coa-admin-page .coa-card a:not(.coa-btn) {
-    color: #2563eb;
+    color: var(--rbt-info-strong);
     font-weight: 700;
     text-decoration: none;
 }
 
 .coa-admin-page .coa-card a:not(.coa-btn):hover {
-    color: #1d4ed8;
+    color: var(--rbt-info-deep);
     text-decoration: underline;
 }
 
@@ -471,11 +471,11 @@
     min-width: 150px;
     min-height: 40px;
     padding: 8px 11px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--rbt-neutral-slate-300);
     border-radius: 8px;
     outline: none;
-    background: #fff;
-    color: #1f2937;
+    background: var(--rbt-color-surface);
+    color: var(--rbt-neutral-800);
     font: inherit;
     font-size: 12.5px;
 }
@@ -487,13 +487,13 @@
 
 .coa-admin-page .coa-act-row small {
     flex: 1 1 100%;
-    color: #64748b;
+    color: var(--rbt-neutral-slate-500);
     font-size: 11.5px;
     line-height: 1.8;
 }
 
 .coa-admin-page .coa-act-row:first-child {
-    background: #f8fafc;
+    background: var(--rbt-neutral-slate-50);
 }
 
 .coa-admin-page .coa-act-row:first-child .coa-btn {
@@ -514,7 +514,7 @@
     right: 5px;
     bottom: 8px;
     width: 2px;
-    background: #e2e8f0;
+    background: var(--rbt-neutral-line-soft);
     content: "";
 }
 
@@ -522,8 +522,8 @@
     position: relative;
     margin: 0 0 15px;
     padding: 0 0 12px;
-    border-bottom: 1px dashed #e2e8f0;
-    color: #475569;
+    border-bottom: 1px dashed var(--rbt-neutral-line-soft);
+    color: var(--rbt-neutral-slate-600);
     font-size: 12.5px;
 }
 
@@ -540,27 +540,27 @@
     height: 12px;
     border: 3px solid #dbeafe;
     border-radius: 50%;
-    background: #2563eb;
+    background: var(--rbt-info-strong);
     content: "";
 }
 
 .coa-admin-page .coa-tl li > b {
     display: inline-block;
     margin-left: 6px;
-    color: #1e293b;
+    color: var(--rbt-admin-neutral-text);
     font-weight: 800;
 }
 
 .coa-admin-page .coa-tl li > small {
     display: inline-block;
     margin-right: 7px;
-    color: #94a3b8;
+    color: var(--rbt-neutral-slate-400);
     font-size: 11px;
 }
 
 .coa-admin-page .coa-tl li p {
     margin: 5px 0 0;
-    color: #64748b;
+    color: var(--rbt-neutral-slate-500);
     line-height: 1.9;
 }
 

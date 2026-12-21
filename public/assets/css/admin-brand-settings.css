@@ -1,4 +1,4 @@
-.bs-page {
+    .bs-page {
         padding: 24px;
         max-width: 1100px;
         margin: 0 auto;
@@ -11,12 +11,12 @@
     .bs-head h1 {
         margin: 0 0 6px;
         font-size: 22px;
-        color: #1f2937;
+        color: var(--rbt-neutral-800);
     }
 
     .bs-head p {
         margin: 0;
-        color: #6b7280;
+        color: var(--rbt-neutral-500);
         font-size: 13px;
     }
 
@@ -29,15 +29,15 @@
     }
 
     .bs-alert-success {
-        background: #ecfdf5;
-        border: 1px solid #a7f3d0;
-        color: #065f46;
+        background: var(--rbt-success-surface);
+        border: 1px solid var(--rbt-success-line-soft);
+        color: var(--rbt-success-emerald-deep);
     }
 
     .bs-alert-error {
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        color: #991b1b;
+        background: var(--rbt-custom-order-color-danger-soft);
+        border: 1px solid var(--rbt-danger-line);
+        color: var(--rbt-danger-deep);
     }
 
     .bs-alert-error ul {
@@ -54,7 +54,7 @@
 
     .bs-card {
         background: var(--rbt-admin-neutral-white);
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--rbt-neutral-200);
         border-radius: 14px;
         padding: 18px;
         transition: border-color .2s, box-shadow .2s;
@@ -64,27 +64,27 @@
     }
 
     .bs-card:hover {
-        border-color: #d1d5db;
+        border-color: var(--rbt-neutral-300);
         box-shadow: 0 4px 16px rgba(0, 0, 0, .04);
     }
 
     .bs-card-head strong {
         display: block;
         font-size: 14px;
-        color: #1f2937;
+        color: var(--rbt-neutral-800);
         margin-bottom: 3px;
     }
 
     .bs-card-head small {
         display: block;
-        color: #6b7280;
+        color: var(--rbt-neutral-500);
         font-size: 11px;
         line-height: 1.6;
     }
 
     .bs-preview {
-        background: #f9fafb;
-        border: 1px solid #e5e7eb;
+        background: var(--rbt-neutral-50);
+        border: 1px solid var(--rbt-neutral-200);
         border-radius: 10px;
         height: 140px;
         display: flex;
@@ -103,7 +103,7 @@
 
     .bs-preview.is-empty::after {
         content: "⚠️ تصویر لود نشد";
-        color: #9ca3af;
+        color: var(--rbt-neutral-400);
         font-size: 12px;
     }
 
@@ -126,8 +126,8 @@
         align-items: center;
         gap: 6px;
         padding: 8px 14px;
-        background: #f3f4f6;
-        color: #374151;
+        background: var(--rbt-neutral-100);
+        color: var(--rbt-neutral-700);
         border-radius: 8px;
         font-size: 12px;
         font-weight: 700;
@@ -137,7 +137,7 @@
     }
 
     .bs-upload-btn:hover {
-        background: #e5e7eb;
+        background: var(--rbt-neutral-200);
     }
 
     .bs-upload-btn svg {
@@ -147,7 +147,7 @@
 
     .bs-filename {
         font-size: 11px;
-        color: #6b7280;
+        color: var(--rbt-neutral-500);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -158,7 +158,7 @@
 
     .bs-path {
         font-size: 10px;
-        color: #9ca3af;
+        color: var(--rbt-neutral-400);
         direction: ltr;
         text-align: left;
         overflow: hidden;
@@ -166,7 +166,7 @@
         white-space: nowrap;
         font-family: monospace;
         padding-top: 8px;
-        border-top: 1px dashed #e5e7eb;
+        border-top: 1px dashed var(--rbt-neutral-200);
     }
 
     .bs-actions {
@@ -174,7 +174,7 @@
         justify-content: flex-end;
         gap: 10px;
         padding-top: 20px;
-        border-top: 1px solid #e5e7eb;
+        border-top: 1px solid var(--rbt-neutral-200);
     }
 
     .bs-btn {
@@ -193,7 +193,7 @@
     }
 
     .bs-btn-primary {
-        background: #2a5f78;
+        background: var(--rbt-admin-color-ink-teal);
         color: var(--rbt-admin-neutral-white);
     }
 

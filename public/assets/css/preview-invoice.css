@@ -1,6 +1,6 @@
 body {
             font-family: Tahoma, Arial, sans-serif;
-            background: #f2f3f5;
+            background: var(--rbt-neutral-wash);
             padding: 20px;
             direction: rtl;
             margin: 0;
@@ -9,7 +9,7 @@ body {
         .invoice-page {
             max-width: 900px;
             margin: 0 auto;
-            background: #fff;
+            background: var(--rbt-color-surface);
             border-radius: 14px;
             padding: 30px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, .08);
@@ -33,7 +33,7 @@ body {
             justify-content: space-between;
             align-items: flex-start;
             padding-bottom: 20px;
-            border-bottom: 2px solid #e5e7eb;
+            border-bottom: 2px solid var(--rbt-neutral-200);
             margin-bottom: 20px;
             position: relative;
             z-index: 1;
@@ -42,13 +42,13 @@ body {
         .brand {
             font-size: 24px;
             font-weight: 900;
-            color: #2a5f78;
+            color: var(--rbt-admin-color-ink-teal);
         }
 
         .brand small {
             display: block;
             font-size: 11px;
-            color: #6b7280;
+            color: var(--rbt-neutral-500);
             margin-top: 4px;
             font-weight: 400;
         }
@@ -61,7 +61,7 @@ body {
         .meta .type {
             font-size: 18px;
             font-weight: 800;
-            color: #a35c3c;
+            color: var(--rbt-category-color-primary);
             margin-bottom: 6px;
         }
 
@@ -73,7 +73,7 @@ body {
         }
 
         .info-box {
-            background: #f9fafb;
+            background: var(--rbt-neutral-50);
             border-radius: 10px;
             padding: 14px 16px;
             font-size: 13px;
@@ -81,7 +81,7 @@ body {
         }
 
         .info-box b {
-            color: #1f2937;
+            color: var(--rbt-neutral-800);
         }
 
         table {
@@ -91,17 +91,17 @@ body {
         }
 
         th {
-            background: #f8fafc;
+            background: var(--rbt-neutral-slate-50);
             padding: 12px 8px;
             text-align: right;
             font-weight: 700;
-            color: #374151;
-            border-bottom: 1px solid #e5e7eb;
+            color: var(--rbt-neutral-700);
+            border-bottom: 1px solid var(--rbt-neutral-200);
         }
 
         td {
             padding: 12px 8px;
-            border-bottom: 1px solid #f1f5f9;
+            border-bottom: 1px solid var(--rbt-admin-neutral-surface-soft);
             vertical-align: middle;
         }
 
@@ -119,8 +119,8 @@ body {
             height: 60px;
             object-fit: cover;
             border-radius: 6px;
-            border: 1px solid #e5e7eb;
-            background: #f9fafb;
+            border: 1px solid var(--rbt-neutral-200);
+            background: var(--rbt-neutral-50);
         }
 
         .item-thumb-empty {
@@ -130,16 +130,16 @@ body {
             align-items: center;
             justify-content: center;
             font-size: 24px;
-            background: #f9fafb;
+            background: var(--rbt-neutral-50);
             border-radius: 6px;
-            border: 1px solid #e5e7eb;
+            border: 1px solid var(--rbt-neutral-200);
         }
 
         .totals {
             margin-top: 20px;
             max-width: 400px;
             margin-right: auto;
-            background: #f9fafb;
+            background: var(--rbt-neutral-50);
             border-radius: 12px;
             padding: 16px 20px;
         }
@@ -152,16 +152,16 @@ body {
         }
 
         .total-row.discount {
-            color: #059669;
+            color: var(--rbt-success-emerald);
         }
 
         .total-row.final {
-            border-top: 2px solid #1f2937;
+            border-top: 2px solid var(--rbt-neutral-800);
             margin-top: 8px;
             padding-top: 14px;
             font-size: 18px;
             font-weight: 900;
-            color: #2a5f78;
+            color: var(--rbt-admin-color-ink-teal);
         }
 
         .actions {
@@ -183,14 +183,14 @@ body {
         }
 
         .btn-primary {
-            background: #2a5f78;
-            color: #fff;
+            background: var(--rbt-admin-color-ink-teal);
+            color: var(--rbt-color-on-dark);
         }
 
         .btn-outline {
-            background: #fff;
-            color: #2a5f78;
-            border: 1.5px solid #2a5f78;
+            background: var(--rbt-color-surface);
+            color: var(--rbt-admin-color-ink-teal);
+            border: 1.5px solid var(--rbt-admin-color-ink-teal);
         }
 
         .btn:hover {
@@ -213,13 +213,13 @@ body {
             padding: 2px 8px;
             border-radius: 4px;
             background: #d1fae5;
-            color: #065f46;
+            color: var(--rbt-success-emerald-deep);
             margin-right: 6px;
         }
 
         @media print {
             body {
-                background: #fff;
+                background: var(--rbt-color-surface);
                 padding: 0;
             }
 
