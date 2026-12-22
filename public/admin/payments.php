@@ -897,7 +897,7 @@ $stats = [
     'pending' => (int)$db->query("
         SELECT COUNT(*)
         FROM payment_submissions
-        WHERE status='pending'
+        WHERE status='pending' AND method<>'online'
     ")->fetchColumn(),
 
     'verified' => (int)$db->query("
@@ -946,7 +946,7 @@ switch ($filter) {
                 SELECT 1
                 FROM payment_submissions f
                 WHERE f.invoice_id=i.id
-                  AND f.status='pending'
+                  AND f.status='pending' AND f.method<>'online'
             )
         ";
         break;
@@ -1042,7 +1042,7 @@ $stmt = $db->prepare("
             SELECT COALESCE(SUM(ps.claimed_amount),0)
             FROM payment_submissions ps
             WHERE ps.invoice_id=i.id
-              AND ps.status='pending'
+              AND ps.status='pending' AND ps.method<>'online'
         ) AS pending_amount,
 
         (
@@ -1069,7 +1069,7 @@ $stmt = $db->prepare("
                 SELECT 1
                 FROM payment_submissions p2
                 WHERE p2.invoice_id=i.id
-                  AND p2.status='pending'
+                  AND p2.status='pending' AND p2.method<>'online'
             )
         ) DESC,
 
@@ -1272,8 +1272,8 @@ ob_start();
             $paymentSql = "
                 SELECT
                     ps.*,
-                    COALESCE(v.verified_amount, CASE WHEN gt.status='verified' THEN gt.amount_toman END) AS verified_amount,
-                    COALESCE(v.status, CASE WHEN gt.status='verified' THEN 'verified' END) AS v_status,
+                    CASE WHEN ps.method='online' THEN CASE WHEN ps.status='verified' AND gt.status='verified' AND gt.verify_res_code IN (0,100) AND gt.verified_at IS NOT NULL AND COALESCE(gt.token,'')<>'' AND gt.verified_amount_rials>0 AND gt.verified_amount_rials=gt.amount_rials AND gt.amount_rials=gt.amount_toman*10 AND gt.amount_toman=ps.claimed_amount THEN gt.amount_toman END ELSE v.verified_amount END AS verified_amount,
+                    CASE WHEN ps.method='online' THEN CASE WHEN ps.status='verified' AND gt.status='verified' AND gt.verify_res_code IN (0,100) AND gt.verified_at IS NOT NULL AND COALESCE(gt.token,'')<>'' AND gt.verified_amount_rials>0 AND gt.verified_amount_rials=gt.amount_rials AND gt.amount_rials=gt.amount_toman*10 AND gt.amount_toman=ps.claimed_amount THEN 'verified' END ELSE v.status END AS v_status,
                     COALESCE(v.note, CASE WHEN gt.status='verified' THEN 'تأیید خودکار از درگاه سداد' END) AS v_note,
                     COALESCE(v.verified_at, gt.verified_at) AS verified_at,
                     COALESCE(vu.full_name, CASE WHEN gt.status='verified' THEN 'درگاه سداد' END) AS verifier_name,
@@ -1290,7 +1290,7 @@ ob_start();
             $paymentSql = "
                 SELECT
                     ps.*,
-                    v.verified_amount AS verified_amount,
+                    CASE WHEN ps.method<>'online' THEN v.verified_amount END AS verified_amount,
                     v.status AS v_status,
                     v.note AS v_note,
                     v.verified_at AS verified_at,
@@ -1663,7 +1663,7 @@ ob_start();
                             </b>
 
                             <span>
-                                ادعا:
+                                <?= ($s['method'] ?? '') === 'online' ? 'مبلغ درخواست درگاه:' : 'ادعا:' ?>
                                 <b>
                                     <?= $money(
                                         (int)$s['claimed_amount']
@@ -1702,11 +1702,9 @@ ob_start();
                         </div>
 
                         <span
-                            class="finc-badge <?= $subStatusClass($s['status']) ?>">
+                            class="finc-badge <?= $subStatusClass(($s['method'] === 'online' && $s['status'] === 'verified' && $s['verified_amount'] === null) ? 'pending' : $s['status']) ?>">
                             <?= $h(
-                                $subStatusLabel(
-                                    $s['status']
-                                )
+                                (($s['method'] ?? '') === 'online' && $s['status'] === 'pending') ? 'در انتظار نتیجه بانک' : (($s['method'] === 'online' && $s['status'] === 'verified' && $s['verified_amount'] === null) ? 'فاقد تأیید بانک؛ نیازمند تطبیق' : $subStatusLabel($s['status']))
                             ) ?>
                         </span>
 
@@ -1758,7 +1756,7 @@ ob_start();
                         $s['status'] === 'pending'
                     ): ?>
                         <?php if (($s['method'] ?? '') === 'online'): ?>
-                            <div class="admin-payments__status-note" role="status">پرداخت آنلاین در انتظار تأیید خودکار سداد است؛ بررسی دستی مجاز نیست.</div>
+                            <div class="admin-payments__status-note" role="status">درخواست بانکی در انتظار تعیین تکلیف است؛ این مبلغ دریافتی نیست و بررسی دستی مجاز نیست.</div>
                         <?php else: ?>
 
                         <form

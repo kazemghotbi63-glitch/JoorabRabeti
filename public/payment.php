@@ -19,6 +19,7 @@ require_once ROOT_PATH . '/app/services/OrderExpiryService.php';
 require_once ROOT_PATH . '/app/services/CustomerOrderCancellationService.php';
 require_once ROOT_PATH . '/app/services/InvoiceSnapshotService.php';
 require_once ROOT_PATH . '/app/services/SadadGatewayService.php';
+require_once ROOT_PATH . '/app/services/OrderLifecycleService.php';
 
 if (!is_customer_logged_in()) {
     header('Location: ' . (is_admin_logged_in() ? '/admin' : '/'));
@@ -136,8 +137,9 @@ if (!function_exists('csrf_token')) {
 }
 $csrf = csrf_token();
 
-$success = isset($_GET['submitted']) && $_GET['submitted'] === '1';
-$onlinePaid = isset($_GET['paid']) && $_GET['paid'] === '1';
+$success = false;
+$paidHint = isset($_GET['paid']) && $_GET['paid'] === '1';
+$onlinePaid = false;
 $error = isset($_GET['gateway_error']) ? 'امکان شروع پرداخت آنلاین وجود نداشت. لطفاً دوباره تلاش کنید؛ در صورت تکرار با پشتیبانی تماس بگیرید.' : '';
 
 $financialActivityCheck = $db->prepare("SELECT
@@ -252,7 +254,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 if ($invoiceCreatedNow) InvoiceSnapshotService::capture($db, $invoiceId);
 
-                $remainingOnline = max(0, (int)$invoice['total'] - (int)$invoice['paid_total']);
+                $confirmedNet = max(0, OrderLifecycleService::grossVerifiedPaid($db, $invoiceId) - OrderLifecycleService::refundedTotal($db, $invoiceId));
+                if ($confirmedNet !== (int)$invoice['paid_total']) throw new RuntimeException('مبلغ فاکتور با سوابق بانکی مطابقت ندارد؛ ابتدا تطبیق مالی لازم است.');
+                $remainingOnline = max(0, (int)$invoice['total'] - $confirmedNet);
                 if ($remainingOnline <= 0) throw new RuntimeException('این فاکتور مبلغ قابل پرداختی ندارد.');
                 if (
                     (string)$lockedOrder['status'] === 'awaiting_payment'
@@ -262,11 +266,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw new RuntimeException('مهلت پرداخت این سفارش به پایان رسیده است.');
                 }
 
-                // Release abandoned Sadad attempts after the bank token's practical checkout window.
+                // Release only tokenless legacy attempts; never infer failure of a token-bearing payment from age.
                 $db->prepare("UPDATE sadad_gateway_transactions gt
                     INNER JOIN payment_submissions ps ON ps.id=gt.payment_submission_id
                     SET gt.status='failed', gt.updated_at=NOW()
-                    WHERE ps.invoice_id=? AND gt.status='pending' AND gt.created_at < NOW() - INTERVAL 30 MINUTE")
+                    WHERE ps.invoice_id=? AND ps.method='online' AND gt.status='pending' AND COALESCE(gt.token,'')='' AND gt.created_at < NOW() - INTERVAL 2 MINUTE")
                     ->execute([$invoiceId]);
                 $db->prepare("UPDATE payment_submissions ps
                     INNER JOIN sadad_gateway_transactions gt ON gt.payment_submission_id=ps.id
@@ -285,9 +289,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $amountRials = $remainingOnline * 10;
                 $db->prepare("INSERT INTO sadad_gateway_transactions (payment_submission_id,sadad_order_id,amount_toman,amount_rials,status) VALUES (?,?,?,?,'pending')")
                     ->execute([$submissionId, $submissionId, $remainingOnline, $amountRials]);
-                $db->commit();
-
                 $sadad = SadadGatewayService::requestPayment($submissionId, $amountRials);
+                if (trim((string)($sadad['token'] ?? '')) === '' || empty($sadad['purchase_url'])) throw new RuntimeException('درگاه سداد توکن معتبر صادر نکرد.');
                 $requestEvidence = $sadad['raw'];
                 unset($requestEvidence['Token'], $requestEvidence['token']);
                 $saveToken = $db->prepare("UPDATE sadad_gateway_transactions SET token=?,request_payload=?,updated_at=NOW() WHERE payment_submission_id=? AND status='pending'");
@@ -295,19 +298,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($saveToken->rowCount() !== 1) {
                     throw new RuntimeException('توکن پرداخت در پایگاه داده ثبت نشد؛ انتقال به درگاه متوقف شد.');
                 }
+                $db->commit();
                 header('Location: ' . $sadad['purchase_url'], true, 302);
                 exit;
             } catch (Throwable $gatewayError) {
                 if ($db->inTransaction()) $db->rollBack();
-                if ($submissionId > 0) {
-                    try {
-                        $db->prepare("UPDATE sadad_gateway_transactions SET status='failed',updated_at=NOW() WHERE payment_submission_id=? AND status='pending'")->execute([$submissionId]);
-                        $db->prepare("UPDATE payment_submissions SET status='rejected',updated_at=NOW() WHERE id=? AND status='pending'")->execute([$submissionId]);
-                    } catch (Throwable $ignored) {
-                    }
-                }
+                // The failed initiation was rolled back; do not touch other transactions.
                 error_log('SADAD PAYMENT REQUEST FAILED: ' . $gatewayError->getMessage());
-                $error = $gatewayError->getMessage();
+                $error = $submissionId > 0 ? 'اتصال به سداد انجام نشد؛ از این درخواست پرداختی ثبت نشده است.' : $gatewayError->getMessage();
             }
         }
     }
@@ -353,25 +351,35 @@ if (!$assistedPaymentAccess) {
 
 $invoiceId    = (int)($order['invoice_id'] ?? 0);
 $invoiceTotal = (int)($order['invoice_total'] ?? $order['total'] ?? 0);
-$paidTotal    = (int)($order['paid_total'] ?? 0);
+$cachedPaidTotal = (int)($order['paid_total'] ?? 0);
+$paidTotal = $invoiceId > 0 ? max(0, OrderLifecycleService::grossVerifiedPaid($db, $invoiceId) - OrderLifecycleService::refundedTotal($db, $invoiceId)) : 0;
+$financialMismatch = $cachedPaidTotal !== $paidTotal;
+if ($financialMismatch) $error = 'مبلغ ثبت‌شده فاکتور با سوابق تأییدشده مطابقت ندارد؛ نیاز به تطبیق مالی دارد.';
 $remaining    = max(0, $invoiceTotal - $paidTotal);
 
 $submissions = [];
 if ($invoiceId > 0) {
-    $stmt = $db->prepare("SELECT * FROM payment_submissions WHERE invoice_id=? AND user_id=? ORDER BY id DESC");
+    $stmt = $db->prepare("SELECT ps.*, CASE WHEN gt.status='verified' AND gt.verify_res_code IN (0,100) AND gt.verified_at IS NOT NULL AND COALESCE(gt.token,'')<>'' AND gt.verified_amount_rials>0 AND gt.verified_amount_rials=gt.amount_rials AND gt.amount_rials=gt.amount_toman*10 AND gt.amount_toman=ps.claimed_amount THEN 1 ELSE 0 END AS bank_confirmed FROM payment_submissions ps LEFT JOIN sadad_gateway_transactions gt ON gt.payment_submission_id=ps.id WHERE ps.invoice_id=? AND ps.user_id=? ORDER BY ps.id DESC");
     $stmt->execute([$invoiceId, $paymentOwnerId]);
     $submissions = $stmt->fetchAll();
 }
 
 $pendingSubmission = null;
-foreach ($submissions as $s) {
-    if ($s['status'] === 'pending') {
-        $pendingSubmission = $s;
-        break;
+$pendingOnline = false;
+$bankConfirmed = false;
+foreach ($submissions as $sub) {
+    if ($sub['status'] === 'pending' && $pendingSubmission === null) {
+        $pendingSubmission = $sub;
+        $pendingOnline = $sub['method'] === 'online';
     }
+    if ($sub['method'] === 'online' && $sub['status'] === 'verified' && (int)$sub['bank_confirmed'] === 1) $bankConfirmed = true;
 }
 $hasPending = $pendingSubmission !== null;
-$pendingAmount = $hasPending ? (int)$pendingSubmission['claimed_amount'] : 0;
+$pendingAmount = $hasPending && !$pendingOnline ? (int)$pendingSubmission['claimed_amount'] : 0;
+$onlinePaid = $paidHint && $error === '' && $bankConfirmed && $invoiceTotal > 0 && $paidTotal >= $invoiceTotal;
+$pendingSubmissionCheck->execute([(int)$order['id']]);
+$hasPendingSubmission = (int)$pendingSubmissionCheck->fetchColumn() > 0;
+$canManageUnpaid = $canManageUnpaid && !$hasPendingSubmission && !$financialMismatch;
 
 $payableAmount = $remaining;
 
@@ -431,7 +439,7 @@ ob_start();
             || in_array(strtolower(trim((string)($order['status'] ?? ''))), ['completed', 'pending_review'], true)
         ): ?>
             <p class="payment-order-locked-note" role="status">
-                پرداخت برای این سفارش ثبت شده یا در حال بررسی مالی است؛ امکان ویرایش یا لغو سفارش وجود ندارد.
+                <?php if ($pendingOnline): ?>نتیجه درخواست بانکی هنوز مشخص نیست؛ این وضعیت به معنی پرداخت وجه نیست.<?php else: ?>امکان ویرایش یا لغو سفارش در وضعیت فعلی وجود ندارد.<?php endif; ?>
             </p>
             <a href="/account-orders" class="btn btn-outline">بازگشت به سفارش‌ها</a>
         <?php else: ?>
@@ -517,7 +525,11 @@ ob_start();
             </div>
         <?php endif; ?>
 
-        <?php if ($hasPending): ?>
+        <?php if ($financialMismatch): ?>
+            <div class="payment-result payment-result-warning"><p>تا تطبیق سوابق مالی، ثبت پرداخت جدید متوقف است.</p></div>
+        <?php elseif ($hasPending && $pendingOnline): ?>
+            <div class="payment-result payment-result-warning"><div class="payment-result-icon">⏳</div><div><h2>در انتظار نتیجه بانکی سداد</h2><p>این درخواست به معنی پرداخت وجه یا تأیید مالی نیست. برای جلوگیری از پرداخت تکراری باید نتیجه بانکی مشخص شود.</p></div></div>
+        <?php elseif ($hasPending): ?>
 
             <div class="payment-result payment-result-warning">
                 <div class="payment-result-icon">⏳</div>
@@ -528,7 +540,7 @@ ob_start();
                 </div>
             </div>
 
-        <?php elseif ($payableAmount <= 0): ?>
+        <?php elseif ($invoiceTotal > 0 && $paidTotal >= $invoiceTotal): ?>
 
             <div class="payment-result payment-result-success">
                 <div class="payment-result-icon">✓</div>

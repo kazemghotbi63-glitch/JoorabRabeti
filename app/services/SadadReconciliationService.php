@@ -21,7 +21,8 @@ final class SadadReconciliationService
             FROM sadad_gateway_transactions gt
             INNER JOIN payment_submissions ps ON ps.id = gt.payment_submission_id
             INNER JOIN invoices i ON i.id = ps.invoice_id
-            WHERE gt.status = 'pending'
+            WHERE gt.status = 'pending' AND ps.status='pending' AND ps.method='online'
+              AND COALESCE(gt.token,'')<>''
               AND gt.created_at < NOW() - INTERVAL 5 MINUTE
               AND gt.created_at > NOW() - INTERVAL 24 HOUR
             ORDER BY gt.id ASC

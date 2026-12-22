@@ -454,25 +454,14 @@ if ($orderIds) {
     $inPlaceholders = implode(',', array_fill(0, count($orderIds), '?'));
     $financialSql = "
         SELECT i.order_id,
-               COALESCE(SUM(payment_totals.paid), 0) AS paid,
-               COALESCE(SUM(payment_totals.pending), 0) AS pending
+               COALESCE(SUM(payment_totals.pending), 0) AS pending,
+               COALESCE(SUM(payment_totals.online_pending), 0) AS online_pending
         FROM invoices i
         LEFT JOIN (
             SELECT ps.invoice_id,
-                   SUM(CASE WHEN ps.status = 'verified'
-                            THEN COALESCE(verification_totals.verified_amount, 0)
-                            ELSE 0 END) AS paid,
-                   SUM(CASE WHEN ps.status = 'pending'
-                            THEN COALESCE(ps.claimed_amount, 0)
-                            ELSE 0 END) AS pending
+                   SUM(CASE WHEN ps.status='pending' AND ps.method<>'online' THEN ps.claimed_amount ELSE 0 END) AS pending,
+                   SUM(CASE WHEN ps.status='pending' AND ps.method='online' THEN 1 ELSE 0 END) AS online_pending
             FROM payment_submissions ps
-            LEFT JOIN (
-                SELECT payment_submission_id,
-                       SUM(verified_amount) AS verified_amount
-                FROM payment_verifications
-                GROUP BY payment_submission_id
-            ) verification_totals
-              ON verification_totals.payment_submission_id = ps.id
             GROUP BY ps.invoice_id
         ) payment_totals ON payment_totals.invoice_id = i.id
         WHERE i.order_id IN ($inPlaceholders)
@@ -482,10 +471,17 @@ if ($orderIds) {
     $financialStmt->execute($orderIds);
     foreach ($financialStmt->fetchAll(PDO::FETCH_ASSOC) as $fin) {
         $orderFinancials[(int)$fin['order_id']] = [
-            'paid' => (int)$fin['paid'],
+            'paid' => 0,
             'pending' => (int)$fin['pending'],
-            'has_pending' => (int)$fin['pending'] > 0,
+            'online_pending' => (int)$fin['online_pending'] > 0,
+            'has_pending' => (int)$fin['pending'] > 0 || (int)$fin['online_pending'] > 0,
         ];
+    }
+    $invoiceList = $db->prepare("SELECT id,order_id FROM invoices WHERE order_id IN ($inPlaceholders)");
+    $invoiceList->execute($orderIds);
+    foreach ($invoiceList->fetchAll(PDO::FETCH_ASSOC) as $inv) {
+        $oid = (int)$inv['order_id'];
+        $orderFinancials[$oid]['paid'] = ($orderFinancials[$oid]['paid'] ?? 0) + OrderLifecycleService::grossVerifiedPaid($db, (int)$inv['id']);
     }
 }
 
@@ -516,7 +512,8 @@ foreach ($orders as $order) {
         'paid' => $paid,
         'pending' => $pending,
         'remaining' => (int)$order['total'] - $paid,
-        'has_pending' => $pending > 0,
+        'online_pending' => !empty($orderFinancials[$id]['online_pending']),
+        'has_pending' => $pending > 0 || !empty($orderFinancials[$id]['online_pending']),
     ];
 }
 
@@ -869,7 +866,10 @@ ob_start();
                                 <span>پرداخت تأییدشده</span>
                                 <b class="rbt-ok"><?= $moneyFa($fin['paid']) ?></b>
                             </div>
-                            <?php if ($hasPending): ?>
+                            <?php if (!empty($fin['online_pending'])): ?>
+                                <div class="rbt-oc-row"><span>نتیجه بانکی</span><b class="rbt-warn">در انتظار تعیین تکلیف سداد؛ پرداخت تأیید نشده</b></div>
+                            <?php endif; ?>
+                            <?php if ($fin['pending'] > 0): ?>
                                 <div class="rbt-oc-row">
                                     <span>در انتظار بررسی مالی</span>
                                     <b class="rbt-warn"><?= $moneyFa($fin['pending']) ?></b>
