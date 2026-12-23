@@ -66,7 +66,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $isActive  = ((int)($_POST['is_active'] ?? 0) === 1) ? 1 : 0;
 
         $desktopImgPath = null;
-        $mobileImgPath  = null;
 
         // --------------------------------------------------------
         // آپلود تصویر دسکتاپ
@@ -77,19 +76,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ) {
             $desktopImgPath = upload_image(
                 $_FILES['image'],
-                'products'
-            );
-        }
-
-        // --------------------------------------------------------
-        // آپلود تصویر موبایل
-        // --------------------------------------------------------
-        if (
-            isset($_FILES['mobile_image']) &&
-            !empty($_FILES['mobile_image']['name'])
-        ) {
-            $mobileImgPath = upload_image(
-                $_FILES['mobile_image'],
                 'products'
             );
         }
@@ -118,11 +104,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $params[] = $desktopImgPath;
             }
 
-            if ($mobileImgPath) {
-                $sql .= ", mobile_image_path = ?";
-                $params[] = $mobileImgPath;
-            }
-
             $sql .= " WHERE id = ? AND position = 'hero'";
             $params[] = $id;
 
@@ -144,12 +125,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     sort_order,
                     is_active
                 )
-                VALUES (?, ?, ?, ?, ?, 'hero', ?, ?)
+                VALUES (?, ?, ?, NULL, ?, 'hero', ?, ?)
             ")->execute([
                 '',
                 null,
                 $desktopImgPath,
-                $mobileImgPath,
                 $link,
                 $sortOrder,
                 $isActive
@@ -184,7 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // دریافت تمام بنرهای Hero
 // ================================================================
 $banners = db()->query("
-    SELECT *
+    SELECT id, image_path, link, sort_order, is_active
     FROM banners
     WHERE position = 'hero'
     ORDER BY sort_order ASC, id ASC
@@ -208,8 +188,8 @@ ob_start();
         <div>
             <h2>بنرهای صفحه اصلی</h2>
             <p>
-                تصاویر دسکتاپ و موبایل را جداگانه تنظیم کنید تا هر دستگاه
-                نسخه مناسب را نمایش دهد.
+                برای همه دستگاه‌ها فقط یک تصویر بارگذاری کنید؛ تصویر در موبایل و دسکتاپ
+                با حفظ کامل نسبت ابعاد و بدون کشیدگی یا برش نمایش داده می‌شود.
             </p>
         </div>
     </div>
@@ -325,9 +305,9 @@ ob_start();
                         <div class="banner-media">
 
                             <div class="banner-media-label">
-                                <span>تصویر دسکتاپ</span>
+                                <span>تصویر بنر</span>
                                 <span class="banner-media-badge">
-                                    Desktop
+                                    همه دستگاه‌ها
                                 </span>
                             </div>
 
@@ -356,47 +336,7 @@ ob_start();
                                 accept="image/jpeg,image/png,image/webp">
 
                             <span class="field-hint">
-                                پیشنهاد: 1600×800 یا 1200×600 پیکسل
-                            </span>
-
-                        </div>
-
-                        <!-- موبایل -->
-                        <div class="banner-media">
-
-                            <div class="banner-media-label">
-                                <span>تصویر موبایل</span>
-                                <span class="banner-media-badge">
-                                    Mobile
-                                </span>
-                            </div>
-
-                            <div class="banner-preview mobile-preview">
-
-                                <?php if (!empty($b['mobile_image_path'])): ?>
-
-                                    <img
-                                        src="<?= $h($b['mobile_image_path']) ?>"
-                                        alt="">
-
-                                <?php else: ?>
-
-                                    <span class="banner-empty-preview">
-                                        تصویر موبایل ثبت نشده
-                                    </span>
-
-                                <?php endif; ?>
-
-                            </div>
-
-                            <input
-                                class="banner-file"
-                                type="file"
-                                name="mobile_image"
-                                accept="image/jpeg,image/png,image/webp">
-
-                            <span class="field-hint">
-                                پیشنهاد: 800×1000 یا 1080×1350 پیکسل
+                                یک تصویر افقی باکیفیت انتخاب کنید؛ اندازه نمایش در هر دستگاه خودکار تنظیم می‌شود.
                             </span>
 
                         </div>
@@ -405,7 +345,6 @@ ob_start();
 
                     <span class="field-hint">
                         اگر تصویر جدیدی انتخاب نکنید، تصویر قبلی حفظ می‌شود.
-                        بهتر است نسخه موبایل، کادر و ترکیب‌بندی مخصوص خودش را داشته باشد.
                     </span>
 
                 </div>
@@ -529,9 +468,9 @@ ob_start();
                     <div class="banner-media">
 
                         <div class="banner-media-label">
-                            <span>تصویر دسکتاپ</span>
+                            <span>تصویر بنر</span>
                             <span class="banner-media-badge">
-                                Desktop
+                                همه دستگاه‌ها
                             </span>
                         </div>
 
@@ -549,34 +488,7 @@ ob_start();
                             required>
 
                         <span class="field-hint">
-                            پیشنهاد: 1600×800 یا 1200×600 پیکسل
-                        </span>
-
-                    </div>
-
-                    <div class="banner-media">
-
-                        <div class="banner-media-label">
-                            <span>تصویر موبایل</span>
-                            <span class="banner-media-badge">
-                                Mobile
-                            </span>
-                        </div>
-
-                        <div class="banner-preview mobile-preview">
-                            <span class="banner-empty-preview">
-                                انتخاب تصویر موبایل
-                            </span>
-                        </div>
-
-                        <input
-                            class="banner-file"
-                            type="file"
-                            name="mobile_image"
-                            accept="image/jpeg,image/png,image/webp">
-
-                        <span class="field-hint">
-                            پیشنهاد: 800×1000 یا 1080×1350 پیکسل
+                            یک تصویر افقی باکیفیت انتخاب کنید؛ نسبت تصویر در موبایل و دسکتاپ حفظ می‌شود.
                         </span>
 
                     </div>
@@ -584,8 +496,7 @@ ob_start();
                 </div>
 
                 <span class="field-hint">
-                    تصویر موبایل اختیاری است؛ اگر نداشته باشید، در مرحله بعد می‌توانیم
-                    fallback خودکار به تصویر دسکتاپ اضافه کنیم.
+                    همان تصویر بارگذاری‌شده در تمام اندازه‌های صفحه استفاده می‌شود.
                 </span>
 
             </div>
