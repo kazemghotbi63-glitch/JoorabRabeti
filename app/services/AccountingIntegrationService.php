@@ -194,6 +194,112 @@ final class AccountingIntegrationService
         }, 'accounting_post_verified_payment');
     }
 
+    /**
+     * Verified Sadad payment: Dr gateway clearing / Cr customer receivable.
+     * Test attempts and mismatched rial/toman amounts are never posted.
+     */
+    public static function postVerifiedSadadTransaction(PDO $db,int $gatewayTransactionId,int $adminId): int
+    {
+        if ($gatewayTransactionId <= 0 || $adminId <= 0) {
+            throw new InvalidArgumentException('شناسه تراکنش سداد یا مدیر نامعتبر است.');
+        }
+
+        return self::transactional($db, static function () use ($db, $gatewayTransactionId, $adminId): int {
+            $lookup = $db->prepare("SELECT payment_submission_id FROM sadad_gateway_transactions WHERE id=? LIMIT 1");
+            $lookup->execute([$gatewayTransactionId]);
+            $submissionId = (int)$lookup->fetchColumn();
+            if ($submissionId <= 0) {
+                throw new RuntimeException('تراکنش سداد پیدا نشد.');
+            }
+
+            $submissionLookup = $db->prepare("SELECT invoice_id,user_id FROM payment_submissions WHERE id=? LIMIT 1");
+            $submissionLookup->execute([$submissionId]);
+            $submissionInfo = $submissionLookup->fetch(PDO::FETCH_ASSOC);
+            if (!$submissionInfo) {
+                throw new RuntimeException('درخواست پرداخت سداد پیدا نشد.');
+            }
+            $invoiceId = (int)$submissionInfo['invoice_id'];
+            $userId = (int)$submissionInfo['user_id'];
+
+            $orderLookup = $db->prepare("SELECT order_id FROM invoices WHERE id=? LIMIT 1");
+            $orderLookup->execute([$invoiceId]);
+            $orderId = (int)$orderLookup->fetchColumn();
+            if ($orderId <= 0) {
+                throw new RuntimeException('سفارش مرتبط با پرداخت سداد پیدا نشد.');
+            }
+
+            $orderLock = $db->prepare("SELECT id FROM orders WHERE id=? LIMIT 1 FOR UPDATE");
+            $orderLock->execute([$orderId]);
+            if (!$orderLock->fetchColumn()) {
+                throw new RuntimeException('سفارش مرتبط با پرداخت سداد پیدا نشد.');
+            }
+            $invoiceLock = $db->prepare("SELECT id FROM invoices WHERE id=? LIMIT 1 FOR UPDATE");
+            $invoiceLock->execute([$invoiceId]);
+            if (!$invoiceLock->fetchColumn()) {
+                throw new RuntimeException('فاکتور مرتبط با پرداخت سداد پیدا نشد.');
+            }
+
+            $gatewayLock = $db->prepare("SELECT * FROM sadad_gateway_transactions WHERE id=? LIMIT 1 FOR UPDATE");
+            $gatewayLock->execute([$gatewayTransactionId]);
+            $gateway = $gatewayLock->fetch(PDO::FETCH_ASSOC);
+            $submissionLock = $db->prepare("SELECT status,method,invoice_id,user_id FROM payment_submissions WHERE id=? LIMIT 1 FOR UPDATE");
+            $submissionLock->execute([$submissionId]);
+            $submission = $submissionLock->fetch(PDO::FETCH_ASSOC);
+
+            if (
+                !$gateway || !$submission ||
+                $gateway['status'] !== 'verified' ||
+                (int)($gateway['is_test'] ?? 0) !== 0 ||
+                $submission['status'] !== 'verified' ||
+                $submission['method'] !== 'online' ||
+                (int)$submission['invoice_id'] !== $invoiceId ||
+                (int)$submission['user_id'] !== $userId
+            ) {
+                throw new RuntimeException('فقط پرداخت واقعی و تأییدشده سداد قابل سندگذاری است.');
+            }
+
+            $amountToman = (int)$gateway['amount_toman'];
+            $amountRials = (int)$gateway['verified_amount_rials'];
+            if ($amountToman <= 0 || $amountRials <= 0 || $amountRials !== $amountToman * 10) {
+                throw new RuntimeException('مبلغ ریالی تأییدشده با مبلغ تومانی تراکنش تطبیق ندارد.');
+            }
+
+            $invoiceStmt = $db->prepare("SELECT invoice_number FROM invoices WHERE id=? LIMIT 1");
+            $invoiceStmt->execute([$invoiceId]);
+            $invoiceNumber = (string)$invoiceStmt->fetchColumn();
+            $lines = [
+                [
+                    'account_id' => self::accountId($db, '1020'),
+                    'debit' => $amountToman,
+                    'credit' => 0,
+                    'invoice_id' => $invoiceId,
+                    'order_id' => $orderId,
+                    'customer_id' => $userId,
+                    'description' => 'دریافت تأییدشده سداد ' . $invoiceNumber,
+                ],
+                [
+                    'account_id' => self::accountId($db, '1100'),
+                    'debit' => 0,
+                    'credit' => $amountToman,
+                    'invoice_id' => $invoiceId,
+                    'order_id' => $orderId,
+                    'customer_id' => $userId,
+                    'description' => 'تسویه دریافتنی مشتری از طریق سداد',
+                ],
+            ];
+
+            return self::post(
+                $db,
+                'sadad_gateway_payment',
+                (string)$gatewayTransactionId,
+                substr((string)($gateway['verified_at'] ?? $gateway['updated_at']), 0, 10),
+                'ثبت دریافت سداد فاکتور ' . $invoiceNumber,
+                $lines,
+                $adminId
+            );
+        }, 'accounting_post_sadad_payment');
+    }
+
     /** Accrue cancellation/refund payable from an existing pending refund_payable transaction. */
     public static function postRefundPayable(PDO $db,int $transactionId,int $adminId): int
     {
@@ -203,9 +309,11 @@ final class AccountingIntegrationService
 
         return self::transactional($db, static function () use ($db, $transactionId, $adminId): int {
             $s = $db->prepare("
-                SELECT ft.*, i.invoice_number, i.order_id
+                SELECT ft.*, i.invoice_number, i.order_id,
+                       COALESCE(rr.vat_refund_amount,0) AS vat_refund_amount
                 FROM financial_transactions ft
                 JOIN invoices i ON i.id = ft.invoice_id
+                LEFT JOIN refund_requests rr ON rr.id = ft.refund_request_id
                 WHERE ft.id = ?
                 FOR UPDATE
             ");
@@ -220,25 +328,42 @@ final class AccountingIntegrationService
                 throw new RuntimeException('مبلغ تعهد استرداد نامعتبر است.');
             }
 
-            $lines = [
-                [
+            $vatRefund = (int)$t['vat_refund_amount'];
+            if ($vatRefund < 0 || $vatRefund > $amount) {
+                throw new RuntimeException('مالیات قابل برگشت از مبلغ تعهد استرداد بیشتر است؛ سندگذاری متوقف شد.');
+            }
+            $netRefund = $amount - $vatRefund;
+            $lines = [];
+            if ($netRefund > 0) {
+                $lines[] = [
                     'account_id' => self::accountId($db, '4100'),
-                    'debit' => $amount,
+                    'debit' => $netRefund,
                     'credit' => 0,
                     'invoice_id' => (int)$t['invoice_id'],
                     'order_id' => (int)$t['order_id'],
                     'customer_id' => (int)$t['user_id'],
-                    'description' => 'برگشت از فروش / شناسایی تعهد استرداد',
-                ],
-                [
-                    'account_id' => self::accountId($db, '2200'),
-                    'debit' => 0,
-                    'credit' => $amount,
+                    'description' => 'برگشت از فروش بدون مالیات',
+                ];
+            }
+            if ($vatRefund > 0) {
+                $lines[] = [
+                    'account_id' => self::accountId($db, '2100'),
+                    'debit' => $vatRefund,
+                    'credit' => 0,
                     'invoice_id' => (int)$t['invoice_id'],
                     'order_id' => (int)$t['order_id'],
                     'customer_id' => (int)$t['user_id'],
-                    'description' => 'بدهی استرداد به مشتری',
-                ],
+                    'description' => 'برگشت مالیات و عوارض مرتبط با استرداد',
+                ];
+            }
+            $lines[] = [
+                'account_id' => self::accountId($db, '2200'),
+                'debit' => 0,
+                'credit' => $amount,
+                'invoice_id' => (int)$t['invoice_id'],
+                'order_id' => (int)$t['order_id'],
+                'customer_id' => (int)$t['user_id'],
+                'description' => 'بدهی استرداد به مشتری',
             ];
 
             return self::post(
