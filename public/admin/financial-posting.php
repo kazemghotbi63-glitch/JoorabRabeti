@@ -13,6 +13,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  try{
   if(!hash_equals($csrf,(string)($_POST['csrf']??'')))throw new RuntimeException('توکن امنیتی نامعتبر است.');
   $id=(int)($_POST['source_id']??0);if($id<=0)throw new InvalidArgumentException('شناسه رویداد معتبر نیست.');
+  require_admin_reauthentication($db,$adminId,(string)($_POST['admin_password']??''),'finance_journal_posting');
   $action=(string)($_POST['action']??'');
   $journalId=match($action){
    'post_invoice'=>AccountingIntegrationService::postInvoice($db,$id,$adminId),
@@ -52,7 +53,7 @@ ob_start();
   <div class="finance-admin__head"><h2><?=$h($section['title'])?></h2><span class="finance-admin__badge"><?=$h(number_format(count($section['rows'])))?> مورد</span></div>
   <?php if(!$section['rows']):?><div class="finance-admin__empty">رویداد واجد شرایطی برای سندگذاری پیدا نشد.</div><?php else:?>
   <div class="finance-admin__table-wrap"><table><thead><tr><th>تاریخ رویداد</th><th>فاکتور / سفارش</th><th>مشتری</th><th>مبلغ</th><th>شناسه رویداد</th><th>عملیات</th></tr></thead><tbody>
-  <?php foreach($section['rows'] as $row):?><tr><td><?=$h(fin_jalali($row[$section['date']]??null))?></td><td><?=$h($row['invoice_number']??'—')?> / <?=$h($row['order_number']??'—')?></td><td><?=$h($row['full_name']??'—')?></td><td><?=$money($row[$section['amount']]??0)?></td><td><bdi dir="ltr"><?=(int)$row[$section['id']]?></bdi></td><td><form method="post" onsubmit="return confirm('ثبت سند حسابداری برای این رویداد انجام شود؟')"><input type="hidden" name="csrf" value="<?=$h($csrf)?>"><input type="hidden" name="action" value="<?=$h($section['action'])?>"><input type="hidden" name="source_id" value="<?=(int)$row[$section['id']]?>"><button class="finance-admin__btn finance-admin__btn--primary" type="submit"><?=$h($section['label'])?></button></form></td></tr><?php endforeach;?>
+  <?php foreach($section['rows'] as $row):?><tr><td><?=$h(fin_jalali($row[$section['date']]??null))?></td><td><?=$h($row['invoice_number']??'—')?> / <?=$h($row['order_number']??'—')?></td><td><?=$h($row['full_name']??'—')?></td><td><?=$money($row[$section['amount']]??0)?></td><td><bdi dir="ltr"><?=(int)$row[$section['id']]?></bdi></td><td><form method="post" onsubmit="return confirm('ثبت سند حسابداری برای این رویداد انجام شود؟')"><input type="hidden" name="csrf" value="<?=$h($csrf)?>"><input type="hidden" name="action" value="<?=$h($section['action'])?>"><input type="hidden" name="source_id" value="<?=(int)$row[$section['id']]?>"><input type="password" name="admin_password" required autocomplete="current-password" placeholder="رمز فعلی مدیر"><button class="finance-admin__btn finance-admin__btn--primary" type="submit"><?=$h($section['label'])?></button></form></td></tr><?php endforeach;?>
   </tbody></table></div><?php endif;?>
  </section>
  <?php endforeach;?>
