@@ -329,7 +329,8 @@ final class AccountingIntegrationService
 
         return self::transactional($db, static function () use ($db, $transactionId, $adminId): int {
             $s = $db->prepare("
-                SELECT ft.*, i.invoice_number, i.order_id,
+                SELECT ft.*, i.invoice_number, i.order_id, i.user_id AS invoice_user_id,
+                       rr.invoice_id AS refund_request_invoice_id,
                        COALESCE(rr.vat_refund_amount,0) AS vat_refund_amount
                 FROM financial_transactions ft
                 JOIN invoices i ON i.id = ft.invoice_id
@@ -346,6 +347,10 @@ final class AccountingIntegrationService
             $amount = (int)$t['amount'];
             if ($amount <= 0) {
                 throw new RuntimeException('مبلغ تعهد استرداد نامعتبر است.');
+            }
+            if ((int)$t['user_id'] !== (int)$t['invoice_user_id'] ||
+                ($t['refund_request_invoice_id'] !== null && (int)$t['refund_request_invoice_id'] !== (int)$t['invoice_id'])) {
+                throw new RuntimeException('مالک فاکتور یا درخواست مرجوعی با تعهد استرداد مطابقت ندارد.');
             }
             $invoiceJournal = $db->prepare("SELECT id FROM accounting_journals WHERE status='posted' AND source_type='invoice_issue' AND source_id=? LIMIT 1 FOR UPDATE");
             $invoiceJournal->execute([(string)$t['invoice_id']]);
