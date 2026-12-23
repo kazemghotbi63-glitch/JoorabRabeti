@@ -18,7 +18,7 @@ $encryptPii=static function(string $value)use($piiKey):string{
  $iv=random_bytes(12);$tag='';
  $cipher=openssl_encrypt($value,'aes-256-gcm',$piiKey,OPENSSL_RAW_DATA,$iv,$tag,'rabeti-finance-pii-v1');
  if($cipher===false)throw new RuntimeException('رمزنگاری اطلاعات حساس ناموفق بود.');
- return "\\x01".$iv.$tag.$cipher;
+ return "\x01".$iv.$tag.$cipher;
 };
 $fingerprintPii=static function(string $value)use($piiKey):string{
  if(!is_string($piiKey)||strlen($piiKey)!==32)throw new RuntimeException('کلید رمزنگاری اطلاعات مالی تنظیم نشده است.');
