@@ -220,6 +220,7 @@ $menuGroups = [
         'items' => [
             ['key' => 'payments',    'label' => 'پرداخت‌ها',         'url' => '/admin/payments',      'icon' => 'payment', 'badge' => $countFinancePending],
             ['key' => 'financial-center', 'label' => 'مرکز مدیریت مالی', 'url' => '/admin/financial-center', 'icon' => 'dashboard'],
+            ['key' => 'payment-incidents', 'label' => 'مغایرت‌ها و شکایات پرداخت', 'url' => '/admin/payment-incidents', 'icon' => 'invoice'],
             ['key' => 'refund-workflow', 'label' => 'درخواست‌های بازگشت وجه', 'url' => '/admin/refund-workflow', 'icon' => 'invoice', 'badge' => $countRefundRequests],
             ['key' => 'receivables', 'label' => 'مطالبات و سررسید', 'url' => '/admin/receivables',   'icon' => 'invoice'],
             [
