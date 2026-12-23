@@ -29,10 +29,7 @@ $categories = db()->query("
 $heroBanners = db()->query("
     SELECT
         id,
-        title,
-        subtitle,
         image_path,
-        mobile_image_path,
         link,
         sort_order
     FROM banners
@@ -40,6 +37,67 @@ $heroBanners = db()->query("
       AND is_active = 1
     ORDER BY sort_order ASC, id ASC
 ")->fetchAll();
+
+
+$normalizeBannerLink = static function ($value): string {
+    $value = trim((string)$value);
+
+    if ($value === '') {
+        return '/products';
+    }
+
+    // مسیر داخلی سایت مجاز است؛ آدرس‌های protocol-relative و نویسه‌های کنترلی رد می‌شوند.
+    if (
+        isset($value[0]) &&
+        $value[0] === '/' &&
+        substr($value, 0, 2) !== '//' &&
+        !preg_match('/[\x00-\x20]/', $value) &&
+        strpos($value, '\\') === false
+    ) {
+        return $value;
+    }
+
+    // لینک خارجی فقط با پروتکل امن HTTP یا HTTPS پذیرفته می‌شود.
+    $parts = parse_url($value);
+    if (
+        is_array($parts) &&
+        isset($parts['scheme'], $parts['host']) &&
+        in_array(strtolower($parts['scheme']), ['http', 'https'], true) &&
+        filter_var($value, FILTER_VALIDATE_URL)
+    ) {
+        return $value;
+    }
+
+    return '/products';
+};
+
+$bannerImageDimensions = static function (string $path): array {
+    $relativePath = ltrim(str_replace(chr(92), '/', trim($path)), '/');
+    if ($relativePath === '' || strpos($relativePath, '..') !== false) {
+        return [1920, 600];
+    }
+
+    $publicRoot = realpath(__DIR__);
+    $imageFile = realpath(__DIR__ . DIRECTORY_SEPARATOR . $relativePath);
+    if (
+        $publicRoot === false ||
+        $imageFile === false ||
+        strpos($imageFile, $publicRoot . DIRECTORY_SEPARATOR) !== 0
+    ) {
+        return [1920, 600];
+    }
+
+    $dimensions = @getimagesize($imageFile);
+    if (
+        !is_array($dimensions) ||
+        empty($dimensions[0]) ||
+        empty($dimensions[1])
+    ) {
+        return [1920, 600];
+    }
+
+    return [(int)$dimensions[0], (int)$dimensions[1]];
+};
 
 $storyHighlights = [];
 try {
@@ -374,7 +432,7 @@ ob_start();
 ?>
 
 <?php
-$assetVersion = '1023';
+$assetVersion = '1025';
 
 $pageCss = [
     '/assets/css/categories-premium.css?v=' . $assetVersion,
@@ -446,63 +504,25 @@ $pageCss = [
         <div class="r6-hero-slides">
 
             <?php foreach ($heroBanners as $index => $banner): ?>
-
-                <article
-                    class="r6-hero-slide <?= $index === 0 ? 'is-active' : '' ?>">
-
+                <?php [$bannerWidth, $bannerHeight] = $bannerImageDimensions((string)$banner['image_path']); ?>
+                <article class="r6-hero-slide <?= $index === 0 ? 'is-active' : '' ?>">
                     <?php if (!empty($banner['image_path'])): ?>
-
-                        <picture class="r6-hero-picture">
-
-                            <?php if (!empty($banner['mobile_image_path'])): ?>
-
-                                <source
-                                    media="(max-width: 760px)"
-                                    srcset="<?= $h(rabeti_srcset($banner['mobile_image_path'], 760, 507)) ?>">
-
-                            <?php endif; ?>
-
+                        <a
+                            class="r6-hero-link"
+                            href="<?= $h($normalizeBannerLink($banner['link'] ?? '/products')) ?>"
+                            aria-label="باز کردن صفحه مقصد بنر">
                             <img
                                 class="r6-hero-img"
-                                src="<?= $h(rabeti_thumb($banner['image_path'], 1920, 600)) ?>"
-                                srcset="<?= $h(rabeti_srcset($banner['image_path'], 1920, 600)) ?>"
-                                alt="<?= $h($banner['title'] ?? 'بنر رابطی') ?>"
-                                width="1920" height="600"
+                                src="<?= $h(rabeti_thumb($banner['image_path'], 1600, 0)) ?>"
+                                srcset="<?= $h(rabeti_thumb($banner['image_path'], 800, 0)) ?> 800w, <?= $h(rabeti_thumb($banner['image_path'], 1600, 0)) ?> 1600w"
+                                sizes="100vw"
+                                alt="بنر رابطی"
+                                width="<?= $bannerWidth ?>"
+                                height="<?= $bannerHeight ?>"
                                 decoding="async"
                                 <?= $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
-
-                        </picture>
-
-
-
+                        </a>
                     <?php endif; ?>
-
-                    <div class="r6-hero-content">
-
-                        <div class="r6-hero-text">
-                            <h1>
-                                <?= $h(
-                                    $banner['title']
-                                        ?? 'تولید و تو  زیع عمده انواع جوراب'
-                                ) ?>
-                            </h1>
-                            <p>
-                                <?= $h(
-                                    $banner['subtitle']
-                                        ?? 'خرید عمده انواع جوراب مردانه، زنانه و بچگانه با قیمت مستقیم تولیدکننده'
-                                ) ?>
-                            </p>
-                        </div>
-
-                        <div class="r6-hero-cta">
-                            <a href="/products" class="r-btn r-btn-primary">
-                                مشاهده محصولات
-                                <span class="r6-arrow">←</span>
-                            </a>
-
-                        </div>
-
-                    </div>
                 </article>
 
             <?php endforeach; ?>

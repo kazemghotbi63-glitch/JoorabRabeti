@@ -16,6 +16,39 @@ require_admin();
 
 $h = static fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 
+$normalizeBannerLink = static function ($value): string {
+    $value = trim((string)$value);
+
+    if ($value === '') {
+        return '/products';
+    }
+
+    // مسیر داخلی سایت مجاز است؛ آدرس‌های protocol-relative و نویسه‌های کنترلی رد می‌شوند.
+    if (
+        isset($value[0]) &&
+        $value[0] === '/' &&
+        substr($value, 0, 2) !== '//' &&
+        !preg_match('/[\x00-\x20]/', $value) &&
+        strpos($value, '\\') === false
+    ) {
+        return $value;
+    }
+
+    // لینک خارجی فقط با پروتکل امن HTTP یا HTTPS پذیرفته می‌شود.
+    $parts = parse_url($value);
+    if (
+        is_array($parts) &&
+        isset($parts['scheme'], $parts['host']) &&
+        in_array(strtolower($parts['scheme']), ['http', 'https'], true) &&
+        filter_var($value, FILTER_VALIDATE_URL)
+    ) {
+        return $value;
+    }
+
+    return '/products';
+};
+
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
@@ -28,14 +61,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($do === 'save') {
 
         $id        = (int)($_POST['id'] ?? 0);
-        $title     = trim($_POST['title'] ?? '');
-        $subtitle  = trim($_POST['subtitle'] ?? '');
-        $link      = trim($_POST['link'] ?? '/products');
+        $link      = $normalizeBannerLink($_POST['link'] ?? '/products');
         $sortOrder = (int)($_POST['sort_order'] ?? 0);
         $isActive  = ((int)($_POST['is_active'] ?? 0) === 1) ? 1 : 0;
 
         $desktopImgPath = null;
-        $mobileImgPath  = null;
 
         // --------------------------------------------------------
         // آپلود تصویر دسکتاپ
@@ -51,19 +81,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         // --------------------------------------------------------
-        // آپلود تصویر موبایل
-        // --------------------------------------------------------
-        if (
-            isset($_FILES['mobile_image']) &&
-            !empty($_FILES['mobile_image']['name'])
-        ) {
-            $mobileImgPath = upload_image(
-                $_FILES['mobile_image'],
-                'products'
-            );
-        }
-
-        // --------------------------------------------------------
         // ویرایش بنر موجود
         // --------------------------------------------------------
         if ($id > 0) {
@@ -71,16 +88,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $sql = "
                 UPDATE banners
                 SET
-                    title = ?,
-                    subtitle = ?,
                     link = ?,
                     sort_order = ?,
                     is_active = ?
             ";
 
             $params = [
-                $title,
-                $subtitle,
                 $link,
                 $sortOrder,
                 $isActive
@@ -89,11 +102,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($desktopImgPath) {
                 $sql .= ", image_path = ?";
                 $params[] = $desktopImgPath;
-            }
-
-            if ($mobileImgPath) {
-                $sql .= ", mobile_image_path = ?";
-                $params[] = $mobileImgPath;
             }
 
             $sql .= " WHERE id = ? AND position = 'hero'";
@@ -117,12 +125,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     sort_order,
                     is_active
                 )
-                VALUES (?, ?, ?, ?, ?, 'hero', ?, ?)
+                VALUES (?, ?, ?, NULL, ?, 'hero', ?, ?)
             ")->execute([
-                $title,
-                $subtitle,
+                '',
+                null,
                 $desktopImgPath,
-                $mobileImgPath,
                 $link,
                 $sortOrder,
                 $isActive
@@ -157,7 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // دریافت تمام بنرهای Hero
 // ================================================================
 $banners = db()->query("
-    SELECT *
+    SELECT id, image_path, link, sort_order, is_active
     FROM banners
     WHERE position = 'hero'
     ORDER BY sort_order ASC, id ASC
@@ -181,8 +188,8 @@ ob_start();
         <div>
             <h2>بنرهای صفحه اصلی</h2>
             <p>
-                تصاویر دسکتاپ و موبایل را جداگانه تنظیم کنید تا هر دستگاه
-                نسخه مناسب را نمایش دهد.
+                برای همه دستگاه‌ها فقط یک تصویر بارگذاری کنید؛ تصویر در موبایل و دسکتاپ
+                با حفظ کامل نسبت ابعاد و بدون کشیدگی یا برش نمایش داده می‌شود.
             </p>
         </div>
     </div>
@@ -235,43 +242,19 @@ ob_start();
 
                 <div class="banner-form-grid">
 
-                    <!-- تیتر -->
-                    <div class="form-field">
-
-                        <label>تیتر اصلی</label>
-
-                        <input
-                            type="text"
-                            name="title"
-                            value="<?= $h($b['title'] ?? '') ?>"
-                            placeholder="مثلاً جوراب‌هایی که فروش می‌روند">
-
-                    </div>
-
-                    <!-- زیرتیتر -->
-                    <div class="form-field">
-
-                        <label>زیرتیتر</label>
-
-                        <textarea
-                            name="subtitle"
-                            rows="2"
-                            placeholder="تأمین مستقیم از کارگاه؛ قیمت همکاری و موجودی واقعی"><?= $h($b['subtitle'] ?? '') ?></textarea>
-
-                    </div>
-
-                    <!-- لینک + ترتیب + وضعیت -->
+                    <!-- لینک مقصد + ترتیب + وضعیت -->
                     <div class="banner-three">
 
                         <div class="form-field">
 
-                            <label>لینک دکمه</label>
+                            <label>لینک مقصد بنر</label>
 
                             <input
                                 type="text"
                                 name="link"
                                 dir="ltr"
                                 value="<?= $h($b['link'] ?? '/products') ?>">
+                            <span class="field-hint">با کلیک روی تصویر بنر، این آدرس باز می‌شود.</span>
 
                         </div>
 
@@ -318,13 +301,13 @@ ob_start();
                     <!-- تصاویر -->
                     <div class="banner-media-grid">
 
-                        <!-- دسکتاپ -->
+                        <!-- تصویر واحد برای همه دستگاه‌ها -->
                         <div class="banner-media">
 
                             <div class="banner-media-label">
-                                <span>تصویر دسکتاپ</span>
+                                <span>تصویر بنر</span>
                                 <span class="banner-media-badge">
-                                    Desktop
+                                    همه دستگاه‌ها
                                 </span>
                             </div>
 
@@ -339,7 +322,7 @@ ob_start();
                                 <?php else: ?>
 
                                     <span class="banner-empty-preview">
-                                        تصویر دسکتاپ ثبت نشده
+                                        تصویر بنر ثبت نشده
                                     </span>
 
                                 <?php endif; ?>
@@ -353,47 +336,7 @@ ob_start();
                                 accept="image/jpeg,image/png,image/webp">
 
                             <span class="field-hint">
-                                پیشنهاد: 1600×800 یا 1200×600 پیکسل
-                            </span>
-
-                        </div>
-
-                        <!-- موبایل -->
-                        <div class="banner-media">
-
-                            <div class="banner-media-label">
-                                <span>تصویر موبایل</span>
-                                <span class="banner-media-badge">
-                                    Mobile
-                                </span>
-                            </div>
-
-                            <div class="banner-preview mobile-preview">
-
-                                <?php if (!empty($b['mobile_image_path'])): ?>
-
-                                    <img
-                                        src="<?= $h($b['mobile_image_path']) ?>"
-                                        alt="">
-
-                                <?php else: ?>
-
-                                    <span class="banner-empty-preview">
-                                        تصویر موبایل ثبت نشده
-                                    </span>
-
-                                <?php endif; ?>
-
-                            </div>
-
-                            <input
-                                class="banner-file"
-                                type="file"
-                                name="mobile_image"
-                                accept="image/jpeg,image/png,image/webp">
-
-                            <span class="field-hint">
-                                پیشنهاد: 800×1000 یا 1080×1350 پیکسل
+                                یک تصویر افقی باکیفیت انتخاب کنید؛ اندازه نمایش در هر دستگاه خودکار تنظیم می‌شود.
                             </span>
 
                         </div>
@@ -402,7 +345,6 @@ ob_start();
 
                     <span class="field-hint">
                         اگر تصویر جدیدی انتخاب نکنید، تصویر قبلی حفظ می‌شود.
-                        بهتر است نسخه موبایل، کادر و ترکیب‌بندی مخصوص خودش را داشته باشد.
                     </span>
 
                 </div>
@@ -454,7 +396,7 @@ ob_start();
             <div>
                 <h3>افزودن بنر جدید</h3>
                 <p>
-                    برای بهترین نمایش، نسخه دسکتاپ و موبایل را جداگانه بارگذاری کنید.
+                    فقط یک تصویر برای همه دستگاه‌ها بارگذاری کنید؛ نسبت واقعی تصویر در تمام اندازه‌ها حفظ می‌شود.
                 </p>
             </div>
 
@@ -472,42 +414,19 @@ ob_start();
 
             <div class="banner-form-grid">
 
-                <!-- تیتر -->
-                <div class="form-field">
-
-                    <label>تیتر اصلی</label>
-
-                    <input
-                        type="text"
-                        name="title"
-                        placeholder="مثلاً جوراب‌هایی که فروش می‌روند">
-
-                </div>
-
-                <!-- زیرتیتر -->
-                <div class="form-field">
-
-                    <label>زیرتیتر</label>
-
-                    <textarea
-                        name="subtitle"
-                        rows="2"
-                        placeholder="تأمین مستقیم از کارگاه؛ قیمت همکاری و موجودی واقعی"></textarea>
-
-                </div>
-
-                <!-- لینک + ترتیب + وضعیت -->
+                    <!-- لینک مقصد + ترتیب + وضعیت -->
                 <div class="banner-three">
 
                     <div class="form-field">
 
-                        <label>لینک دکمه</label>
+                        <label>لینک مقصد بنر</label>
 
                         <input
                             type="text"
                             name="link"
                             dir="ltr"
                             value="/products">
+                            <span class="field-hint">با کلیک روی تصویر بنر، این آدرس باز می‌شود.</span>
 
                     </div>
 
@@ -543,21 +462,21 @@ ob_start();
 
                 </div>
 
-                <!-- تصاویر جدید -->
+                <!-- تصویر بنر -->
                 <div class="banner-media-grid">
 
                     <div class="banner-media">
 
                         <div class="banner-media-label">
-                            <span>تصویر دسکتاپ</span>
+                            <span>تصویر بنر</span>
                             <span class="banner-media-badge">
-                                Desktop
+                                همه دستگاه‌ها
                             </span>
                         </div>
 
                         <div class="banner-preview">
                             <span class="banner-empty-preview">
-                                انتخاب تصویر دسکتاپ
+                                انتخاب تصویر بنر
                             </span>
                         </div>
 
@@ -569,34 +488,7 @@ ob_start();
                             required>
 
                         <span class="field-hint">
-                            پیشنهاد: 1600×800 یا 1200×600 پیکسل
-                        </span>
-
-                    </div>
-
-                    <div class="banner-media">
-
-                        <div class="banner-media-label">
-                            <span>تصویر موبایل</span>
-                            <span class="banner-media-badge">
-                                Mobile
-                            </span>
-                        </div>
-
-                        <div class="banner-preview mobile-preview">
-                            <span class="banner-empty-preview">
-                                انتخاب تصویر موبایل
-                            </span>
-                        </div>
-
-                        <input
-                            class="banner-file"
-                            type="file"
-                            name="mobile_image"
-                            accept="image/jpeg,image/png,image/webp">
-
-                        <span class="field-hint">
-                            پیشنهاد: 800×1000 یا 1080×1350 پیکسل
+                            یک تصویر افقی باکیفیت انتخاب کنید؛ نسبت تصویر در موبایل و دسکتاپ حفظ می‌شود.
                         </span>
 
                     </div>
@@ -604,8 +496,7 @@ ob_start();
                 </div>
 
                 <span class="field-hint">
-                    تصویر موبایل اختیاری است؛ اگر نداشته باشید، در مرحله بعد می‌توانیم
-                    fallback خودکار به تصویر دسکتاپ اضافه کنیم.
+                    همان تصویر بارگذاری‌شده در تمام اندازه‌های صفحه استفاده می‌شود.
                 </span>
 
             </div>

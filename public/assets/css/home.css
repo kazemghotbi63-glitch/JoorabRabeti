@@ -95,8 +95,8 @@ main,
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
-  overflow: visible !important;
-  border-radius: 0;
+  overflow: hidden !important;
+  border-radius: 18px;
   background: transparent !important;
   box-shadow: none;
 }
@@ -105,10 +105,9 @@ main,
 .r6-hero-slides {
   position: relative;
   width: 100%;
-  aspect-ratio: 1920 / 600;
   height: auto !important;
   min-height: 0 !important;
-  border-radius: 0;
+  border-radius: 18px;
   overflow: hidden;
   box-shadow: none;
   background: var(--rbt-color-home-hero-surface);
@@ -117,24 +116,33 @@ main,
 .r6-hero-slide {
   position: absolute !important;
   inset: 0 !important;
+  border-radius: inherit;
+  overflow: hidden;
 }
 
-/* picture باید کل اسلاید را بپوشاند */
-.r6-hero-picture {
-  position: absolute;
-  inset: 0;
+/* یک تصویر برای همه دستگاه‌ها؛ ارتفاع از نسبت واقعی فایل محاسبه می‌شود. */
+.r6-hero-link {
+  position: relative;
+  inset: auto;
+  z-index: 1;
   display: block;
   width: 100%;
-  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
 }
 
-.r6-hero-picture img,
 .r6-hero-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: left center;
   display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+}
+
+.r6-hero-link:focus-visible {
+  outline: 3px solid var(--rb-teal);
+  outline-offset: -4px;
 }
 
 /* ─── متن بنر روی تصویر ─── */
@@ -217,7 +225,13 @@ main,
   margin-top: 25px;
 }
 
-/* فلش‌ها و دات‌ها */
+/* فلش‌ها و دات‌ها باید بالاتر از لینک تصویر باقی بمانند. */
+.r6-hero-prev,
+.r6-hero-next,
+.r6-hero-dots {
+  z-index: 5;
+}
+
 .r6-hero-prev {
   right: 20px !important;
 }
@@ -734,19 +748,14 @@ main,
     margin: 0 !important;
     height: auto !important;
     min-height: 0 !important;
-    border-radius: 0;
+    border-radius: 18px;
   }
 
   .r6-hero-slides {
-    aspect-ratio: 16 / 9;
-    min-height: 280px;
-    border-radius: 0;
+    height: auto !important;
+    min-height: 0;
+    border-radius: 18px;
     overflow: hidden;
-  }
-
-  .r6-hero-picture img,
-  .r6-hero-img {
-    object-position: left center;
   }
 
   /* ─── متن بنر — موبایل ─── */
@@ -959,6 +968,8 @@ main,
   transition: opacity .5s ease;
 }
 .r6-hero-slide.is-active {
+  position: relative !important;
+  inset: auto !important;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
