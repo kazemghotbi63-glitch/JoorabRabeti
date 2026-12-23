@@ -219,6 +219,7 @@ $menuGroups = [
         'icon'  => 'payment',
         'items' => [
             ['key' => 'payments',    'label' => 'پرداخت‌ها',         'url' => '/admin/payments',      'icon' => 'payment', 'badge' => $countFinancePending],
+            ['key' => 'financial-center', 'label' => 'مرکز مدیریت مالی', 'url' => '/admin/financial-center', 'icon' => 'dashboard'],
             ['key' => 'refund-workflow', 'label' => 'درخواست‌های بازگشت وجه', 'url' => '/admin/refund-workflow', 'icon' => 'invoice', 'badge' => $countRefundRequests],
             ['key' => 'receivables', 'label' => 'مطالبات و سررسید', 'url' => '/admin/receivables',   'icon' => 'invoice'],
             [
@@ -240,6 +241,7 @@ $menuGroups = [
         'items' => [
             ['key' => 'accounting-journals', 'label' => 'دفاتر حسابداری', 'url' => '/admin/accounting-journals', 'icon' => 'invoice'],
             ['key' => 'financial-statements', 'label' => 'گزارش‌های مالی و مالیاتی', 'url' => '/admin/financial-statements', 'icon' => 'invoice'],
+            ['key' => 'financial-settings', 'label' => 'تنظیمات مالی و مالیاتی', 'url' => '/admin/financial-settings', 'icon' => 'settings'],
             ['key' => 'tax-reconciliation', 'label' => 'تطبیق حسابداری و مالیاتی', 'url' => '/admin/tax-reconciliation', 'icon' => 'invoice'],
             ['key' => 'accounting-operations-status', 'label' => 'وضعیت زیرساخت حسابداری', 'url' => '/admin/accounting-operations-status', 'icon' => 'settings'],
             ['key' => 'e2e-integrity-audit', 'label' => 'ممیزی یکپارچگی داده‌ها', 'url' => '/admin/e2e-integrity-audit', 'icon' => 'settings'],
