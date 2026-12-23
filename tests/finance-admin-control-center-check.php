@@ -46,6 +46,8 @@ try {
     $assert(str_contains($incidents, 'finance_payment_incident_events') && str_contains($incidents, 'finance_admin_audit'), 'Incident workflow keeps event and audit history');
     $assert(str_contains($incidents, 'hash_equals($csrf') && str_contains($incidents, 'description'), 'Incident creation and updates are CSRF protected and documented');
     $assert(str_contains($posting, 'AccountingIntegrationService::postInvoice') && str_contains($posting, 'postCompletedRefund'), 'Posting page calls existing accounting integration service');
+    $assert(str_contains($posting, 'require_admin_reauthentication') && str_contains($posting, 'name="admin_password"'), 'Journal posting requires current admin password');
+    $assert(str_contains($settings, 'require_admin_reauthentication') && str_contains($settings, 'name="admin_password"'), 'Sensitive finance settings require current admin password');
     $assert(str_contains($posting, 'NOT EXISTS (SELECT 1 FROM sadad_gateway_transactions'), 'Posting queue excludes Sadad from manual receipt posting');
     $assert(str_contains($integration, 'NOT EXISTS (') && str_contains($integration, 'sadad_gateway_transactions sg'), 'Accounting service blocks duplicate Sadad journal posting');
     $assert(str_contains($migration, 'default_guard TINYINT GENERATED ALWAYS') && str_contains($migration, 'uq_finance_bank_single_default'), 'Bank table enforces one active default account');
