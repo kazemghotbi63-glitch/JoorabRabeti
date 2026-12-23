@@ -42,9 +42,9 @@ try {
     $assert(str_contains($dashboard, 'finance_payment_incidents'), 'Dashboard displays payment incident counters');
     $assert(str_contains($settings, 'FINANCE_PII_ENCRYPTION_KEY') && str_contains($settings, 'aes-256-gcm'), 'Tax and bank identifiers require authenticated encryption key');
     $assert(str_contains($settings, 'national_id_ciphertext') && str_contains($settings, 'iban_fingerprint'), 'Settings page uses encrypted PII schema');
-    $assert(str_contains($settings, 'verify_csrf') || str_contains($settings, "hash_equals($csrf"), 'Settings mutations are CSRF protected');
+    $assert(str_contains($settings, 'verify_csrf') || str_contains($settings, 'hash_equals($csrf'), 'Settings mutations are CSRF protected');
     $assert(str_contains($incidents, 'finance_payment_incident_events') && str_contains($incidents, 'finance_admin_audit'), 'Incident workflow keeps event and audit history');
-    $assert(str_contains($incidents, "hash_equals($csrf") && str_contains($incidents, 'description'), 'Incident creation and updates are CSRF protected and documented');
+    $assert(str_contains($incidents, 'hash_equals($csrf') && str_contains($incidents, 'description'), 'Incident creation and updates are CSRF protected and documented');
     $assert(str_contains($posting, 'AccountingIntegrationService::postInvoice') && str_contains($posting, 'postCompletedRefund'), 'Posting page calls existing accounting integration service');
     $assert(str_contains($posting, 'NOT EXISTS (SELECT 1 FROM sadad_gateway_transactions'), 'Posting queue excludes Sadad from manual receipt posting');
     $assert(str_contains($integration, 'NOT EXISTS (') && str_contains($integration, 'sadad_gateway_transactions sg'), 'Accounting service blocks duplicate Sadad journal posting');
