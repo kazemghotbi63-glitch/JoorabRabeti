@@ -514,7 +514,8 @@ $pageCss = [
                             <img
                                 class="r6-hero-img"
                                 src="<?= $h(rabeti_thumb($banner['image_path'], 1600, 0)) ?>"
-                                srcset="<?= $h(rabeti_srcset($banner['image_path'], 800, 0)) ?>"
+                                srcset="<?= $h(rabeti_thumb($banner['image_path'], 800, 0)) ?> 800w, <?= $h(rabeti_thumb($banner['image_path'], 1600, 0)) ?> 1600w"
+                                sizes="100vw"
                                 alt="بنر رابطی"
                                 width="<?= $bannerWidth ?>"
                                 height="<?= $bannerHeight ?>"
