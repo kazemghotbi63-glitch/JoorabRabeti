@@ -16,6 +16,38 @@ require_admin();
 
 $h = static fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 
+$normalizeBannerLink = static function ($value): string {
+    $value = trim((string)$value);
+
+    if ($value === '') {
+        return '/products';
+    }
+
+    // مسیر داخلی سایت مجاز است؛ آدرس‌های protocol-relative و نویسه‌های کنترلی رد می‌شوند.
+    if (
+        isset($value[0]) &&
+        $value[0] === '/' &&
+        substr($value, 0, 2) !== '//' &&
+        !preg_match('/[\\x00-\\x20\\\\\\\\]/', $value)
+    ) {
+        return $value;
+    }
+
+    // لینک خارجی فقط با پروتکل امن HTTP یا HTTPS پذیرفته می‌شود.
+    $parts = parse_url($value);
+    if (
+        is_array($parts) &&
+        isset($parts['scheme'], $parts['host']) &&
+        in_array(strtolower($parts['scheme']), ['http', 'https'], true) &&
+        filter_var($value, FILTER_VALIDATE_URL)
+    ) {
+        return $value;
+    }
+
+    return '/products';
+};
+
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
@@ -28,9 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($do === 'save') {
 
         $id        = (int)($_POST['id'] ?? 0);
-        $title     = trim($_POST['title'] ?? '');
-        $subtitle  = trim($_POST['subtitle'] ?? '');
-        $link      = trim($_POST['link'] ?? '/products');
+        $link      = $normalizeBannerLink($_POST['link'] ?? '/products');
         $sortOrder = (int)($_POST['sort_order'] ?? 0);
         $isActive  = ((int)($_POST['is_active'] ?? 0) === 1) ? 1 : 0;
 
@@ -71,16 +101,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $sql = "
                 UPDATE banners
                 SET
-                    title = ?,
-                    subtitle = ?,
                     link = ?,
                     sort_order = ?,
                     is_active = ?
             ";
 
             $params = [
-                $title,
-                $subtitle,
                 $link,
                 $sortOrder,
                 $isActive
@@ -119,8 +145,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 )
                 VALUES (?, ?, ?, ?, ?, 'hero', ?, ?)
             ")->execute([
-                $title,
-                $subtitle,
+                '',
+                null,
                 $desktopImgPath,
                 $mobileImgPath,
                 $link,
@@ -235,43 +261,19 @@ ob_start();
 
                 <div class="banner-form-grid">
 
-                    <!-- تیتر -->
-                    <div class="form-field">
-
-                        <label>تیتر اصلی</label>
-
-                        <input
-                            type="text"
-                            name="title"
-                            value="<?= $h($b['title'] ?? '') ?>"
-                            placeholder="مثلاً جوراب‌هایی که فروش می‌روند">
-
-                    </div>
-
-                    <!-- زیرتیتر -->
-                    <div class="form-field">
-
-                        <label>زیرتیتر</label>
-
-                        <textarea
-                            name="subtitle"
-                            rows="2"
-                            placeholder="تأمین مستقیم از کارگاه؛ قیمت همکاری و موجودی واقعی"><?= $h($b['subtitle'] ?? '') ?></textarea>
-
-                    </div>
-
-                    <!-- لینک + ترتیب + وضعیت -->
+                    <!-- لینک مقصد + ترتیب + وضعیت -->
                     <div class="banner-three">
 
                         <div class="form-field">
 
-                            <label>لینک دکمه</label>
+                            <label>لینک مقصد بنر</label>
 
                             <input
                                 type="text"
                                 name="link"
                                 dir="ltr"
-                                value="<?= $h($b['link'] ?? '/products') ?>">
+                                value="<?= $h($b['link'] ?? '/products') ?>
+                            <span class="field-hint">با کلیک روی تصویر بنر، این آدرس باز می‌شود.</span>">
 
                         </div>
 
@@ -472,42 +474,19 @@ ob_start();
 
             <div class="banner-form-grid">
 
-                <!-- تیتر -->
-                <div class="form-field">
-
-                    <label>تیتر اصلی</label>
-
-                    <input
-                        type="text"
-                        name="title"
-                        placeholder="مثلاً جوراب‌هایی که فروش می‌روند">
-
-                </div>
-
-                <!-- زیرتیتر -->
-                <div class="form-field">
-
-                    <label>زیرتیتر</label>
-
-                    <textarea
-                        name="subtitle"
-                        rows="2"
-                        placeholder="تأمین مستقیم از کارگاه؛ قیمت همکاری و موجودی واقعی"></textarea>
-
-                </div>
-
-                <!-- لینک + ترتیب + وضعیت -->
+                    <!-- لینک مقصد + ترتیب + وضعیت -->
                 <div class="banner-three">
 
                     <div class="form-field">
 
-                        <label>لینک دکمه</label>
+                        <label>لینک مقصد بنر</label>
 
                         <input
                             type="text"
                             name="link"
                             dir="ltr"
                             value="/products">
+                            <span class="field-hint">با کلیک روی تصویر بنر، این آدرس باز می‌شود.</span>
 
                     </div>
 
