@@ -11,7 +11,7 @@ final class AccountingJournalService
 {
     /**
      * A closed accounting period is immutable for new postings.
-     * Migration 097 must be applied before this version is deployed.
+     * Migration 096 must be applied before this version is deployed.
      */
     private static function assertOpenPeriod(PDO $db, string $date): void
     {
