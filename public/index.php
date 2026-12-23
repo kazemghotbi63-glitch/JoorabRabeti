@@ -30,7 +30,6 @@ $heroBanners = db()->query("
     SELECT
         id,
         image_path,
-        mobile_image_path,
         link,
         sort_order
     FROM banners
@@ -70,6 +69,34 @@ $normalizeBannerLink = static function ($value): string {
     }
 
     return '/products';
+};
+
+$bannerImageDimensions = static function (string $path): array {
+    $relativePath = ltrim(str_replace(chr(92), '/', trim($path)), '/');
+    if ($relativePath === '' || strpos($relativePath, '..') !== false) {
+        return [1920, 600];
+    }
+
+    $publicRoot = realpath(__DIR__);
+    $imageFile = realpath(__DIR__ . DIRECTORY_SEPARATOR . $relativePath);
+    if (
+        $publicRoot === false ||
+        $imageFile === false ||
+        strpos($imageFile, $publicRoot . DIRECTORY_SEPARATOR) !== 0
+    ) {
+        return [1920, 600];
+    }
+
+    $dimensions = @getimagesize($imageFile);
+    if (
+        !is_array($dimensions) ||
+        empty($dimensions[0]) ||
+        empty($dimensions[1])
+    ) {
+        return [1920, 600];
+    }
+
+    return [(int)$dimensions[0], (int)$dimensions[1]];
 };
 
 $storyHighlights = [];
@@ -477,29 +504,22 @@ $pageCss = [
         <div class="r6-hero-slides">
 
             <?php foreach ($heroBanners as $index => $banner): ?>
+                <?php [$bannerWidth, $bannerHeight] = $bannerImageDimensions((string)$banner['image_path']); ?>
                 <article class="r6-hero-slide <?= $index === 0 ? 'is-active' : '' ?>">
                     <?php if (!empty($banner['image_path'])): ?>
                         <a
                             class="r6-hero-link"
                             href="<?= $h($normalizeBannerLink($banner['link'] ?? '/products')) ?>"
                             aria-label="باز کردن صفحه مقصد بنر">
-                            <picture class="r6-hero-picture">
-                                <?php if (!empty($banner['mobile_image_path'])): ?>
-                                    <source
-                                        media="(max-width: 760px)"
-                                        srcset="<?= $h(rabeti_srcset($banner['mobile_image_path'], 760, 507)) ?>">
-                                <?php endif; ?>
-
-                                <img
-                                    class="r6-hero-img"
-                                    src="<?= $h(rabeti_thumb($banner['image_path'], 1920, 600)) ?>"
-                                    srcset="<?= $h(rabeti_srcset($banner['image_path'], 1920, 600)) ?>"
-                                    alt=""
-                                    width="1920"
-                                    height="600"
-                                    decoding="async"
-                                    <?= $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
-                            </picture>
+                            <img
+                                class="r6-hero-img"
+                                src="<?= $h(rabeti_thumb($banner['image_path'], 1600, 0)) ?>"
+                                srcset="<?= $h(rabeti_srcset($banner['image_path'], 800, 0)) ?>"
+                                alt="بنر رابطی"
+                                width="<?= $bannerWidth ?>"
+                                height="<?= $bannerHeight ?>"
+                                decoding="async"
+                                <?= $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
                         </a>
                     <?php endif; ?>
                 </article>
