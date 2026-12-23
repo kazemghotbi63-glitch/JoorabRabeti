@@ -131,6 +131,10 @@ main,
   border-radius: inherit;
 }
 
+.r6-hero-backdrop {
+  display: none;
+}
+
 .r6-hero-img {
   display: block;
   width: 100%;
@@ -779,6 +783,7 @@ main,
   }
 
   .r6-hero-backdrop {
+    display: block;
     position: absolute;
     inset: -12px;
     width: calc(100% + 24px);
