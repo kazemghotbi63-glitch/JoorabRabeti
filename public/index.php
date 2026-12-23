@@ -432,7 +432,7 @@ ob_start();
 ?>
 
 <?php
-$assetVersion = '1025';
+$assetVersion = '1026';
 
 $pageCss = [
     '/assets/css/categories-premium.css?v=' . $assetVersion,
@@ -511,6 +511,12 @@ $pageCss = [
                             class="r6-hero-link"
                             href="<?= $h($normalizeBannerLink($banner['link'] ?? '/products')) ?>"
                             aria-label="باز کردن صفحه مقصد بنر">
+                            <img
+                                class="r6-hero-backdrop"
+                                src="<?= $h(rabeti_thumb($banner['image_path'], 1600, 0)) ?>"
+                                alt=""
+                                aria-hidden="true"
+                                decoding="async">
                             <img
                                 class="r6-hero-img"
                                 src="<?= $h(rabeti_thumb($banner['image_path'], 1600, 0)) ?>"
