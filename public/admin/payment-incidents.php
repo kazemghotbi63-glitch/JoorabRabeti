@@ -11,6 +11,7 @@ $db=db();
 $adminId=(int)($_SESSION['admin_id']??0);
 $h=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
 $money=static fn($v)=>number_format((int)$v).' تومان';
+$digits=static fn(string $v):string=>strtr(trim($v),['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8']);
 $csrf=csrf_token();
 $types=['sadad_debit_not_confirmed','duplicate_payment','refund_not_received','amount_mismatch','manual_payment_dispute','other'];
 $statuses=['open','investigating','waiting_bank','resolved','closed'];
