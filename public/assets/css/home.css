@@ -95,8 +95,8 @@ main,
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
-  overflow: visible !important;
-  border-radius: 0;
+  overflow: hidden !important;
+  border-radius: 18px;
   background: transparent !important;
   box-shadow: none;
 }
@@ -108,7 +108,7 @@ main,
   aspect-ratio: 1920 / 600;
   height: auto !important;
   min-height: 0 !important;
-  border-radius: 0;
+  border-radius: 18px;
   overflow: hidden;
   box-shadow: none;
   background: var(--rbt-color-home-hero-surface);
@@ -117,6 +117,23 @@ main,
 .r6-hero-slide {
   position: absolute !important;
   inset: 0 !important;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+/* تصویر بنر به‌صورت کامل و بدون لایه متنی قابل کلیک است. */
+.r6-hero-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.r6-hero-link:focus-visible {
+  outline: 3px solid var(--rb-teal);
+  outline-offset: -4px;
 }
 
 /* picture باید کل اسلاید را بپوشاند */
@@ -217,7 +234,13 @@ main,
   margin-top: 25px;
 }
 
-/* فلش‌ها و دات‌ها */
+/* فلش‌ها و دات‌ها باید بالاتر از لینک تصویر باقی بمانند. */
+.r6-hero-prev,
+.r6-hero-next,
+.r6-hero-dots {
+  z-index: 5;
+}
+
 .r6-hero-prev {
   right: 20px !important;
 }
@@ -734,13 +757,13 @@ main,
     margin: 0 !important;
     height: auto !important;
     min-height: 0 !important;
-    border-radius: 0;
+    border-radius: 18px;
   }
 
   .r6-hero-slides {
     aspect-ratio: 16 / 9;
     min-height: 280px;
-    border-radius: 0;
+    border-radius: 18px;
     overflow: hidden;
   }
 
