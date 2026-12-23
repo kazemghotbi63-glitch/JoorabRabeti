@@ -157,6 +157,11 @@ final class AccountingIntegrationService
             if ($amount <= 0) {
                 throw new RuntimeException('مبلغ تأییدشده نامعتبر است.');
             }
+            $invoiceJournal = $db->prepare("SELECT id FROM accounting_journals WHERE status='posted' AND source_type='invoice_issue' AND source_id=? LIMIT 1 FOR UPDATE");
+            $invoiceJournal->execute([(string)$v['invoice_id']]);
+            if (!$invoiceJournal->fetchColumn()) {
+                throw new RuntimeException('ابتدا سند فروش فاکتور را در دفتر کل ثبت کنید.');
+            }
 
             $debitCode = $v['method'] === 'online'
                 ? '1020'
@@ -263,6 +268,11 @@ final class AccountingIntegrationService
             if ($amountToman <= 0 || $amountRials <= 0 || $amountRials !== $amountToman * 10) {
                 throw new RuntimeException('مبلغ ریالی تأییدشده با مبلغ تومانی تراکنش تطبیق ندارد.');
             }
+            $invoiceJournal = $db->prepare("SELECT id FROM accounting_journals WHERE status='posted' AND source_type='invoice_issue' AND source_id=? LIMIT 1 FOR UPDATE");
+            $invoiceJournal->execute([(string)$invoiceId]);
+            if (!$invoiceJournal->fetchColumn()) {
+                throw new RuntimeException('ابتدا سند فروش فاکتور را در دفتر کل ثبت کنید.');
+            }
 
             $invoiceStmt = $db->prepare("SELECT invoice_number FROM invoices WHERE id=? LIMIT 1");
             $invoiceStmt->execute([$invoiceId]);
@@ -326,6 +336,11 @@ final class AccountingIntegrationService
             $amount = (int)$t['amount'];
             if ($amount <= 0) {
                 throw new RuntimeException('مبلغ تعهد استرداد نامعتبر است.');
+            }
+            $invoiceJournal = $db->prepare("SELECT id FROM accounting_journals WHERE status='posted' AND source_type='invoice_issue' AND source_id=? LIMIT 1 FOR UPDATE");
+            $invoiceJournal->execute([(string)$t['invoice_id']]);
+            if (!$invoiceJournal->fetchColumn()) {
+                throw new RuntimeException('ابتدا سند فروش فاکتور را در دفتر کل ثبت کنید.');
             }
 
             $vatRefund = (int)$t['vat_refund_amount'];
