@@ -640,15 +640,16 @@ main,
 
 .rp-eyebrow {
   display: inline-block;
-  font-size: 13px;
-  font-weight: 500;
-  color: #b8860b;
-  background: rgba(184, 134, 11, 0.08);
-  border: 1px solid rgba(184, 134, 11, 0.25);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #9b6b16;
+  background: rgba(184, 134, 11, 0.09);
+  border: 1px solid rgba(184, 134, 11, 0.28);
   border-radius: 999px;
-  padding: 6px 16px;
+  padding: 8px 19px;
   margin-bottom: 14px;
-  letter-spacing: 0.2px;
+  letter-spacing: 0;
 }
 
 .rp-title {
@@ -752,10 +753,50 @@ main,
   }
 
   .r6-hero-slides {
+    aspect-ratio: 2.6 / 1;
     height: auto !important;
     min-height: 0;
     border-radius: 18px;
     overflow: hidden;
+    background: var(--rbt-color-home-hero-surface);
+  }
+
+  /* قاب بلندتر موبایل؛ تصویر اصلی با عرض کامل و نسبت طبیعی دیده می‌شود. */
+  .r6-hero-slide.is-active {
+    position: relative !important;
+    inset: auto !important;
+    width: 100%;
+    aspect-ratio: 2.6 / 1;
+  }
+
+  .r6-hero-link {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+
+  .r6-hero-backdrop {
+    position: absolute;
+    inset: -12px;
+    width: calc(100% + 24px);
+    height: calc(100% + 24px);
+    object-fit: cover;
+    filter: blur(14px) brightness(1.06);
+    opacity: .48;
+    transform: scale(1.04);
+    pointer-events: none;
+  }
+
+  .r6-hero-img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
   }
 
   /* ─── متن بنر — موبایل ─── */
@@ -786,6 +827,12 @@ main,
   .r6-hero-eyebrow {
     font-size: 0.72rem;
     margin-bottom: 6px;
+  }
+
+  .rp-eyebrow {
+    font-size: 14px;
+    padding: 7px 17px;
+    margin-bottom: 12px;
   }
 
   .r6-hero-cta {
