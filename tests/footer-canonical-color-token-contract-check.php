@@ -43,9 +43,11 @@ $checks += [
     'footer muted text token is centrally defined with its exact original value' =>
         substr_count($tokens, '--rbt-color-footer-muted: #7a6244;') === 1 &&
         !str_contains($footer, '#7a6244'),
-    'single-use footer colors and shadow remain unchanged' =>
-        str_contains($footer, '#8a6d2f') &&
-        str_contains($footer, 'rgba(201, 169, 97, 0.6)'),
+    'single-use footer colors and shadow remain unchanged through canonical tokens' =>
+        str_contains($footer, 'color: var(--rbt-core-text-logo-en);') &&
+        str_contains($footer, 'box-shadow: 0 2px 8px var(--rbt-core-shadow-gold-line);') &&
+        substr_count($tokens, '--rbt-core-text-logo-en: #8a6d2f;') === 1 &&
+        substr_count($tokens, '--rbt-core-shadow-gold-line: rgba(201, 169, 97, 0.6);') === 1,
     'design tokens load before core footer styles' =>
         strpos($layout, "'/assets/css/design-tokens.css'") !== false &&
         strpos($layout, "'/assets/css/core.css'") !== false &&
