@@ -9,6 +9,22 @@ declare(strict_types=1);
  */
 final class AccountingJournalService
 {
+    /**
+     * A closed accounting period is immutable for new postings.
+     * Migration 097 must be applied before this version is deployed.
+     */
+    private static function assertOpenPeriod(PDO $db, string $date): void
+    {
+        $stmt = $db->prepare("SELECT period_code FROM accounting_periods
+            WHERE status='closed' AND period_start<=? AND period_end>=?
+            ORDER BY period_start DESC LIMIT 1 FOR UPDATE");
+        $stmt->execute([$date, $date]);
+        $closedPeriod = $stmt->fetchColumn();
+        if ($closedPeriod !== false) {
+            throw new RuntimeException('دوره مالی ' . $closedPeriod . ' بسته است؛ ثبت سند با این تاریخ مجاز نیست.');
+        }
+    }
+
     public static function post(PDO $db, array $header, array $lines, int $adminId): int
     {
         $date=trim((string)($header['journal_date']??''));
@@ -48,6 +64,8 @@ final class AccountingJournalService
         }
 
         try {
+            self::assertOpenPeriod($db, $date);
+
             // Validate active accounts while the transaction is open.
             $ids=array_values(array_unique(array_column($clean,'account_id')));
             $marks=implode(',',array_fill(0,count($ids),'?'));
@@ -112,6 +130,7 @@ final class AccountingJournalService
         if($journalId<=0 || $adminId<=0 || $reason==='') throw new InvalidArgumentException('شناسه سند، مدیر و دلیل معکوس‌سازی الزامی است.');
         $db->beginTransaction();
         try{
+            self::assertOpenPeriod($db, date('Y-m-d'));
             $s=$db->prepare("SELECT * FROM accounting_journals WHERE id=? FOR UPDATE");
             $s->execute([$journalId]);$j=$s->fetch(PDO::FETCH_ASSOC);
             if(!$j)throw new RuntimeException('سند پیدا نشد.');
