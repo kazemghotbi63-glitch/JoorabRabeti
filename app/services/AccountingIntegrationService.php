@@ -141,7 +141,7 @@ final class AccountingIntegrationService
         return self::transactional($db, static function () use ($db, $verificationId, $adminId): int {
             $s = $db->prepare("
                 SELECT v.*, ps.method, ps.status AS submission_status, ps.user_id AS submission_user_id,
-                       ps.reference_no, i.invoice_number, i.order_id, i.user_id
+                       ps.invoice_id AS submission_invoice_id, ps.reference_no, i.invoice_number, i.order_id, i.user_id
                 FROM payment_verifications v
                 JOIN payment_submissions ps ON ps.id = v.payment_submission_id
                 JOIN invoices i ON i.id = v.invoice_id
@@ -152,7 +152,8 @@ final class AccountingIntegrationService
             $v = $s->fetch(PDO::FETCH_ASSOC);
             if (!$v || !in_array($v['status'], ['verified', 'adjusted'], true)
                 || $v['submission_status'] !== 'verified'
-                || (int)$v['submission_user_id'] !== (int)$v['user_id']) {
+                || (int)$v['submission_user_id'] !== (int)$v['user_id']
+                || (int)$v['submission_invoice_id'] !== (int)$v['invoice_id']) {
                 throw new RuntimeException('دریافت تأییدشده یا مالکیت فاکتور معتبر نیست.');
             }
 
@@ -272,7 +273,9 @@ final class AccountingIntegrationService
 
             $amountToman = (int)$gateway['amount_toman'];
             $amountRials = (int)$gateway['verified_amount_rials'];
-            if ($amountToman <= 0 || $amountRials <= 0 || $amountRials !== $amountToman * 10) {
+            if ($amountToman <= 0 || $amountRials <= 0 ||
+                $amountRials !== (int)$gateway['amount_rials'] ||
+                $amountRials !== $amountToman * 10) {
                 throw new RuntimeException('مبلغ ریالی تأییدشده با مبلغ تومانی تراکنش تطبیق ندارد.');
             }
             $invoiceJournal = $db->prepare("SELECT id FROM accounting_journals WHERE status='posted' AND source_type='invoice_issue' AND source_id=? LIMIT 1 FOR UPDATE");
