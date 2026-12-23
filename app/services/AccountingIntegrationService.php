@@ -146,6 +146,10 @@ final class AccountingIntegrationService
                 JOIN payment_submissions ps ON ps.id = v.payment_submission_id
                 JOIN invoices i ON i.id = v.invoice_id
                 WHERE v.id = ?
+                  AND NOT EXISTS (
+                    SELECT 1 FROM sadad_gateway_transactions sg
+                    WHERE sg.payment_submission_id = ps.id
+                  )
                 FOR UPDATE
             ");
             $s->execute([$verificationId]);
