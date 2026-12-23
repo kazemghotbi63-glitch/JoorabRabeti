@@ -55,7 +55,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $amount=$amountRaw!==''?filter_var($amountRaw,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]):null;
    if($amountRaw!==''&&$amount===false)throw new InvalidArgumentException('مبلغ ادعایی معتبر نیست.');
    $claimedAt=trim((string)($_POST['claimed_at']??''));
-   $claimedAt=$claimedAt!==''?date('Y-m-d H:i:s',strtotime($claimedAt)?:time()):null;
+   if($claimedAt!==''){
+    $claimedTimestamp=strtotime($claimedAt);
+    if($claimedTimestamp===false)throw new InvalidArgumentException('تاریخ ادعای پرداخت معتبر نیست.');
+    $claimedAt=date('Y-m-d H:i:s',$claimedTimestamp);
+   }else{$claimedAt=null;}
    $reference=trim((string)($_POST['bank_reference']??''));
    $sadadOrder=trim((string)($_POST['sadad_order_id']??''));
    $method=trim((string)($_POST['payment_method']??''));
