@@ -140,7 +140,8 @@ final class AccountingIntegrationService
 
         return self::transactional($db, static function () use ($db, $verificationId, $adminId): int {
             $s = $db->prepare("
-                SELECT v.*, ps.method, ps.reference_no, i.invoice_number, i.order_id, i.user_id
+                SELECT v.*, ps.method, ps.status AS submission_status, ps.user_id AS submission_user_id,
+                       ps.reference_no, i.invoice_number, i.order_id, i.user_id
                 FROM payment_verifications v
                 JOIN payment_submissions ps ON ps.id = v.payment_submission_id
                 JOIN invoices i ON i.id = v.invoice_id
@@ -149,8 +150,10 @@ final class AccountingIntegrationService
             ");
             $s->execute([$verificationId]);
             $v = $s->fetch(PDO::FETCH_ASSOC);
-            if (!$v || !in_array($v['status'], ['verified', 'adjusted'], true)) {
-                throw new RuntimeException('دریافت تأییدشده پیدا نشد.');
+            if (!$v || !in_array($v['status'], ['verified', 'adjusted'], true)
+                || $v['submission_status'] !== 'verified'
+                || (int)$v['submission_user_id'] !== (int)$v['user_id']) {
+                throw new RuntimeException('دریافت تأییدشده یا مالکیت فاکتور معتبر نیست.');
             }
 
             $amount = (int)$v['verified_amount'];
@@ -226,28 +229,31 @@ final class AccountingIntegrationService
             $invoiceId = (int)$submissionInfo['invoice_id'];
             $userId = (int)$submissionInfo['user_id'];
 
-            $orderLookup = $db->prepare("SELECT order_id FROM invoices WHERE id=? LIMIT 1");
+            $orderLookup = $db->prepare("SELECT order_id,user_id FROM invoices WHERE id=? LIMIT 1");
             $orderLookup->execute([$invoiceId]);
-            $orderId = (int)$orderLookup->fetchColumn();
-            if ($orderId <= 0) {
-                throw new RuntimeException('سفارش مرتبط با پرداخت سداد پیدا نشد.');
+            $invoiceInfo = $orderLookup->fetch(PDO::FETCH_ASSOC);
+            $orderId = (int)($invoiceInfo['order_id'] ?? 0);
+            if ($orderId <= 0 || (int)($invoiceInfo['user_id'] ?? 0) !== $userId) {
+                throw new RuntimeException('سفارش یا مالک فاکتور مرتبط با پرداخت سداد معتبر نیست.');
             }
 
-            $orderLock = $db->prepare("SELECT id FROM orders WHERE id=? LIMIT 1 FOR UPDATE");
+            $orderLock = $db->prepare("SELECT id,user_id FROM orders WHERE id=? LIMIT 1 FOR UPDATE");
             $orderLock->execute([$orderId]);
-            if (!$orderLock->fetchColumn()) {
-                throw new RuntimeException('سفارش مرتبط با پرداخت سداد پیدا نشد.');
+            $lockedOrder = $orderLock->fetch(PDO::FETCH_ASSOC);
+            if (!$lockedOrder || (int)$lockedOrder['user_id'] !== $userId) {
+                throw new RuntimeException('مالک سفارش با مالک درخواست پرداخت مطابقت ندارد.');
             }
-            $invoiceLock = $db->prepare("SELECT id FROM invoices WHERE id=? LIMIT 1 FOR UPDATE");
+            $invoiceLock = $db->prepare("SELECT id,user_id FROM invoices WHERE id=? LIMIT 1 FOR UPDATE");
             $invoiceLock->execute([$invoiceId]);
-            if (!$invoiceLock->fetchColumn()) {
-                throw new RuntimeException('فاکتور مرتبط با پرداخت سداد پیدا نشد.');
+            $lockedInvoice = $invoiceLock->fetch(PDO::FETCH_ASSOC);
+            if (!$lockedInvoice || (int)$lockedInvoice['user_id'] !== $userId) {
+                throw new RuntimeException('مالک فاکتور با مالک درخواست پرداخت مطابقت ندارد.');
             }
 
             $gatewayLock = $db->prepare("SELECT * FROM sadad_gateway_transactions WHERE id=? LIMIT 1 FOR UPDATE");
             $gatewayLock->execute([$gatewayTransactionId]);
             $gateway = $gatewayLock->fetch(PDO::FETCH_ASSOC);
-            $submissionLock = $db->prepare("SELECT status,method,invoice_id,user_id FROM payment_submissions WHERE id=? LIMIT 1 FOR UPDATE");
+            $submissionLock = $db->prepare("SELECT status,method,invoice_id,user_id,claimed_amount FROM payment_submissions WHERE id=? LIMIT 1 FOR UPDATE");
             $submissionLock->execute([$submissionId]);
             $submission = $submissionLock->fetch(PDO::FETCH_ASSOC);
 
@@ -258,7 +264,8 @@ final class AccountingIntegrationService
                 $submission['status'] !== 'verified' ||
                 $submission['method'] !== 'online' ||
                 (int)$submission['invoice_id'] !== $invoiceId ||
-                (int)$submission['user_id'] !== $userId
+                (int)$submission['user_id'] !== $userId ||
+                (int)$submission['claimed_amount'] !== (int)$gateway['amount_toman']
             ) {
                 throw new RuntimeException('فقط پرداخت واقعی و تأییدشده سداد قابل سندگذاری است.');
             }
