@@ -15,14 +15,15 @@ $piiKeyRaw=(string)(getenv('FINANCE_PII_ENCRYPTION_KEY')?:'');
 $piiKey=$piiKeyRaw!==''?base64_decode($piiKeyRaw,true):false;
 $encryptPii=static function(string $value)use($piiKey):string{
  if(!is_string($piiKey)||strlen($piiKey)!==32)throw new RuntimeException('برای ذخیره امن اطلاعات هویتی و بانکی، FINANCE_PII_ENCRYPTION_KEY باید کلید Base64 معادل ۳۲ بایت باشد.');
- $iv=random_bytes(12);$tag='';
- $cipher=openssl_encrypt($value,'aes-256-gcm',$piiKey,OPENSSL_RAW_DATA,$iv,$tag,'rabeti-finance-pii-v1');
+ $iv=random_bytes(12);$tag='';$encKey=hash_hmac('sha256','rabeti-finance-pii-encryption-v1',$piiKey,true);
+ $cipher=openssl_encrypt($value,'aes-256-gcm',$encKey,OPENSSL_RAW_DATA,$iv,$tag,'rabeti-finance-pii-v1');
  if($cipher===false)throw new RuntimeException('رمزنگاری اطلاعات حساس ناموفق بود.');
  return "\x01".$iv.$tag.$cipher;
 };
 $fingerprintPii=static function(string $value)use($piiKey):string{
  if(!is_string($piiKey)||strlen($piiKey)!==32)throw new RuntimeException('کلید رمزنگاری اطلاعات مالی تنظیم نشده است.');
- return hash_hmac('sha256',$value,$piiKey);
+ $fingerprintKey=hash_hmac('sha256','rabeti-finance-pii-fingerprint-v1',$piiKey,true);
+ return hash_hmac('sha256',$value,$fingerprintKey);
 };
 $digits=static fn(string $v):string=>strtr(trim($v),['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9']);
 $validNationalId=static function(string $v):bool{
@@ -83,6 +84,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    if(!preg_match('/^[A-Z0-9_-]{2,40}$/',$code)||$title==='')throw new InvalidArgumentException('کد و عنوان قاعده مالیاتی معتبر نیست.');
    if(!is_numeric($rate)||(float)$rate<0||(float)$rate>100)throw new InvalidArgumentException('نرخ مالیات باید بین صفر تا صد باشد.');
    if($from===''||($to!==null&&($to===''||$to<$from)))throw new InvalidArgumentException('بازه اعتبار قاعده مالیاتی معتبر نیست.');
+   $overlap=$db->prepare("SELECT COUNT(*) FROM finance_tax_rules WHERE rule_code=? AND (valid_to IS NULL OR valid_to>=?) AND (? IS NULL OR valid_from<=?)");$overlap->execute([$code,$from,$to,$to]);if((int)$overlap->fetchColumn()>0)throw new RuntimeException('بازه این قاعده با یک بازه ثبت‌شده هم‌پوشانی دارد.');
    $s=$db->prepare("INSERT INTO finance_tax_rules (rule_code,rule_title,tax_rate,is_exempt,valid_from,valid_to,legal_reference,status,created_by) VALUES (?,?,?,?,?,?,?,'draft',?)");
    $s->execute([$code,$title,(float)$rate,$exempt,$from,$to?:null,$legal?:null,$adminId]);$id=(int)$db->lastInsertId();
    $audit('tax_rule_created','tax_rule',(string)$id,['code'=>$code,'rate'=>(float)$rate,'status'=>'draft']);
