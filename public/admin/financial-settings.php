@@ -104,6 +104,15 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $id=(int)($_POST['period_id']??0);$db->beginTransaction();
    $s=$db->prepare("SELECT * FROM accounting_periods WHERE id=? FOR UPDATE");$s->execute([$id]);$period=$s->fetch(PDO::FETCH_ASSOC);if(!$period||$period['status']!=='open')throw new RuntimeException('دوره باز برای بستن پیدا نشد.');
    $s=$db->prepare("SELECT COUNT(*) FROM accounting_journals WHERE journal_date BETWEEN ? AND ? AND status='draft'");$s->execute([$period['period_start'],$period['period_end']]);if((int)$s->fetchColumn()>0)throw new RuntimeException('تا تعیین تکلیف اسناد پیش‌نویس، دوره بسته نمی‌شود.');
+
+   $pendingSql="SELECT
+      (SELECT COUNT(*) FROM invoices i LEFT JOIN accounting_journals j ON j.source_type='invoice_issue' AND j.source_id=CAST(i.id AS CHAR) WHERE i.status<>'void' AND DATE(i.issued_at) BETWEEN ? AND ? AND j.id IS NULL) +
+      (SELECT COUNT(*) FROM payment_verifications v JOIN payment_submissions ps ON ps.id=v.payment_submission_id LEFT JOIN accounting_journals j ON j.source_type='payment_verification' AND j.source_id=CAST(v.id AS CHAR) WHERE v.status IN ('verified','adjusted') AND ps.status='verified' AND ps.method<>'online' AND DATE(v.verified_at) BETWEEN ? AND ? AND j.id IS NULL) +
+      (SELECT COUNT(*) FROM sadad_gateway_transactions g JOIN payment_submissions ps ON ps.id=g.payment_submission_id LEFT JOIN accounting_journals j ON j.source_type='sadad_gateway_payment' AND j.source_id=CAST(g.id AS CHAR) WHERE g.status='verified' AND ps.status='verified' AND DATE(g.verified_at) BETWEEN ? AND ? AND j.id IS NULL) +
+      (SELECT COUNT(*) FROM financial_transactions ft LEFT JOIN accounting_journals j ON j.source_type='refund_payable' AND j.source_id=CAST(ft.id AS CHAR) WHERE ft.type='refund_payable' AND ft.status='pending' AND DATE(ft.created_at) BETWEEN ? AND ? AND j.id IS NULL) +
+      (SELECT COUNT(*) FROM financial_transactions ft LEFT JOIN accounting_journals j ON j.source_type='refund_payment' AND j.source_id=CONCAT('refund:',ft.id) WHERE ft.type='refund' AND ft.status='completed' AND DATE(ft.completed_at) BETWEEN ? AND ? AND j.id IS NULL)";
+   $s=$db->prepare($pendingSql);$s->execute([$period['period_start'],$period['period_end'],$period['period_start'],$period['period_end'],$period['period_start'],$period['period_end'],$period['period_start'],$period['period_end'],$period['period_start'],$period['period_end']]);
+   if((int)$s->fetchColumn()>0)throw new RuntimeException('دوره دارای رویدادهای مالی بدون سند است؛ ابتدا صف سندگذاری را کامل و تطبیق کنید.');
    $db->prepare("UPDATE accounting_periods SET status='closed',closed_at=CURRENT_TIMESTAMP,closed_by=? WHERE id=?")->execute([$adminId,$id]);
    $audit('accounting_period_closed','accounting_period',(string)$id,['status'=>'closed'],['status'=>'open']);$db->commit();$success='دوره مالی بسته شد.';
   }elseif($action==='reopen_period'){
