@@ -83,11 +83,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $db->prepare("UPDATE finance_bank_accounts SET is_default=1,updated_by=? WHERE id=?")->execute([$adminId,$id]);
    $audit('bank_account_default_changed','bank_account',(string)$id,['is_default'=>1]);$db->commit();$success='حساب پیش‌فرض تغییر کرد.';
   }elseif($action==='add_tax_rule'){
-   $code=strtoupper(trim((string)($_POST['rule_code']??'')));$title=trim((string)($_POST['rule_title']??''));$rate=str_replace(',','', $digits((string)($_POST['tax_rate']??'0')));
+   $code=strtoupper(trim((string)($_POST['rule_code']??'')));$title=trim((string)($_POST['rule_title']??''));$rate=str_replace(',','', $digits((string)($_POST['tax_rate']??'')));
    $from=fin_parseDateInput((string)($_POST['valid_from']??''));$toRaw=trim((string)($_POST['valid_to']??''));$to=$toRaw!==''?fin_parseDateInput($toRaw):null;
    $exempt=isset($_POST['is_exempt'])?1:0;$legal=trim((string)($_POST['legal_reference']??''));
    if(!preg_match('/^[A-Z0-9_-]{2,40}$/',$code)||$title==='')throw new InvalidArgumentException('کد و عنوان قاعده مالیاتی معتبر نیست.');
-   if(!is_numeric($rate)||(float)$rate<0||(float)$rate>100)throw new InvalidArgumentException('نرخ مالیات باید بین صفر تا صد باشد.');
+   if($rate===''||!is_numeric($rate)||(float)$rate<0||(float)$rate>100)throw new InvalidArgumentException('نرخ مالیات باید صریحاً بین صفر تا صد وارد شود.');
+   if($exempt===1&&(float)$rate!==0.0)throw new InvalidArgumentException('برای قاعده معافیت، نرخ باید صفر باشد.');
    if($from===''||($to!==null&&($to===''||$to<$from)))throw new InvalidArgumentException('بازه اعتبار قاعده مالیاتی معتبر نیست.');
    $overlap=$db->prepare("SELECT COUNT(*) FROM finance_tax_rules WHERE rule_code=? AND (valid_to IS NULL OR valid_to>=?) AND (? IS NULL OR valid_from<=?)");$overlap->execute([$code,$from,$to,$to]);if((int)$overlap->fetchColumn()>0)throw new RuntimeException('بازه این قاعده با یک بازه ثبت‌شده هم‌پوشانی دارد.');
    $s=$db->prepare("INSERT INTO finance_tax_rules (rule_code,rule_title,tax_rate,is_exempt,valid_from,valid_to,legal_reference,status,created_by) VALUES (?,?,?,?,?,?,?,'draft',?)");
@@ -172,7 +173,7 @@ ob_start();
  <section class="finance-admin__panel"><h2>قواعد مالیاتی تاریخ‌دار</h2><p class="finance-admin__muted">هر قاعده جدید ابتدا پیش‌نویس است. تأیید نرخ و اتصال آن به فاکتور باید پس از بررسی مستند قانونی و الزامات مؤدی انجام شود.</p>
   <form method="post" class="finance-admin__form-grid"><input type="hidden" name="csrf" value="<?=$h($csrf)?>"><input type="hidden" name="action" value="add_tax_rule">
    <div class="finance-admin__field"><label>کد قاعده</label><input name="rule_code" required maxlength="40" placeholder="VAT-GOODS-1405"></div><div class="finance-admin__field"><label>عنوان</label><input name="rule_title" required maxlength="150"></div>
-   <div class="finance-admin__field"><label>نرخ درصدی</label><input name="tax_rate" inputmode="decimal" value="0" required></div><div class="finance-admin__field"><label>از تاریخ (شمسی یا میلادی)</label><input name="valid_from" required placeholder="1405/01/01"></div>
+   <div class="finance-admin__field"><label>نرخ درصدی</label><input name="tax_rate" inputmode="decimal" placeholder="نرخ مصوب؛ مثال ۱۰" required></div><div class="finance-admin__field"><label>از تاریخ (شمسی یا میلادی)</label><input name="valid_from" required placeholder="1405/01/01"></div>
    <div class="finance-admin__field"><label>تا تاریخ (اختیاری)</label><input name="valid_to" placeholder="خالی = بدون تاریخ پایان"></div><div class="finance-admin__field"><label><input type="checkbox" name="is_exempt" value="1"> قاعده معافیت است</label></div>
    <?=$reauthField?>
    <div class="finance-admin__field finance-admin__field--full"><label>مستند قانونی / توضیح</label><textarea name="legal_reference" maxlength="500"></textarea><button class="finance-admin__btn finance-admin__btn--primary" type="submit">ثبت پیش‌نویس قاعده</button></div>
