@@ -15,13 +15,13 @@ final class AccountingJournalService
      */
     private static function assertOpenPeriod(PDO $db, string $date): void
     {
-        $stmt = $db->prepare("SELECT period_code FROM accounting_periods
-            WHERE status='closed' AND period_start<=? AND period_end>=?
+        $stmt = $db->prepare("SELECT period_code,status FROM accounting_periods
+            WHERE period_start<=? AND period_end>=?
             ORDER BY period_start DESC LIMIT 1 FOR UPDATE");
         $stmt->execute([$date, $date]);
-        $closedPeriod = $stmt->fetchColumn();
-        if ($closedPeriod !== false) {
-            throw new RuntimeException('دوره مالی ' . $closedPeriod . ' بسته است؛ ثبت سند با این تاریخ مجاز نیست.');
+        $period = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($period && $period['status'] === 'closed') {
+            throw new RuntimeException('دوره مالی ' . $period['period_code'] . ' بسته است؛ ثبت سند با این تاریخ مجاز نیست.');
         }
     }
 
