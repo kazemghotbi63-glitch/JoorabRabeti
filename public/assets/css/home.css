@@ -105,7 +105,6 @@ main,
 .r6-hero-slides {
   position: relative;
   width: 100%;
-  aspect-ratio: 1920 / 600;
   height: auto !important;
   min-height: 0 !important;
   border-radius: 18px;
@@ -121,37 +120,29 @@ main,
   overflow: hidden;
 }
 
-/* تصویر بنر به‌صورت کامل و بدون لایه متنی قابل کلیک است. */
+/* یک تصویر برای همه دستگاه‌ها؛ ارتفاع از نسبت واقعی فایل محاسبه می‌شود. */
 .r6-hero-link {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  inset: auto;
   z-index: 1;
   display: block;
+  width: 100%;
   overflow: hidden;
   border-radius: inherit;
+}
+
+.r6-hero-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
 }
 
 .r6-hero-link:focus-visible {
   outline: 3px solid var(--rb-teal);
   outline-offset: -4px;
-}
-
-/* picture باید کل اسلاید را بپوشاند */
-.r6-hero-picture {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.r6-hero-picture img,
-.r6-hero-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: left center;
-  display: block;
 }
 
 /* ─── متن بنر روی تصویر ─── */
@@ -761,15 +752,10 @@ main,
   }
 
   .r6-hero-slides {
-    aspect-ratio: 16 / 9;
-    min-height: 280px;
+    height: auto !important;
+    min-height: 0;
     border-radius: 18px;
     overflow: hidden;
-  }
-
-  .r6-hero-picture img,
-  .r6-hero-img {
-    object-position: left center;
   }
 
   /* ─── متن بنر — موبایل ─── */
@@ -982,6 +968,8 @@ main,
   transition: opacity .5s ease;
 }
 .r6-hero-slide.is-active {
+  position: relative !important;
+  inset: auto !important;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
