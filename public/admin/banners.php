@@ -301,7 +301,7 @@ ob_start();
                     <!-- تصاویر -->
                     <div class="banner-media-grid">
 
-                        <!-- دسکتاپ -->
+                        <!-- تصویر واحد برای همه دستگاه‌ها -->
                         <div class="banner-media">
 
                             <div class="banner-media-label">
@@ -322,7 +322,7 @@ ob_start();
                                 <?php else: ?>
 
                                     <span class="banner-empty-preview">
-                                        تصویر دسکتاپ ثبت نشده
+                                        تصویر بنر ثبت نشده
                                     </span>
 
                                 <?php endif; ?>
@@ -396,7 +396,7 @@ ob_start();
             <div>
                 <h3>افزودن بنر جدید</h3>
                 <p>
-                    برای بهترین نمایش، نسخه دسکتاپ و موبایل را جداگانه بارگذاری کنید.
+                    فقط یک تصویر برای همه دستگاه‌ها بارگذاری کنید؛ نسبت واقعی تصویر در تمام اندازه‌ها حفظ می‌شود.
                 </p>
             </div>
 
@@ -462,7 +462,7 @@ ob_start();
 
                 </div>
 
-                <!-- تصاویر جدید -->
+                <!-- تصویر بنر -->
                 <div class="banner-media-grid">
 
                     <div class="banner-media">
@@ -476,7 +476,7 @@ ob_start();
 
                         <div class="banner-preview">
                             <span class="banner-empty-preview">
-                                انتخاب تصویر دسکتاپ
+                                انتخاب تصویر بنر
                             </span>
                         </div>
 
