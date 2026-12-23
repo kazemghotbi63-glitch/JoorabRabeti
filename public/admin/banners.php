@@ -273,8 +273,8 @@ ob_start();
                                 type="text"
                                 name="link"
                                 dir="ltr"
-                                value="<?= $h($b['link'] ?? '/products') ?>
-                            <span class="field-hint">با کلیک روی تصویر بنر، این آدرس باز می‌شود.</span>">
+                                value="<?= $h($b['link'] ?? '/products') ?>">
+                            <span class="field-hint">با کلیک روی تصویر بنر، این آدرس باز می‌شود.</span>
 
                         </div>
 
