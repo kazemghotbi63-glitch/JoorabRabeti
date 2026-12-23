@@ -432,7 +432,7 @@ ob_start();
 ?>
 
 <?php
-$assetVersion = '1024';
+$assetVersion = '1025';
 
 $pageCss = [
     '/assets/css/categories-premium.css?v=' . $assetVersion,
