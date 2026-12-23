@@ -11,6 +11,19 @@ $db=db();$adminId=(int)($_SESSION['admin_id']??0);
 $h=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
 $money=static fn($v)=>number_format((int)$v).' تومان';
 $csrf=csrf_token();$errors=[];$success='';
+$piiKeyRaw=(string)(getenv('FINANCE_PII_ENCRYPTION_KEY')?:'');
+$piiKey=$piiKeyRaw!==''?base64_decode($piiKeyRaw,true):false;
+$encryptPii=static function(string $value)use($piiKey):string{
+ if(!is_string($piiKey)||strlen($piiKey)!==32)throw new RuntimeException('برای ذخیره امن اطلاعات هویتی و بانکی، FINANCE_PII_ENCRYPTION_KEY باید کلید Base64 معادل ۳۲ بایت باشد.');
+ $iv=random_bytes(12);$tag='';
+ $cipher=openssl_encrypt($value,'aes-256-gcm',$piiKey,OPENSSL_RAW_DATA,$iv,$tag,'rabeti-finance-pii-v1');
+ if($cipher===false)throw new RuntimeException('رمزنگاری اطلاعات حساس ناموفق بود.');
+ return "\\x01".$iv.$tag.$cipher;
+};
+$fingerprintPii=static function(string $value)use($piiKey):string{
+ if(!is_string($piiKey)||strlen($piiKey)!==32)throw new RuntimeException('کلید رمزنگاری اطلاعات مالی تنظیم نشده است.');
+ return hash_hmac('sha256',$value,$piiKey);
+};
 $digits=static fn(string $v):string=>strtr(trim($v),['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9']);
 $validNationalId=static function(string $v):bool{
  if(!preg_match('/^\d{10}$/',$v)||preg_match('/^(\d)\1{9}$/',$v))return false;
@@ -28,13 +41,14 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if($action==='save_profile'){
    $old=$db->query("SELECT * FROM finance_tax_profile WHERE id=1")->fetch(PDO::FETCH_ASSOC)?:[];
    $full=trim((string)($_POST['full_name']??''));$trade=trim((string)($_POST['trade_name']??''));
-   $nid=$digits((string)($_POST['national_id']??''));if($nid==='' )$nid=(string)($old['national_id']??'');
+   $nid=$digits((string)($_POST['national_id']??''));
    if($full===''||mb_strlen($full)>150)throw new InvalidArgumentException('نام و نام خانوادگی مؤدی الزامی است.');
    if($nid!==''&&!$validNationalId($nid))throw new InvalidArgumentException('کد ملی واردشده معتبر نیست.');
+   $nidCipher=$nid!==''?$encryptPii($nid):null;$nidLast4=$nid!==''?substr($nid,-4):null;
    $postal=$digits((string)($_POST['postal_code']??''));if($postal!==''&&!preg_match('/^\d{10}$/',$postal))throw new InvalidArgumentException('کد پستی باید ۱۰ رقم باشد.');
-   $data=[$full,$trade?:null,$nid?:null,$digits((string)($_POST['economic_number']??''))?:null,trim((string)($_POST['tax_memory_id']??''))?:null,$postal?:null,trim((string)($_POST['province']??''))?:null,trim((string)($_POST['city']??''))?:null,trim((string)($_POST['address']??''))?:null,trim((string)($_POST['phone']??''))?:null,trim((string)($_POST['email']??''))?:null,$adminId];
-   $db->prepare("UPDATE finance_tax_profile SET full_name=?,trade_name=?,national_id=?,economic_number=?,tax_memory_id=?,postal_code=?,province=?,city=?,address=?,phone=?,email=?,verification_status='pending_review',updated_by=? WHERE id=1")->execute($data);
-   $audit('tax_profile_updated','tax_profile','1',['full_name'=>$full,'trade_name'=>$trade,'national_id_last4'=>substr($nid,-4),'verification_status'=>'pending_review'],['verification_status'=>$old['verification_status']??'incomplete']);
+   $data=[$full,$trade?:null,$nidCipher,$nidLast4,$digits((string)($_POST['economic_number']??''))?:null,trim((string)($_POST['tax_memory_id']??''))?:null,$postal?:null,trim((string)($_POST['province']??''))?:null,trim((string)($_POST['city']??''))?:null,trim((string)($_POST['address']??''))?:null,trim((string)($_POST['phone']??''))?:null,trim((string)($_POST['email']??''))?:null,$adminId];
+   $db->prepare("UPDATE finance_tax_profile SET full_name=?,trade_name=?,national_id_ciphertext=COALESCE(?,national_id_ciphertext),national_id_last4=COALESCE(?,national_id_last4),economic_number=?,tax_memory_id=?,postal_code=?,province=?,city=?,address=?,phone=?,email=?,verification_status='pending_review',updated_by=? WHERE id=1")->execute($data);
+   $audit('tax_profile_updated','tax_profile','1',['full_name'=>$full,'trade_name'=>$trade,'national_id_last4'=>$nidLast4??($old['national_id_last4']??null),'verification_status'=>'pending_review'],['verification_status'=>$old['verification_status']??'incomplete']);
    $success='اطلاعات پرونده مؤدی ذخیره شد و وضعیت آن «نیازمند بررسی» است.';
   }elseif($action==='add_bank'){
    $bank=trim((string)($_POST['bank_name']??''));$title=trim((string)($_POST['account_title']??''));$iban=strtoupper(str_replace(' ','',$digits((string)($_POST['iban']??''))));
@@ -45,9 +59,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $s=$db->prepare("SELECT id FROM accounting_accounts WHERE id=? AND is_active=1 AND account_type='asset' LIMIT 1");$s->execute([$gl]);if(!$s->fetchColumn())throw new InvalidArgumentException('سرفصل حسابداری فعال از گروه دارایی انتخاب کنید.');
    $db->beginTransaction();
    if($isDefault)$db->exec("UPDATE finance_bank_accounts SET is_default=0 WHERE status='active'");
-   $s=$db->prepare("INSERT INTO finance_bank_accounts (bank_name,account_title,iban,account_number,card_last4,accounting_account_id,status,is_default,created_by) VALUES (?,?,?,?,?,?,'active',?,?)");
-   $s->execute([$bank,$title,$iban?:null,$accountNo?:null,$card?:null,$gl,$isDefault,$adminId]);$id=(int)$db->lastInsertId();
-   $audit('bank_account_created','bank_account',(string)$id,['bank_name'=>$bank,'account_title'=>$title,'iban_last4'=>substr($iban,-4),'accounting_account_id'=>$gl,'is_default'=>$isDefault]);
+   $s=$db->prepare("INSERT INTO finance_bank_accounts (bank_name,account_title,iban_ciphertext,iban_fingerprint,iban_last4,account_number_ciphertext,account_number_last4,card_last4,accounting_account_id,status,is_default,created_by) VALUES (?,?,?,?,?,?,?,?,?,'active',?,?)");
+   $s->execute([$bank,$title,$ibanCipher,$ibanHash,$iban!==''?substr($iban,-4):null,$accountCipher,$accountNo!==''?substr($accountNo,-4):null,$card?:null,$gl,$isDefault,$adminId]);$id=(int)$db->lastInsertId();
+   $audit('bank_account_created','bank_account',(string)$id,['bank_name'=>$bank,'account_title'=>$title,'iban_last4'=>$iban!==''?substr($iban,-4):null,'accounting_account_id'=>$gl,'is_default'=>$isDefault]);
    $db->commit();$success='حساب بانکی ثبت شد.';
   }elseif($action==='bank_status'){
    $id=(int)($_POST['bank_id']??0);$status=(string)($_POST['status']??'');
@@ -112,7 +126,7 @@ ob_start();
   <form method="post" class="finance-admin__form-grid"><input type="hidden" name="csrf" value="<?=$h($csrf)?>"><input type="hidden" name="action" value="save_profile">
    <div class="finance-admin__field"><label>نام و نام خانوادگی قانونی</label><input name="full_name" required maxlength="150" value="<?=$h($profile['full_name']??'')?>"></div>
    <div class="finance-admin__field"><label>نام تجاری</label><input name="trade_name" maxlength="150" value="<?=$h($profile['trade_name']??'جوراب رابطی')?>"></div>
-   <div class="finance-admin__field"><label>کد ملی (۱۰ رقم)</label><input name="national_id" inputmode="numeric" maxlength="10" placeholder="<?=!empty($profile['national_id'])?'ثبت شده؛ برای حفظ محرمانگی خالی بگذارید':'کد ملی مؤدی'?>"></div>
+   <div class="finance-admin__field"><label>کد ملی (۱۰ رقم)</label><input name="national_id" inputmode="numeric" maxlength="10" placeholder="<?=!empty($profile['national_id_last4'])?'ثبت شده؛ چهار رقم آخر: '.$h($profile['national_id_last4']).' — برای حفظ محرمانگی خالی بگذارید':'کد ملی مؤدی'?>"></div>
    <div class="finance-admin__field"><label>شماره اقتصادی (در صورت تخصیص)</label><input name="economic_number" maxlength="30" value="<?=$h($profile['economic_number']??'')?>"></div>
    <div class="finance-admin__field"><label>شناسه یکتای حافظه مالیاتی (در صورت تخصیص)</label><input name="tax_memory_id" maxlength="100" value="<?=$h($profile['tax_memory_id']??'')?>"></div>
    <div class="finance-admin__field"><label>کد پستی</label><input name="postal_code" inputmode="numeric" maxlength="10" value="<?=$h($profile['postal_code']??'')?>"></div>
@@ -133,7 +147,7 @@ ob_start();
    <div class="finance-admin__field finance-admin__field--full"><label><input type="checkbox" name="is_default" value="1"> حساب پیش‌فرض دریافت وجه باشد</label><button class="finance-admin__btn finance-admin__btn--primary" type="submit">افزودن حساب بانکی</button></div>
   </form>
   <div class="finance-admin__table-wrap"><table><thead><tr><th>بانک / صاحب حساب</th><th>شبا</th><th>شماره حساب</th><th>سرفصل</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
-  <?php foreach($banks as $b):?><tr><td><?=$h($b['bank_name'])?><br><?=$h($b['account_title'])?></td><td><bdi dir="ltr"><?=$h($b['iban']?:'—')?></bdi></td><td><bdi dir="ltr"><?=$h($b['account_number']?'••••'.substr($b['account_number'],-4):'—')?></bdi></td><td><?=$h($b['account_code'].' '.$b['account_name'])?></td><td><span class="finance-admin__badge <?=$b['status']==='active'?'finance-admin__badge--ok':'finance-admin__badge--warn'?>"><?=$h($b['status'])?></span> <?=$b['is_default']?'<span class="finance-admin__badge finance-admin__badge--ok">پیش‌فرض</span>':''?></td><td><div class="finance-admin__inline"><?php if($b['status']==='active'&&!$b['is_default']):?><form method="post"><input type="hidden" name="csrf" value="<?=$h($csrf)?>"><input type="hidden" name="action" value="bank_default"><input type="hidden" name="bank_id" value="<?=(int)$b['id']?>"><button class="finance-admin__btn" type="submit">پیش‌فرض</button></form><?php endif;?><form method="post"><input type="hidden" name="csrf" value="<?=$h($csrf)?>"><input type="hidden" name="action" value="bank_status"><input type="hidden" name="bank_id" value="<?=(int)$b['id']?>"><input type="hidden" name="status" value="<?=$b['status']==='active'?'inactive':'active'?>"><button class="finance-admin__btn <?=$b['status']==='active'?'finance-admin__btn--danger':''?>" type="submit"><?=$b['status']==='active'?'غیرفعال‌سازی':'فعال‌سازی'?></button></form></div></td></tr><?php endforeach;?>
+  <?php foreach($banks as $b):?><tr><td><?=$h($b['bank_name'])?><br><?=$h($b['account_title'])?></td><td><bdi dir="ltr"><?=$h($b['iban_last4']?'IR••••••••••••••••••••'.$b['iban_last4']:'—')?></bdi></td><td><bdi dir="ltr"><?=$h($b['account_number_last4']?'••••'.$b['account_number_last4']:'—')?></bdi></td><td><?=$h($b['account_code'].' '.$b['account_name'])?></td><td><span class="finance-admin__badge <?=$b['status']==='active'?'finance-admin__badge--ok':'finance-admin__badge--warn'?>"><?=$h($b['status'])?></span> <?=$b['is_default']?'<span class="finance-admin__badge finance-admin__badge--ok">پیش‌فرض</span>':''?></td><td><div class="finance-admin__inline"><?php if($b['status']==='active'&&!$b['is_default']):?><form method="post"><input type="hidden" name="csrf" value="<?=$h($csrf)?>"><input type="hidden" name="action" value="bank_default"><input type="hidden" name="bank_id" value="<?=(int)$b['id']?>"><button class="finance-admin__btn" type="submit">پیش‌فرض</button></form><?php endif;?><form method="post"><input type="hidden" name="csrf" value="<?=$h($csrf)?>"><input type="hidden" name="action" value="bank_status"><input type="hidden" name="bank_id" value="<?=(int)$b['id']?>"><input type="hidden" name="status" value="<?=$b['status']==='active'?'inactive':'active'?>"><button class="finance-admin__btn <?=$b['status']==='active'?'finance-admin__btn--danger':''?>" type="submit"><?=$b['status']==='active'?'غیرفعال‌سازی':'فعال‌سازی'?></button></form></div></td></tr><?php endforeach;?>
   <?php if(!$banks):?><tr><td colspan="6" class="finance-admin__empty">هنوز حساب بانکی ثبت نشده است.</td></tr><?php endif;?>
   </tbody></table></div>
  </section>
