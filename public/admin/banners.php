@@ -28,7 +28,8 @@ $normalizeBannerLink = static function ($value): string {
         isset($value[0]) &&
         $value[0] === '/' &&
         substr($value, 0, 2) !== '//' &&
-        !preg_match('/[\\x00-\\x20\\\\\\\\]/', $value)
+        !preg_match('/[\x00-\x20]/', $value) &&
+        strpos($value, '\\') === false
     ) {
         return $value;
     }
