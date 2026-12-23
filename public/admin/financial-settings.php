@@ -57,6 +57,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    if($bank===''||$title==='')throw new InvalidArgumentException('نام بانک و صاحب حساب الزامی است.');
    if($iban!==''&&!preg_match('/^IR\d{24}$/',$iban))throw new InvalidArgumentException('شماره شبا باید با IR و ۲۴ رقم وارد شود.');
    if($card!==''&&!preg_match('/^\d{4}$/',$card))throw new InvalidArgumentException('چهار رقم آخر کارت معتبر نیست.');
+   if($iban===''&&$accountNo==='')throw new InvalidArgumentException('حداقل شماره شبا یا شماره حساب باید ثبت شود.');
+   $ibanCipher=$iban!==''?$encryptPii($iban):null;$ibanHash=$iban!==''?$fingerprintPii($iban):null;
+   $accountCipher=$accountNo!==''?$encryptPii($accountNo):null;
    $s=$db->prepare("SELECT id FROM accounting_accounts WHERE id=? AND is_active=1 AND account_type='asset' LIMIT 1");$s->execute([$gl]);if(!$s->fetchColumn())throw new InvalidArgumentException('سرفصل حسابداری فعال از گروه دارایی انتخاب کنید.');
    $db->beginTransaction();
    if($isDefault)$db->exec("UPDATE finance_bank_accounts SET is_default=0 WHERE status='active'");
