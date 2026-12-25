@@ -71,6 +71,9 @@ jobs:
       - name: Run admin payments CSS contract checks
         run: php tests/admin-payments-markup-contract-check.php
 
+      - name: Run finance admin control center contract checks
+        run: php tests/finance-admin-control-center-check.php
+
       - name: Run admin price update CSS contract checks
         run: php tests/admin-price-update-markup-contract-check.php
 
