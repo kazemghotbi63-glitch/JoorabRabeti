@@ -744,7 +744,7 @@ final class OrderLifecycleService
             SELECT COALESCE(SUM(v.verified_amount), 0)
             FROM payment_verifications v
             INNER JOIN payment_submissions ps ON ps.id = v.payment_submission_id
-            WHERE ps.invoice_id = ? AND v.status IN ('verified','adjusted')
+            WHERE ps.invoice_id = ? AND v.invoice_id=ps.invoice_id AND ps.method<>'online' AND ps.status='verified' AND v.status IN ('verified','adjusted')
         ");
         $stmt->execute([$invoiceId]);
         $manualVerified = (int)$stmt->fetchColumn();
@@ -761,7 +761,7 @@ final class OrderLifecycleService
             SELECT COALESCE(SUM(gt.amount_toman), 0)
             FROM sadad_gateway_transactions gt
             INNER JOIN payment_submissions ps ON ps.id = gt.payment_submission_id
-            WHERE ps.invoice_id = ? AND gt.status = 'verified'
+            WHERE ps.invoice_id = ? AND ps.method='online' AND ps.status='verified' AND gt.status='verified' AND gt.verify_res_code IN (0,100) AND gt.verified_at IS NOT NULL AND COALESCE(gt.token,'')<>'' AND gt.verified_amount_rials>0 AND gt.verified_amount_rials=gt.amount_rials AND gt.amount_rials=gt.amount_toman*10 AND gt.amount_toman=ps.claimed_amount
         ");
         $gateway->execute([$invoiceId]);
         return $manualVerified + (int)$gateway->fetchColumn();
