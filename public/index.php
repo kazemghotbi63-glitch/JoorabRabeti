@@ -352,9 +352,24 @@ $jsonLd = [
     [
         '@context' => 'https://schema.org',
         '@type'    => 'Organization',
-        'name'     => 'رابطی',
+        '@id'      => SITE_URL . '/#organization',
+        'name'     => 'تولیدی جوراب رابطی',
+        'alternateName' => 'رابطی | RABETI',
         'url'      => SITE_URL . '/',
         'logo'     => SITE_URL . '/Image/logo3.jpg',
+        'telephone' => '+982155890915',
+        'sameAs'   => ['https://www.instagram.com/tolidi_jorab_rabeti/'],
+        'contactPoint' => [
+            '@type' => 'ContactPoint',
+            'telephone' => '+989197693149',
+            'contactType' => 'sales',
+            'availableLanguage' => ['Persian'],
+        ],
+        'location' => [
+            ['@id' => SITE_URL . '/contact#sales-office'],
+            ['@id' => SITE_URL . '/contact#showroom'],
+            ['@id' => SITE_URL . '/contact#factory'],
+        ],
         'description' => 'رابطی تولیدکننده جوراب و عرضه‌کننده مستقیم محصولات خود به‌صورت عمده و سفارش تولید اختصاصی است.',
         'knowsAbout' => [
             'تولید جوراب و تولیدکننده جوراب',
