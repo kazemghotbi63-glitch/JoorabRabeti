@@ -125,9 +125,115 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = 'تماس با تولیدی جوراب رابطی | ارتباط و همکاری عمده';
-$pageDescription = 'برای دریافت اطلاعات محصولات، ثبت سفارش عمده و پیگیری همکاری با تولیدی جوراب رابطی از راه‌های ارتباطی این صفحه استفاده کنید.';
+$pageTitle = 'آدرس و تماس با تولیدی جوراب رابطی در تهران | دفتر فروش، نمایشگاه و کارخانه';
+$pageDescription = 'آدرس دفتر فروش، نمایشگاه و کارخانه جوراب رابطی در تهران، شماره‌های تماس و مسیر دسترسی به هر موقعیت از طریق نقشه گوگل، نشان و بلد.';
 $pageCanonical = site_url('/contact');
+
+/* Structured data: the organization and its three real Tehran locations. */
+$organizationId = 'https://joorabrabeti.ir/#organization';
+$contactPageUrl = 'https://joorabrabeti.ir/contact';
+$pageStructuredData = [
+    [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Organization',
+                '@id' => $organizationId,
+                'name' => 'تولیدی جوراب رابطی',
+                'alternateName' => 'رابطی | RABETI',
+                'url' => 'https://joorabrabeti.ir/',
+                'telephone' => '+982155890915',
+                'sameAs' => ['https://www.instagram.com/tolidi_jorab_rabeti/'],
+                'areaServed' => [
+                    '@type' => 'Country',
+                    'name' => 'Iran',
+                ],
+                'contactPoint' => [
+                    [
+                        '@type' => 'ContactPoint',
+                        'telephone' => '+989197693149',
+                        'contactType' => 'sales',
+                        'availableLanguage' => ['Persian'],
+                    ],
+                    [
+                        '@type' => 'ContactPoint',
+                        'telephone' => '+982155890915',
+                        'contactType' => 'customer service',
+                        'availableLanguage' => ['Persian'],
+                    ],
+                ],
+                'location' => [
+                    ['@id' => $contactPageUrl . '#sales-office'],
+                    ['@id' => $contactPageUrl . '#showroom'],
+                    ['@id' => $contactPageUrl . '#factory'],
+                ],
+            ],
+            [
+                '@type' => 'LocalBusiness',
+                '@id' => $contactPageUrl . '#sales-office',
+                'name' => 'تولیدی جوراب رابطی - دفتر فروش',
+                'url' => $contactPageUrl,
+                'telephone' => '+989120380974',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => 'بازار حاج قاسم، کوچه چراغ برق، کوچه حلم‌زاده، پلاک ۱۶، واحد ۱',
+                    'addressLocality' => 'تهران',
+                    'addressRegion' => 'تهران',
+                    'addressCountry' => 'IR',
+                ],
+                'geo' => [
+                    '@type' => 'GeoCoordinates',
+                    'latitude' => 35.668965,
+                    'longitude' => 51.418391,
+                ],
+                'hasMap' => 'https://www.google.com/maps/search/?api=1&query=35.668965%2C51.418391',
+                'parentOrganization' => ['@id' => $organizationId],
+            ],
+            [
+                '@type' => 'Store',
+                '@id' => $contactPageUrl . '#showroom',
+                'name' => 'تولیدی جوراب رابطی - نمایشگاه',
+                'url' => $contactPageUrl,
+                'telephone' => '+989197693149',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => 'بازار بزرگ تهران، بازار عباس‌آباد، سرای لطفی‌پور، پلاک ۲۲',
+                    'addressLocality' => 'تهران',
+                    'addressRegion' => 'تهران',
+                    'addressCountry' => 'IR',
+                ],
+                'geo' => [
+                    '@type' => 'GeoCoordinates',
+                    'latitude' => 35.670865,
+                    'longitude' => 51.419637,
+                ],
+                'hasMap' => 'https://www.google.com/maps/search/?api=1&query=35.670865%2C51.419637',
+                'parentOrganization' => ['@id' => $organizationId],
+            ],
+            [
+                '@type' => 'LocalBusiness',
+                '@id' => $contactPageUrl . '#factory',
+                'name' => 'تولیدی جوراب رابطی - کارخانه',
+                'url' => $contactPageUrl,
+                'telephone' => '+982155890915',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => 'بازار حاج قاسم، کوچه علیرضا زمان، پلاک ۱۸',
+                    'addressLocality' => 'تهران',
+                    'addressRegion' => 'تهران',
+                    'addressCountry' => 'IR',
+                ],
+                'geo' => [
+                    '@type' => 'GeoCoordinates',
+                    'latitude' => 35.669357,
+                    'longitude' => 51.420973,
+                ],
+                'hasMap' => 'https://www.google.com/maps/search/?api=1&query=35.669357%2C51.420973',
+                'parentOrganization' => ['@id' => $organizationId],
+            ],
+        ],
+    ],
+];
 
 ob_start();
 ?>
@@ -419,8 +525,17 @@ ob_start();
                 <h3>دفتر فروش(خریدحضوری)</h3>
                 <p class="rbt-location-address">بازار حاج قاسم، کوچه چراغ برق، کوچه حلم‌زاده، پلاک ۱۶، واحد ۱</p>
                 <a href="https://wa.me/989120380974" target="_blank" rel="noopener" class="rbt-location-phone" dir="ltr">۰۹۱۲-۰۳۸-۰۹۷۴</a>
+                <div class="rbt-google-map">
+                    <iframe
+                        title="نقشه گوگل دفتر فروش جوراب رابطی"
+                        src="https://maps.google.com/maps?q=35.668965%2C51.418391&amp;z=16&amp;output=embed"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen>
+                    </iframe>
+                </div>
                 <div class="rbt-map-actions">
-                    <a href="https://nshn.ir/?lat=35.668965&lng=51.418391" target="_blank" rel="noopener">مسیریابی نشان <span>↗</span></a><a href="https://balad.ir/directions/driving?destination=51.41824397330072%2C35.66879432091184" target="_blank" rel="noopener">بلد <span>↗</span></a>
+                    <a href="https://nshn.ir/?lat=35.668965&lng=51.418391" target="_blank" rel="noopener">مسیریابی نشان <span>↗</span></a><a href="https://balad.ir/directions/driving?destination=51.41824397330072%2C35.66879432091184" target="_blank" rel="noopener">بلد <span>↗</span></a><a class="rbt-google-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=35.668965%2C51.418391" target="_blank" rel="noopener noreferrer">نقشه گوگل <span>↗</span></a>
                 </div>
             </article>
             <!-- STORE -->
@@ -439,8 +554,17 @@ ob_start();
                 <h3>فروشگاه(Showroom)</h3>
                 <p class="rbt-location-address">بازار بزرگ تهران، بازار عباس‌آباد، سرای لطفی‌پور، پلاک ۲۲</p>
                 <a href="https://wa.me/989197693149" target="_blank" rel="noopener" class="rbt-location-phone" dir="ltr">۰۹۱۹-۷۶۹-۳۱۴۹</a>
+                <div class="rbt-google-map">
+                    <iframe
+                        title="نقشه گوگل نمایشگاه جوراب رابطی"
+                        src="https://maps.google.com/maps?q=35.670865%2C51.419637&amp;z=16&amp;output=embed"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen>
+                    </iframe>
+                </div>
                 <div class="rbt-map-actions">
-                    <a href="https://nshn.ir/?lat=35.670865&lng=51.419637" target="_blank" rel="noopener">مسیریابی نشان <span>↗</span></a> <a href="https://balad.ir/directions/driving?destination=51.41943191360053%2C35.670947558128844" target="_blank" rel="noopener">بلد <span>↗</span></a>
+                    <a href="https://nshn.ir/?lat=35.670865&lng=51.419637" target="_blank" rel="noopener">مسیریابی نشان <span>↗</span></a> <a href="https://balad.ir/directions/driving?destination=51.41943191360053%2C35.670947558128844" target="_blank" rel="noopener">بلد <span>↗</span></a><a class="rbt-google-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=35.670865%2C51.419637" target="_blank" rel="noopener noreferrer">نقشه گوگل <span>↗</span></a>
                 </div>
             </article>
 
@@ -459,9 +583,18 @@ ob_start();
                 <h3>کارخانه</h3>
                 <p class="rbt-location-address">بازار حاج قاسم، کوچه علیرضا زمان، پلاک ۱۸</p>
                 <a href="tel:02155890915" class="rbt-location-phone" dir="ltr">۰۲۱-۵۵۸۹۰۹۱۵</a>
+                <div class="rbt-google-map">
+                    <iframe
+                        title="نقشه گوگل کارخانه جوراب رابطی"
+                        src="https://maps.google.com/maps?q=35.669357%2C51.420973&amp;z=16&amp;output=embed"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen>
+                    </iframe>
+                </div>
                 <div class="rbt-map-actions">
                     <a href="https://nshn.ir/?lat=35.669357&lng=51.420973" target="_blank" rel="noopener">مسیریابی نشان <span>↗</span></a>
-                    <a href="https://balad.ir/directions/driving?destination=51.42027410711762%2C35.66934347450639" target="_blank" rel="noopener">بلد <span>↗</span></a>
+                    <a href="https://balad.ir/directions/driving?destination=51.42027410711762%2C35.66934347450639" target="_blank" rel="noopener">بلد <span>↗</span></a><a class="rbt-google-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=35.669357%2C51.420973" target="_blank" rel="noopener noreferrer">نقشه گوگل <span>↗</span></a>
                 </div>
             </article>
 
