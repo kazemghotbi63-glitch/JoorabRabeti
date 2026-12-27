@@ -318,6 +318,38 @@ $headerSearchValue = (isset($_GET['q']) && is_scalar($_GET['q']))
     <?php if (!$isProductDetailPage): ?>
         <link rel="stylesheet" href="<?= htmlspecialchars($cssAssetUrl('/assets/css/announcement.css'), ENT_QUOTES, 'UTF-8') ?>">
     <?php endif; ?>
+
+    <?php
+    // Emit page-specific JSON-LD, or the homepage schema prepared by the page controller.
+    $__structuredDataItems = [];
+    if (isset($pageStructuredData) && is_array($pageStructuredData)) {
+        $__structuredDataItems = $pageStructuredData;
+    } elseif (isset($jsonLd) && is_array($jsonLd)) {
+        $__structuredDataItems = $jsonLd;
+    }
+
+    foreach ($__structuredDataItems as $__structuredDataItem) {
+        if (!is_array($__structuredDataItem)) {
+            continue;
+        }
+
+        $__structuredDataJson = json_encode(
+            $__structuredDataItem,
+            JSON_UNESCAPED_UNICODE
+                | JSON_UNESCAPED_SLASHES
+                | JSON_HEX_TAG
+                | JSON_HEX_AMP
+                | JSON_HEX_APOS
+                | JSON_HEX_QUOT
+        );
+
+        if ($__structuredDataJson !== false) {
+            echo '<script type="application/ld+json">' . $__structuredDataJson . '</script>' . PHP_EOL;
+        }
+    }
+
+    unset($__structuredDataItems, $__structuredDataItem, $__structuredDataJson);
+    ?>
 </head>
 
 <body class="<?= $isProductDetailPage ? 'pd-page-body' : 'app-body ' . (basename($_SERVER['PHP_SELF'] ?? '') === 'products.php' ? 'is-products-page' : '') . (($showDesktopCart && $cartProductCount > 0) ? ' has-mobile-cart-total' : '') ?>">
